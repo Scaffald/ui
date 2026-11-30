@@ -8,8 +8,8 @@
  * and web has no on-screen keyboard to manage, so it renders nothing there.
  */
 
-import * as ReactNative from 'react-native'
-import { Keyboard, Pressable, Text, View } from 'react-native'
+import type { ComponentType, ReactNode } from 'react'
+import { Keyboard, Platform, Pressable, Text, View } from 'react-native'
 import type { InputModeOptions, KeyboardTypeOptions } from 'react-native'
 import { useThemeContext } from '../../theme'
 import { colors } from '../../tokens/colors'
@@ -59,9 +59,13 @@ export function KeyboardDoneAccessory({
   label?: string
 }) {
   const { theme } = useThemeContext()
-  // iOS-only, and react-native-web has no such export: read it off the module
-  // so a web bundle never needs it.
-  const InputAccessoryView = ReactNative.InputAccessoryView
+  if (Platform.OS !== 'ios') return null
+  // iOS-only, and react-native-web has no such export: a static import (even
+  // `import * as`) fails the docs site's webpack build, so require it here.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const InputAccessoryView = require('react-native').InputAccessoryView as
+    | ComponentType<{ nativeID: string; children?: ReactNode }>
+    | undefined
   if (!InputAccessoryView) return null
   return (
     <InputAccessoryView nativeID={nativeID}>
