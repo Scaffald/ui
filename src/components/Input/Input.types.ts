@@ -143,6 +143,14 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
    * Password requirements checklist (used when showPasswordStrength is true and variant is 'checklist')
    */
   passwordRequirements?: Array<{ label: string; met: boolean }>
+
+  /**
+   * On iOS, show a Done bar above keyboards that have no return key (the
+   * number, decimal and phone pads), so the keyboard can be put away.
+   * Ignored elsewhere, and when `inputAccessoryViewID` is set.
+   * @default true
+   */
+  doneAccessory?: boolean
 }
 
 /**

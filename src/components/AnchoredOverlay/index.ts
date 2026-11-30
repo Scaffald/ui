@@ -1,4 +1,4 @@
-export { AnchoredOverlay, ANCHORED_OVERLAY_Z_INDEX } from './AnchoredOverlay'
+export { AnchoredOverlay, AnchoredOverlayBoundary, ANCHORED_OVERLAY_Z_INDEX } from './AnchoredOverlay'
 export type { AnchoredOverlayProps, AnchoredOverlayRenderInfo } from './AnchoredOverlay'
 export { computeAnchoredPlacement } from './placement'
 export type { AnchoredPlacement, AnchorRect, PlacementInput, PlacementSide } from './placement'

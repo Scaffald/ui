@@ -78,6 +78,9 @@ export function AddressAutocomplete({
   })
 
   const showList = open && (results.length > 0 || loading)
+  // A refresh keeps the rows it has: swapping them for a spinner mid-tap
+  // unmounted the row under the finger, so the tap picked nothing (#1461).
+  const showSpinner = loading && results.length === 0
 
   useEffect(() => {
     if (controlledValue !== undefined) setInputValue(controlledValue)
@@ -112,7 +115,7 @@ export function AddressAutocomplete({
 
   const nav = useListboxNavigation({
     id: listboxId,
-    itemCount: loading ? 0 : results.length,
+    itemCount: showSpinner ? 0 : results.length,
     open: showList,
     onSelectIndex: (index) => {
       const address = results[index]
@@ -138,6 +141,11 @@ export function AddressAutocomplete({
         onChangeText={handleChange}
         onFocus={() => results.length > 0 && setOpen(true)}
         placeholder={placeholder}
+        // Place names aren't dictionary words: iOS turned "Lansing" into
+        // "Landing", and committing a pending correction on the first tap
+        // re-ran the search under the finger (#1461).
+        autoCorrect={false}
+        spellCheck={false}
         error={Boolean(displayError)}
         errorMessage={displayError}
         disabled={disabled}
@@ -150,7 +158,7 @@ export function AddressAutocomplete({
         maxHeight={240}
         {...nav.listboxProps}
       >
-        {loading ? (
+        {showSpinner ? (
           <View style={{ padding: spacing[16], alignItems: 'center' }}>
             <Spinner size="sm" />
           </View>

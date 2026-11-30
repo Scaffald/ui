@@ -537,6 +537,7 @@ export type {
 // AnchoredOverlay — menus that portal above the page on web (Scaffald/SaaS#1330)
 export {
   AnchoredOverlay,
+  AnchoredOverlayBoundary,
   ANCHORED_OVERLAY_Z_INDEX,
   computeAnchoredPlacement,
   getMenuSurfaceStyle,
@@ -620,7 +621,7 @@ export { AppStoreButton } from "./components/AppStoreButton";
 //   ButtonGroupProps,
 //   ButtonGroupSize,
 
-export { Input, PasswordInput, TextArea } from "./components/Input";
+export { Input, PasswordInput, TextArea, KeyboardDoneAccessory, needsDoneAccessory } from "./components/Input";
 export { UploadSurface } from "./components/UploadSurface";
 export type { UploadSelection, UploadSurfaceProps } from "./components/UploadSurface";
 // [SC-27 hidden 2026-06-23 — dead export, see UI-KIT-INVENTORY.md]

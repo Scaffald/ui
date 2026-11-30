@@ -16,10 +16,17 @@
  *   prevented, so typing continues in the input and the input does not blur
  *   when a row is clicked. A pointerdown outside both the anchor and the overlay,
  *   or Escape, calls `onRequestClose`.
- * - **Native:** rendered inline, absolutely positioned at `top: '100%'` of its
- *   parent, as menus were before. Put it inside the `position: relative`
- *   container that wraps the anchor. Stacking on native is out of scope here;
- *   close on blur as before.
+ * - **Native:** rendered inline, absolutely positioned against its parent. Put
+ *   it inside the `position: relative` container that wraps the anchor. It
+ *   measures the anchor in the window and runs the same placement as web, with
+ *   the visible area ending at the top of the keyboard: a field near the
+ *   bottom of a phone screen sits right on the keyboard's edge, and a menu
+ *   hanging below it drew behind the keyboard where nothing could be picked
+ *   (Scaffald/SaaS#1461). So it opens above (`bottom: '100%'`) when there is
+ *   more room there, and clamps its `maxHeight` to the space it has. Stacking
+ *   on native is otherwise out of scope; close on blur as before. The screen
+ *   scroller around it must set `keyboardShouldPersistTaps="handled"`, or the
+ *   first tap on a row only dismisses the keyboard.
  *
  * @example
  * ```tsx
@@ -38,7 +45,9 @@
  */
 
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -46,7 +55,17 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { ScrollView, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native'
+import {
+  Dimensions,
+  Keyboard,
+  ScrollView,
+  View,
+  type KeyboardEvent as RNKeyboardEvent,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type ViewProps,
+  type ViewStyle,
+} from 'react-native'
 import { Platform } from '../../platform/Platform'
 import { useThemeContext } from '../../theme'
 import { borderWidth } from '../../tokens/borders'
@@ -80,6 +99,86 @@ type AnchorRef = RefObject<unknown>
 function asElement(node: unknown): HTMLElement | null {
   if (!node || typeof (node as HTMLElement).getBoundingClientRect !== 'function') return null
   return node as HTMLElement
+}
+
+/** The keyboard's top edge in window coordinates, or null when it is down. */
+function readKeyboardTop(): number | null {
+  // Keyboard.isVisible / metrics exist from RN 0.71; guard for older hosts.
+  const kb = Keyboard as unknown as {
+    isVisible?: () => boolean
+    metrics?: () => { screenY: number } | undefined
+  }
+  if (!kb.isVisible?.()) return null
+  return kb.metrics?.()?.screenY ?? null
+}
+
+/**
+ * Where the visible window ends on native: the keyboard's top edge while it is
+ * up, else null. Only listens while `enabled`, so closed menus cost nothing.
+ */
+function useNativeKeyboardTop(enabled: boolean): number | null {
+  const [top, setTop] = useState<number | null>(null)
+  useEffect(() => {
+    if (!enabled) return
+    setTop(readKeyboardTop())
+    const onFrame = (event: RNKeyboardEvent) => {
+      const screenY = event.endCoordinates?.screenY
+      const windowHeight = Dimensions.get('window').height
+      setTop(typeof screenY === 'number' && screenY < windowHeight ? screenY : null)
+    }
+    const onHide = () => setTop(null)
+    const subs = [
+      Keyboard.addListener(Platform.isIOS ? 'keyboardWillChangeFrame' : 'keyboardDidShow', onFrame),
+      Keyboard.addListener(Platform.isIOS ? 'keyboardWillHide' : 'keyboardDidHide', onHide),
+    ]
+    return () => {
+      for (const sub of subs) sub.remove()
+    }
+  }, [enabled])
+  return top
+}
+
+type MeasurableView = {
+  measureInWindow?: (cb: (x: number, y: number, width: number, height: number) => void) => void
+}
+
+const AnchoredOverlayBoundaryContext = createContext<AnchorRef | null>(null)
+
+/**
+ * Native: the view that bounds what is visible to an overlay inside it,
+ * usually the screen's ScrollView. An overlay clips to its scroller, so
+ * measured against the whole window, a menu flipped above its field could
+ * open under the app's header and hide its first rows (#1461). Inside a
+ * boundary it measures the space between the boundary's top and the keyboard.
+ * Web ignores it: the portal escapes every scroller.
+ *
+ * Nested boundaries keep the outermost: a screen scroller wrapped in another
+ * (ScreenScroll around DashboardLayout) is sized to its content, and the outer
+ * one is what the screen actually shows.
+ */
+export function AnchoredOverlayBoundary({
+  boundaryRef,
+  children,
+}: {
+  boundaryRef: AnchorRef
+  children?: ReactNode
+}) {
+  const outer = useContext(AnchoredOverlayBoundaryContext)
+  return (
+    <AnchoredOverlayBoundaryContext.Provider value={outer ?? boundaryRef}>
+      {children}
+    </AnchoredOverlayBoundaryContext.Provider>
+  )
+}
+
+function measureInWindow(
+  ref: AnchorRef | null
+): Promise<{ x: number; y: number; width: number; height: number } | null> {
+  const view = ref?.current as MeasurableView | null | undefined
+  if (!view?.measureInWindow) return Promise.resolve(null)
+  return new Promise((resolve) => {
+    view.measureInWindow?.((x, y, width, height) => resolve({ x, y, width, height }))
+  })
 }
 
 export interface AnchoredOverlayRenderInfo {
@@ -146,6 +245,13 @@ export function AnchoredOverlay({
 
   const createPortal = getCreatePortal()
   const isPortal = open && !!createPortal && typeof document !== 'undefined' && !!document.body
+  const isNative = !Platform.isWeb
+  const nativeOpen = open && isNative
+  const keyboardTop = useNativeKeyboardTop(nativeOpen)
+  const nativeHeightRef = useRef(0)
+  const boundaryRef = useContext(AnchoredOverlayBoundaryContext)
+  const openRef = useRef(open)
+  openRef.current = open
 
   const measure = useCallback(() => {
     const anchorEl = asElement(anchorRef.current)
@@ -178,15 +284,77 @@ export function AnchoredOverlay({
     setOffscreen(rect.bottom < 0 || rect.top > viewportHeight)
   }, [anchorRef, maxHeight, offset, viewportMargin])
 
+  // Native: the same placement, from the anchor's window rect, with the
+  // visible area ending at the keyboard.
+  const measureNative = useCallback(async () => {
+    const [rect, boundary] = await Promise.all([
+      measureInWindow(anchorRef),
+      measureInWindow(boundaryRef),
+    ])
+    // Measuring is async on native; the menu may have closed meanwhile.
+    if (!rect || !openRef.current) return
+    {
+      const { x, y, width, height } = rect
+      const windowHeight = Dimensions.get('window').height
+      // The visible band: the boundary (the screen's scroller) if there is
+      // one, cut off at the window and at the keyboard.
+      const visibleTop = boundary ? Math.max(0, boundary.y) : 0
+      let visibleBottom = boundary
+        ? Math.min(windowHeight, boundary.y + boundary.height)
+        : windowHeight
+      if (keyboardTop != null) visibleBottom = Math.min(visibleBottom, keyboardTop)
+      const prev = placementRef.current
+      const rendered = nativeHeightRef.current
+      let contentHeight: number | undefined
+      if (rendered > 0) {
+        contentHeight = prev && rendered >= prev.maxHeight - 1 ? maxHeight : rendered
+      }
+      const next = computeAnchoredPlacement({
+        anchor: { top: y - visibleTop, bottom: y + height - visibleTop, left: x, width },
+        viewportHeight: Math.max(0, visibleBottom - visibleTop),
+        contentHeight,
+        maxHeight,
+        offset,
+        viewportMargin,
+      })
+      if (!placementsEqual(prev, next)) {
+        placementRef.current = next
+        setPlacement(next)
+      }
+    }
+  }, [anchorRef, boundaryRef, keyboardTop, maxHeight, offset, viewportMargin])
+
+  useEffect(() => {
+    if (!isNative) return
+    if (!open) {
+      placementRef.current = null
+      nativeHeightRef.current = 0
+      setPlacement(null)
+      return
+    }
+    void measureNative()
+  }, [isNative, open, measureNative])
+
+  const handleNativeLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const height = event.nativeEvent.layout.height
+      if (Math.abs(height - nativeHeightRef.current) < 1) return
+      nativeHeightRef.current = height
+      void measureNative()
+    },
+    [measureNative]
+  )
+
   // Measure before paint, so the overlay never shows in the wrong place.
   useIsoLayoutEffect(() => {
+    if (isNative) return
     if (!isPortal) {
       placementRef.current = null
       setPlacement(null)
       return
     }
     measure()
-  }, [isPortal, measure])
+  }, [isNative, isPortal, measure])
 
   // Follow the anchor: scroll anywhere (capture), resize, and size changes.
   useEffect(() => {
@@ -262,7 +430,7 @@ export function AnchoredOverlay({
 
   if (!open) return null
 
-  const effectiveMaxHeight = isPortal && placement ? placement.maxHeight : maxHeight
+  const effectiveMaxHeight = (isPortal || isNative) && placement ? placement.maxHeight : maxHeight
   const side: PlacementSide = placement?.side ?? 'below'
   const surfaceStyle = surface ? getMenuSurfaceStyle(theme) : null
   const innerMaxHeight = Math.max(0, effectiveMaxHeight - (surface ? borderWidth.thin * 2 : 0))
@@ -292,14 +460,21 @@ export function AnchoredOverlay({
           pointerEvents: 'none',
         } as unknown as ViewStyle)
   } else {
+    // Until the anchor is measured (one frame on native), hide it rather
+    // than flash it below the field and then jump above. A host that can't
+    // measure (tests, web without a portal) shows it below as before.
+    const anchorMeasurable =
+      isNative && typeof (anchorRef.current as MeasurableView | null)?.measureInWindow === 'function'
     positionStyle = {
       position: 'absolute',
-      top: '100%',
       left: 0,
       right: 0,
-      marginTop: offset,
-      maxHeight,
+      ...(side === 'above'
+        ? { bottom: '100%', marginBottom: offset }
+        : { top: '100%', marginTop: offset }),
+      maxHeight: effectiveMaxHeight,
       zIndex,
+      ...(anchorMeasurable && !placement ? { opacity: 0 } : null),
     }
   }
 
@@ -317,6 +492,7 @@ export function AnchoredOverlay({
       aria-label={ariaLabel}
       testID={testID}
       collapsable={false}
+      onLayout={isNative ? handleNativeLayout : undefined}
       style={[surfaceStyle, style, positionStyle]}
     >
       {scrollable ? (

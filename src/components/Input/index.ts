@@ -9,6 +9,7 @@
 export { Input } from "./Input";
 export { PasswordInput } from "./PasswordInput";
 export { TextArea } from "./TextArea";
+export { KeyboardDoneAccessory, needsDoneAccessory } from "./KeyboardDoneAccessory";
 export type { InputProps, InputState, InputType } from "./Input.types";
 export type { TextAreaProps } from "./TextArea";
 export type { PasswordInputProps } from "./PasswordInput";

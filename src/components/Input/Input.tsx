@@ -61,7 +61,7 @@
  * ```
  */
 
-import { useState, forwardRef, useCallback, useRef } from 'react'
+import { useState, forwardRef, useCallback, useId, useRef } from 'react'
 import { Animated, View, TextInput, Platform } from 'react-native'
 import type { TextInputProps as RNTextInputProps, TextInput as TextInputType } from 'react-native'
 import type { InputProps } from './Input.types'
@@ -70,6 +70,7 @@ import { memo } from 'react'
 import { InputLabel } from './InputLabel'
 import { InputHelperText } from './InputHelperText'
 import { InputExternalAddon, InputLeftSide, InputRightSide } from './InputAddon'
+import { KeyboardDoneAccessory, needsDoneAccessory } from './KeyboardDoneAccessory'
 
 // Memoize InputLeftSide to prevent SVG icon re-renders during focus
 // state changes, which causes iOS to drop the TextInput first responder.
@@ -105,6 +106,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
     showPasswordStrength = false,
     passwordStrength = 'too-weak',
     passwordRequirements,
+    doneAccessory = true,
     onFocus,
     onBlur,
     value,
@@ -173,6 +175,19 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
     }
     onBlur?.(e)
   }, [onBlur, focusAnim])
+
+  // iOS number and phone pads have no return key; give them a Done bar
+  // (#1462). A caller's own inputAccessoryViewID wins.
+  const doneAccessoryId = `input-done-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const showDoneAccessory =
+    doneAccessory &&
+    !textInputProps.inputAccessoryViewID &&
+    needsDoneAccessory({
+      platformOS: Platform.OS,
+      keyboardType: textInputProps.keyboardType,
+      inputMode: textInputProps.inputMode,
+      multiline: textInputProps.multiline,
+    })
 
   // Get focus shadow for web
   const focusBoxShadow = getFocusBoxShadow(actualState || 'default')
@@ -280,6 +295,9 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
           <TextInput
             ref={ref}
             {...textInputProps}
+            inputAccessoryViewID={
+              showDoneAccessory ? doneAccessoryId : textInputProps.inputAccessoryViewID
+            }
             value={value}
             editable={!disabled}
             style={[
@@ -306,6 +324,8 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
           )}
         </InputContainerView>
       </View>
+
+      {showDoneAccessory && <KeyboardDoneAccessory nativeID={doneAccessoryId} />}
 
       {/* Helper Text / Error Message */}
       {(helperText || errorMessage) && !showPasswordStrength && (
