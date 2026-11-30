@@ -30,6 +30,7 @@ import { X } from 'lucide-react-native'
 import type { ModalHeaderProps } from './ModalHeader.types'
 import { getModalHeaderStyles } from './ModalHeader.styles'
 import { useThemeContext } from '../../theme'
+import { useModalContext } from './ModalContext'
 
 export function ModalHeader({
   title,
@@ -46,6 +47,10 @@ export function ModalHeader({
 }: ModalHeaderProps) {
   const { theme } = useThemeContext()
   const styles = getModalHeaderStyles(orientation, theme)
+  // Inside a Modal the X closes it even when the caller forgot `onClose` —
+  // a drawn close button that does nothing left a phone user with no way out.
+  const modal = useModalContext()
+  const handleClose = onClose ?? modal?.close
 
   return (
     <View style={[styles.container, style]}>
@@ -70,7 +75,7 @@ export function ModalHeader({
       {showCloseButton && (
         <Pressable
           style={[styles.closeButton, closeButtonStyle]}
-          onPress={onClose}
+          onPress={handleClose}
           accessibilityRole="button"
           accessibilityLabel="Close modal"
         >

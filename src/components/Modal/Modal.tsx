@@ -28,6 +28,7 @@ import type { ModalProps } from './Modal.types'
 import { getModalStyles } from './Modal.styles'
 import { useThemeContext } from '../../theme'
 import { useFocusTrap } from '../../accessibility/useFocusTrap'
+import { ModalContext } from './ModalContext'
 
 const logger = {
   debug: (msg: string, data?: Record<string, unknown>) => {
@@ -227,6 +228,8 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
     // Intentionally do nothing - we handle closing via Escape key and backdrop click
   }, [])
 
+  const contextValue = useMemo(() => ({ close: handleClose }), [handleClose])
+
   if (!isVisible) {
     return null
   }
@@ -271,7 +274,7 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
           accessibilityRole="none"
           accessibilityViewIsModal={true}
         >
-          {children}
+          <ModalContext.Provider value={contextValue}>{children}</ModalContext.Provider>
         </View>
       </View>
     </RNModal>

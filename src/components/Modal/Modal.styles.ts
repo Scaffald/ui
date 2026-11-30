@@ -36,6 +36,13 @@ export function getModalStyles(
     },
     container: {
       width: width as DimensionValue,
+      // Never wider or taller than the screen: a fixed `width` (600 on Create
+      // API Key) spilled off a phone on both sides, and a tall card spilled off
+      // the top and bottom with its close and action buttons out of reach.
+      // Capping the height is what gives `ModalContent` (a ScrollView that
+      // shrinks) a height to scroll inside.
+      maxWidth: '100%',
+      maxHeight: '85%',
       backgroundColor: colors.bg[theme].default,
       borderRadius: borderRadius.xl, // 16px
       borderWidth: borderWidth.none,

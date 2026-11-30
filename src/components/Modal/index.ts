@@ -7,6 +7,8 @@ export { ResponsiveModal } from './ResponsiveModal'
 export { ModalHeader } from './ModalHeader'
 export { ModalActions } from './ModalActions'
 export { ModalContent } from './ModalContent'
+export { ModalContext, useModalContext } from './ModalContext'
+export type { ModalContextValue } from './ModalContext'
 
 // Variants
 export { ConfirmationModal } from './variants/ConfirmationModal'

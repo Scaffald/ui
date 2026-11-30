@@ -16,6 +16,7 @@ import {
   EcommerceCartPreviewModal,
   WorkspaceMembersModal,
 } from '../../components/Modal'
+import { getModalStyles } from '../../components/Modal/Modal.styles'
 
 // Wrapper component for tests
 const TestWrapper = ({ children }: { children: React.ReactNode }) => (
@@ -133,6 +134,46 @@ describe('Modal', () => {
 
     const modal = getByTestID('modal')
     expect(modal).toBeTruthy()
+  })
+
+  it('never grows past the screen, whatever width it is given (#1463)', () => {
+    const styles = getModalStyles('light', 600)
+    expect(styles.container.width).toBe(600)
+    expect(styles.container.maxWidth).toBe('100%')
+    expect(styles.container.maxHeight).toBe('85%')
+  })
+
+  it("closes from the header's X when only the Modal has onClose (#1463)", () => {
+    const onClose = vi.fn()
+    const { getByLabelText } = render(
+      <TestWrapper>
+        <Modal visible={true} onClose={onClose} testID="modal">
+          <ModalHeader title="Create API Key" />
+          <ModalContent>
+            <Text>Body</Text>
+          </ModalContent>
+        </Modal>
+      </TestWrapper>
+    )
+
+    fireEvent.press(getByLabelText('Close modal'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it("prefers the header's own onClose over the Modal's", () => {
+    const modalClose = vi.fn()
+    const headerClose = vi.fn()
+    const { getByLabelText } = render(
+      <TestWrapper>
+        <Modal visible={true} onClose={modalClose} testID="modal">
+          <ModalHeader title="Title" onClose={headerClose} />
+        </Modal>
+      </TestWrapper>
+    )
+
+    fireEvent.press(getByLabelText('Close modal'))
+    expect(headerClose).toHaveBeenCalledTimes(1)
+    expect(modalClose).not.toHaveBeenCalled()
   })
 })
 
