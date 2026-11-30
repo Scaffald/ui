@@ -22,6 +22,9 @@ export function getModalContentStyles(
     paddingHorizontal: spacing[24],
     paddingVertical: spacing[20],
     backgroundColor: colors.bg[theme].default,
+    // Shrink inside a Modal capped at maxHeight, so the content scrolls and
+    // the header and actions stay on screen (native Yoga defaults to 0).
+    flexShrink: 1,
   }
 
   return {
