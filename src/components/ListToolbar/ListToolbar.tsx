@@ -28,7 +28,7 @@
  */
 
 import { useState } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { Filter, Search, X } from 'lucide-react-native'
 import { useThemeContext } from '../../theme'
 import { colors } from '../../tokens/colors'
@@ -126,6 +126,10 @@ export function ListToolbar({
   )
 
   const hasTabs = tabs != null && tabs.length > 0
+  // The search/filters/count/actions row wraps on web. On a phone-width
+  // native screen it renders as stacked rows instead (#1467).
+  const { width: windowWidth } = useWindowDimensions()
+  const stacked = Platform.OS !== 'web' && windowWidth < STACK_BELOW
   const showPrimaryRow =
     showSearch || filterContent != null || countLabel != null || actions != null
 
@@ -133,6 +137,52 @@ export function ListToolbar({
   // whose top edge is the strip's own hairline (the selected tab paints over
   // it in the panel colour, so tab and panel read as one shape — the
   // prototype's list screens). Without tabs nothing changes.
+  const searchEl = showSearch ? (
+    <View style={[styles.searchCell, stacked && styles.searchCellStacked]}>
+      {renderSearch ? (
+        renderSearch()
+      ) : (
+        <Input
+          placeholder={searchPlaceholder}
+          value={searchValue ?? ''}
+          onChangeText={onSearchChange}
+          iconStart={Search}
+          iconEnd={hasSearch ? X : undefined}
+          iconEndOnPress={hasSearch ? () => onSearchChange?.('') : undefined}
+          iconEndAccessibilityLabel={hasSearch ? 'Clear search' : undefined}
+        />
+      )}
+    </View>
+  ) : null
+
+  const filterEl = filterContent ? (
+    <Popover
+      placement="bottom"
+      trigger="manual"
+      open={open}
+      onOpenChange={setOpen}
+      offset={6}
+      content={<PopoverContent>{filterContent}</PopoverContent>}
+    >
+      {trigger}
+    </Popover>
+  ) : null
+
+  const countEl = countLabel ? (
+    <Text
+      style={{
+        fontSize: fontSize.md,
+        color: colors.text[theme].tertiary,
+        fontVariant: ['tabular-nums'],
+      }}
+      numberOfLines={1}
+    >
+      {countLabel}
+    </Text>
+  ) : null
+
+  const actionsEl = actions ? <View style={styles.actions}>{actions}</View> : null
+
   const body = (
     <View
       style={[
@@ -144,55 +194,30 @@ export function ListToolbar({
       ]}
     >
       {showPrimaryRow ? (
-        <View style={styles.primaryRow}>
-          {showSearch ? (
-            <View style={styles.searchCell}>
-              {renderSearch ? (
-                renderSearch()
-              ) : (
-                <Input
-                  placeholder={searchPlaceholder}
-                  value={searchValue ?? ''}
-                  onChangeText={onSearchChange}
-                  iconStart={Search}
-                  iconEnd={hasSearch ? X : undefined}
-                  iconEndOnPress={hasSearch ? () => onSearchChange?.('') : undefined}
-                  iconEndAccessibilityLabel={hasSearch ? 'Clear search' : undefined}
-                />
-              )}
-            </View>
-          ) : null}
-
-          {filterContent ? (
-            <Popover
-              placement="bottom"
-              trigger="manual"
-              open={open}
-              onOpenChange={setOpen}
-              offset={6}
-              content={<PopoverContent>{filterContent}</PopoverContent>}
-            >
-              {trigger}
-            </Popover>
-          ) : null}
-
-          <View style={styles.spacer} />
-
-          {countLabel ? (
-            <Text
-              style={{
-                fontSize: fontSize.md,
-                color: colors.text[theme].tertiary,
-                fontVariant: ['tabular-nums'],
-              }}
-              numberOfLines={1}
-            >
-              {countLabel}
-            </Text>
-          ) : null}
-
-          {actions ? <View style={styles.actions}>{actions}</View> : null}
-        </View>
+        stacked ? (
+          // Phone-width native: three plain rows, no wrapping. Yoga sized the
+          // wrapping row below to its first line only, so the Filters line and
+          // the actions line were drawn over whatever came next (#1467).
+          <View style={styles.rows}>
+            {searchEl}
+            {filterEl || countEl ? (
+              <View style={styles.inlineRow}>
+                {filterEl}
+                <View style={styles.spacer} />
+                {countEl}
+              </View>
+            ) : null}
+            {actionsEl}
+          </View>
+        ) : (
+          <View style={styles.primaryRow}>
+            {searchEl}
+            {filterEl}
+            <View style={styles.spacer} />
+            {countEl}
+            {actionsEl}
+          </View>
+        )
       ) : null}
 
       {chips && chips.length > 0 ? (
@@ -281,6 +306,9 @@ export function ListToolbar({
   )
 }
 
+/** Native window widths below this stack the toolbar instead of wrapping it. */
+const STACK_BELOW = 600
+
 const styles = StyleSheet.create({
   root: {
     width: '100%',
@@ -306,6 +334,15 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     minWidth: 200,
     maxWidth: 380,
+  },
+  searchCellStacked: {
+    maxWidth: undefined,
+    minWidth: 0,
+  },
+  inlineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[8],
   },
   filterTrigger: {
     flexDirection: 'row',
