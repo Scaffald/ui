@@ -6,11 +6,12 @@
 import type React from 'react'
 import { useEffect, useRef, useMemo, useCallback } from 'react'
 import { View, Pressable, Animated, StyleSheet, Platform, type ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
+import { colors, type ResolvedThemeMode } from '../../tokens/colors'
+import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { shadows, } from '../../tokens/shadows'
-import { Text, } from '../Typography'
+import { shadows } from '../../tokens/shadows'
+import { Text } from '../Typography'
 import { Row } from '../Layout'
 import { Button } from '../Button'
 import type { ToastProps, ToastVariant } from './Toast.types'
@@ -19,27 +20,32 @@ import type { ToastProps, ToastVariant } from './Toast.types'
 // Constants
 // ============================================================================
 
-const VARIANT_COLORS: Record<ToastVariant, { bg: string; border: string; icon: string }> = {
-  info: {
-    bg: colors.info[50],
-    border: colors.info[200],
-    icon: colors.info[600],
+type VariantColors = { bg: string; border: string; icon: string }
+
+/**
+ * Status tints per theme. Title and message use the theme-aware `Text`, which
+ * is light in dark mode, so the surface must go dark with it: the 900 step of
+ * each ramp (`warning[900]` is `bg.dark.attention`). White text on these is
+ * 14:1 or better, and even `text.dark.tertiary` clears 4.9:1 (Scaffald/SaaS#1466).
+ */
+const VARIANT_COLORS: Record<ResolvedThemeMode, Record<ToastVariant, VariantColors>> = {
+  light: {
+    info: { bg: colors.info[50], border: colors.info[200], icon: colors.info[600] },
+    success: { bg: colors.success[50], border: colors.success[200], icon: colors.success[600] },
+    warning: { bg: colors.warning[50], border: colors.warning[200], icon: colors.warning[700] },
+    error: { bg: colors.error[50], border: colors.error[200], icon: colors.error[600] },
   },
-  success: {
-    bg: colors.success[50],
-    border: colors.success[200],
-    icon: colors.success[600],
+  dark: {
+    info: { bg: colors.info[900], border: colors.info[700], icon: colors.info[600] },
+    success: { bg: colors.success[900], border: colors.success[700], icon: colors.success[600] },
+    warning: { bg: colors.warning[900], border: colors.warning[700], icon: colors.warning[700] },
+    error: { bg: colors.error[900], border: colors.error[700], icon: colors.error[600] },
   },
-  warning: {
-    bg: colors.warning[50],
-    border: colors.warning[200],
-    icon: colors.warning[600],
-  },
-  error: {
-    bg: colors.error[50],
-    border: colors.error[200],
-    icon: colors.error[600],
-  },
+}
+
+/** The surface, border and icon disc for a toast variant in a theme. */
+export function getToastColors(theme: ResolvedThemeMode, variant: ToastVariant): VariantColors {
+  return VARIANT_COLORS[theme][variant]
 }
 
 const DEFAULT_ICONS: Record<ToastVariant, string> = {
@@ -127,7 +133,8 @@ export function Toast({
     }
   }, [duration, handleDismiss])
 
-  const variantColors = VARIANT_COLORS[variant]
+  const { theme } = useThemeContext()
+  const variantColors = getToastColors(theme, variant)
 
   const containerStyle = useMemo<ViewStyle>(
     () => ({

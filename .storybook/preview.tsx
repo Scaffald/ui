@@ -1,4 +1,5 @@
 import type { Preview } from '@storybook/react'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ThemeProvider } from '../src/theme'
 import { colors } from '../src/tokens/colors'
 
@@ -75,9 +76,17 @@ const preview: Preview = {
       const theme = (context.globals?.theme as 'light' | 'dark') || 'light'
 
       return (
-        <ThemeProvider initialTheme={theme}>
-          <Story />
-        </ThemeProvider>
+        // SafeAreaProvider: ToastContainer and other overlays read the insets and
+        // throw without a provider, which broke every Toast story.
+        <SafeAreaProvider>
+          {/* Controlled: the toolbar is the source of truth. With initialTheme a
+              preference stored in localStorage won and the toolbar did nothing. */}
+          <ThemeProvider theme={theme} onThemeChange={() => {}}>
+            <div style={{ backgroundColor: colors.bg[theme].default, minHeight: '100vh', padding: 16 }}>
+              <Story />
+            </div>
+          </ThemeProvider>
+        </SafeAreaProvider>
       )
     },
   ],
