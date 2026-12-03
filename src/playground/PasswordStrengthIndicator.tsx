@@ -31,8 +31,8 @@ export function PasswordStrengthIndicator({
 
   const config = strengthConfig[strength]
   const displayLabel = label || config.label
-  const textColor = theme === 'light' ? colors.text.light.secondary : colors.text.dark.secondary
-  const emptyColor = theme === 'light' ? colors.bg.light[200] : colors.bg.dark[200]
+  const textColor = colors.text[theme].secondary
+  const emptyColor = colors.bg[theme].emphasis
 
   return (
     <View style={styles.container}>

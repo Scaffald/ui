@@ -7,39 +7,27 @@ import type React from 'react'
 import { View, StyleSheet } from 'react-native'
 import { spacing } from '../tokens/spacing'
 import { colors } from '../tokens/colors'
-import { ThemeProvider } from './ThemeProvider'
+import { ThemeProvider } from '../theme/ThemeProvider'
 
 interface ThemeComparisonProps {
-  children: (theme: 'light' | 'dark') => React.ReactNode
+  /** A render function receives the column's theme; plain children render in both columns. */
+  children: React.ReactNode | ((theme: 'light' | 'dark') => React.ReactNode)
 }
 
 export function ThemeComparison({ children }: ThemeComparisonProps) {
+  // The kit's provider, controlled: each column is pinned to its theme. The
+  // playground's own provider restored a stored preference over
+  // `initialTheme`, so both columns could come out the same colour, and the
+  // kit components inside never read it anyway.
   return (
     <View style={styles.container}>
-      <ThemeProvider initialTheme="light">
-        <View
-          style={[
-            styles.themeColumn,
-            {
-              backgroundColor: colors.bg.light.default,
-            },
-          ]}
-        >
-          {children('light')}
-        </View>
-      </ThemeProvider>
-      <ThemeProvider initialTheme="dark">
-        <View
-          style={[
-            styles.themeColumn,
-            {
-              backgroundColor: colors.bg.dark.default,
-            },
-          ]}
-        >
-          {children('dark')}
-        </View>
-      </ThemeProvider>
+      {(['light', 'dark'] as const).map((mode) => (
+        <ThemeProvider key={mode} theme={mode} onThemeChange={() => {}}>
+          <View style={[styles.themeColumn, { backgroundColor: colors.bg[mode].default }]}>
+            {typeof children === 'function' ? children(mode) : children}
+          </View>
+        </ThemeProvider>
+      ))}
     </View>
   )
 }
@@ -52,7 +40,7 @@ const styles = StyleSheet.create({
   },
   themeColumn: {
     flex: 1,
-    padding: spacing[80],
+    padding: spacing[40],
     minHeight: '100%',
   },
 })

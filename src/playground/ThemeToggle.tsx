@@ -31,8 +31,8 @@ export function ThemeToggle({ variant = 'button' }: ThemeToggleProps) {
       style={({ pressed }) => [
         styles.button,
         {
-          backgroundColor: theme === 'light' ? colors.bg.light.subtle : colors.bg.dark.subtle,
-          borderColor: theme === 'light' ? colors.border.light.default : colors.border.dark.default,
+          backgroundColor: colors.bg[theme].subtle,
+          borderColor: colors.border[theme].default,
           opacity: pressed ? 0.8 : 1,
         },
       ]}
@@ -41,7 +41,7 @@ export function ThemeToggle({ variant = 'button' }: ThemeToggleProps) {
         style={[
           styles.text,
           {
-            color: theme === 'light' ? colors.text.light.primary : colors.text.dark.primary,
+            color: colors.text[theme].primary,
           },
         ]}
       >

@@ -1,7 +1,7 @@
 /**
  * Playground Component
  * Main wrapper for playground examples matching Figma layout
- * - 80px padding around content
+ * - 32px padding around content (the columns inside carry their own)
  * - Supports both single theme and side-by-side views
  */
 
@@ -20,14 +20,14 @@ interface PlaygroundProps {
 export function Playground({
   children,
   sideBySide = false,
-  padding = spacing[80],
+  padding = spacing[32],
 }: PlaygroundProps) {
   const { theme } = useTheme()
 
   const containerStyle = {
     ...styles.container,
     padding,
-    backgroundColor: theme === 'light' ? colors.bg.light.default : colors.bg.dark.default,
+    backgroundColor: colors.bg[theme].default,
   }
 
   if (sideBySide) {
