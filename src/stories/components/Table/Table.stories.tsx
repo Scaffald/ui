@@ -110,6 +110,16 @@ export const Empty: Story = {
   },
 }
 
+// Loading: with no `renderLoading`, the table draws skeleton rows in the
+// shape of its columns instead of a bare spinner.
+export const Loading: Story = {
+  render: () => (
+    <View style={styles.container}>
+      <Table columns={mockColumns} data={[]} loading />
+    </View>
+  ),
+}
+
 // Table with all cell types
 export const CellTypes: Story = {
   render: () => (

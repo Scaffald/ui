@@ -19,6 +19,8 @@ import { HalfPieChart } from '../../Chart'
 import { DonutChart as BaseDonutChart } from '../../Chart'
 import type { DonutChartData } from '../../Chart/Chart.types'
 import type { PieChartWidgetProps } from './Chart.types'
+import { useThemeContext } from '../../../theme'
+import { chartSeriesColors } from '../../Chart/chartPalette'
 
 export function PieChart({
   data,
@@ -27,6 +29,8 @@ export function PieChart({
   size,
   style,
 }: PieChartWidgetProps) {
+  const { theme } = useThemeContext()
+  const palette = chartSeriesColors(theme, data.length)
   // Convert to appropriate format
   const chartData: DonutChartData[] = data.map((item) => ({
     label: item.label || '',
@@ -37,7 +41,7 @@ export function PieChart({
   if (half) {
     // Use HalfPieChart
     const values = chartData.map((d) => d.value)
-    const colors = chartData.map((d) => d.color || '#3b82f6')
+    const colors = chartData.map((d, i) => d.color || palette[i])
 
     return (
       <View style={style}>

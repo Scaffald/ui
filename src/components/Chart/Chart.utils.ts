@@ -12,6 +12,8 @@ import type {
   ChartPeriod,
 } from './Chart.types'
 import { colors } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
+import { chartAccentRamp, chartSeriesColors } from './chartPalette'
 
 /**
  * Normalize data to fit within chart bounds
@@ -32,36 +34,34 @@ export function normalizeData(
 }
 
 /**
- * Get chart colors based on color scheme
+ * Bar heights measured from zero. `normalizeData` maps the smallest value to
+ * the floor, so the lowest bar of every bar chart vanished; a bar's length has
+ * to be proportional to its value. A non-zero value keeps a 2px sliver.
+ */
+export function barHeights(data: number[], height: number): number[] {
+  const max = Math.max(...data.map((v) => Math.abs(v)), 0)
+  if (max === 0) return data.map(() => 0)
+  return data.map((v) => {
+    const h = (Math.abs(v) / max) * height
+    return v !== 0 ? Math.max(h, 2) : 0
+  })
+}
+
+/**
+ * Get chart colors based on color scheme.
+ *
+ * Both schemes draw from the one restrained data palette (see
+ * `chartPalette.ts`): `primary` is steps of teal, `colorful` is the kit's
+ * semantic hues led by teal — no longer blue/green/yellow/orange/purple/pink.
+ * Pass the theme so the steps carry on a dark ground; it defaults to light
+ * for existing callers.
  */
 export function getChartColors(
   scheme: ChartColorScheme,
-  count: number
+  count: number,
+  theme: ResolvedThemeMode = 'light'
 ): string[] {
-  if (scheme === 'primary') {
-    // Primary brand colors
-    const primaryColors = [
-      colors.primary[600],
-      colors.primary[500],
-      colors.primary[400],
-      colors.primary[300],
-      colors.primary[700],
-    ]
-    return Array.from({ length: count }, (_, i) => primaryColors[i % primaryColors.length] || colors.primary[600])
-  }
-
-  // Colorful scheme
-  const colorfulColors = [
-    colors.blue[500],
-    colors.green[500],
-    colors.yellow[500],
-    colors.orange[500],
-    colors.error[500],
-    colors.purple[500],
-    colors.pink[500],
-    colors.indigo[500],
-  ]
-  return Array.from({ length: count }, (_, i) => colorfulColors[i % colorfulColors.length] || colors.blue[500])
+  return scheme === 'primary' ? chartAccentRamp(theme, count) : chartSeriesColors(theme, count)
 }
 
 /**
@@ -88,18 +88,27 @@ export function generateLinePath(
     y: height - ((point.y - minY) / yRange) * height,
   }))
 
-  if (normalizedPoints.length === 1) {
-    const p = normalizedPoints[0]
+  return pathThroughPoints(normalizedPoints, smooth)
+}
+
+/**
+ * SVG path through points already in chart coordinates (no normalisation).
+ * Callers that place several series on one shared scale use this, because
+ * `generateLinePath` rescales each series to its own min and max.
+ */
+export function pathThroughPoints(points: { x: number; y: number }[], smooth = false): string {
+  if (points.length === 0) return ''
+  if (points.length === 1) {
+    const p = points[0]
     return `M ${p.x} ${p.y}`
   }
 
-  if (smooth && normalizedPoints.length > 2) {
-    // Generate smooth curve using quadratic bezier curves
-    let path = `M ${normalizedPoints[0].x} ${normalizedPoints[0].y}`
-    for (let i = 1; i < normalizedPoints.length; i++) {
-      const prev = normalizedPoints[i - 1]
-      const curr = normalizedPoints[i]
-      const next = normalizedPoints[i + 1] || curr
+  if (smooth && points.length > 2) {
+    let path = `M ${points[0].x} ${points[0].y}`
+    for (let i = 1; i < points.length; i++) {
+      const prev = points[i - 1]
+      const curr = points[i]
+      const next = points[i + 1] || curr
 
       const cp1x = prev.x + (curr.x - prev.x) / 2
       const cp1y = prev.y
@@ -111,10 +120,9 @@ export function generateLinePath(
     return path
   }
 
-  // Generate straight line path
-  let path = `M ${normalizedPoints[0].x} ${normalizedPoints[0].y}`
-  for (let i = 1; i < normalizedPoints.length; i++) {
-    path += ` L ${normalizedPoints[i].x} ${normalizedPoints[i].y}`
+  let path = `M ${points[0].x} ${points[0].y}`
+  for (let i = 1; i < points.length; i++) {
+    path += ` L ${points[i].x} ${points[i].y}`
   }
   return path
 }
@@ -238,17 +246,12 @@ export function getSmallCircleChartSize(size: ChartSize): {
 /**
  * Get default colors for bar chart variants
  */
-export function getBarChartColors(variant: '1' | '2' | '3'): string[] {
-  switch (variant) {
-    case '1':
-      return [colors.blue[500], colors.info[400], colors.indigo[500]]
-    case '2':
-      return [colors.blue[500], colors.info[400], colors.indigo[500]]
-    case '3':
-      return [colors.blue[500], colors.info[400], colors.indigo[500]]
-    default:
-      return [colors.blue[500], colors.info[400], colors.indigo[500]]
-  }
+export function getBarChartColors(
+  _variant: '1' | '2' | '3',
+  theme: ResolvedThemeMode = 'light'
+): string[] {
+  // Teal, slate, amber: the first three steps of the data palette.
+  return chartSeriesColors(theme, 3)
 }
 
 /**

@@ -31,12 +31,7 @@ export function ProgressBar({
   hintMessageStyle,
 }: ProgressBarProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
-
-  // Get text color for label
-  const getLabelColor = () => {
-    return isLight ? colors.text.light.primary : colors.text.dark.primary
-  }
+  const getLabelColor = () => colors.text[theme].primary
 
   if (orientation === 'horizontal') {
     return (
@@ -70,26 +65,6 @@ export function ProgressBar({
             <Text style={[styles.label, { color: getLabelColor() }, labelStyle]} numberOfLines={1}>
               {label}
             </Text>
-            {/* Info icon next to label (from Figma design) */}
-            <View
-              style={{
-                width: 12,
-                height: 12,
-                marginLeft: spacing[8],
-              }}
-            >
-              {/* Simple arrow icon */}
-              <View
-                style={{
-                  width: 6,
-                  height: 12,
-                  borderLeftWidth: 1.5,
-                  borderBottomWidth: 1.5,
-                  borderColor: isLight ? colors.text.light.tertiary : colors.text.dark.tertiary,
-                  transform: [{ rotate: '135deg' }],
-                }}
-              />
-            </View>
           </View>
         )}
         {showIndicator && (
@@ -120,7 +95,7 @@ export function ProgressBar({
 const styles = StyleSheet.create({
   verticalContainer: {
     flexDirection: 'column',
-    gap: spacing[4],
+    gap: spacing[6],
     width: '100%',
   },
   horizontalContainer: {

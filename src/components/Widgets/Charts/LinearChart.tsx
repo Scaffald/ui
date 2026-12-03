@@ -17,7 +17,8 @@ import { LinearChart as BaseLinearChart } from '../../Chart'
 import type { ChartDataPoint } from '../../Chart/Chart.types'
 import type { LinearChartWidgetProps } from './Chart.types'
 import { LegendIndicator } from '../LegendIndicator'
-import { colors } from '../../../tokens/colors'
+import { useThemeContext } from '../../../theme'
+import { chartAccent, chartSeriesColors } from '../../Chart/chartPalette'
 
 export function LinearChart({
   data,
@@ -28,6 +29,9 @@ export function LinearChart({
   colors: customColors,
   style,
 }: LinearChartWidgetProps) {
+  const { theme } = useThemeContext()
+  const accent = chartAccent(theme)
+  const palette = chartSeriesColors(theme, 6)
   // Convert data to ChartDataPoint format
   const chartData: ChartDataPoint[] = Array.isArray(data) && typeof data[0] === 'number'
     ? (data as number[]).map((value, index) => ({ x: index, y: value }))
@@ -46,7 +50,7 @@ export function LinearChart({
   const chartWidth = width ?? defaultWidth
 
   // Extract colors from data if available
-  const lineColors = customColors || chartData.map((d) => d.color || colors.primary[600])
+  const lineColors = customColors || chartData.map((d) => d.color || accent)
 
   // Prepare series if multiple colors
   const series = lineColors.length > 1
@@ -54,7 +58,7 @@ export function LinearChart({
         {
           name: 'series1',
           data: chartData,
-          color: lineColors[0] || colors.primary[600],
+          color: lineColors[0] || accent,
         },
       ]
     : undefined
@@ -65,7 +69,7 @@ export function LinearChart({
         .filter((d) => d.label)
         .map((d, index) => ({
           label: d.label || `Series ${index + 1}`,
-          color: lineColors[index] || colors.primary[600],
+          color: lineColors[index] || palette[index % palette.length],
         }))
     : []
 
@@ -73,7 +77,7 @@ export function LinearChart({
     <View style={style}>
       <BaseLinearChart
         data={chartData}
-        color={lineColors[0] || colors.primary[600]}
+        color={lineColors[0] || accent}
         height={chartHeight}
         width={chartWidth}
         showShadow={variant === 'large'}

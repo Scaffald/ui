@@ -2,6 +2,7 @@ import { Stack } from '../Layout'
 import { Paragraph } from '../Typography'
 import { spacing } from '../../tokens/spacing'
 import { colors } from '../../tokens/colors'
+import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 import type { ChecklistHeaderProps } from './Checklist.types'
 
@@ -14,8 +15,9 @@ export function ChecklistHeader({ title, subtitle }: ChecklistHeaderProps) {
       {title ? (
         <Paragraph
           style={{
-            fontSize: 18,
-            fontWeight: '600',
+            fontSize: fontSize.lg,
+            lineHeight: lineHeight.lg,
+            fontWeight: fontWeight.semibold,
             color: colors.text[theme].primary,
           }}
         >
@@ -25,9 +27,9 @@ export function ChecklistHeader({ title, subtitle }: ChecklistHeaderProps) {
       {subtitle ? (
         <Paragraph
           style={{
-            fontSize: 14,
-            color: colors.text[theme].secondary,
-            lineHeight: 20,
+            fontSize: fontSize.md,
+            color: colors.text[theme].tertiary,
+            lineHeight: lineHeight.md,
           }}
         >
           {subtitle}

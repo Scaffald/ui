@@ -9,6 +9,7 @@ import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderWidth } from '../../tokens/borders'
 import { borderRadius } from '../../tokens/borders'
+import { ruleColor } from '../List/dataInteraction'
 
 /**
  * Table style configuration interface
@@ -40,6 +41,9 @@ export function getTableStyles(theme: ResolvedThemeMode = 'light'): TableStyleCo
     // parent, Chrome resolved this box to 116px and clipped the storage table
     // to a row and a half (#799); Yoga resolved it to zero (#768). A consumer
     // that wants the table to fill a bounded panel passes `style={{ flex: 1 }}`.
+    // The table sits on the page ground: no card of its own (the redesign
+    // prefers ruled rows on the ground to boxed cards). A consumer that wants
+    // a panel wraps it in one.
     container: {
       backgroundColor: colors.bg[theme].default,
       borderRadius: borderRadius.m,
@@ -52,22 +56,25 @@ export function getTableStyles(theme: ResolvedThemeMode = 'light'): TableStyleCo
       borderRadius: borderRadius.m,
       overflow: 'hidden',
     },
+    // The toolbar above the grid. 12/16 rather than 32 all round: it is a
+    // row of controls, not a section header.
     header: {
-      padding: spacing[32],
+      paddingVertical: spacing[12],
+      paddingHorizontal: spacing[16],
       borderBottomWidth: borderWidth.thin,
-      borderBottomColor: colors.border[theme].default,
+      borderBottomColor: ruleColor(theme),
       backgroundColor: colors.bg[theme].default,
     },
     headerContent: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: spacing[20],
+      gap: spacing[12],
     },
     headerActions: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: spacing[16],
+      gap: spacing[8],
     },
     // The horizontal scroller around the grid. Content-sized for the same
     // reason as `container`; it only ever needs to scroll sideways.
@@ -104,10 +111,10 @@ export function getTableStyles(theme: ResolvedThemeMode = 'light'): TableStyleCo
       minWidth: 0,
       alignItems: 'flex-end',
     },
+    // The last row already draws its rule; the footer only needs air.
     footer: {
-      padding: spacing[32],
-      borderTopWidth: borderWidth.thin,
-      borderTopColor: colors.border[theme].default,
+      paddingVertical: spacing[12],
+      paddingHorizontal: spacing[16],
       backgroundColor: colors.bg[theme].default,
     },
   }

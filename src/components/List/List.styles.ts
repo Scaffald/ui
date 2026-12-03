@@ -21,24 +21,29 @@ export interface ListStyleConfig {
 /**
  * Get list styles based on theme
  */
-export function getListStyles(theme: ResolvedThemeMode = 'light', gap: number = 10): ListStyleConfig {
+export function getListStyles(
+  theme: ResolvedThemeMode = 'light',
+  gap: number = 12,
+  divided = false
+): ListStyleConfig {
   return {
+    // On the page ground: the list has no surface of its own.
     container: {
       flexDirection: 'column',
-      backgroundColor: colors.bg[theme].default,
     },
+    // A section label, quieter than the items it heads.
     title: {
-      fontFamily: typographyVariants.paragraphMMedium.fontFamily,
-      fontSize: typographyVariants.paragraphMMedium.fontSize,
-      fontWeight: typographyVariants.paragraphMMedium.fontWeight,
-      lineHeight: typographyVariants.paragraphMMedium.lineHeight,
-      letterSpacing: typographyVariants.paragraphMMedium.letterSpacing,
-      color: colors.text[theme].secondary,
-      marginBottom: spacing[16],
+      fontFamily: typographyVariants.paragraphSMedium.fontFamily,
+      fontSize: typographyVariants.paragraphSMedium.fontSize,
+      fontWeight: typographyVariants.paragraphSMedium.fontWeight,
+      lineHeight: typographyVariants.paragraphSMedium.lineHeight,
+      color: colors.text[theme].tertiary,
+      marginBottom: divided ? spacing[4] : spacing[12],
     },
     content: {
       flexDirection: 'column',
-      gap: gap || 10, // Default 10px gap from Figma
+      // Divided lists space items with padding around each rule instead.
+      gap: divided ? 0 : gap,
     },
   }
 }

@@ -36,7 +36,7 @@ export function getExpandedTableRowStyles(
     flexDirection: 'row',
     borderBottomWidth: borderWidth.thin,
     borderBottomColor: colors.border[theme].default,
-    backgroundColor: colors.bg[theme].subtle || colors.gray[50],
+    backgroundColor: colors.bg[theme].subtle,
   }
 
   // Guideline cell is now handled by TableCell component

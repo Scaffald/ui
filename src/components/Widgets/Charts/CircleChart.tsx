@@ -15,12 +15,11 @@
 import { View } from 'react-native'
 import { CircleChart as BaseCircleChart } from '../../Chart'
 import type { CircleChartWidgetProps } from './Chart.types'
-import { colors } from '../../../tokens/colors'
 
 export function CircleChart({
   value,
   variant = 'vertical',
-  color = colors.primary[600],
+  color,
   size,
   style,
 }: CircleChartWidgetProps) {

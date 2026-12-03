@@ -12,53 +12,83 @@
  * ```
  */
 
+import { useId } from 'react'
 import { View } from 'react-native'
-import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg'
+import Svg, { Path, Line, Defs, LinearGradient, Stop } from 'react-native-svg'
 import type { MiniLinearChartProps } from './Chart.types'
 import { generateLinePath } from './Chart.utils'
-import { colors } from '../../tokens/colors'
+import { useThemeContext } from '../../theme'
+import { chartAccent, chartGrid } from './chartPalette'
+
+/**
+ * A series with nothing to say: fewer than two points, or every point zero.
+ * A KPI tile at zero drew a flat coloured line across its foot, which read as
+ * a measured trend (Scaffald/SaaS#1119). It draws a quiet dashed baseline
+ * instead, in the gridline colour, so the tile keeps its shape and the eye
+ * goes to the empty figure, not to a line.
+ */
+export function isEmptySeries(data: readonly number[] | undefined | null): boolean {
+  if (!data || data.length < 2) return true
+  return data.every((v) => !Number.isFinite(v) || v === 0)
+}
 
 export function MiniLinearChart({
   data,
   shadow = true,
-  color = colors.primary[600],
+  color: colorProp,
   height = 59,
   width = 112,
   style,
 }: MiniLinearChartProps) {
-  // Convert data array to points
+  const { theme } = useThemeContext()
+  const gradientId = `mini-area-${useId().replace(/:/g, '')}`
+  const color = colorProp ?? chartAccent(theme)
+  // Inset by half the stroke so the line's caps are not clipped at the edges.
+  const pad = 2
+
+  if (isEmptySeries(data)) {
+    return (
+      <View style={[{ width, height }, style]} accessibilityLabel="No data">
+        <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+          <Line
+            x1={pad}
+            x2={width - pad}
+            y1={height - pad}
+            y2={height - pad}
+            stroke={chartGrid(theme)}
+            strokeWidth={1.5}
+            strokeDasharray="3 3"
+            strokeLinecap="round"
+          />
+        </Svg>
+      </View>
+    )
+  }
+
+  const innerW = width - pad * 2
+  const innerH = height - pad * 2
   const points = data.map((value, index) => ({
-    x: (index / (data.length - 1 || 1)) * width,
+    x: (index / (data.length - 1 || 1)) * innerW,
     y: value,
   }))
 
-  // Normalize y values to fit within height
-  const maxY = Math.max(...data, 1)
-  const normalizedPoints = points.map((point) => ({
-    x: point.x,
-    y: (point.y / maxY) * height,
-  }))
-
-  const path = generateLinePath(normalizedPoints, width, height, true)
+  const path = generateLinePath(points, innerW, innerH, true)
 
   return (
     <View style={[{ width, height }, style]}>
-      <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+      <Svg width={width} height={height} viewBox={`${-pad} ${-pad} ${width} ${height}`}>
         <Defs>
           {shadow && (
-            <LinearGradient id="shadowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-              <Stop offset="0%" stopColor={color} stopOpacity="0.3" />
+            <LinearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
+              <Stop offset="0%" stopColor={color} stopOpacity="0.16" />
               <Stop offset="100%" stopColor={color} stopOpacity="0" />
             </LinearGradient>
           )}
         </Defs>
 
-        {/* Shadow area */}
+        {/* Area under the line */}
         {shadow && (
-          <Path
-            d={`${path} L ${width} ${height} L 0 ${height} Z`}
-            fill="url(#shadowGradient)"
-          />
+          <Path d={`${path} L ${innerW} ${innerH + pad} L 0 ${innerH + pad} Z`} fill={`url(#${gradientId})`} />
         )}
 
         {/* Line */}
@@ -66,7 +96,7 @@ export function MiniLinearChart({
           d={path}
           fill="none"
           stroke={color}
-          strokeWidth="2"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
         />

@@ -35,7 +35,7 @@ export function AssessmentProgressBar({
   const canAnimate = animated && !prefersReducedMotion
 
   const fillColor = color ?? colors.primary[500]
-  const bgColor = trackColor ?? colors.bg[theme].subtle
+  const bgColor = trackColor ?? colors.bg[theme].muted
 
   const trackStyle = useMemo(
     () => ({

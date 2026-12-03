@@ -7,6 +7,7 @@ import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
+import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
 import type { KanbanColumnProps } from './Kanban.types'
 
 export function KanbanColumn({
@@ -21,7 +22,7 @@ export function KanbanColumn({
 }: KanbanColumnProps) {
   const { theme: __theme } = useThemeContext()
   const t = __theme === 'dark' ? 'dark' : 'light'
-  const accentColor = color ?? colors.primary[500]
+  const accentColor = color ?? colors.icon[t].muted
   const childArray = Array.isArray(children) ? children : children ? [children] : []
   const hasItems = childArray.length > 0
 
@@ -32,13 +33,13 @@ export function KanbanColumn({
         minHeight: 200,
         backgroundColor: colors.bg[t].subtle,
         borderRadius: borderRadius.l,
-        padding: spacing[4],
-        gap: spacing[4],
+        padding: spacing[8],
+        gap: spacing[8],
       }}
       testID={`kanban-column-${id}`}
     >
-      <Row justify="space-between" align="center">
-        <Row align="center" gap={spacing[2]}>
+      <Row justify="space-between" align="center" style={{ paddingLeft: spacing[4], minHeight: 32 }}>
+        <Row align="center" gap={spacing[8]}>
           <View
             style={{
               width: 8,
@@ -47,25 +48,40 @@ export function KanbanColumn({
               backgroundColor: accentColor,
             }}
           />
-          <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text[t].primary }}>
+          <Text
+            accessibilityRole="header"
+            style={{
+              fontSize: fontSize.md,
+              lineHeight: lineHeight.md,
+              fontWeight: fontWeight.semibold,
+              color: colors.text[t].primary,
+            }}
+          >
             {title}
           </Text>
           {count !== undefined && (
-            <View
+            <Text
               style={{
-                backgroundColor: colors.bg[t].muted,
-                paddingHorizontal: spacing[2],
-                paddingVertical: 2,
-                borderRadius: borderRadius.s,
+                fontSize: fontSize.sm,
+                lineHeight: lineHeight.sm,
+                color: colors.text[t].tertiary,
+                fontVariant: ['lining-nums', 'tabular-nums'],
               }}
             >
-              <Text style={{ fontSize: 12, color: colors.text[t].secondary }}>{count}</Text>
-            </View>
+              {count}
+            </Text>
           )}
         </Row>
         <Row gap={spacing[2]}>
           {onAdd && (
-            <Button variant="text" color="gray" size="sm" onPress={onAdd} iconStart={Plus} />
+            <Button
+              variant="text"
+              color="gray"
+              size="sm"
+              onPress={onAdd}
+              iconStart={Plus}
+              accessibilityLabel={`Add to ${title}`}
+            />
           )}
           {onMenuClick && (
             <Button
@@ -74,11 +90,12 @@ export function KanbanColumn({
               size="sm"
               onPress={onMenuClick}
               iconStart={MoreHorizontal}
+              accessibilityLabel={`${title} options`}
             />
           )}
         </Row>
       </Row>
-      <Stack gap={spacing[2]} style={{ flex: 1, minHeight: 120 }}>
+      <Stack gap={spacing[8]} style={{ flex: 1, minHeight: 120 }}>
         {hasItems ? children : (
           <View
             style={{
@@ -86,13 +103,13 @@ export function KanbanColumn({
               minHeight: 120,
               alignItems: 'center',
               justifyContent: 'center',
-              borderRadius: borderRadius.m,
+              borderRadius: borderRadius.l,
               borderWidth: 1,
               borderStyle: 'dashed',
-              borderColor: colors.gray[300],
+              borderColor: t === 'dark' ? colors.border.dark.muted : colors.border.light.muted,
             }}
           >
-            <Text style={{ fontSize: 14, color: colors.text[t].secondary }}>{emptyMessage}</Text>
+            <Text style={{ fontSize: fontSize.sm, color: colors.text[t].tertiary }}>{emptyMessage}</Text>
           </View>
         )}
       </Stack>

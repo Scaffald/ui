@@ -65,12 +65,12 @@ export function UserProfile01ListItem({
                 width: 16,
                 height: 16,
                 borderRadius: 8,
-                backgroundColor: colors.primary[500],
+                backgroundColor: theme === 'dark' ? colors.primary[500] : colors.primary[600],
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Text style={{ color: colors.gray[50], fontSize: 10 }}>✓</Text>
+              <Text style={{ color: colors.white, fontSize: 10 }}>✓</Text>
             </View>
           )}
           <Text style={styles.subtitle}>{username}</Text>

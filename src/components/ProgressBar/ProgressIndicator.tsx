@@ -20,15 +20,12 @@ export function ProgressIndicator({
   textStyle,
 }: ProgressIndicatorProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   // Clamp value between 0 and 100
   const clampedValue = Math.max(0, Math.min(100, value))
 
   // Get text color
-  const getTextColor = () => {
-    return isLight ? colors.text.light.primary : colors.text.dark.primary
-  }
+  const getTextColor = () => colors.text[theme].secondary
 
   // Render icon based on type
   const renderIcon = () => {
@@ -36,13 +33,13 @@ export function ProgressIndicator({
 
     switch (iconType) {
       case 'spinner':
-        return <SpinnerIcon size={24} />
+        return <SpinnerIcon size={16} />
       case 'check':
-        return <CheckCircleIcon size={24} />
+        return <CheckCircleIcon size={16} />
       case 'cancel':
-        return <CancelIcon size={24} />
+        return <CancelIcon size={16} />
       default:
-        return <SpinnerIcon size={24} />
+        return <SpinnerIcon size={16} />
     }
   }
 
@@ -78,6 +75,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: typography.small.lineHeight,
     textAlign: 'right',
+    fontVariant: ['lining-nums', 'tabular-nums'],
   },
 })
 

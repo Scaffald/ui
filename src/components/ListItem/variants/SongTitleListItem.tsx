@@ -53,7 +53,7 @@ export function SongTitleListItem({
               width: 50,
               height: 50,
               borderRadius: borderRadius.s,
-              backgroundColor: colors.gray[300],
+              backgroundColor: colors.bg[theme].muted,
             }}
           />
         )}
@@ -70,10 +70,10 @@ export function SongTitleListItem({
               <>
                 <View
                   style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: colors.gray[700],
+                    width: 3,
+                    height: 3,
+                    borderRadius: 1.5,
+                    backgroundColor: colors.text[theme].tertiary,
                   }}
                 />
                 <Text style={styles.subtitle}>{artist}</Text>
@@ -83,10 +83,10 @@ export function SongTitleListItem({
               <>
                 <View
                   style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: colors.gray[700],
+                    width: 3,
+                    height: 3,
+                    borderRadius: 1.5,
+                    backgroundColor: colors.text[theme].tertiary,
                   }}
                 />
                 <Text style={styles.subtitle}>{year}</Text>

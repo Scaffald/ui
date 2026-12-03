@@ -44,7 +44,7 @@ export function PhoneNumberListItem({
               width: 28,
               height: 28,
               borderRadius: borderRadius.xs,
-              backgroundColor: colors.gray[200],
+              backgroundColor: colors.bg[theme].muted,
               alignItems: 'center',
               justifyContent: 'center',
             }}

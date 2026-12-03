@@ -37,15 +37,14 @@ interface TableRowProps {
 function getRowStyles(selected: boolean, expanded: boolean, theme: ResolvedThemeMode = 'light') {
   return {
     backgroundColor: selected
-      ? theme === 'light'
-        ? colors.primary[50]
-        : colors.primary[900]
+      ? colors.bg[theme].selected
       : expanded
-        ? colors.bg[theme].subtle || colors.gray[50]
-        : colors.bg[theme].default,
+        ? colors.bg[theme].subtle
+        : 'transparent',
   }
 }
 import { useThemeContext } from '../../theme'
+import { ruleColor } from '../List/dataInteraction'
 
 export function TableRow({
   children,
@@ -86,12 +85,12 @@ export function TableRow({
         {
           flexDirection: 'row',
           alignItems: 'center',
-          minHeight: 68,
+          minHeight: 52,
           borderBottomWidth: 1,
-          borderBottomColor: colors.border[theme].default,
+          borderBottomColor: ruleColor(theme),
         },
         rowStyles,
-        pressed && { opacity: 0.7 },
+        pressed && !selected && { backgroundColor: colors.bg[theme].muted },
         style,
       ]}
     >

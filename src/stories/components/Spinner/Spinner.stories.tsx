@@ -3,10 +3,10 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/react'
-import { View, Text, StyleSheet } from 'react-native'
+import { View, StyleSheet } from 'react-native'
+import { Text } from '../../../components/Typography/Text'
 import { Spinner } from '../../../components/Spinner'
 import { ThemeComparison } from '../../../playground'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
 import { typography, fontSize, lineHeight } from '../../../tokens/typography'
 
@@ -38,23 +38,33 @@ export const Sizes: Story = {
       <View style={styles.sizeRow}>
         <View style={styles.sizeItem}>
           <Spinner size="xs" color="gray" />
-          <Text style={styles.sizeLabel}>Extra Small (48px)</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            xs · 12px
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="sm" color="gray" />
-          <Text style={styles.sizeLabel}>Small (64px)</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            sm · 16px
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="md" color="gray" />
-          <Text style={styles.sizeLabel}>Medium (80px)</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            md · 20px
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="lg" color="gray" />
-          <Text style={styles.sizeLabel}>Large (96px)</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            lg · 32px
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="xl" color="gray" />
-          <Text style={styles.sizeLabel}>Extra Large (128px)</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            xl · 48px
+          </Text>
         </View>
       </View>
     </View>
@@ -69,11 +79,15 @@ export const Colors: Story = {
       <View style={styles.colorRow}>
         <View style={styles.colorItem}>
           <Spinner size="md" color="gray" />
-          <Text style={styles.colorLabel}>Base Gray</Text>
+          <Text color="secondary" style={styles.colorLabel}>
+            Base Gray
+          </Text>
         </View>
         <View style={styles.colorItem}>
           <Spinner size="md" color="primary" />
-          <Text style={styles.colorLabel}>Primary (Brand)</Text>
+          <Text color="secondary" style={styles.colorLabel}>
+            Primary (Brand)
+          </Text>
         </View>
       </View>
     </View>
@@ -88,23 +102,33 @@ export const AllSizesPrimary: Story = {
       <View style={styles.sizeRow}>
         <View style={styles.sizeItem}>
           <Spinner size="xs" color="primary" />
-          <Text style={styles.sizeLabel}>XS</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            XS
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="sm" color="primary" />
-          <Text style={styles.sizeLabel}>SM</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            SM
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="md" color="primary" />
-          <Text style={styles.sizeLabel}>MD</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            MD
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="lg" color="primary" />
-          <Text style={styles.sizeLabel}>LG</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            LG
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="xl" color="primary" />
-          <Text style={styles.sizeLabel}>XL</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            XL
+          </Text>
         </View>
       </View>
     </View>
@@ -119,23 +143,33 @@ export const AllSizesGray: Story = {
       <View style={styles.sizeRow}>
         <View style={styles.sizeItem}>
           <Spinner size="xs" color="gray" />
-          <Text style={styles.sizeLabel}>XS</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            XS
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="sm" color="gray" />
-          <Text style={styles.sizeLabel}>SM</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            SM
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="md" color="gray" />
-          <Text style={styles.sizeLabel}>MD</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            MD
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="lg" color="gray" />
-          <Text style={styles.sizeLabel}>LG</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            LG
+          </Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="xl" color="gray" />
-          <Text style={styles.sizeLabel}>XL</Text>
+          <Text color="secondary" style={styles.sizeLabel}>
+            XL
+          </Text>
         </View>
       </View>
     </View>
@@ -149,11 +183,15 @@ export const WithLoadingText: Story = {
       <Text style={styles.sectionTitle}>With Loading Text</Text>
       <View style={styles.spinnerWithText}>
         <Spinner size="md" color="gray" />
-        <Text style={styles.loadingText}>Loading...</Text>
+        <Text color="secondary" style={styles.loadingText}>
+          Loading...
+        </Text>
       </View>
       <View style={styles.spinnerWithText}>
         <Spinner size="lg" color="primary" />
-        <Text style={styles.loadingTextLarge}>Loading...</Text>
+        <Text color="secondary" style={styles.loadingTextLarge}>
+          Loading...
+        </Text>
       </View>
     </View>
   ),
@@ -168,11 +206,15 @@ export const ThemeVariants: Story = {
           <View style={styles.themeRow}>
             <View style={styles.themeItem}>
               <Spinner size="md" color="gray" />
-              <Text style={styles.themeLabel}>Gray</Text>
+              <Text color="secondary" style={styles.themeLabel}>
+                Gray
+              </Text>
             </View>
             <View style={styles.themeItem}>
               <Spinner size="md" color="primary" />
-              <Text style={styles.themeLabel}>Primary</Text>
+              <Text color="secondary" style={styles.themeLabel}>
+                Primary
+              </Text>
             </View>
           </View>
         </View>
@@ -189,11 +231,15 @@ export const Visibility: Story = {
       <View style={styles.visibilityRow}>
         <View style={styles.visibilityItem}>
           <Spinner size="md" color="primary" visible={true} />
-          <Text style={styles.visibilityLabel}>Visible</Text>
+          <Text color="secondary" style={styles.visibilityLabel}>
+            Visible
+          </Text>
         </View>
         <View style={styles.visibilityItem}>
           <Spinner size="md" color="primary" visible={false} />
-          <Text style={styles.visibilityLabel}>Hidden</Text>
+          <Text color="secondary" style={styles.visibilityLabel}>
+            Hidden
+          </Text>
         </View>
       </View>
     </View>
@@ -215,7 +261,6 @@ const styles = StyleSheet.create({
     fontSize: typography.h6.fontSize,
     fontWeight: typography.h6.fontWeight,
     lineHeight: typography.h6.lineHeight,
-    color: colors.text.light.primary,
     marginBottom: spacing[8],
   },
   sizeRow: {
@@ -235,7 +280,6 @@ const styles = StyleSheet.create({
     fontSize: typography.small.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: typography.small.lineHeight,
-    color: colors.text.light.secondary,
     textAlign: 'center',
   },
   colorRow: {
@@ -253,7 +297,6 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: lineHeight.md,
-    color: colors.text.light.secondary,
     textAlign: 'center',
   },
   spinnerWithText: {
@@ -265,7 +308,6 @@ const styles = StyleSheet.create({
     fontSize: typography.small.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: typography.small.lineHeight,
-    color: colors.text.light.secondary,
     textAlign: 'center',
   },
   loadingTextLarge: {
@@ -273,7 +315,6 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: lineHeight.md,
-    color: colors.text.light.secondary,
     textAlign: 'center',
   },
   themeRow: {
@@ -291,7 +332,6 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md,
     fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: lineHeight.md,
-    color: colors.text.light.secondary,
     textAlign: 'center',
   },
   visibilityRow: {
@@ -312,8 +352,6 @@ const styles = StyleSheet.create({
     fontSize: typography.small.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: typography.small.lineHeight,
-    color: colors.text.light.secondary,
     textAlign: 'center',
   },
 })
-

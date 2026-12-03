@@ -120,7 +120,7 @@ function getStyles(theme: ResolvedThemeMode) {
     ...typographyVariants.paragraphSMedium,
   },
   amountPositive: {
-    color: colors.success[500],
+    color: colors.fg[theme].success,
   },
   amountNegative: {
     color: colors.text[theme].primary,

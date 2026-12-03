@@ -58,7 +58,7 @@ export function TaskListItem({
               justifyContent: 'center',
             }}
           >
-            <Check size={16} color={colors.gray[50]} />
+            <Check size={14} strokeWidth={2.5} color={colors.white} />
           </View>
         )}
       </View>
@@ -76,10 +76,10 @@ export function TaskListItem({
                   <>
                     <View
                       style={{
-                        width: 8,
-                        height: 8,
-                        borderRadius: 4,
-                        backgroundColor: colors.gray[700],
+                        width: 3,
+                        height: 3,
+                        borderRadius: 1.5,
+                        backgroundColor: colors.text[theme].tertiary,
                       }}
                     />
                     <Text style={styles.metadata}>{updatedText}</Text>

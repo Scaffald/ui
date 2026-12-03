@@ -3,7 +3,16 @@
  */
 
 import type { ComponentType, ReactNode } from 'react'
+import type { StyleProp, ViewStyle } from 'react-native'
 import type { ButtonProps } from '../Button'
+
+/**
+ * The one size scale for empty, error and loading states.
+ * - `sm` — inside a table, a card or a list: a quiet line of text and a glyph.
+ * - `md` — a panel or a section (default).
+ * - `lg` — a whole page with nothing on it yet.
+ */
+export type StateSize = 'sm' | 'md' | 'lg'
 
 export interface EmptyStateProps {
   /** Icon component (receives size and color props) */
@@ -24,6 +33,10 @@ export interface EmptyStateProps {
   } & Partial<Pick<ButtonProps, 'variant' | 'size' | 'color'>>
   /** Custom content below description */
   children?: ReactNode
+  /** Scale of the state. @default 'md' */
+  size?: StateSize
+  style?: StyleProp<ViewStyle>
+  testID?: string
 }
 
 export interface ErrorStateProps {
@@ -39,6 +52,10 @@ export interface ErrorStateProps {
   retry?: () => void
   /** Retry button label */
   retryText?: string
+  /** Scale of the state. @default 'md' */
+  size?: StateSize
+  style?: StyleProp<ViewStyle>
+  testID?: string
 }
 
 export interface LoadingStateProps {
@@ -48,4 +65,6 @@ export interface LoadingStateProps {
   size?: 'sm' | 'md' | 'lg'
   /** Fullscreen layout */
   fullScreen?: boolean
+  style?: StyleProp<ViewStyle>
+  testID?: string
 }

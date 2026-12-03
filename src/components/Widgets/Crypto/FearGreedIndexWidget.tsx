@@ -32,11 +32,11 @@ export function FearGreedIndexWidget({
   // Determine color based on value
   // 0-25: Extreme Fear (red), 26-45: Fear (orange), 46-55: Neutral (yellow), 56-75: Greed (light green), 76-100: Extreme Greed (green)
   const getColor = () => {
-    if (clampedValue <= 25) return colors.error[500]
+    if (clampedValue <= 25) return colors.fg[theme].error
     if (clampedValue <= 45) return colors.warning[500]
     if (clampedValue <= 55) return colors.yellow[500]
     if (clampedValue <= 75) return colors.success[400]
-    return colors.success[600]
+    return colors.fg[theme].success
   }
 
   const indexLabel = label || (clampedValue <= 25 ? 'Extreme Fear' : clampedValue <= 45 ? 'Fear' : clampedValue <= 55 ? 'Neutral' : clampedValue <= 75 ? 'Greed' : 'Extreme Greed')

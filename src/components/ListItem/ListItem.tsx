@@ -28,6 +28,7 @@
  */
 
 import { View, Text, Pressable, Image, Platform } from 'react-native'
+import { focusRing, interactiveWebBase, rowSurface, useDataInteraction } from '../List/dataInteraction'
 import { ChevronRight, ArrowUpRight, Check } from 'lucide-react-native'
 import type { ListItemProps } from './ListItem.types'
 import { getListItemStyles } from './ListItem.styles'
@@ -46,6 +47,7 @@ export function ListItem(props: ListItemProps) {
   const { theme } = useThemeContext()
   const { variant, onPress, style, accessibilityLabel } = props
   const styles = useStyles(getListItemStyles, [variant, theme] as const)
+  const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
 
   // Render based on variant
   const renderContent = () => {
@@ -85,12 +87,12 @@ export function ListItem(props: ListItemProps) {
                       width: 16,
                       height: 16,
                       borderRadius: 8,
-                      backgroundColor: colors.primary[500],
+                      backgroundColor: theme === 'dark' ? colors.primary[500] : colors.primary[600],
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
                   >
-                    <Text style={{ color: colors.gray[50], fontSize: 10 }}>✓</Text>
+                    <Text style={{ color: colors.white, fontSize: 10 }}>✓</Text>
                   </View>
                 )}
                 <Text style={styles.subtitle}>{username}</Text>
@@ -136,10 +138,10 @@ export function ListItem(props: ListItemProps) {
                 <Text style={styles.title}>{name}</Text>
                 <View
                   style={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: colors.gray[700],
+                    width: 3,
+                    height: 3,
+                    borderRadius: 1.5,
+                    backgroundColor: colors.text[theme].tertiary,
                   }}
                 />
                 <Text style={styles.subtitle}>{username}</Text>
@@ -160,7 +162,7 @@ export function ListItem(props: ListItemProps) {
                     paddingHorizontal: spacing[16],
                     paddingVertical: spacing[8],
                     borderRadius: borderRadius.s,
-                    backgroundColor: colors.bg[theme].subtle || colors.gray[50],
+                    backgroundColor: colors.bg[theme].subtle,
                   }}
                 >
                   <Text
@@ -194,12 +196,12 @@ export function ListItem(props: ListItemProps) {
                     width: 48,
                     height: 48,
                     borderRadius: borderRadius.s,
-                    backgroundColor: colors.primary[500],
+                    backgroundColor: theme === 'dark' ? colors.primary[500] : colors.primary[600],
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
-                  <Text style={{ color: colors.gray[50], fontSize: 24 }}>*</Text>
+                  <Text style={{ color: colors.white, fontSize: 24 }}>*</Text>
                 </View>
               )}
             </View>
@@ -236,7 +238,7 @@ export function ListItem(props: ListItemProps) {
                     gap: spacing[4],
                   }}
                 >
-                  <ArrowUpRight size={24} color={colors.text[theme].primary} />
+                  <ArrowUpRight size={16} color={colors.icon[theme].subtle} />
                   {count !== undefined && (
                     <Text
                       style={{
@@ -285,7 +287,7 @@ export function ListItem(props: ListItemProps) {
                   {onReadMorePress && (
                     <Text
                       style={{
-                        color: colors.primary[500],
+                        color: colors.text[theme].emphasis,
                         fontFamily: typographyVariants.paragraphSRegular.fontFamily,
                         fontSize: typographyVariants.paragraphSRegular.fontSize,
                         fontWeight: typographyVariants.paragraphSRegular.fontWeight,
@@ -368,11 +370,11 @@ export function ListItem(props: ListItemProps) {
                     borderRadius: borderRadius.l,
                     ...(Platform.OS === 'web'
                       ? {
-                          background: `linear-gradient(to bottom, ${colors.bg[theme].subtle || colors.gray[50]}, ${colors.bg[theme].default || colors.gray[100]})`,
-                          boxShadow: `0px 0px 0px 2px ${colors.gray[50]}, 0px 0px 0px 3px ${colors.gray[100]}`,
+                          background: `linear-gradient(to bottom, ${colors.bg[theme].subtle}, ${colors.bg[theme].default})`,
+                          boxShadow: `0px 0px 0px 1px ${theme === 'dark' ? colors.border.dark.subtle : colors.border.light.default}`,
                         }
                       : {
-                          backgroundColor: colors.bg[theme].subtle || colors.gray[50],
+                          backgroundColor: colors.bg[theme].subtle,
                         }),
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -417,7 +419,7 @@ export function ListItem(props: ListItemProps) {
                     justifyContent: 'center',
                   }}
                 >
-                  <Check size={16} color={colors.gray[50]} />
+                  <Check size={14} strokeWidth={2.5} color={colors.white} />
                 </View>
               )}
             </View>
@@ -435,10 +437,10 @@ export function ListItem(props: ListItemProps) {
                         <>
                           <View
                             style={{
-                              width: 8,
-                              height: 8,
-                              borderRadius: 4,
-                              backgroundColor: colors.gray[700],
+                              width: 3,
+                              height: 3,
+                              borderRadius: 1.5,
+                              backgroundColor: colors.text[theme].tertiary,
                             }}
                           />
                           <Text style={styles.metadata}>{updatedText}</Text>
@@ -471,7 +473,7 @@ export function ListItem(props: ListItemProps) {
                     width: 50,
                     height: 50,
                     borderRadius: borderRadius.s,
-                    backgroundColor: colors.gray[300],
+                    backgroundColor: colors.bg[theme].muted,
                   }}
                 />
               )}
@@ -488,10 +490,10 @@ export function ListItem(props: ListItemProps) {
                     <>
                       <View
                         style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: 4,
-                          backgroundColor: colors.gray[700],
+                          width: 3,
+                          height: 3,
+                          borderRadius: 1.5,
+                          backgroundColor: colors.text[theme].tertiary,
                         }}
                       />
                       <Text style={styles.subtitle}>{artist}</Text>
@@ -501,10 +503,10 @@ export function ListItem(props: ListItemProps) {
                     <>
                       <View
                         style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: 4,
-                          backgroundColor: colors.gray[700],
+                          width: 3,
+                          height: 3,
+                          borderRadius: 1.5,
+                          backgroundColor: colors.text[theme].tertiary,
                         }}
                       />
                       <Text style={styles.subtitle}>{year}</Text>
@@ -532,11 +534,11 @@ export function ListItem(props: ListItemProps) {
                     borderRadius: borderRadius.l,
                     ...(Platform.OS === 'web'
                       ? {
-                          background: `linear-gradient(to bottom, ${colors.bg[theme].subtle || colors.gray[50]}, ${colors.bg[theme].default || colors.gray[100]})`,
-                          boxShadow: `0px 0px 0px 2px ${colors.gray[50]}, 0px 0px 0px 3px ${colors.gray[100]}`,
+                          background: `linear-gradient(to bottom, ${colors.bg[theme].subtle}, ${colors.bg[theme].default})`,
+                          boxShadow: `0px 0px 0px 1px ${theme === 'dark' ? colors.border.dark.subtle : colors.border.light.default}`,
                         }
                       : {
-                          backgroundColor: colors.bg[theme].subtle || colors.gray[50],
+                          backgroundColor: colors.bg[theme].subtle,
                         }),
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -561,10 +563,10 @@ export function ListItem(props: ListItemProps) {
                           <>
                             <View
                               style={{
-                                width: 8,
-                                height: 8,
-                                borderRadius: 4,
-                                backgroundColor: colors.gray[700],
+                                width: 3,
+                                height: 3,
+                                borderRadius: 1.5,
+                                backgroundColor: colors.text[theme].tertiary,
                               }}
                             />
                             <Text style={styles.subtitle}>{size}</Text>
@@ -593,7 +595,7 @@ export function ListItem(props: ListItemProps) {
                     width: 28,
                     height: 28,
                     borderRadius: borderRadius.xs,
-                    backgroundColor: colors.gray[200],
+                    backgroundColor: colors.bg[theme].muted,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
@@ -625,7 +627,7 @@ export function ListItem(props: ListItemProps) {
                     width: 24,
                     height: 24,
                     borderRadius: borderRadius.xs,
-                    backgroundColor: colors.gray[200],
+                    backgroundColor: colors.bg[theme].muted,
                   }}
                 />
               )}
@@ -638,7 +640,7 @@ export function ListItem(props: ListItemProps) {
 
             {/* Chevron */}
             <View style={styles.rightSection}>
-              <ChevronRight size={24} color={colors.text[theme].tertiary} />
+              <ChevronRight size={16} color={colors.icon[theme].muted} />
             </View>
           </View>
         )
@@ -660,12 +662,14 @@ export function ListItem(props: ListItemProps) {
     return (
       <Pressable
         onPress={onPress}
-        {...(Platform.OS === 'web' && {
-          onMouseEnter: () => {},
-          onMouseLeave: () => {},
-        } as object)}
+        {...interactiveProps}
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
+        style={({ pressed }) => [
+          { borderRadius: borderRadius.l, backgroundColor: rowSurface(theme, { hovered: isHovered, pressed }) },
+          interactiveWebBase(),
+          isFocusVisible && focusRing(theme),
+        ]}
       >
         {content}
       </Pressable>

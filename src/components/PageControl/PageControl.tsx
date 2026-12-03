@@ -66,12 +66,16 @@ export function PageControl({
 
         if (onPageChange) {
           return (
-            <Pressable key={index} onPress={() => onPageChange(index)} hitSlop={8}>
-              <View
-                style={dotStyle}
-                accessibilityLabel={`Page ${index + 1} of ${totalPages}`}
-                accessibilityState={{ selected: isActive }}
-              />
+            <Pressable
+              key={index}
+              onPress={() => onPageChange(index)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={`Page ${index + 1} of ${totalPages}`}
+              accessibilityState={{ selected: isActive }}
+              {...(isActive && { 'aria-current': 'page' })}
+            >
+              <View style={dotStyle} />
             </Pressable>
           )
         }

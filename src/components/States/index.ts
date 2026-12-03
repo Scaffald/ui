@@ -9,4 +9,5 @@ export type {
   EmptyStateProps,
   ErrorStateProps,
   LoadingStateProps,
+  StateSize,
 } from './States.types'

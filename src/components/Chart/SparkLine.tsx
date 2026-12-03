@@ -11,7 +11,9 @@
 import { View } from 'react-native'
 import Svg, { Path, Circle } from 'react-native-svg'
 import type { SparkLineProps } from './Chart.types'
-import { colors } from '../../tokens/colors'
+import { useThemeContext } from '../../theme'
+import { chartGrid, chartTrendColor } from './chartPalette'
+import { isEmptySeries } from './MiniLinearChart'
 
 export function SparkLine({
   data,
@@ -21,6 +23,7 @@ export function SparkLine({
   color,
   style,
 }: SparkLineProps) {
+  const { theme } = useThemeContext()
   if (!data || data.length < 2) return null
 
   const resolvedTrend = trend ?? (() => {
@@ -31,13 +34,27 @@ export function SparkLine({
     return 'stable' as const
   })()
 
-  const resolvedColor = color ?? (
-    resolvedTrend === 'up'
-      ? colors.green[500]
-      : resolvedTrend === 'down'
-        ? colors.error[500]
-        : colors.gray[400]
-  )
+  // Trend colours from the one data palette, read per theme (moss / terracotta
+  // / warm grey), instead of a stray Tailwind green and a fixed grey.
+  const resolvedColor = color ?? chartTrendColor(theme, resolvedTrend)
+
+  // All zeros: a quiet dashed baseline, not a flat coloured line
+  // (Scaffald/SaaS#1119).
+  if (isEmptySeries(data)) {
+    return (
+      <View style={[{ width, height }, style]} accessibilityLabel="No data">
+        <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+          <Path
+            d={`M 2 ${height - 2} L ${width - 2} ${height - 2}`}
+            stroke={chartGrid(theme)}
+            strokeWidth={1.5}
+            strokeDasharray="3 3"
+            strokeLinecap="round"
+          />
+        </Svg>
+      </View>
+    )
+  }
 
   const padding = 2
   const chartW = width - padding * 2
@@ -78,7 +95,7 @@ export function SparkLine({
         <Circle
           cx={lastPoint.x}
           cy={lastPoint.y}
-          r={2.5}
+          r={2}
           fill={resolvedColor}
         />
       </Svg>

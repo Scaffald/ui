@@ -155,19 +155,19 @@ function getStyles(theme: ResolvedThemeMode) {
     gap: spacing[4],
   },
   changeBadgePositive: {
-    backgroundColor: colors.success[50],
+    backgroundColor: (theme === 'dark' ? colors.success[900] : colors.success[50]),
   },
   changeBadgeNegative: {
-    backgroundColor: colors.error[50],
+    backgroundColor: (theme === 'dark' ? colors.error[900] : colors.error[50]),
   },
   changeText: {
     ...typographyVariants.paragraphSMedium,
   },
   changeTextPositive: {
-    color: colors.success[600],
+    color: colors.fg[theme].success,
   },
   changeTextNegative: {
-    color: colors.error[600],
+    color: colors.fg[theme].error,
   },
   chartSection: {
     width: '100%',

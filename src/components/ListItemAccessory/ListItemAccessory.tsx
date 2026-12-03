@@ -66,9 +66,12 @@ export function ListItemAccessory({
           onValueChange={onToggleChange}
           trackColor={{
             false: colors.fills[theme].secondary,
-            true: colors.accents[theme].green,
+            // Teal is the interactive accent (#983), not the iOS green.
+            true: theme === 'dark' ? colors.primary[500] : colors.primary[600],
           }}
-          thumbColor="#ffffff"
+          thumbColor={colors.white}
+          accessibilityRole="switch"
+          accessibilityState={{ checked }}
         />
       </View>
     )

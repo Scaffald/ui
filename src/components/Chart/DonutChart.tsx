@@ -47,7 +47,7 @@ export function DonutChart({
   const innerRadius = outerRadius * 0.6 // 60% of outer radius for donut hole
 
   // Calculate angles and colors
-  const defaultColors = getChartColors(colorScheme, data.length)
+  const defaultColors = getChartColors(colorScheme, data.length, t)
   const dataWithColors = data.map((item, index) => ({
     ...item,
     color: item.color || defaultColors[index],

@@ -27,6 +27,7 @@ import Svg, { Polygon, Line, Circle, Path, Defs, LinearGradient, Stop } from 're
 import type { RadarChartProps } from './Chart.types'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
+import { chartAccent, chartGrid, chartSeriesColors } from './chartPalette'
 import { typography } from '../../tokens/typography'
 import { degreesToRadians } from './Chart.utils'
 
@@ -101,9 +102,12 @@ export function RadarChart({
   const count = axes.length
   const maxValue = axes[0]?.maxValue ?? 5
 
-  const primaryColor = colorScheme === 'primary' ? colors.primary[500] : colors.blue[500]
-  const comparisonColor = colors.orange[500]
-  const gridColor = theme === 'dark' ? colors.gray[700] : colors.gray[300]
+  // Teal for the subject, slate for the comparison: the data palette's first
+  // two steps (it was blue / orange from outside the kit's hues).
+  const [seriesA, seriesB] = chartSeriesColors(theme, 2)
+  const primaryColor = colorScheme === 'primary' ? chartAccent(theme) : seriesA
+  const comparisonColor = seriesB
+  const gridColor = chartGrid(theme)
   const labelColor = colors.text[theme].primary
 
   const primaryValues = axes.map((a) => a.value)

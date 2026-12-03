@@ -35,19 +35,50 @@
  */
 
 import { useState } from 'react'
-import { View, Text, Pressable, StyleSheet, Platform } from 'react-native'
+import { View, Text, Pressable, StyleSheet } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import type { PaginationProps } from './Pagination.types'
 import { generatePageItems } from './Pagination.utils'
 import { useThemeContext } from '../../theme'
 import { colors } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { borderRadius, borderWidth } from '../../tokens/borders'
+import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import {
+  focusRing,
+  interactiveWebBase,
+  tabularNums,
+  useDataInteraction,
+} from '../List/dataInteraction'
 
-// Pagination-specific violet accent color (from Figma design)
-const PAGINATION_ACCENT = '#8b5cf6'
+/**
+ * Pagination reads the theme and speaks teal, the interactive accent (#983).
+ * It used to carry a private violet (`#8b5cf6`, "from Figma") that appeared
+ * nowhere else in the kit, and pinned every grey to the light palette.
+ *
+ * The current page is a quiet selected wash with a teal edge and teal figure —
+ * the selected-state recipe the rest of the kit uses — rather than a solid
+ * slab, so a table footer does not out-shout the table.
+ */
+function buttonColors(
+  theme: ResolvedThemeMode,
+  { active = false, disabled = false, hovered = false, pressed = false }
+) {
+  if (active) {
+    return {
+      bg: colors.bg[theme].selected,
+      border: colors.border[theme].selected,
+      fg: colors.text[theme].emphasis,
+    }
+  }
+  return {
+    bg: pressed ? colors.bg[theme].muted : hovered ? colors.bg[theme].subtle : 'transparent',
+    border: 'transparent',
+    fg: disabled ? colors.text[theme].disabled : colors.text[theme].secondary,
+  }
+}
 
 /**
  * Internal component for navigation buttons (Previous/Next)
@@ -69,58 +100,51 @@ function PaginationNavButton({
   showBorder = false,
   style,
 }: PaginationNavButtonProps) {
-  const [isHovered, setIsHovered] = useState(false)
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
+  const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(disabled)
 
   const Icon = direction === 'prev' ? ChevronLeft : ChevronRight
   const label = direction === 'prev' ? 'Previous' : 'Next'
-
-  // Get icon color based on state
-  const iconColor = disabled
-    ? isLight
-      ? colors.text.light.disabled
-      : colors.text.dark.disabled
-    : isLight
-      ? colors.icon.light.default
-      : colors.icon.dark.default
-
-  // Get text color
-  const textColor = disabled
-    ? isLight
-      ? colors.text.light.disabled
-      : colors.text.dark.disabled
-    : isLight
-      ? colors.text.light.secondary
-      : colors.text.dark.secondary
 
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [
-        styles.navButton,
-        showBorder && {
-          borderWidth: 1,
-          borderColor: isLight ? colors.border.light.default : colors.border.dark.default,
-        },
-        isHovered &&
-          !disabled && {
-            backgroundColor: isLight ? colors.bg.light.subtle : colors.bg.dark.subtle,
+      {...interactiveProps}
+      style={({ pressed }) => {
+        const c = buttonColors(theme, { disabled, hovered: isHovered, pressed: pressed && !disabled })
+        return [
+          styles.navButton,
+          showText && (direction === 'prev' ? styles.navButtonTextPrev : styles.navButtonTextNext),
+          { backgroundColor: c.bg },
+          showBorder && {
+            borderWidth: borderWidth.thin,
+            borderColor: disabled ? colors.border[theme].disabled : colors.border[theme].default,
           },
-        disabled && styles.navButtonDisabled,
-        pressed && !disabled && { opacity: 0.8 },
-        style,
-      ]}
-      {...(Platform.OS === 'web' && {
-        onMouseEnter: () => setIsHovered(true),
-        onMouseLeave: () => setIsHovered(false),
-      })}
+          interactiveWebBase(disabled),
+          isFocusVisible && focusRing(theme),
+          style,
+        ]
+      }}
       accessibilityRole="button"
       accessibilityLabel={`${label} page`}
+      accessibilityState={{ disabled }}
     >
-      <Icon size={20} color={iconColor} />
-      {showText && <Text style={[styles.navButtonText, { color: textColor }]}>{label}</Text>}
+      {direction === 'next' && showText && (
+        <Text style={[styles.navButtonText, { color: buttonColors(theme, { disabled }).fg }]}>
+          {label}
+        </Text>
+      )}
+      <Icon
+        size={16}
+        strokeWidth={2}
+        color={disabled ? colors.icon[theme].disabled : colors.icon[theme].subtle}
+      />
+      {direction === 'prev' && showText && (
+        <Text style={[styles.navButtonText, { color: buttonColors(theme, { disabled }).fg }]}>
+          {label}
+        </Text>
+      )}
     </Pressable>
   )
 }
@@ -145,51 +169,49 @@ function PaginationPageButton({
   onPress,
   style,
 }: PaginationPageButtonProps) {
-  const [isHovered, setIsHovered] = useState(false)
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
-
-  // Get text color based on state
-  const textColor = active
-    ? '#ffffff' // White text on violet background
-    : disabled
-      ? isLight
-        ? colors.text.light.disabled
-        : colors.text.dark.disabled
-      : isLight
-        ? colors.text.light.secondary
-        : colors.text.dark.secondary
+  const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(disabled)
 
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [
-        styles.pageButton,
-        {
-          borderRadius: radius === 'square' ? borderRadius.s : borderRadius.max,
-        },
-        active && {
-          backgroundColor: PAGINATION_ACCENT,
-        },
-        isHovered &&
-          !active &&
-          !disabled && {
-            backgroundColor: isLight ? colors.bg.light.subtle : colors.bg.dark.subtle,
+      {...interactiveProps}
+      style={({ pressed }) => {
+        const c = buttonColors(theme, {
+          active,
+          disabled,
+          hovered: isHovered,
+          pressed: pressed && !disabled,
+        })
+        return [
+          styles.pageButton,
+          {
+            borderRadius: radius === 'square' ? borderRadius.l : borderRadius.max,
+            backgroundColor: c.bg,
+            borderColor: c.border,
           },
-        disabled && styles.pageButtonDisabled,
-        pressed && !disabled && { opacity: 0.8 },
-        style,
-      ]}
-      {...(Platform.OS === 'web' && {
-        onMouseEnter: () => setIsHovered(true),
-        onMouseLeave: () => setIsHovered(false),
-      })}
+          interactiveWebBase(disabled),
+          isFocusVisible && focusRing(theme),
+          style,
+        ]
+      }}
       accessibilityRole="button"
       accessibilityLabel={`Page ${page}`}
+      accessibilityState={{ selected: active, disabled }}
       {...(active && { 'aria-current': 'page' })}
     >
-      <Text style={[styles.pageButtonText, { color: textColor }]}>{page}</Text>
+      <Text
+        style={[
+          styles.pageButtonText,
+          {
+            color: buttonColors(theme, { active, disabled }).fg,
+            fontWeight: active ? fontWeight.semibold : fontWeight.medium,
+          },
+        ]}
+      >
+        {page}
+      </Text>
     </Pressable>
   )
 }
@@ -219,7 +241,6 @@ export function Pagination({
   const currentPageValue = currentPage !== undefined ? currentPage : internalPage
 
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   // Handle page change
   const handlePageChange = (page: number) => {
@@ -250,20 +271,15 @@ export function Pagination({
     }
   }
 
-  // Get label text color
-  const labelTextColor = disabled
-    ? isLight
-      ? colors.text.light.disabled
-      : colors.text.dark.disabled
-    : isLight
-      ? colors.text.light.secondary
-      : colors.text.dark.secondary
-
-  // Get ellipsis text color
-  const ellipsisTextColor = isLight ? colors.text.light.secondary : colors.text.dark.secondary
+  const labelTextColor = disabled ? colors.text[theme].disabled : colors.text[theme].secondary
+  const ellipsisTextColor = colors.text[theme].tertiary
 
   return (
-    <View style={[styles.container, getPositionStyle(), style]}>
+    <View
+      style={[styles.container, getPositionStyle(), style]}
+      role="navigation"
+      accessibilityLabel="Pagination"
+    >
       {type === 'numbers' ? (
         <View style={styles.numbersContainer}>
           {/* Previous button */}
@@ -285,8 +301,8 @@ export function Pagination({
               const ellipsisKey = `ellipsis-${prevItem}-${nextItem}`
 
               return (
-                <View key={ellipsisKey} style={styles.ellipsis}>
-                  <Text style={[styles.ellipsisText, { color: ellipsisTextColor }]}>...</Text>
+                <View key={ellipsisKey} style={styles.ellipsis} aria-hidden>
+                  <Text style={[styles.ellipsisText, { color: ellipsisTextColor }]}>…</Text>
                 </View>
               )
             }
@@ -327,7 +343,11 @@ export function Pagination({
           />
 
           {/* Label */}
-          <Text style={[styles.label, { color: labelTextColor }]}>
+          <Text
+            style={[styles.label, { color: labelTextColor }]}
+            accessibilityLiveRegion="polite"
+            aria-live="polite"
+          >
             Page {currentPageValue} of {totalPages}
           </Text>
 
@@ -346,6 +366,9 @@ export function Pagination({
   )
 }
 
+/** 32px targets: the kit's compact control height, on the 4px grid. */
+const BUTTON_SIZE = 32
+
 const styles = StyleSheet.create({
   container: {
     // Position is dynamic via getPositionStyle()
@@ -353,7 +376,7 @@ const styles = StyleSheet.create({
   numbersContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[8],
+    gap: spacing[4],
   },
   labelContainer: {
     flexDirection: 'row',
@@ -363,60 +386,61 @@ const styles = StyleSheet.create({
 
   // Navigation buttons
   navButton: {
-    height: 36,
-    minWidth: 36,
+    height: BUTTON_SIZE,
+    minWidth: BUTTON_SIZE,
     paddingHorizontal: spacing[8],
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing[4],
-    borderRadius: borderRadius.s,
+    borderRadius: borderRadius.l,
   },
+  // With a label the chevron sits on the outer edge; trim that side so the
+  // glyph and the text are optically centred in the button.
+  navButtonTextPrev: { paddingLeft: spacing[6], paddingRight: spacing[10] },
+  navButtonTextNext: { paddingLeft: spacing[10], paddingRight: spacing[6] },
   navButtonText: {
-    fontFamily: typography.small.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: typography.small.lineHeight,
-  },
-  navButtonDisabled: {
-    opacity: 0.5,
+    fontFamily: fontFamily.body,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    lineHeight: lineHeight.sm,
   },
 
   // Page buttons
   pageButton: {
-    height: 36,
-    minWidth: 36,
-    paddingHorizontal: spacing[8],
+    height: BUTTON_SIZE,
+    minWidth: BUTTON_SIZE,
+    paddingHorizontal: spacing[6],
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: borderWidth.thin,
+    borderColor: 'transparent',
   },
   pageButtonText: {
-    fontFamily: typography.small.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: typography.small.lineHeight,
-  },
-  pageButtonDisabled: {
-    opacity: 0.5,
+    fontFamily: fontFamily.body,
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    ...tabularNums,
   },
 
   // Ellipsis
   ellipsis: {
-    width: 36,
-    height: 36,
+    width: BUTTON_SIZE - spacing[8],
+    height: BUTTON_SIZE,
     justifyContent: 'center',
     alignItems: 'center',
   },
   ellipsisText: {
-    fontFamily: typography.small.fontFamily,
-    fontSize: typography.small.fontSize,
+    fontFamily: fontFamily.body,
+    fontSize: fontSize.sm,
   },
 
   // Label type
   label: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: typography.body.lineHeight,
+    fontFamily: fontFamily.body,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    lineHeight: lineHeight.sm,
+    ...tabularNums,
   },
 })

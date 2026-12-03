@@ -43,7 +43,7 @@ export function IntegrationListItem({
               width: 24,
               height: 24,
               borderRadius: borderRadius.xs,
-              backgroundColor: colors.gray[200],
+              backgroundColor: colors.bg[theme].muted,
             }}
           />
         )}
@@ -56,7 +56,7 @@ export function IntegrationListItem({
 
       {/* Chevron */}
       <View style={styles.rightSection}>
-        <ChevronRight size={24} color={colors.text[theme].tertiary} />
+        <ChevronRight size={16} color={colors.icon[theme].muted} />
       </View>
     </View>
   )

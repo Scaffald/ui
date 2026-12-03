@@ -5,6 +5,7 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { colors } from '../../tokens/colors'
+import { chartAxisText, chartGrid } from './chartPalette'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { typography } from '../../tokens/typography'
 import type { ChartStyleConfig } from './Chart.types'
@@ -18,7 +19,7 @@ export function getChartStyles(theme: ResolvedThemeMode = 'light'): ChartStyleCo
   const container: ViewStyle = {
     width: '100%',
     flexDirection: 'column',
-    backgroundColor: colors.bg[theme].default,
+    backgroundColor: 'transparent',
     borderRadius: 0,
   }
 
@@ -29,8 +30,7 @@ export function getChartStyles(theme: ResolvedThemeMode = 'light'): ChartStyleCo
     left: 0,
     right: 0,
     bottom: 0,
-    borderColor: colors.border[theme].default,
-    opacity: 0.3,
+    borderColor: chartGrid(theme),
   }
 
   // Axis styles (Note: strokeColor is not a valid ViewStyle property)
@@ -43,8 +43,9 @@ export function getChartStyles(theme: ResolvedThemeMode = 'light'): ChartStyleCo
   // Axis label styles
   const axisLabel: TextStyle = {
     ...typography.caption,
-    color: colors.text[theme].tertiary,
+    color: chartAxisText(theme),
     letterSpacing: 0,
+    fontVariant: ['lining-nums', 'tabular-nums'],
   }
 
   // Chart area styles

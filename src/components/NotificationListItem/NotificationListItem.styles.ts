@@ -3,13 +3,13 @@
  * All styles mapped from Figma Forsured Design System
  */
 
-import { Platform } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
 import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { typography, lineHeight } from '../../tokens/typography'
+import { typography, lineHeight, fontWeight } from '../../tokens/typography'
+import { ruleColor } from '../List/dataInteraction'
 import type { NotificationListItemVariant, NotificationState } from './NotificationListItem.types'
 
 /**
@@ -20,13 +20,17 @@ export function getContainerStyles(
   disabled: boolean,
   theme: ResolvedThemeMode = 'light'
 ): ViewStyle {
+  // A ruled row on the ground, sized to its content. It was a padded tile
+  // with a fixed 114/134px minimum and a solid teal wash when unread — a
+  // stack of slabs. Unread is now a teal dot and primary ink (see the item).
   const baseContainer: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    padding: spacing[12],
+    paddingVertical: spacing[12],
+    paddingHorizontal: spacing[12],
     gap: spacing[12],
-    borderRadius: borderRadius.s,
-    minHeight: state === 'new' ? 134 : 114, // Height varies by variant and state
+    borderBottomWidth: 1,
+    borderBottomColor: ruleColor(theme),
   }
 
   if (disabled) {
@@ -36,13 +40,7 @@ export function getContainerStyles(
     }
   }
 
-  // Background color based on state
-  const backgroundColor =
-    state === 'hover'
-      ? colors.bg[theme].subtle
-      : state === 'new'
-        ? colors.bg[theme].selected
-        : 'transparent'
+  const backgroundColor = state === 'hover' ? colors.bg[theme].subtle : 'transparent'
 
   return {
     ...baseContainer,
@@ -55,9 +53,9 @@ export function getContainerStyles(
  */
 export function getAvatarContainerStyles(): ViewStyle {
   return {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     position: 'relative',
   }
 }
@@ -65,16 +63,20 @@ export function getAvatarContainerStyles(): ViewStyle {
 /**
  * Get avatar indicator styles
  */
-export function getAvatarIndicatorStyles(indicatorColor: string): ViewStyle {
+export function getAvatarIndicatorStyles(
+  indicatorColor: string,
+  theme: ResolvedThemeMode = 'light'
+): ViewStyle {
   return {
     position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 13,
-    height: 13,
-    borderRadius: 6.5,
+    bottom: -1,
+    right: -1,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
     borderWidth: 2,
-    borderColor: colors.bg.light.default,
+    // The ring is cut from the ground the row sits on, in either theme.
+    borderColor: colors.bg[theme].default,
     backgroundColor: indicatorColor,
   }
 }
@@ -86,7 +88,7 @@ export function getContentContainerStyles(_variant: NotificationListItemVariant)
   return {
     flex: 1,
     flexDirection: 'column',
-    gap: spacing[16],
+    gap: spacing[12],
     minWidth: 0, // Allows flex shrinking
   }
 }
@@ -108,6 +110,7 @@ export function getContentTextStyles(state: NotificationState, theme: ResolvedTh
   return {
     ...typography.paragraphSRegular,
     color: state === 'new' ? colors.text[theme].primary : colors.text[theme].secondary,
+    fontWeight: state === 'new' ? fontWeight.medium : fontWeight.regular,
     lineHeight: lineHeight.sm,
   }
 }
@@ -120,6 +123,7 @@ export function getTimestampTextStyles(theme: ResolvedThemeMode = 'light'): Text
     ...typography.captionRegular,
     color: colors.text[theme].tertiary,
     lineHeight: lineHeight.xs,
+    fontVariant: ['lining-nums', 'tabular-nums'],
   }
 }
 
@@ -143,9 +147,9 @@ export function getActionButtonStyles(
 ): ViewStyle {
   const baseStyles: ViewStyle = {
     paddingHorizontal: spacing[12],
-    paddingVertical: spacing[6],
-    borderRadius: borderRadius.s,
-    minHeight: 32,
+    paddingVertical: spacing[4],
+    borderRadius: borderRadius.l,
+    minHeight: 28,
     alignItems: 'center',
     justifyContent: 'center',
   }
@@ -153,21 +157,16 @@ export function getActionButtonStyles(
   if (variant === 'primary') {
     return {
       ...baseStyles,
-      backgroundColor: colors.primary[500],
-      ...(Platform.OS === 'web' && {
-        boxShadow: '0px 1px 2px 0px rgba(20, 28, 37, 0.04)',
-      } as ViewStyle),
+      // The kit's accent fill: primary[600] on light, primary[500] on dark.
+      backgroundColor: theme === 'dark' ? colors.primary[500] : colors.primary[600],
     }
   }
 
   return {
     ...baseStyles,
-    backgroundColor: colors.bg[theme].default,
+    backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: colors.border[theme].default,
-    ...(Platform.OS === 'web' && {
-      boxShadow: '0px 1px 2px 0px rgba(20, 28, 37, 0.04)',
-    } as ViewStyle),
+    borderColor: theme === 'dark' ? colors.border.dark.muted : colors.border.light.default,
   }
 }
 
@@ -187,10 +186,11 @@ export function getActionButtonTextStyles(
 /**
  * Get link text styles
  */
-export function getLinkTextStyles(state: NotificationState, theme: ResolvedThemeMode = 'light'): TextStyle {
+export function getLinkTextStyles(_state: NotificationState, theme: ResolvedThemeMode = 'light'): TextStyle {
   return {
     ...typography.paragraphSMedium,
-    color: state === 'new' ? colors.primary[600] : colors.text[theme].secondary,
+    // Links are teal, the interactive accent, read or unread.
+    color: colors.text[theme].emphasis,
     textDecorationLine: 'underline',
   }
 }

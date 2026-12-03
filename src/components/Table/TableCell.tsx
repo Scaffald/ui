@@ -127,7 +127,7 @@ export function TableCell(props: TableCellProps) {
   const containerStyle = onPress
     ? ({ pressed }: { pressed: boolean }) => [
         styles.container,
-        pressed && Platform.OS !== 'web' && { opacity: 0.8 },
+        pressed && { backgroundColor: colors.bg[theme].muted },
         style,
       ]
     : [styles.container, style]
@@ -297,7 +297,7 @@ export function TableCell(props: TableCellProps) {
         style={[styles.container, style]}
         {...pressableProps}
       >
-        <Icon size={20} color={styles.iconColor || colors.text[theme].secondary} />
+        <Icon size={16} color={styles.iconColor || colors.icon[theme].muted} />
       </Pressable>
     )
   }
@@ -311,7 +311,9 @@ export function TableCell(props: TableCellProps) {
             (statusType as 'success' | 'error' | 'caution' | 'in-progress' | 'undefined') ||
             'success'
           }
-          variant={statusStyle || 'light'}
+          // A bare status (glyph + words) by default: a column of tinted
+          // chips is the boxed look the ruled table is moving away from.
+          variant={statusStyle || 'blank'}
           label={statusLabel || ''}
         />
       </View>
@@ -357,10 +359,15 @@ export function TableCell(props: TableCellProps) {
             <Pressable
               key={index}
               onPress={action.onPress}
-              style={{ padding: spacing[4] }}
+              style={({ pressed }) => ({
+                padding: spacing[6],
+                borderRadius: borderRadius.l,
+                backgroundColor: pressed ? colors.bg[theme].muted : 'transparent',
+              })}
+              accessibilityRole="button"
               accessibilityLabel={action.label}
             >
-              <Icon size={20} color={styles.iconColor || colors.text[theme].secondary} />
+              <Icon size={16} color={styles.iconColor || colors.icon[theme].muted} />
             </Pressable>
           )
         })}
@@ -376,7 +383,7 @@ export function TableCell(props: TableCellProps) {
         style={[styles.container, style]}
         {...pressableProps}
       >
-        <MoreVertical size={22} color={styles.iconColor || colors.text[theme].primary} />
+        <MoreVertical size={16} color={styles.iconColor || colors.icon[theme].muted} />
       </Pressable>
     )
   }
@@ -405,9 +412,9 @@ export function TableCell(props: TableCellProps) {
         {stars.map((starNum: number) => (
           <Star
             key={starNum}
-            size={24}
-            color={starNum <= ratingValue ? colors.gray[900] : colors.gray[300]}
-            fill={starNum <= ratingValue ? colors.gray[900] : 'none'}
+            size={14}
+            color={starNum <= ratingValue ? colors.fg[theme].attention : colors.icon[theme].disabled}
+            fill={starNum <= ratingValue ? colors.fg[theme].attention : 'none'}
           />
         ))}
       </View>
@@ -424,11 +431,11 @@ export function TableCell(props: TableCellProps) {
             style={{
               width: '100%',
               height: 40,
-              backgroundColor: colors.gray[100],
+              backgroundColor: colors.bg[theme].muted,
               borderRadius: borderRadius.xs,
             }}
           >
-            <Text style={{ fontSize: 12, color: colors.text[theme].tertiary }}>
+            <Text style={{ fontSize: 11, color: colors.text[theme].tertiary }}>
               Chart {chartType}
             </Text>
           </View>
@@ -457,17 +464,17 @@ export function TableCell(props: TableCellProps) {
       {/* Avatar cell */}
       {type === 'avatar' &&
         (typeof avatar === 'string' ? (
-          <Avatar size={40} src={avatar} status={showIndicator ? 'online' : undefined} />
+          <Avatar size={32} src={avatar} status={showIndicator ? 'online' : undefined} />
         ) : (
           avatar
         ))}
 
       {/* Assignee cell (avatar group) */}
       {type === 'assignee' && avatars && (
-        <View style={{ flexDirection: 'row', marginLeft: -spacing[12] }}>
+        <View style={{ flexDirection: 'row' }}>
           {avatars.slice(0, maxAvatars).map((avatarItem, index) => (
-            <View key={index} style={{ marginLeft: index > 0 ? -spacing[12] : 0 }}>
-              {typeof avatarItem === 'string' ? <Avatar size={32} src={avatarItem} /> : avatarItem}
+            <View key={index} style={{ marginLeft: index > 0 ? -spacing[8] : 0 }}>
+              {typeof avatarItem === 'string' ? <Avatar size={24} src={avatarItem} /> : avatarItem}
             </View>
           ))}
         </View>
@@ -495,13 +502,13 @@ export function TableCell(props: TableCellProps) {
             style={{
               width: 32,
               height: 34,
-              backgroundColor: colors.error[100],
+              backgroundColor: colors.bg[theme].muted,
               borderRadius: borderRadius.xs,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Text style={{ fontSize: 9, color: colors.text[theme].secondary }}>
+            <Text style={{ fontSize: 9, fontWeight: '600', color: colors.text[theme].secondary }}>
               {fileType || 'PDF'}
             </Text>
           </View>
@@ -534,7 +541,7 @@ export function TableCell(props: TableCellProps) {
         (trendIcon || (
           <ArrowUpRight
             size={16}
-            color={trendDirection === 'up' ? colors.success[500] : colors.error[500]}
+            color={trendDirection === 'up' ? colors.fg[theme].success : colors.fg[theme].error}
           />
         ))}
 

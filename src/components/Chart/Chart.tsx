@@ -22,7 +22,7 @@ import { getChartStyles } from './Chart.styles'
 import { getPeriodLabels } from './Chart.utils'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
+import { chartGrid } from './chartPalette'
 
 export function Chart({
   xAxisLabels: customXAxisLabels,
@@ -47,27 +47,31 @@ export function Chart({
   // Get y-axis labels (default: 0, 20, 40, 60, 80, 100)
   const yAxisLabels = customYAxisLabels || [0, 20, 40, 60, 80, 100]
   const maxY = Math.max(...yAxisLabels, 100)
+  const minY = Math.min(...yAxisLabels, 0)
+  const range = maxY - minY || 1
 
-  // Grid line positions
-  const gridLines = yAxisLabels.map((label) => ({
-    y: ((maxY - label) / maxY) * height,
-    label,
-  }))
+  // The plot sits right of the y labels and above the x labels. Gridlines and
+  // their labels share one coordinate: value → y inside the plot, highest at
+  // the top. (They were laid out separately — gridlines at full height, labels
+  // spaced top-down in array order — so 0 printed at the top of the axis and
+  // the lines missed their numbers.)
+  const xAxisHeight = xAxisLabels.length > 0 ? spacing[24] : 0
+  const plotHeight = height - xAxisHeight
+  const plotLeft = Y_AXIS_WIDTH + spacing[8]
+  const gridLines = [...yAxisLabels]
+    .sort((a, b) => b - a)
+    .map((label) => ({ y: ((maxY - label) / range) * plotHeight, label }))
 
   return (
-    <View style={[styles.container, { width: width as number, height }, style]}>
-      {/* Chart with Grid */}
+    <View
+      style={[styles.container, { width: width as number, height }, style]}
+      accessibilityRole="image"
+    >
       <View style={styles.chartArea}>
-        {/* Grid Lines */}
         {showGrid && (
           <View
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: spacing[32] + spacing[32], // Space for y-axis labels
-              right: 0,
-              bottom: spacing[24], // Space for x-axis labels
-            }}
+            pointerEvents="none"
+            style={{ position: 'absolute', top: 0, left: plotLeft, right: 0, height: plotHeight }}
           >
             {gridLines.map((gridLine) => (
               <View
@@ -78,32 +82,30 @@ export function Chart({
                   left: 0,
                   right: 0,
                   height: 1,
-                  backgroundColor: colors.border[theme].default,
-                  opacity: 0.3,
+                  backgroundColor: chartGrid(theme),
                 }}
               />
             ))}
           </View>
         )}
 
-        {/* Y-Axis Labels */}
+        {/* Y-axis labels, each centred on its gridline */}
         <View
-          style={{
-            position: 'absolute',
-            left: spacing[32],
-            top: 0,
-            width: spacing[32],
-            height: height - spacing[24],
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            paddingRight: spacing[10],
-          }}
+          pointerEvents="none"
+          style={{ position: 'absolute', left: 0, top: 0, width: Y_AXIS_WIDTH, height: plotHeight }}
         >
           {gridLines.map((gridLine) => (
             <Text
               key={`grid-label-${gridLine.y}-${gridLine.label}`}
-              style={[styles.axisLabel, { textAlign: 'right' }]}
+              style={[
+                styles.axisLabel,
+                {
+                  position: 'absolute',
+                  right: 0,
+                  top: gridLine.y - AXIS_LABEL_HALF,
+                  textAlign: 'right',
+                },
+              ]}
             >
               {gridLine.label}
             </Text>
@@ -114,10 +116,11 @@ export function Chart({
         <View
           style={{
             position: 'absolute',
-            left: spacing[32] + spacing[32],
+            left: plotLeft,
             top: 0,
             right: 0,
-            bottom: spacing[24],
+            height: plotHeight,
+            overflow: 'hidden',
           }}
         >
           {children}
@@ -129,13 +132,12 @@ export function Chart({
             style={{
               position: 'absolute',
               bottom: 0,
-              left: spacing[32] + spacing[32],
+              left: plotLeft,
               right: 0,
-              height: spacing[24],
+              height: xAxisHeight,
               flexDirection: 'row',
               justifyContent: 'space-between',
-              alignItems: 'center',
-              paddingHorizontal: spacing[40],
+              alignItems: 'flex-end',
             }}
           >
             {xAxisLabels.map((label) => (
@@ -149,3 +151,8 @@ export function Chart({
     </View>
   )
 }
+
+/** Width of the y-axis label column. */
+const Y_AXIS_WIDTH = spacing[32]
+/** Half a caption line, to centre a label on its gridline. */
+const AXIS_LABEL_HALF = 8

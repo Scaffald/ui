@@ -1,73 +1,93 @@
 import { View, Text, Pressable } from 'react-native'
-import { Row } from '../Layout'
-import { Stack } from '../Layout'
-import { Paragraph } from '../Typography'
+import { Check } from 'lucide-react-native'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { useThemeContext } from '../../theme'
+import {
+  focusRing,
+  interactiveWebBase,
+  ruleColor,
+  rowSurface,
+  useDataInteraction,
+} from '../List/dataInteraction'
 import type { ChecklistItemProps } from './Checklist.types'
 
+/**
+ * One task: a ruled row on the ground, not a bordered pill. It read every
+ * colour from the light palette (a white card with near-black text on the dark
+ * ground); it reads the theme now. A done task keeps its words in the quieter
+ * ink beside a moss check; an open one is a hollow ring.
+ */
 export function ChecklistItem({ item, onPress }: ChecklistItemProps) {
+  const { theme } = useThemeContext()
+  const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
+  const done = Boolean(item.complete)
+
   return (
     <Pressable
       onPress={onPress}
       disabled={!onPress}
+      {...interactiveProps}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.title}${done ? ', done' : ', to do'}`}
+      accessibilityState={{ checked: done, disabled: !onPress }}
       style={({ pressed }) => [
         {
           flexDirection: 'row',
           alignItems: 'flex-start',
-          justifyContent: 'flex-start',
-          paddingVertical: spacing[4],
+          gap: spacing[12],
+          paddingVertical: spacing[12],
           paddingHorizontal: spacing[4],
-          borderRadius: 16,
-          borderWidth: 1,
-          borderColor: colors.border.light.default,
-          backgroundColor: colors.bg.light.default,
+          borderBottomWidth: 1,
+          borderBottomColor: ruleColor(theme),
+          backgroundColor: rowSurface(theme, { hovered: isHovered, pressed: pressed && !!onPress }),
         },
-        pressed && onPress && {
-          backgroundColor: colors.gray[50],
-          borderColor: colors.gray[200],
-        },
+        onPress ? interactiveWebBase() : null,
+        isFocusVisible && focusRing(theme, { inset: true }),
       ]}
     >
-      <Row gap={spacing[4]} align="flex-start" style={{ flex: 1 }}>
-        <View
+      <View
+        aria-hidden
+        style={{
+          width: 20,
+          height: 20,
+          borderRadius: 10,
+          marginTop: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: done ? colors.fg[theme].success : 'transparent',
+          borderWidth: done ? 0 : 1.5,
+          borderColor: theme === 'dark' ? colors.border.dark.default : colors.border.light.emphasis,
+        }}
+      >
+        {done ? <Check size={12} strokeWidth={3} color={colors.bg[theme].default} /> : null}
+      </View>
+      <View style={{ flex: 1, gap: spacing[2] }}>
+        <Text
           style={{
-            width: 24,
-            height: 24,
-            borderRadius: 100,
-            backgroundColor: item.complete ? colors.success[500] : colors.gray[200],
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginTop: 2,
+            fontFamily: fontFamily.body,
+            fontSize: fontSize.md,
+            lineHeight: lineHeight.md,
+            fontWeight: fontWeight.medium,
+            color: done ? colors.text[theme].tertiary : colors.text[theme].primary,
           }}
         >
-          {item.complete ? (
-            <Text style={{ fontSize: 12, color: '#fff', fontWeight: '700' }}>✓</Text>
-          ) : null}
-        </View>
-        <Stack gap={spacing[2]} style={{ flex: 1 }}>
-          <Paragraph
+          {item.title}
+        </Text>
+        {item.description ? (
+          <Text
             style={{
-              fontSize: 16,
-              fontWeight: '500',
-              color: item.complete ? colors.text.light.secondary : colors.text.light.primary,
-              textAlign: 'left',
-            }}
-          >
-            {item.title}
-          </Paragraph>
-          <Paragraph
-            style={{
-              fontSize: 14,
-              color: colors.text.light.secondary,
-              lineHeight: 20,
-              textAlign: 'left',
+              fontFamily: fontFamily.body,
+              fontSize: fontSize.sm,
+              lineHeight: lineHeight.sm,
+              color: colors.text[theme].tertiary,
             }}
           >
             {item.description}
-          </Paragraph>
-        </Stack>
-      </Row>
+          </Text>
+        ) : null}
+      </View>
     </Pressable>
   )
 }

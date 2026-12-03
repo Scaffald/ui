@@ -51,7 +51,7 @@ export function KanbanBoard({
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{
         flexDirection: 'row',
-        gap: style?.gap ?? spacing[4],
+        gap: style?.gap ?? spacing[12],
         padding: style?.padding ?? spacing[4],
         overflow: 'visible' as const,
       }}

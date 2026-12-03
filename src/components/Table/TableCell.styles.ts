@@ -10,16 +10,18 @@ import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderWidth } from '../../tokens/borders'
 import { typographyVariants } from '../../tokens/typography'
-import { boxShadows } from '../../tokens/shadows'
+import { ruleColor, tabularNums } from '../List/dataInteraction'
 import type { TableCellType, TableCellState, TableCellAlign } from './TableCell.types'
 
 /**
- * Base cell dimensions from Figma
- * Height: 68px
- * Padding: 20px (horizontal and vertical)
+ * Base cell dimensions. 52px rows (was 68) on the 4px grid: dense enough to
+ * scan, tall enough for a 32px avatar with a two-line label. A minimum, not a
+ * fixed height, so a wrapped value grows the row instead of clipping; the
+ * row's cells stretch to match. 16px sides line cells up with their headings.
  */
-const CELL_HEIGHT = 68
-const CELL_PADDING = spacing[20]
+const CELL_HEIGHT = 52
+const CELL_PADDING = spacing[16]
+const CELL_PADDING_V = spacing[8]
 
 /**
  * Cell style configuration interface
@@ -43,26 +45,31 @@ export function getTableCellStyles(
 ): TableCellStyleConfig {
   // Base container styles
   const baseContainer: ViewStyle = {
-    height: CELL_HEIGHT,
+    minHeight: CELL_HEIGHT,
     paddingHorizontal: CELL_PADDING,
-    paddingVertical: CELL_PADDING,
+    paddingVertical: CELL_PADDING_V,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start',
+    // Ruled, on the ground: a hairline under each cell and no fill of its
+    // own, so the row's hover / selected wash shows through.
     borderBottomWidth: borderWidth.thin,
-    borderBottomColor: colors.border[theme].default,
-    backgroundColor: colors.bg[theme].default,
+    borderBottomColor: ruleColor(theme),
+    backgroundColor: 'transparent',
     ...(width && { width: resolveColumnWidth(width) }),
   }
 
-  // Base text styles - Paragraph S/Medium for main text
+  // Base text styles. Regular weight: a table is read row by row, and a
+  // page of medium-weight cells reads as a page of headings. Figures are
+  // tabular so a column of numbers lines up on its digits.
   const baseText: TextStyle = {
-    fontFamily: typographyVariants.paragraphSMedium.fontFamily,
-    fontSize: typographyVariants.paragraphSMedium.fontSize,
-    fontWeight: typographyVariants.paragraphSMedium.fontWeight,
-    lineHeight: typographyVariants.paragraphSMedium.lineHeight,
+    fontFamily: typographyVariants.paragraphSRegular.fontFamily,
+    fontSize: typographyVariants.paragraphSRegular.fontSize,
+    fontWeight: typographyVariants.paragraphSRegular.fontWeight,
+    lineHeight: typographyVariants.paragraphSRegular.lineHeight,
     color: colors.text[theme].primary,
     textAlign: align,
+    ...tabularNums,
   }
 
   // Base description text styles - Paragraph S/Regular for description
@@ -73,6 +80,7 @@ export function getTableCellStyles(
     lineHeight: typographyVariants.paragraphSRegular.lineHeight,
     color: colors.text[theme].tertiary,
     textAlign: align,
+    ...tabularNums,
   }
 
   // Get type-specific styles
@@ -139,7 +147,7 @@ function getTypeSpecificStyles(
         justifyContent: 'center',
         alignItems: 'center',
       },
-      iconColor: colors.text[theme].secondary,
+      iconColor: colors.icon[theme].muted,
     }
   }
 
@@ -170,9 +178,9 @@ function getTypeSpecificStyles(
       container: {
         ...baseContainer,
         justifyContent: 'flex-end',
-        gap: spacing[12],
+        gap: spacing[4],
       },
-      iconColor: colors.text[theme].secondary,
+      iconColor: colors.icon[theme].muted,
     }
   }
 
@@ -184,7 +192,7 @@ function getTypeSpecificStyles(
         justifyContent: 'center',
         alignItems: 'center',
       },
-      iconColor: colors.text[theme].primary,
+      iconColor: colors.icon[theme].muted,
     }
   }
 
@@ -258,6 +266,7 @@ function getInteractiveCellStyles(
     lineHeight: typographyVariants.paragraphSRegular.lineHeight,
     color: colors.text[theme].primary,
     textAlign: 'left',
+    ...tabularNums,
   }
 
   switch (actualState) {
@@ -265,7 +274,7 @@ function getInteractiveCellStyles(
       return {
         container: {
           ...baseContainer,
-          backgroundColor: colors.bg[theme].subtle || colors.gray[50], // bg-0_hover = #f9fafb
+          backgroundColor: colors.bg[theme].subtle
         },
         text: interactiveText,
       }
@@ -274,13 +283,11 @@ function getInteractiveCellStyles(
       return {
         container: {
           ...baseContainer,
-          borderWidth: borderWidth.thin,
-          borderColor: colors.gray[900],
-          borderBottomColor: colors.border[theme].default,
-          // Web: Use box-shadow for focus ring effect
-          ...(Platform.OS === 'web' && {
-            boxShadow: boxShadows.focusBase,
-          }),
+          // An inset teal ring: the cell is edited in place, so the ring
+          // stays inside the row instead of overlapping its neighbours.
+          ...(Platform.OS === 'web'
+            ? { boxShadow: `inset 0 0 0 2px ${colors.border[theme].focus}` }
+            : { borderWidth: 2, borderColor: colors.border[theme].focus }),
         },
         text: interactiveText,
       }
@@ -289,17 +296,13 @@ function getInteractiveCellStyles(
       return {
         container: {
           ...baseContainer,
-          borderWidth: borderWidth.thin,
-          borderColor: colors.error[400],
-          borderBottomColor: colors.error[400],
-          // Web: Use box-shadow for error focus ring effect
-          ...(Platform.OS === 'web' && {
-            boxShadow: boxShadows.focusError,
-          }),
+          ...(Platform.OS === 'web'
+            ? { boxShadow: `inset 0 0 0 2px ${colors.border[theme].error}` }
+            : { borderWidth: 2, borderColor: colors.border[theme].error }),
         },
         text: {
           ...interactiveText,
-          color: colors.error[500],
+          color: colors.fg[theme].error,
         },
       }
 
@@ -307,8 +310,7 @@ function getInteractiveCellStyles(
       return {
         container: {
           ...baseContainer,
-          backgroundColor: colors.bg[theme].disabled || colors.gray[50],
-          opacity: 0.6,
+          backgroundColor: colors.bg[theme].disabled,
         },
         text: {
           ...interactiveText,
