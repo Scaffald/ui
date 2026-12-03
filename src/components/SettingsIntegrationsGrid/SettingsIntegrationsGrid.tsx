@@ -35,16 +35,21 @@ export function SettingsIntegrationsGrid({
       <Row
         style={{
           flexWrap: 'wrap',
-          gap: spacing[24],
+          gap: spacing[16],
         }}
       >
         {integrations.map((integration) => (
           <View
             key={integration.id}
             style={{
-              minWidth: 280,
-              flex: 1,
-              maxWidth: 400,
+              // Two or three to a row on a wide screen, one on a phone: a
+              // 280 floor overflowed the 358px content of a 390 screen once
+              // the page padding was taken off.
+              flexGrow: 1,
+              flexShrink: 1,
+              flexBasis: 260,
+              minWidth: 0,
+              maxWidth: 420,
             }}
           >
             <SettingsToggleCard

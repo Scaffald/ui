@@ -71,7 +71,7 @@ function BottomBarInner({
       pointerEvents="box-none"
       testID={testID}
     >
-      <View style={[styles.pill, style]}>
+      <View style={[styles.pill, style]} role="toolbar" accessibilityRole="toolbar">
         {children}
       </View>
     </View>

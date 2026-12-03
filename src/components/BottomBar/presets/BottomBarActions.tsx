@@ -6,10 +6,20 @@ import type React from 'react'
 import { View } from 'react-native'
 import { ToolbarButton } from '../../ToolbarButton'
 import type { BottomBarActionsProps } from '../BottomBar.types'
+import { spacing } from '../../../tokens/spacing'
 
 export function BottomBarActions({ buttons }: BottomBarActionsProps): React.ReactElement {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 0 }}>
+    // Shared evenly across the strip, like a tab bar (see BottomToolbar).
+    <View
+      style={{
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-around',
+        gap: spacing[4],
+      }}
+    >
       {buttons.map((btn) => (
         <ToolbarButton
           key={btn.key}

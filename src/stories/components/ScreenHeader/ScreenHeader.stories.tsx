@@ -231,14 +231,18 @@ export const Mobile: Story = {
 }
 
 const styles = StyleSheet.create({
+  // spacing[3] / [4] / [6] read as indices into a 3/4/6px scale; spacing[3]
+  // is not a valid index at all, so the slot had no padding and its copy
+  // touched the border.
   frame: {
-    padding: spacing[6],
-    gap: spacing[4],
+    padding: spacing[24],
+    gap: spacing[16],
   },
   slot: {
     borderWidth: 1,
     borderRadius: borderRadius.l,
-    padding: spacing[3],
+    paddingVertical: spacing[12],
+    paddingHorizontal: spacing[16],
   },
   hint: {
     fontSize: fontSize.xs,

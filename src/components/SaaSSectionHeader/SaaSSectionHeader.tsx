@@ -41,7 +41,6 @@
  */
 
 import { View, Text, StyleSheet } from 'react-native'
-import { webStyle } from '../../utils/webStyles'
 import type { SaaSSectionHeaderProps } from './SaaSSectionHeader.types'
 import { colors } from '../../tokens/colors'
 import {
@@ -98,7 +97,9 @@ export function SaaSSectionHeader({
     return (
       <View style={[containerStyles, { minHeight: 48 }, style]}>
         <View style={headerRowStyles}>
-          <Text style={[getSubHeaderTextStyles(theme), titleStyle]}>{title}</Text>
+          <Text role="heading" aria-level={3} style={[getSubHeaderTextStyles(theme), titleStyle]}>
+            {title}
+          </Text>
         </View>
       </View>
     )
@@ -112,22 +113,19 @@ export function SaaSSectionHeader({
         <View style={leftSectionStyles}>
           {/* Featured Icon */}
           {showIcon && FeaturedIcon && (
-            <View
-              style={[
-                featuredIconStyles,
-                // Web: Use CSS gradient background
-                webStyle({
-                  background: 'linear-gradient(180deg, #f9fafb 0%, #f2f4f7 100%)',
-                }),
-              ]}
-            >
-              <FeaturedIcon size={20} color={colors.icon[theme].default} />
+            <View style={featuredIconStyles}>
+              <FeaturedIcon size={18} color={colors.icon[theme].subtle} />
             </View>
           )}
 
           {/* Text content */}
           <View style={textContainerStyles}>
-            <Text style={[titleStyles, titleStyle]} numberOfLines={1}>
+            <Text
+              role="heading"
+              aria-level={2}
+              style={[titleStyles, titleStyle]}
+              numberOfLines={1}
+            >
               {title}
             </Text>
             {showDescription && description && (

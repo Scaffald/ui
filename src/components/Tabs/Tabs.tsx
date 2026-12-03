@@ -183,11 +183,12 @@ export function Tabs({
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{
-                flexDirection: 'row',
-                alignItems: 'flex-start',
-                gap: 8,
-              }}
+              accessibilityRole="tablist"
+              role="tablist"
+              contentContainerStyle={[
+                getTabListStyles(orientation, theme, { type }),
+                { width: undefined, minWidth: '100%' },
+              ]}
               style={{ width: '100%' }}
             >
               {tabItems.map((item, index) => {
@@ -198,7 +199,12 @@ export function Tabs({
               })}
             </ScrollView>
           ) : (
-            <View style={getTabListStyles(orientation, theme, { wrap: shouldWrap, type })}>
+            <View
+              accessibilityRole="tablist"
+              role="tablist"
+              aria-orientation="horizontal"
+              style={getTabListStyles(orientation, theme, { wrap: shouldWrap, type })}
+            >
               {tabItems.map((item, index) => {
                 return cloneElement(item.fullItem, {
                   key: item.value || `trigger-${index}`,
@@ -226,7 +232,14 @@ export function Tabs({
   // Vertical layout - keep original structure
   return (
     <TabsContext.Provider value={tabs}>
-      <View style={[styles, containerStyle]}>{children}</View>
+      <View
+        accessibilityRole="tablist"
+        role="tablist"
+        aria-orientation="vertical"
+        style={[styles, containerStyle]}
+      >
+        {children}
+      </View>
     </TabsContext.Provider>
   )
 }

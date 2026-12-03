@@ -132,7 +132,7 @@ export function BottomToolbar({
 
   return (
     <View style={[styles.wrapper, style]} pointerEvents="box-none" testID={testID}>
-      <View style={styles.pill}>
+      <View style={styles.pill} role="toolbar" accessibilityRole="toolbar">
         {renderContent()}
       </View>
     </View>

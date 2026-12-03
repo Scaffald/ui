@@ -1,408 +1,230 @@
 /**
- * Breadcrumb component Storybook stories
+ * Breadcrumb component stories
+ *
+ * Every story reads the theme from the toolbar (no nested ThemeProvider, no
+ * white cards), so each renders correctly in light and dark.
  */
 
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
-import { View, Text } from 'react-native'
+import { Text, View } from 'react-native'
+import { Folder } from 'lucide-react-native'
 import { Breadcrumb } from '../../../components/Breadcrumb'
-import { ThemeProvider } from '../../../theme'
+import { useThemeContext } from '../../../theme'
+import { colors } from '../../../tokens/colors'
+import { spacing } from '../../../tokens/spacing'
+import { fontSize } from '../../../tokens/typography'
+import { StoryNote, StorySection, StoryStack } from '../Layout/storyKit'
 
 const meta: Meta<typeof Breadcrumb> = {
   title: 'Components/Breadcrumb',
   component: Breadcrumb,
-  decorators: [
-    (Story) => (
-      <ThemeProvider>
-        <View style={{ padding: 24 }}>
-          <Story />
-        </View>
-      </ThemeProvider>
-    ),
-  ],
   parameters: {
-    layout: 'centered',
-    docs: {
-      description: {
-        component:
-          'Breadcrumb navigation component showing hierarchical page location with interactive links.',
-      },
-    },
+    layout: 'padded',
   },
-  argTypes: {
-    interactive: {
-      control: 'boolean',
-      description: 'Make breadcrumbs clickable',
-    },
-    showHomeIcon: {
-      control: 'boolean',
-      description: 'Show home icon on first item',
-    },
-    showSeparator: {
-      control: 'boolean',
-      description: 'Show chevron separators',
-    },
-  },
+  tags: ['autodocs'],
 }
 
 export default meta
 type Story = StoryObj<typeof Breadcrumb>
 
-/**
- * Default breadcrumb with 3 items
- */
+const TRAIL = [
+  { id: 'home', label: 'Home' },
+  { id: 'office', label: 'Office' },
+  { id: 'ats', label: 'ATS' },
+  { id: 'checks', label: 'Background checks' },
+]
+
+const LONG_TRAIL = [
+  { id: 'home', label: 'Home' },
+  { id: 'office', label: 'Office' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'harbor', label: 'Harbor Point Tower' },
+  { id: 'phase', label: 'Phase 2 — Structure' },
+  { id: 'rfi', label: 'RFI 118: Embed plate spacing at level 14' },
+]
+
+/** A themed, quiet glyph for custom-separator examples. */
+function Glyph({ children }: { children: string }) {
+  const { theme } = useThemeContext()
+  return (
+    <Text style={{ fontSize: fontSize.sm, color: colors.icon[theme].emphasis }}>{children}</Text>
+  )
+}
+
+function FolderGlyph() {
+  const { theme } = useThemeContext()
+  return <Folder size={16} strokeWidth={2} color={colors.text[theme].secondary} />
+}
+
 export const Default: Story = {
   args: {
-    items: [
-      { label: 'Home' },
-      { label: 'Products' },
-      { label: 'Current Page' },
-    ],
-    currentIndex: 2,
+    items: TRAIL,
+    currentIndex: 3,
   },
 }
 
-/**
- * With home icon on first item
- */
 export const WithHomeIcon: Story = {
   args: {
-    items: [
-      { label: 'Home' },
-      { label: 'Products' },
-      { label: 'Category' },
-      { label: 'Current' },
-    ],
+    items: TRAIL,
     currentIndex: 3,
     showHomeIcon: true,
   },
 }
 
-/**
- * Without home icon (text only)
- */
 export const WithoutHomeIcon: Story = {
   args: {
-    items: [
-      { label: 'Home' },
-      { label: 'Products' },
-      { label: 'Category' },
-      { label: 'Current' },
-    ],
+    items: TRAIL,
     currentIndex: 3,
     showHomeIcon: false,
   },
 }
 
-/**
- * Interactive breadcrumb with navigation
- */
+// Click a crumb to move there; hover and keyboard focus are live on web.
 export const Interactive: Story = {
   render: () => {
-    const [currentIndex, setCurrentIndex] = useState(3)
-
-    const items = [
-      { label: 'Home', href: '/' },
-      { label: 'About Us', href: '/about' },
-      { label: 'Careers', href: '/careers' },
-      { label: 'Join Our Team', href: '/careers/join' },
-    ]
-
+    const [current, setCurrent] = useState(3)
     return (
-      <View>
+      <View style={{ gap: spacing[12] }}>
         <Breadcrumb
-          items={items}
-          currentIndex={currentIndex}
-          interactive
-          onItemPress={(index) => {
-            console.log('Navigate to:', items[index].href)
-            setCurrentIndex(index)
-          }}
+          items={TRAIL}
+          currentIndex={current}
+          onItemPress={(index) => setCurrent(index)}
         />
-        <Text style={{ marginTop: 16, fontSize: 14, color: '#637083' }}>
-          Click any breadcrumb to navigate. Current: {items[currentIndex].label}
-        </Text>
+        <StoryNote>Current: {TRAIL[current].label}</StoryNote>
       </View>
     )
   },
 }
 
-/**
- * Non-interactive breadcrumb (display only)
- */
 export const NonInteractive: Story = {
   args: {
-    items: [
-      { label: 'Home' },
-      { label: 'Products' },
-      { label: 'Category' },
-      { label: 'Current' },
-    ],
+    items: TRAIL,
     currentIndex: 3,
     interactive: false,
   },
 }
 
-/**
- * Long path with many items
- */
+// maxItems collapses the middle to "…" and keeps the crumb that names the page.
 export const LongPath: Story = {
-  args: {
-    items: [
-      { label: 'Home' },
-      { label: 'Products' },
-      { label: 'Electronics' },
-      { label: 'Computers' },
-      { label: 'Laptops' },
-      { label: 'Gaming Laptops' },
-    ],
-    currentIndex: 5,
-  },
+  render: () => (
+    <StoryStack gap={spacing[24]}>
+      <StorySection title="full">
+        <Breadcrumb items={LONG_TRAIL} currentIndex={5} collapseBelow={0} />
+      </StorySection>
+      <StorySection title="maxItems={4}">
+        <Breadcrumb items={LONG_TRAIL} currentIndex={5} maxItems={4} />
+      </StorySection>
+    </StoryStack>
+  ),
 }
 
-/**
- * Custom separator (slash instead of chevron)
- */
 export const CustomSeparator: Story = {
   args: {
-    items: [
-      { label: 'Home' },
-      { label: 'Products' },
-      { label: 'Category' },
-      { label: 'Current' },
-    ],
+    items: TRAIL,
     currentIndex: 3,
-    separator: <Text style={{ color: '#ced2da', fontSize: 14 }}>/</Text>,
+    separator: <Glyph>/</Glyph>,
   },
 }
 
-/**
- * Custom separator (dot)
- */
 export const DotSeparator: Story = {
   args: {
-    items: [
-      { label: 'Home' },
-      { label: 'Products' },
-      { label: 'Category' },
-      { label: 'Current' },
-    ],
+    items: TRAIL,
     currentIndex: 3,
-    separator: <Text style={{ color: '#ced2da', fontSize: 14 }}>•</Text>,
+    separator: <Glyph>·</Glyph>,
   },
 }
 
-/**
- * With disabled items
- */
 export const WithDisabledItems: Story = {
   args: {
     items: [
-      { label: 'Home' },
-      { label: 'Products', disabled: true },
-      { label: 'Category' },
-      { label: 'Current' },
+      { id: 'home', label: 'Home' },
+      { id: 'office', label: 'Office', disabled: true },
+      { id: 'ats', label: 'ATS' },
+      { id: 'checks', label: 'Background checks' },
     ],
     currentIndex: 3,
-    interactive: true,
   },
 }
 
-/**
- * Different active positions
- */
 export const DifferentActivePositions: Story = {
-  render: () => {
-    const items = [
-      { label: 'Home' },
-      { label: 'Products' },
-      { label: 'Category' },
-      { label: 'Current' },
-    ]
-
-    return (
-      <View style={{ gap: 24 }}>
-        <View>
-          <Text style={{ marginBottom: 8, fontSize: 12, color: '#637083' }}>
-            Active: Home (index 0)
-          </Text>
-          <Breadcrumb items={items} currentIndex={0} />
-        </View>
-
-        <View>
-          <Text style={{ marginBottom: 8, fontSize: 12, color: '#637083' }}>
-            Active: Products (index 1)
-          </Text>
-          <Breadcrumb items={items} currentIndex={1} />
-        </View>
-
-        <View>
-          <Text style={{ marginBottom: 8, fontSize: 12, color: '#637083' }}>
-            Active: Category (index 2)
-          </Text>
-          <Breadcrumb items={items} currentIndex={2} />
-        </View>
-
-        <View>
-          <Text style={{ marginBottom: 8, fontSize: 12, color: '#637083' }}>
-            Active: Current (index 3)
-          </Text>
-          <Breadcrumb items={items} currentIndex={3} />
-        </View>
-      </View>
-    )
-  },
+  render: () => (
+    <StoryStack gap={spacing[24]}>
+      {[0, 1, 2, 3].map((index) => (
+        <StorySection key={index} title={`currentIndex={${index}}`}>
+          <Breadcrumb items={TRAIL} currentIndex={index} />
+        </StorySection>
+      ))}
+    </StoryStack>
+  ),
 }
 
-/**
- * Responsive wrapping on narrow screens
- */
+// Below 768 the trail collapses to Home > … > Current; the last crumb truncates.
 export const ResponsiveWrapping: Story = {
-  decorators: [
-    (Story) => (
-      <ThemeProvider>
-        <View style={{ padding: 24, maxWidth: 400 }}>
-          <Story />
-        </View>
-      </ThemeProvider>
-    ),
-  ],
-  args: {
-    items: [
-      { label: 'Home' },
-      { label: 'Products' },
-      { label: 'Electronics' },
-      { label: 'Computers' },
-      { label: 'Laptops' },
-      { label: 'Gaming Laptops' },
-    ],
-    currentIndex: 5,
-  },
+  render: () => (
+    <View style={{ maxWidth: 360 }}>
+      <Breadcrumb items={LONG_TRAIL} currentIndex={5} />
+    </View>
+  ),
 }
 
-/**
- * Without separators
- */
 export const WithoutSeparators: Story = {
   args: {
-    items: [
-      { label: 'Home' },
-      { label: 'Products' },
-      { label: 'Category' },
-      { label: 'Current' },
-    ],
+    items: TRAIL,
     currentIndex: 3,
     showSeparator: false,
   },
 }
 
-/**
- * Dark theme
- */
+// Kept for its story id: the toolbar's Dark switch now renders every story dark.
 export const DarkTheme: Story = {
-  decorators: [
-    (Story) => (
-      <ThemeProvider defaultTheme="dark">
-        <View style={{ padding: 24, backgroundColor: '#0a0e14' }}>
-          <Story />
-        </View>
-      </ThemeProvider>
-    ),
-  ],
-  args: {
-    items: [
-      { label: 'Home' },
-      { label: 'About Us' },
-      { label: 'Careers' },
-      { label: 'Join Our Team' },
-    ],
-    currentIndex: 3,
-  },
+  render: () => (
+    <StoryStack gap={spacing[24]}>
+      <StorySection
+        title="icons on crumbs"
+        description="A crumb's own icon sits at the label's cap height."
+      >
+        <Breadcrumb
+          items={[
+            { id: 'home', label: 'Home' },
+            { id: 'docs', label: 'Documents', icon: <FolderGlyph /> },
+            { id: 'plans', label: 'Plans' },
+          ]}
+          currentIndex={2}
+        />
+      </StorySection>
+    </StoryStack>
+  ),
 }
 
-/**
- * All states visual reference
- */
 export const AllStates: Story = {
-  render: () => {
-    return (
-      <View style={{ gap: 24 }}>
-        <View>
-          <Text style={{ marginBottom: 8, fontSize: 12, fontWeight: '600', color: '#141c25' }}>
-            Default State (tertiary color, regular weight)
-          </Text>
-          <Breadcrumb
-            items={[
-              { label: 'Home' },
-              { label: 'Products' },
-              { label: 'Current' },
-            ]}
-            currentIndex={2}
-          />
-        </View>
-
-        <View>
-          <Text style={{ marginBottom: 8, fontSize: 12, fontWeight: '600', color: '#141c25' }}>
-            Active State (primary color, semi-bold weight)
-          </Text>
-          <Breadcrumb
-            items={[
-              { label: 'Previous' },
-              { label: 'Current Page' },
-            ]}
-            currentIndex={1}
-          />
-        </View>
-
-        <View>
-          <Text style={{ marginBottom: 8, fontSize: 12, fontWeight: '600', color: '#141c25' }}>
-            With Home Icon
-          </Text>
-          <Breadcrumb
-            items={[
-              { label: 'Home' },
-              { label: 'Products' },
-              { label: 'Current' },
-            ]}
-            currentIndex={2}
-            showHomeIcon
-          />
-        </View>
-
-        <View>
-          <Text style={{ marginBottom: 8, fontSize: 12, fontWeight: '600', color: '#141c25' }}>
-            Interactive (hover over non-active items on web)
-          </Text>
-          <Breadcrumb
-            items={[
-              { label: 'Home' },
-              { label: 'Products' },
-              { label: 'Current' },
-            ]}
-            currentIndex={2}
-            interactive
-            onItemPress={(index) => console.log('Clicked:', index)}
-          />
-        </View>
-      </View>
-    )
-  },
+  render: () => (
+    <StoryStack gap={spacing[24]}>
+      <StorySection title="default" description="Ancestors in the secondary colour, regular weight.">
+        <Breadcrumb items={TRAIL.slice(0, 3)} currentIndex={2} />
+      </StorySection>
+      <StorySection title="current page" description="Primary colour at semibold; not a link.">
+        <Breadcrumb items={TRAIL.slice(0, 2)} currentIndex={1} />
+      </StorySection>
+      <StorySection title="disabled crumb" description="Tertiary colour, not focusable.">
+        <Breadcrumb
+          items={[TRAIL[0], { ...TRAIL[1], disabled: true }, TRAIL[2]]}
+          currentIndex={2}
+        />
+      </StorySection>
+      <StorySection title="collapsed" description="The middle folds into an ellipsis.">
+        <Breadcrumb items={LONG_TRAIL} currentIndex={5} maxItems={3} />
+      </StorySection>
+    </StoryStack>
+  ),
 }
 
-/**
- * Playground for testing
- */
 export const Playground: Story = {
   args: {
-    items: [
-      { label: 'Home' },
-      { label: 'Products' },
-      { label: 'Category' },
-      { label: 'Current Page' },
-    ],
+    items: TRAIL,
     currentIndex: 3,
-    interactive: true,
     showHomeIcon: true,
     showSeparator: true,
+    interactive: true,
   },
 }

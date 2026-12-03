@@ -9,53 +9,56 @@ import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
 import { spacing } from '../../tokens/spacing'
-import { fontWeight, typography } from '../../tokens/typography'
+import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
 import { boxShadows } from '../../tokens/shadows'
 import type { TabType, TabColor, TabSize, TabOrientation, TabStyleConfig } from './Tabs.types'
 
 /**
- * Tab size configurations from Figma
- * - Small: 32px height (horizontal), 115px width (vertical), padding 16px h, 6px v
- * - Medium: 36px height (horizontal), 125px width (vertical), padding 16px h, 8px v
- * - Large: 44px height (horizontal), 136px width (vertical), padding 16px h, 12px v
- * Font: Paragraph S/Medium (14px, 500 weight, 20px line-height) for all sizes
- * Gap: 6px (icon to text)
+ * The size matrix. Height steps 32 / 36 / 44 (44 is the touch-comfortable
+ * target); the label steps 12.5 → 14 → 14 and the glyph 14 → 16 → 18, so a
+ * small strip reads as secondary navigation rather than a scaled-down large
+ * one. Icon-to-label gap tracks the glyph.
  */
 const sizeConfig = {
   sm: {
     height: 32,
     width: 115, // Vertical width
-    paddingHorizontal: spacing[16],
+    paddingHorizontal: spacing[12],
     paddingVertical: spacing[6],
     gap: spacing[6],
-    iconSize: 20,
-    fontSize: typography.small.fontSize, // 14
-    lineHeight: typography.small.lineHeight, // 20
-    fontWeight: typography.bodyMedium.fontWeight, // 500
+    iconSize: 14,
+    fontSize: fontSize.sm, // 12.5
+    lineHeight: lineHeight.sm, // 19
+    fontWeight: fontWeight.medium,
   },
   md: {
     height: 36,
     width: 125, // Vertical width
-    paddingHorizontal: spacing[16],
-    paddingVertical: spacing[8],
+    paddingHorizontal: spacing[12],
+    paddingVertical: spacing[6],
     gap: spacing[6],
-    iconSize: 20,
-    fontSize: typography.small.fontSize, // 14
-    lineHeight: typography.small.lineHeight, // 20
-    fontWeight: typography.bodyMedium.fontWeight, // 500
+    iconSize: 16,
+    fontSize: fontSize.md, // 14
+    lineHeight: lineHeight.sm, // 19 — a tab label is one line; the body 22 leaves it floating
+    fontWeight: fontWeight.medium,
   },
   lg: {
     height: 44,
     width: 136, // Vertical width
     paddingHorizontal: spacing[16],
-    paddingVertical: spacing[12],
-    gap: spacing[6],
-    iconSize: 20,
-    fontSize: typography.small.fontSize, // 14
-    lineHeight: typography.small.lineHeight, // 20
-    fontWeight: typography.bodyMedium.fontWeight, // 500
+    paddingVertical: spacing[10],
+    gap: spacing[8],
+    iconSize: 18,
+    fontSize: fontSize.md, // 14
+    lineHeight: lineHeight.md, // 22
+    fontWeight: fontWeight.medium,
   },
 } as const
+
+/** Glyph size for a tab of this size. */
+export function getTabIconSize(size: TabSize): number {
+  return sizeConfig[size].iconSize
+}
 
 /**
  * Get tab container styles for Tabs root component
@@ -73,22 +76,46 @@ export function getTabsStyles(
 
 /**
  * Get tab list container styles (for triggers only in horizontal layout)
+ *
+ * Every type draws one continuous rule for its strip, so the strip reads as a
+ * single object rather than a row of separately underlined words:
+ *
+ * - default / line: a 1px hairline along the strip's edge; the selected tab's
+ *   2px indicator overlaps it by a pixel.
+ * - shadow: a recessed track (`bg.muted`) the selected tab sits raised in —
+ *   a segmented control.
+ * - folder: the hairline the folder tabs stand on (see the trigger).
  */
 export function getTabListStyles(
   orientation: TabOrientation,
   theme: ResolvedThemeMode = 'light',
   options?: { gap?: number; wrap?: boolean; type?: TabType }
 ): ViewStyle {
-  const folder = options?.type === 'folder' && orientation === 'horizontal'
+  const isHorizontal = orientation === 'horizontal'
+  const type = options?.type ?? 'default'
+  const folder = type === 'folder' && isHorizontal
+  const track = type === 'shadow'
+  const ruled = type === 'default' || type === 'line'
   const gap =
-    options?.gap ?? (orientation === 'horizontal' ? (folder ? spacing[2] : spacing[8]) : 0)
+    options?.gap ??
+    (isHorizontal ? (folder || track ? spacing[2] : spacing[4]) : track ? spacing[2] : 0)
   return {
-    flexDirection: orientation === 'horizontal' ? 'row' : 'column',
-    alignItems: orientation === 'horizontal' ? (folder ? 'flex-end' : 'flex-start') : 'stretch',
-    width: '100%',
+    flexDirection: isHorizontal ? 'row' : 'column',
+    alignItems: isHorizontal ? (folder ? 'flex-end' : 'stretch') : 'stretch',
+    width: isHorizontal && !track ? '100%' : undefined,
+    ...(isHorizontal && track && { alignSelf: 'flex-start' as const }),
     // Folder tabs sit on a hairline; the selected tab paints over it so it
     // reads as attached to the panel beneath.
     ...(folder && { borderBottomWidth: 1, borderBottomColor: colors.border[theme].default }),
+    ...(ruled &&
+      (isHorizontal
+        ? { borderBottomWidth: 1, borderBottomColor: colors.border[theme].default }
+        : { borderRightWidth: 1, borderRightColor: colors.border[theme].default })),
+    ...(track && {
+      backgroundColor: colors.bg[theme].muted,
+      borderRadius: borderRadius.l,
+      padding: spacing[2],
+    }),
     // Wrapping beats clipping. A row of five tabs on a 390px screen ran its
     // last one half off the right edge with nothing saying the strip
     // continued — so "Audit Log" read as the end of the list rather than a
@@ -96,7 +123,7 @@ export function getTabListStyles(
     //
     // Same call as the filter chip strip: an item scrolled out of frame is an
     // item the user does not know exists, and a tab is a navigation target.
-    ...(options?.wrap && orientation === 'horizontal' && { flexWrap: 'wrap' as const }),
+    ...(options?.wrap && isHorizontal && { flexWrap: 'wrap' as const }),
     ...(gap > 0 && { gap }),
   }
 }
@@ -118,14 +145,16 @@ export function getTabTriggerStyles(
 ): TabStyleConfig {
   const sizeStyles = sizeConfig[size]
   const isHorizontal = orientation === 'horizontal'
+  const selected = isSelected && !isDisabled
+  const hovered = isHovered && !isSelected && !isDisabled
 
   // Base container styles
   const container: ViewStyle = {
-    flexDirection: isHorizontal ? 'row' : 'column',
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: isHorizontal ? 'center' : 'flex-start',
     gap: sizeStyles.gap,
-    paddingHorizontal: sizeStyles.paddingHorizontal,
+    paddingHorizontal: iconOnly ? spacing[8] : sizeStyles.paddingHorizontal,
     paddingVertical: sizeStyles.paddingVertical,
     // Prevent container from growing/shrinking based on content by default
     flexShrink: 0,
@@ -144,8 +173,8 @@ export function getTabTriggerStyles(
             : triggerSizing === 'fixed'
               ? {
                   // Fixed width based on size (horizontal only)
-                  width: sizeStyles.width || 150, // Use vertical width as base or fallback
-                  minWidth: sizeStyles.width || 150,
+                  width: sizeStyles.width,
+                  minWidth: sizeStyles.width,
                 }
               : {
                   // Auto - width based on content, but with min constraint
@@ -155,6 +184,7 @@ export function getTabTriggerStyles(
       : {
           width: sizeStyles.width,
           minWidth: sizeStyles.width,
+          minHeight: sizeStyles.height,
         }),
   }
 
@@ -164,7 +194,7 @@ export function getTabTriggerStyles(
     fontSize: sizeStyles.fontSize,
     fontWeight: sizeStyles.fontWeight,
     lineHeight: sizeStyles.lineHeight,
-    textAlign: 'center',
+    textAlign: isHorizontal ? 'center' : 'left',
     // Labels carry counts ("Completed · 0"). The folder tabs set them in the
     // serif, whose default old-style figures made 0 read as "o" and 1 as "ı"
     // (Scaffald/SaaS#1101); lining, tabular figures also keep a tab's width
@@ -172,104 +202,49 @@ export function getTabTriggerStyles(
     fontVariant: ['lining-nums', 'tabular-nums'],
   }
 
-  // Color configuration based on color variant and state
+  // Label colour. Unselected labels sit at `secondary` (tertiary read as
+  // disabled against the warm ground); hover lifts them to `primary`, the
+  // selected tab is `primary` or, for color="primary", the teal emphasis.
   let textColor: string
-  let iconColor: string
-  let backgroundColor: string | undefined
-  let borderBottomWidth: number | undefined
-  let borderBottomColor: string | undefined
-  let borderRightWidth: number | undefined
-  let borderRightColor: string | undefined
-  let boxShadow: string | undefined
-  let backdrop: ViewStyle | undefined
-
-  // Determine colors based on state
   if (isDisabled) {
     textColor = colors.text[theme].disabled
-    iconColor = colors.text[theme].disabled
   } else if (isSelected) {
-    // Selected state colors
-    if (color === 'primary') {
-      // The light emphasis colour; 2.79:1 on the dark ground (#840).
-      textColor = colors.text[theme].emphasis
-      iconColor = colors.text[theme].emphasis
-    } else {
-      textColor = colors.text[theme].primary // #141c25
-      iconColor = colors.text[theme].primary
-    }
+    textColor = color === 'primary' ? colors.text[theme].emphasis : colors.text[theme].primary
+  } else if (hovered) {
+    textColor = colors.text[theme].primary
   } else {
-    // Unselected state
-    textColor = colors.text[theme].tertiary // #637083
-    iconColor = colors.text[theme].tertiary
+    textColor = colors.text[theme].secondary
   }
 
-  // Apply type-specific styles
-  if (type === 'default') {
-    // Always use consistent 2px border to prevent layout shifts
-    // Use border color to differentiate states instead of width changes
-    if (isHorizontal) {
-      borderBottomWidth = 2
-    } else {
-      borderRightWidth = 2
-    }
-    // Default type: 2px border indicator, no fill. The selected tab used to
-    // take a grey background as well; a tinted block on every tab strip is
-    // exactly the kind of fill the prototype keeps off the page.
-    if (isSelected && !isDisabled) {
-      backgroundColor = 'transparent'
-      if (isHorizontal) {
-        borderBottomColor =
-          color === 'primary' ? colors.text[theme].emphasis : colors.text[theme].primary
-      } else {
-        borderRightColor =
-          color === 'primary' ? colors.text[theme].emphasis : colors.text[theme].primary
-      }
-    } else {
-      // Unselected: transparent background + 2px border in subtle gray
-      backgroundColor = 'transparent'
-      if (isHorizontal) {
-        // Use a very subtle border color for unselected (appears thinner visually)
-        borderBottomColor = colors.border[theme].default // #e4e7ec
-      } else {
-        borderRightColor = colors.border[theme].default
-      }
-    }
+  // The selected indicator: teal for color="primary", the text colour for
+  // gray, so the rule and the label always agree.
+  const indicator = color === 'primary' ? colors.border[theme].focus : colors.text[theme].primary
 
-    // Hover state (web only) - light background tint
-    if (isHovered && !isSelected && !isDisabled) {
-      backgroundColor = colors.bg[theme].subtle
-    }
-  } else if (type === 'line') {
-    // Line type: Border/underline indicator only, no background changes
-    // Always use consistent 2px border to prevent layout shifts
-    if (isHorizontal) {
-      borderBottomWidth = 2
-    } else {
-      borderRightWidth = 2
-    }
-    backgroundColor = 'transparent'
-    if (isSelected && !isDisabled) {
-      // Selected: 2px underline/border in theme color
-      if (isHorizontal) {
-        borderBottomColor =
-          color === 'primary' ? colors.text[theme].emphasis : colors.text[theme].primary
-      } else {
-        borderRightColor =
-          color === 'primary' ? colors.text[theme].emphasis : colors.text[theme].primary
-      }
-    } else {
-      // Unselected: 2px underline/border in subtle gray (appears thinner visually)
-      if (isHorizontal) {
-        borderBottomColor = colors.border[theme].default // #e4e7ec
-      } else {
-        borderRightColor = colors.border[theme].default
-      }
-    }
+  let backdrop: ViewStyle | undefined
 
-    // Hover state (web only) - light background tint
-    if (isHovered && !isSelected && !isDisabled) {
-      backgroundColor = colors.bg[theme].subtle
+  if (type === 'default' || type === 'line') {
+    // Underline tabs. Every tab carries a 2px edge so selecting one never
+    // shifts the row; unselected edges are transparent and the strip's 1px
+    // hairline shows through (see getTabListStyles). The -1 margin lays the
+    // 2px indicator over that hairline. Hover fills the tab with a quiet tint
+    // so the target is legible before the click. `line` is the same tab
+    // without the hover fill.
+    const edge = selected ? indicator : hovered ? colors.border[theme].default : 'transparent'
+    if (isHorizontal) {
+      container.borderBottomWidth = 2
+      container.borderBottomColor = edge
+      container.marginBottom = -1
+      container.borderTopLeftRadius = borderRadius.xs
+      container.borderTopRightRadius = borderRadius.xs
+    } else {
+      container.borderRightWidth = 2
+      container.borderRightColor = edge
+      container.marginRight = -1
+      container.borderTopLeftRadius = borderRadius.xs
+      container.borderBottomLeftRadius = borderRadius.xs
     }
+    container.backgroundColor =
+      type === 'default' && hovered ? colors.bg[theme].subtle : 'transparent'
   } else if (type === 'folder') {
     // Folder type — the SCF prototype's tab: a bordered shape with rounded
     // top corners, leaning back very slightly (perspective 12px, 1.4° about
@@ -284,8 +259,7 @@ export function getTabTriggerStyles(
     // Typography follows the prototype's folder tabs: the heading face at
     // body size, medium weight, accent when selected and the secondary text
     // colour otherwise.
-    const selected = isSelected && !isDisabled
-    container.paddingHorizontal = spacing[24]
+    container.paddingHorizontal = size === 'sm' ? spacing[16] : spacing[20]
     container.paddingVertical = spacing[8]
     container.height = undefined
     container.minHeight = undefined
@@ -301,8 +275,9 @@ export function getTabTriggerStyles(
         ? theme === 'dark'
           ? colors.primary[300]
           : colors.primary[700]
-        : colors.text[theme].secondary
-    iconColor = textColor
+        : hovered
+          ? colors.text[theme].primary
+          : colors.text[theme].secondary
     backdrop = {
       borderWidth: 1,
       borderColor: colors.border[theme].default,
@@ -318,51 +293,34 @@ export function getTabTriggerStyles(
         boxShadow: selected ? boxShadows.folderTabSelected : boxShadows.folderTab,
       }),
     }
-    backgroundColor = 'transparent'
-    borderBottomWidth = undefined
-    borderRightWidth = undefined
+    container.backgroundColor = 'transparent'
   } else if (type === 'shadow') {
-    // Shadow type: Box shadow for selected tab, no borders
-    backgroundColor = isSelected && !isDisabled ? colors.bg[theme].default : 'transparent'
-    if (isSelected && !isDisabled) {
-      // Apply shadow for selected tab
-      boxShadow = boxShadows.tabs // '0 1px 3px 0 rgba(20, 28, 37, 0.051)'
+    // Segmented: the selected tab is a raised chip inside the strip's
+    // recessed track. Light raises it to white with the tabs shadow; dark
+    // has no shadow to speak of, so it raises by tone (bg.emphasis).
+    container.borderRadius = borderRadius.xs
+    container.height = isHorizontal ? sizeStyles.height - spacing[4] : undefined
+    container.minHeight = isHorizontal ? sizeStyles.height - spacing[4] : sizeStyles.height
+    container.backgroundColor = selected
+      ? theme === 'dark'
+        ? colors.bg.dark.emphasis
+        : colors.bg.light.default
+      : hovered
+        ? theme === 'dark'
+          ? colors.bg.dark.subtle
+          : colors.bg.light.subtle
+        : 'transparent'
+    if (selected && theme === 'light') {
+      container.boxShadow = boxShadows.tabs
     }
-    // Remove borders for shadow type (always, not just when selected)
-    borderBottomWidth = undefined
-    borderRightWidth = undefined
-
-    // Hover state (web only) - light background tint
-    if (isHovered && !isSelected && !isDisabled) {
-      backgroundColor = colors.bg[theme].subtle
-    }
-  }
-
-  // Apply colors and borders to container
-  container.backgroundColor = backgroundColor
-  if (borderBottomWidth !== undefined) {
-    container.borderBottomWidth = borderBottomWidth
-    if (borderBottomColor) {
-      container.borderBottomColor = borderBottomColor
-    }
-  }
-  if (borderRightWidth !== undefined) {
-    container.borderRightWidth = borderRightWidth
-    if (borderRightColor) {
-      container.borderRightColor = borderRightColor
-    }
-  }
-  if (boxShadow && typeof boxShadow === 'string') {
-    container.boxShadow = boxShadow
   }
 
-  // Apply text color
   text.color = textColor
 
   return {
     container,
     text,
-    iconColor,
+    iconColor: textColor,
     ...(backdrop && { backdrop }),
   }
 }
@@ -390,7 +348,7 @@ export function getTabContentStyles(
     container.backgroundColor = colors.bg[theme].default
     container.borderWidth = 1
     container.borderColor = colors.border[theme].default
-    container.borderRadius = 12 // borderRadius.m
+    container.borderRadius = borderRadius.l
     container.padding = spacing[16]
   }
 

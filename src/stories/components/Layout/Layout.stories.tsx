@@ -4,7 +4,8 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/react'
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text as RNText, StyleSheet, type TextProps } from 'react-native'
+import { useThemeContext } from '../../../theme'
 import { Box, Stack, Row, Spacer, Separator } from '../../../components/Layout'
 import { Button } from '../../../components/Button'
 import { colors } from '../../../tokens/colors'
@@ -24,26 +25,54 @@ const meta: Meta = {
 
 export default meta
 
+/**
+ * Theme-aware colours for the demos. Every story reads these, so the page
+ * renders the same in light and dark (they were raw `gray[100]` / white,
+ * which left dark mode with pale panels and black text on a black page).
+ */
+function useTone() {
+  const { theme } = useThemeContext()
+  return {
+    panel: colors.bg[theme].muted,
+    surface: colors.bg[theme].default,
+    text: colors.text[theme].primary,
+    secondary: colors.text[theme].secondary,
+    tertiary: colors.text[theme].tertiary,
+    block: colors.bg[theme].selected,
+    blockText: colors.text[theme].emphasis,
+    border: colors.border[theme].default,
+  }
+}
+
+/** RN Text with the theme's primary colour unless the style sets one. */
+function Text({ style, ...props }: TextProps) {
+  const tone = useTone()
+  return <RNText {...props} style={[{ color: tone.text }, style]} />
+}
+
 // Helper component for visualizing layout
 const LayoutBlock = ({
   children,
-  color = colors.primary[100],
+  color,
 }: {
   children: React.ReactNode
   color?: string
-}) => (
-  <View
-    style={{
-      backgroundColor: color,
-      padding: 12,
-      borderRadius: 4,
-      minWidth: 60,
-      alignItems: 'center',
-    }}
-  >
-    <Text style={{ color: colors.primary[700], fontWeight: '500' }}>{children}</Text>
-  </View>
-)
+}) => {
+  const tone = useTone()
+  return (
+    <View
+      style={{
+        backgroundColor: color ?? tone.block,
+        padding: 12,
+        borderRadius: 4,
+        minWidth: 60,
+        alignItems: 'center',
+      }}
+    >
+      <Text style={{ color: tone.blockText, fontWeight: '500' }}>{children}</Text>
+    </View>
+  )
+}
 
 // ============================================================================
 // Box Stories
@@ -51,47 +80,56 @@ const LayoutBlock = ({
 
 export const BoxBasic: StoryObj = {
   name: 'Box - Basic',
-  render: () => (
-    <Box padding={16} backgroundColor={colors.gray[100]} borderRadius={8}>
-      <Text>Box with padding and background</Text>
-    </Box>
-  ),
+  render: () => {
+    const tone = useTone()
+    return (
+      <Box padding={16} backgroundColor={tone.panel} borderRadius={8}>
+        <Text>Box with padding and background</Text>
+      </Box>
+    )
+  },
 }
 
 export const BoxFlexLayout: StoryObj = {
   name: 'Box - Flex Layout',
-  render: () => (
-    <Box
-      direction="row"
-      gap={12}
-      padding={16}
-      backgroundColor={colors.gray[100]}
-      borderRadius={8}
-      align="center"
-      justify="space-between"
-    >
-      <LayoutBlock>Left</LayoutBlock>
-      <LayoutBlock>Center</LayoutBlock>
-      <LayoutBlock>Right</LayoutBlock>
-    </Box>
-  ),
+  render: () => {
+    const tone = useTone()
+    return (
+      <Box
+        direction="row"
+        gap={12}
+        padding={16}
+        backgroundColor={tone.panel}
+        borderRadius={8}
+        align="center"
+        justify="space-between"
+      >
+        <LayoutBlock>Left</LayoutBlock>
+        <LayoutBlock>Center</LayoutBlock>
+        <LayoutBlock>Right</LayoutBlock>
+      </Box>
+    )
+  },
 }
 
 export const BoxNested: StoryObj = {
   name: 'Box - Nested',
-  render: () => (
-    <Box padding={16} gap={16} backgroundColor={colors.gray[50]} borderRadius={8}>
-      <Box direction="row" gap={12}>
-        <LayoutBlock>1</LayoutBlock>
-        <LayoutBlock>2</LayoutBlock>
+  render: () => {
+    const tone = useTone()
+    return (
+      <Box padding={16} gap={16} backgroundColor={tone.panel} borderRadius={8}>
+        <Box direction="row" gap={12}>
+          <LayoutBlock>1</LayoutBlock>
+          <LayoutBlock>2</LayoutBlock>
+        </Box>
+        <Box direction="row" gap={12}>
+          <LayoutBlock>3</LayoutBlock>
+          <LayoutBlock>4</LayoutBlock>
+          <LayoutBlock>5</LayoutBlock>
+        </Box>
       </Box>
-      <Box direction="row" gap={12}>
-        <LayoutBlock>3</LayoutBlock>
-        <LayoutBlock>4</LayoutBlock>
-        <LayoutBlock>5</LayoutBlock>
-      </Box>
-    </Box>
-  ),
+    )
+  },
 }
 
 // ============================================================================
@@ -100,68 +138,76 @@ export const BoxNested: StoryObj = {
 
 export const StackBasic: StoryObj = {
   name: 'Stack - Basic (YStack)',
-  render: () => (
-    <Stack gap={12}>
-      <LayoutBlock>First</LayoutBlock>
-      <LayoutBlock>Second</LayoutBlock>
-      <LayoutBlock>Third</LayoutBlock>
-    </Stack>
-  ),
+  render: () => {
+    return (
+      <Stack gap={12}>
+        <LayoutBlock>First</LayoutBlock>
+        <LayoutBlock>Second</LayoutBlock>
+        <LayoutBlock>Third</LayoutBlock>
+      </Stack>
+    )
+  },
 }
 
 export const StackWithAlignment: StoryObj = {
   name: 'Stack - With Alignment',
-  render: () => (
-    <View style={{ flexDirection: 'row', gap: 24 }}>
-      <View>
-        <Text style={styles.label}>align="flex-start"</Text>
-        <Stack gap={8} align="flex-start" padding={16} backgroundColor={colors.gray[100]}>
-          <LayoutBlock>Short</LayoutBlock>
-          <LayoutBlock>Medium Length</LayoutBlock>
-          <LayoutBlock>Long Content Here</LayoutBlock>
-        </Stack>
+  render: () => {
+    const tone = useTone()
+    return (
+      <View style={{ flexDirection: 'row', gap: 24 }}>
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>align="flex-start"</Text>
+          <Stack gap={8} align="flex-start" padding={16} backgroundColor={tone.panel}>
+            <LayoutBlock>Short</LayoutBlock>
+            <LayoutBlock>Medium Length</LayoutBlock>
+            <LayoutBlock>Long Content Here</LayoutBlock>
+          </Stack>
+        </View>
+  
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>align="center"</Text>
+          <Stack gap={8} align="center" padding={16} backgroundColor={tone.panel}>
+            <LayoutBlock>Short</LayoutBlock>
+            <LayoutBlock>Medium Length</LayoutBlock>
+            <LayoutBlock>Long Content Here</LayoutBlock>
+          </Stack>
+        </View>
+  
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>align="flex-end"</Text>
+          <Stack gap={8} align="flex-end" padding={16} backgroundColor={tone.panel}>
+            <LayoutBlock>Short</LayoutBlock>
+            <LayoutBlock>Medium Length</LayoutBlock>
+            <LayoutBlock>Long Content Here</LayoutBlock>
+          </Stack>
+        </View>
       </View>
-
-      <View>
-        <Text style={styles.label}>align="center"</Text>
-        <Stack gap={8} align="center" padding={16} backgroundColor={colors.gray[100]}>
-          <LayoutBlock>Short</LayoutBlock>
-          <LayoutBlock>Medium Length</LayoutBlock>
-          <LayoutBlock>Long Content Here</LayoutBlock>
-        </Stack>
-      </View>
-
-      <View>
-        <Text style={styles.label}>align="flex-end"</Text>
-        <Stack gap={8} align="flex-end" padding={16} backgroundColor={colors.gray[100]}>
-          <LayoutBlock>Short</LayoutBlock>
-          <LayoutBlock>Medium Length</LayoutBlock>
-          <LayoutBlock>Long Content Here</LayoutBlock>
-        </Stack>
-      </View>
-    </View>
-  ),
+    )
+  },
 }
 
 export const StackMigrationExample: StoryObj = {
   name: 'Stack - Migration Example',
-  render: () => (
-    <View style={{ gap: 24 }}>
-      <View>
-        <Text style={styles.label}>Token-based (legacy):</Text>
-        <Text style={styles.code}>{'<Stack gap={16} padding={12}>...</Stack>'}</Text>
+  render: () => {
+    const tone = useTone()
+    return (
+      <View style={{ gap: 24 }}>
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>Token-based (legacy):</Text>
+          <Text style={[styles.code, { color: tone.secondary, backgroundColor: tone.panel }]}>{'<Stack gap={16} padding={12}>...</Stack>'}</Text>
+        </View>
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>Beyond UI Stack:</Text>
+          <Stack gap={16} padding={12} backgroundColor={tone.panel} borderRadius={8}>
+            <LayoutBlock>Item 1</LayoutBlock>
+            <LayoutBlock>Item 2</LayoutBlock>
+            <LayoutBlock>Item 3</LayoutBlock>
+          </Stack>
+          <Text style={[styles.code, { color: tone.secondary, backgroundColor: tone.panel }]}>{'<Stack gap={16} padding={12}>...</Stack>'}</Text>
+        </View>
       </View>
-      <View>
-        <Text style={styles.label}>Beyond UI Stack:</Text>
-        <Stack gap={16} padding={12} backgroundColor={colors.gray[100]} borderRadius={8}>
-          <LayoutBlock>Item 1</LayoutBlock>
-          <LayoutBlock>Item 2</LayoutBlock>
-          <LayoutBlock>Item 3</LayoutBlock>
-        </Stack>
-        <Text style={styles.code}>{'<Stack gap={16} padding={12}>...</Stack>'}</Text>
-      </View>
-    </View>
-  ),
+    )
+  },
 }
 
 // ============================================================================
@@ -170,101 +216,112 @@ export const StackMigrationExample: StoryObj = {
 
 export const RowBasic: StoryObj = {
   name: 'Row - Basic (XStack)',
-  render: () => (
-    <Row gap={12}>
-      <LayoutBlock>First</LayoutBlock>
-      <LayoutBlock>Second</LayoutBlock>
-      <LayoutBlock>Third</LayoutBlock>
-    </Row>
-  ),
+  render: () => {
+    return (
+      <Row gap={12}>
+        <LayoutBlock>First</LayoutBlock>
+        <LayoutBlock>Second</LayoutBlock>
+        <LayoutBlock>Third</LayoutBlock>
+      </Row>
+    )
+  },
 }
 
 export const RowWithJustify: StoryObj = {
   name: 'Row - Justify Content',
-  render: () => (
-    <Stack gap={16}>
-      <View>
-        <Text style={styles.label}>justify="flex-start"</Text>
-        <Row gap={8} justify="flex-start" padding={16} backgroundColor={colors.gray[100]}>
-          <LayoutBlock>A</LayoutBlock>
-          <LayoutBlock>B</LayoutBlock>
-          <LayoutBlock>C</LayoutBlock>
-        </Row>
-      </View>
-
-      <View>
-        <Text style={styles.label}>justify="center"</Text>
-        <Row gap={8} justify="center" padding={16} backgroundColor={colors.gray[100]}>
-          <LayoutBlock>A</LayoutBlock>
-          <LayoutBlock>B</LayoutBlock>
-          <LayoutBlock>C</LayoutBlock>
-        </Row>
-      </View>
-
-      <View>
-        <Text style={styles.label}>justify="space-between"</Text>
-        <Row gap={8} justify="space-between" padding={16} backgroundColor={colors.gray[100]}>
-          <LayoutBlock>A</LayoutBlock>
-          <LayoutBlock>B</LayoutBlock>
-          <LayoutBlock>C</LayoutBlock>
-        </Row>
-      </View>
-
-      <View>
-        <Text style={styles.label}>justify="space-around"</Text>
-        <Row gap={8} justify="space-around" padding={16} backgroundColor={colors.gray[100]}>
-          <LayoutBlock>A</LayoutBlock>
-          <LayoutBlock>B</LayoutBlock>
-          <LayoutBlock>C</LayoutBlock>
-        </Row>
-      </View>
-    </Stack>
-  ),
+  render: () => {
+    const tone = useTone()
+    return (
+      <Stack gap={16}>
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>justify="flex-start"</Text>
+          <Row gap={8} justify="flex-start" padding={16} backgroundColor={tone.panel}>
+            <LayoutBlock>A</LayoutBlock>
+            <LayoutBlock>B</LayoutBlock>
+            <LayoutBlock>C</LayoutBlock>
+          </Row>
+        </View>
+  
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>justify="center"</Text>
+          <Row gap={8} justify="center" padding={16} backgroundColor={tone.panel}>
+            <LayoutBlock>A</LayoutBlock>
+            <LayoutBlock>B</LayoutBlock>
+            <LayoutBlock>C</LayoutBlock>
+          </Row>
+        </View>
+  
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>justify="space-between"</Text>
+          <Row gap={8} justify="space-between" padding={16} backgroundColor={tone.panel}>
+            <LayoutBlock>A</LayoutBlock>
+            <LayoutBlock>B</LayoutBlock>
+            <LayoutBlock>C</LayoutBlock>
+          </Row>
+        </View>
+  
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>justify="space-around"</Text>
+          <Row gap={8} justify="space-around" padding={16} backgroundColor={tone.panel}>
+            <LayoutBlock>A</LayoutBlock>
+            <LayoutBlock>B</LayoutBlock>
+            <LayoutBlock>C</LayoutBlock>
+          </Row>
+        </View>
+      </Stack>
+    )
+  },
 }
 
 export const RowWrapping: StoryObj = {
   name: 'Row - Wrapping',
-  render: () => (
-    <View style={{ width: 300 }}>
-      <Text style={styles.label}>Row with wrap (container width: 300px)</Text>
-      <Row gap={8} rowGap={8} wrap padding={16} backgroundColor={colors.gray[100]}>
-        <LayoutBlock>Tag 1</LayoutBlock>
-        <LayoutBlock>Tag 2</LayoutBlock>
-        <LayoutBlock>Tag 3</LayoutBlock>
-        <LayoutBlock>Tag 4</LayoutBlock>
-        <LayoutBlock>Tag 5</LayoutBlock>
-        <LayoutBlock>Tag 6</LayoutBlock>
-      </Row>
-    </View>
-  ),
+  render: () => {
+    const tone = useTone()
+    return (
+      <View style={{ width: 300 }}>
+        <Text style={[styles.label, { color: tone.tertiary }]}>Row with wrap (container width: 300px)</Text>
+        <Row gap={8} rowGap={8} wrap padding={16} backgroundColor={tone.panel}>
+          <LayoutBlock>Tag 1</LayoutBlock>
+          <LayoutBlock>Tag 2</LayoutBlock>
+          <LayoutBlock>Tag 3</LayoutBlock>
+          <LayoutBlock>Tag 4</LayoutBlock>
+          <LayoutBlock>Tag 5</LayoutBlock>
+          <LayoutBlock>Tag 6</LayoutBlock>
+        </Row>
+      </View>
+    )
+  },
 }
 
 export const RowMigrationExample: StoryObj = {
   name: 'Row - Migration Example',
-  render: () => (
-    <View style={{ gap: 24 }}>
-      <View>
-        <Text style={styles.label}>Row (legacy pattern):</Text>
-        <Text style={styles.code}>
-          {'<Row justify="space-between" align="center">...</Row>'}
-        </Text>
+  render: () => {
+    const tone = useTone()
+    return (
+      <View style={{ gap: 24 }}>
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>Row (legacy pattern):</Text>
+          <Text style={[styles.code, { color: tone.secondary, backgroundColor: tone.panel }]}>
+            {'<Row justify="space-between" align="center">...</Row>'}
+          </Text>
+        </View>
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>Beyond UI Row:</Text>
+          <Row
+            justify="space-between"
+            align="center"
+            padding={16}
+            backgroundColor={tone.panel}
+            borderRadius={8}
+          >
+            <LayoutBlock>Left</LayoutBlock>
+            <LayoutBlock>Right</LayoutBlock>
+          </Row>
+          <Text style={[styles.code, { color: tone.secondary, backgroundColor: tone.panel }]}>{'<Row justify="space-between" align="center">...</Row>'}</Text>
+        </View>
       </View>
-      <View>
-        <Text style={styles.label}>Beyond UI Row:</Text>
-        <Row
-          justify="space-between"
-          align="center"
-          padding={16}
-          backgroundColor={colors.gray[100]}
-          borderRadius={8}
-        >
-          <LayoutBlock>Left</LayoutBlock>
-          <LayoutBlock>Right</LayoutBlock>
-        </Row>
-        <Text style={styles.code}>{'<Row justify="space-between" align="center">...</Row>'}</Text>
-      </View>
-    </View>
-  ),
+    )
+  },
 }
 
 // ============================================================================
@@ -273,39 +330,48 @@ export const RowMigrationExample: StoryObj = {
 
 export const SpacerFlexible: StoryObj = {
   name: 'Spacer - Flexible',
-  render: () => (
-    <Row padding={16} backgroundColor={colors.gray[100]} borderRadius={8}>
-      <Button color="primary">Left</Button>
-      <Spacer />
-      <Button color="gray">Right</Button>
-    </Row>
-  ),
+  render: () => {
+    const tone = useTone()
+    return (
+      <Row padding={16} backgroundColor={tone.panel} borderRadius={8}>
+        <Button color="primary">Left</Button>
+        <Spacer />
+        <Button color="gray">Right</Button>
+      </Row>
+    )
+  },
 }
 
 export const SpacerFixedSize: StoryObj = {
   name: 'Spacer - Fixed Size',
-  render: () => (
-    <Row padding={16} backgroundColor={colors.gray[100]} borderRadius={8}>
-      <LayoutBlock>A</LayoutBlock>
-      <Spacer size={32} />
-      <LayoutBlock>B</LayoutBlock>
-      <Spacer size={64} />
-      <LayoutBlock>C</LayoutBlock>
-    </Row>
-  ),
+  render: () => {
+    const tone = useTone()
+    return (
+      <Row padding={16} backgroundColor={tone.panel} borderRadius={8}>
+        <LayoutBlock>A</LayoutBlock>
+        <Spacer size={32} />
+        <LayoutBlock>B</LayoutBlock>
+        <Spacer size={64} />
+        <LayoutBlock>C</LayoutBlock>
+      </Row>
+    )
+  },
 }
 
 export const SpacerWeighted: StoryObj = {
   name: 'Spacer - Weighted',
-  render: () => (
-    <Row padding={16} backgroundColor={colors.gray[100]} borderRadius={8}>
-      <LayoutBlock>Start</LayoutBlock>
-      <Spacer flex={1} />
-      <LayoutBlock>1/3</LayoutBlock>
-      <Spacer flex={2} />
-      <LayoutBlock>End</LayoutBlock>
-    </Row>
-  ),
+  render: () => {
+    const tone = useTone()
+    return (
+      <Row padding={16} backgroundColor={tone.panel} borderRadius={8}>
+        <LayoutBlock>Start</LayoutBlock>
+        <Spacer flex={1} />
+        <LayoutBlock>1/3</LayoutBlock>
+        <Spacer flex={2} />
+        <LayoutBlock>End</LayoutBlock>
+      </Row>
+    )
+  },
 }
 
 // ============================================================================
@@ -314,52 +380,61 @@ export const SpacerWeighted: StoryObj = {
 
 export const SeparatorHorizontal: StoryObj = {
   name: 'Separator - Horizontal',
-  render: () => (
-    <Stack gap={0} padding={16} backgroundColor={colors.gray[100]} borderRadius={8}>
-      <Text style={{ padding: 12 }}>Section 1</Text>
-      <Separator />
-      <Text style={{ padding: 12 }}>Section 2</Text>
-      <Separator />
-      <Text style={{ padding: 12 }}>Section 3</Text>
-    </Stack>
-  ),
+  render: () => {
+    const tone = useTone()
+    return (
+      <Stack gap={0} padding={16} backgroundColor={tone.panel} borderRadius={8}>
+        <Text style={{ padding: 12 }}>Section 1</Text>
+        <Separator />
+        <Text style={{ padding: 12 }}>Section 2</Text>
+        <Separator />
+        <Text style={{ padding: 12 }}>Section 3</Text>
+      </Stack>
+    )
+  },
 }
 
 export const SeparatorVertical: StoryObj = {
   name: 'Separator - Vertical',
-  render: () => (
-    <Row align="center" height={60} padding={16} backgroundColor={colors.gray[100]} borderRadius={8}>
-      <Text>Left</Text>
-      <Separator orientation="vertical" marginHorizontal={16} length={40} />
-      <Text>Center</Text>
-      <Separator orientation="vertical" marginHorizontal={16} length={40} />
-      <Text>Right</Text>
-    </Row>
-  ),
+  render: () => {
+    const tone = useTone()
+    return (
+      <Row align="center" height={60} padding={16} backgroundColor={tone.panel} borderRadius={8}>
+        <Text>Left</Text>
+        <Separator orientation="vertical" marginHorizontal={16} length={40} />
+        <Text>Center</Text>
+        <Separator orientation="vertical" marginHorizontal={16} length={40} />
+        <Text>Right</Text>
+      </Row>
+    )
+  },
 }
 
 export const SeparatorThickness: StoryObj = {
   name: 'Separator - Thickness',
-  render: () => (
-    <Stack gap={16} padding={16}>
-      <View>
-        <Text style={styles.label}>thickness="thin" (1px)</Text>
-        <Separator thickness="thin" />
-      </View>
-      <View>
-        <Text style={styles.label}>thickness="medium" (2px)</Text>
-        <Separator thickness="medium" />
-      </View>
-      <View>
-        <Text style={styles.label}>thickness="thick" (3px)</Text>
-        <Separator thickness="thick" />
-      </View>
-      <View>
-        <Text style={styles.label}>thickness={5} (custom)</Text>
-        <Separator thickness={5} />
-      </View>
-    </Stack>
-  ),
+  render: () => {
+    const tone = useTone()
+    return (
+      <Stack gap={16} padding={16}>
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>thickness="thin" (1px)</Text>
+          <Separator thickness="thin" />
+        </View>
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>thickness="medium" (2px)</Text>
+          <Separator thickness="medium" />
+        </View>
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>thickness="thick" (3px)</Text>
+          <Separator thickness="thick" />
+        </View>
+        <View>
+          <Text style={[styles.label, { color: tone.tertiary }]}>thickness={5} (custom)</Text>
+          <Separator thickness={5} />
+        </View>
+      </Stack>
+    )
+  },
 }
 
 // ============================================================================
@@ -368,92 +443,98 @@ export const SeparatorThickness: StoryObj = {
 
 export const CombinedCardLayout: StoryObj = {
   name: 'Combined - Card Layout',
-  render: () => (
-    <Box
-      padding={16}
-      backgroundColor={colors.white}
-      borderRadius={12}
-      style={{
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-        width: 320,
-      }}
-    >
-      <Stack gap={12}>
-        <Row justify="space-between" align="center">
-          <Text style={{ fontSize: 18, fontWeight: '600' }}>Card Title</Text>
-          <Button color="gray" variant="text" size="sm">
-            Edit
-          </Button>
-        </Row>
-
-        <Separator />
-
-        <Text style={{ color: colors.gray[600] }}>
-          This is an example card layout using Stack, Row, Spacer, and Separator components.
-        </Text>
-
-        <Separator />
-
-        <Row justify="flex-end" gap={8}>
-          <Button color="gray" variant="outline">
-            Cancel
-          </Button>
-          <Button color="primary">Save</Button>
-        </Row>
-      </Stack>
-    </Box>
-  ),
+  render: () => {
+    const tone = useTone()
+    return (
+      <Box
+        padding={16}
+        backgroundColor={tone.surface}
+        borderRadius={12}
+        style={{
+          shadowColor: colors.black,
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 3,
+          width: 320,
+        }}
+      >
+        <Stack gap={12}>
+          <Row justify="space-between" align="center">
+            <Text style={{ fontSize: 18, fontWeight: '600' }}>Card Title</Text>
+            <Button color="gray" variant="text" size="sm">
+              Edit
+            </Button>
+          </Row>
+  
+          <Separator />
+  
+          <Text style={{ color: tone.secondary }}>
+            This is an example card layout using Stack, Row, Spacer, and Separator components.
+          </Text>
+  
+          <Separator />
+  
+          <Row justify="flex-end" gap={8}>
+            <Button color="gray" variant="outline">
+              Cancel
+            </Button>
+            <Button color="primary">Save</Button>
+          </Row>
+        </Stack>
+      </Box>
+    )
+  },
 }
 
 export const CombinedFormLayout: StoryObj = {
   name: 'Combined - Form Layout',
-  render: () => (
-    <Stack gap={16} padding={16} backgroundColor={colors.gray[50]} borderRadius={8} width={400}>
-      <Text style={{ fontSize: 20, fontWeight: '600' }}>Contact Form</Text>
-
-      <Stack gap={8}>
-        <Text style={{ fontWeight: '500' }}>Name</Text>
-        <Box
-          padding={12}
-          backgroundColor={colors.white}
-          borderRadius={6}
-          style={{ borderWidth: 1, borderColor: colors.gray[200] }}
-        >
-          <Text style={{ color: colors.gray[400] }}>Enter your name</Text>
-        </Box>
-      </Stack>
-
-      <Stack gap={8}>
-        <Text style={{ fontWeight: '500' }}>Email</Text>
-        <Box
-          padding={12}
-          backgroundColor={colors.white}
-          borderRadius={6}
-          style={{ borderWidth: 1, borderColor: colors.gray[200] }}
-        >
-          <Text style={{ color: colors.gray[400] }}>Enter your email</Text>
-        </Box>
-      </Stack>
-
-      <Separator marginVertical={8} />
-
-      <Row justify="space-between">
-        <Button color="gray" variant="text">
-          Reset
-        </Button>
-        <Row gap={8}>
-          <Button color="gray" variant="outline">
-            Cancel
+  render: () => {
+    const tone = useTone()
+    return (
+      <Stack gap={16} padding={16} backgroundColor={tone.panel} borderRadius={8} width={400}>
+        <Text style={{ fontSize: 20, fontWeight: '600' }}>Contact Form</Text>
+  
+        <Stack gap={8}>
+          <Text style={{ fontWeight: '500' }}>Name</Text>
+          <Box
+            padding={12}
+            backgroundColor={tone.surface}
+            borderRadius={6}
+            style={{ borderWidth: 1, borderColor: tone.border }}
+          >
+            <Text style={{ color: tone.tertiary }}>Enter your name</Text>
+          </Box>
+        </Stack>
+  
+        <Stack gap={8}>
+          <Text style={{ fontWeight: '500' }}>Email</Text>
+          <Box
+            padding={12}
+            backgroundColor={tone.surface}
+            borderRadius={6}
+            style={{ borderWidth: 1, borderColor: tone.border }}
+          >
+            <Text style={{ color: tone.tertiary }}>Enter your email</Text>
+          </Box>
+        </Stack>
+  
+        <Separator marginVertical={8} />
+  
+        <Row justify="space-between">
+          <Button color="gray" variant="text">
+            Reset
           </Button>
-          <Button color="primary">Submit</Button>
+          <Row gap={8}>
+            <Button color="gray" variant="outline">
+              Cancel
+            </Button>
+            <Button color="primary">Submit</Button>
+          </Row>
         </Row>
-      </Row>
-    </Stack>
-  ),
+      </Stack>
+    )
+  },
 }
 
 const styles = StyleSheet.create({
@@ -466,8 +547,6 @@ const styles = StyleSheet.create({
   code: {
     fontSize: 12,
     fontFamily: 'monospace',
-    color: colors.gray[600],
-    backgroundColor: colors.gray[100],
     padding: 8,
     borderRadius: 4,
     marginTop: 8,
