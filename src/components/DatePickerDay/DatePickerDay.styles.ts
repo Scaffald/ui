@@ -13,13 +13,20 @@ import { typography, fontWeight } from '../../tokens/typography'
 import type { DatePickerDayState } from './DatePickerDay.types'
 
 /**
- * Indicator dot size from Figma
+ * Indicator dot size
  */
 const INDICATOR_SIZE = 4
 
+const isSelectedState = (state: DatePickerDayState) =>
+  state === 'selected' || state === 'selected-left' || state === 'selected-right'
+
 /**
  * Get container styles based on state
- * Matches Figma "_Date Picker Date" component exactly
+ *
+ * Selection is the interactive teal (#983), not the near-black fill it was:
+ * that inverted to a white block in dark mode and read as a focus artefact.
+ * The in-range run is the teal selected tint, and today carries a hairline
+ * ring so it is findable without competing with the selection.
  */
 export function getContainerStyles(
   state: DatePickerDayState,
@@ -30,36 +37,30 @@ export function getContainerStyles(
     width: 40,
     height: 40,
     padding: spacing[8],
-    borderRadius: borderRadius.s, // 8px default
+    borderRadius: borderRadius.l,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: 'transparent',
   }
 
   if (disabled || state === 'empty') {
-    return {
-      ...baseContainer,
-      backgroundColor: colors.bg[theme].default, // white bg
-      opacity: 0.3,
-    }
+    return baseContainer
   }
 
-  // Selected states - foreground-01 bg (#141c25), white text, 6px border radius
-  if (state === 'selected' || state === 'selected-left' || state === 'selected-right') {
+  if (isSelectedState(state)) {
     const container: ViewStyle = {
       ...baseContainer,
-      backgroundColor: colors.fg[theme].default, // foreground-01 (#141c25)
-      borderRadius: borderRadius.xs, // 6px for selected (not 8px)
+      backgroundColor: colors.fg[theme].selected,
+      borderColor: colors.fg[theme].selected,
     }
 
     if (state === 'selected-left') {
-      container.borderTopLeftRadius = borderRadius.s // 8px
-      container.borderBottomLeftRadius = borderRadius.s // 8px
       container.borderTopRightRadius = 0
       container.borderBottomRightRadius = 0
     } else if (state === 'selected-right') {
-      container.borderTopRightRadius = borderRadius.s // 8px
-      container.borderBottomRightRadius = borderRadius.s // 8px
       container.borderTopLeftRadius = 0
       container.borderBottomLeftRadius = 0
     }
@@ -67,40 +68,34 @@ export function getContainerStyles(
     return container
   }
 
-  // Middle (in range) state - bg-100 background (#f2f4f7)
   if (state === 'middle') {
     return {
       ...baseContainer,
-      backgroundColor: colors.bg[theme].muted, // bg-100 (#f2f4f7)
+      borderRadius: 0,
+      backgroundColor: colors.bg[theme].selected,
+      borderColor: colors.bg[theme].selected,
     }
   }
 
-  // Today state - white bg, primary text
   if (state === 'today') {
     return {
       ...baseContainer,
-      backgroundColor: colors.bg[theme].default, // white
+      borderColor: colors.border[theme].emphasis,
     }
   }
 
-  // Hover state - bg-100 background (#f2f4f7)
   if (state === 'hover' && Platform.OS === 'web') {
     return {
       ...baseContainer,
-      backgroundColor: colors.bg[theme].muted, // bg-100 (#f2f4f7)
+      backgroundColor: colors.bg[theme].muted,
     }
   }
 
-  // Default state - white bg
-  return {
-    ...baseContainer,
-    backgroundColor: colors.bg[theme].default, // white
-  }
+  return baseContainer
 }
 
 /**
  * Get text styles based on state
- * Matches Figma typography exactly: Paragraph S/Regular (14px, 400 weight, 20px line height)
  */
 export function getTextStyles(
   state: DatePickerDayState,
@@ -109,68 +104,74 @@ export function getTextStyles(
   theme: ResolvedThemeMode = 'light'
 ): TextStyle {
   const baseText: TextStyle = {
-    ...(isLabel ? typography.caption : typography.paragraphSRegular),
+    ...(isLabel ? typography.captionMedium : typography.paragraphSRegular),
     textAlign: 'center',
     includeFontPadding: false,
+    ...(Platform.OS === 'web' && ({ fontVariantNumeric: 'tabular-nums' } as TextStyle)),
+  }
+
+  // Weekday labels are headings, not disabled days.
+  if (isLabel) {
+    return {
+      ...baseText,
+      color: colors.text[theme].tertiary,
+    }
   }
 
   if (disabled || state === 'empty') {
     return {
       ...baseText,
-      color: colors.text[theme].tertiary, // #637083
-      opacity: 0.3,
+      color: colors.text[theme].disabled,
     }
   }
 
-  // Selected states - white text (text-quaternary)
-  if (state === 'selected' || state === 'selected-left' || state === 'selected-right') {
+  if (isSelectedState(state)) {
     return {
       ...baseText,
-      color: colors.text[theme].quaternary || colors.white, // white text
-      fontWeight: fontWeight.regular,
+      color: colors.text[theme].quaternary, // inverse text on the teal fill
+      fontWeight: fontWeight.semibold,
     }
   }
 
-  // Today state - primary text color (#141c25)
   if (state === 'today') {
     return {
       ...baseText,
-      color: colors.text[theme].primary, // #141c25
-      fontWeight: fontWeight.regular,
+      color: colors.text[theme].emphasis,
+      fontWeight: fontWeight.semibold,
     }
   }
 
-  // Middle (in range) state - primary text color (#141c25)
   if (state === 'middle') {
     return {
       ...baseText,
-      color: colors.text[theme].primary, // #141c25
+      color: colors.text[theme].primary,
       fontWeight: fontWeight.regular,
     }
   }
 
-  // Default and hover states - secondary text color (#344051)
   return {
     ...baseText,
-    color: colors.text[theme].secondary, // #344051
+    color: colors.text[theme].secondary,
     fontWeight: fontWeight.regular,
   }
 }
 
 /**
- * Get indicator styles
- * Matches Figma: 4px circle, positioned at top: calc(50% + 10px) = bottom: 2px
- * Green color: #10b978 (emerald[500])
+ * Get indicator styles — a 4px dot under the numeral. Success green, tuned
+ * per theme; inverse on a selected day so it stays visible on the fill.
  */
-export function getIndicatorStyles(): ViewStyle {
+export function getIndicatorStyles(
+  theme: ResolvedThemeMode = 'light',
+  onSelected = false
+): ViewStyle {
   return {
     position: 'absolute',
-    bottom: spacing[2], // 2px from bottom = top: calc(50% + 10px) when centered
+    bottom: spacing[4],
     left: '50%',
     marginLeft: -INDICATOR_SIZE / 2,
     width: INDICATOR_SIZE,
     height: INDICATOR_SIZE,
     borderRadius: INDICATOR_SIZE / 2,
-    backgroundColor: colors.emerald[500], // #10b978 - Green indicator from Figma
+    backgroundColor: onSelected ? colors.text[theme].quaternary : colors.fg[theme].success,
   }
 }

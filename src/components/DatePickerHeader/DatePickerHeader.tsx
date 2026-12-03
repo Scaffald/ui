@@ -26,7 +26,16 @@
  * ```
  */
 
-import { View, Text, Pressable, StyleSheet, Platform } from 'react-native'
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  Platform,
+  type PressableStateCallbackType,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import type { DatePickerHeaderProps } from './DatePickerHeader.types'
 import {
@@ -37,6 +46,8 @@ import {
   getIconColor,
 } from './DatePickerHeader.styles'
 import { useThemeContext } from '../../theme'
+import { colors, type ResolvedThemeMode } from '../../tokens/colors'
+import { borderRadius } from '../../tokens/borders'
 
 const MONTH_NAMES = [
   'January',
@@ -87,7 +98,9 @@ export function DatePickerHeader({
   return (
     <View style={[containerStyles, style]}>
       {/* Month/Year Display */}
-      <Text style={textStyles}>{monthYearText}</Text>
+      <Text style={textStyles} accessibilityRole="header" aria-live="polite">
+        {monthYearText}
+      </Text>
 
       {/* Navigation Arrows */}
       <View style={getArrowsContainerStyles()}>
@@ -95,10 +108,7 @@ export function DatePickerHeader({
           <Pressable
             disabled={disabled}
             onPress={onPreviousMonth}
-            style={({ pressed }) => [
-              styles.iconButton,
-              pressed && Platform.OS !== 'web' && styles.pressed,
-            ]}
+            style={(state) => navButtonStyle(state, theme, disabled)}
             accessibilityRole="button"
             accessibilityLabel="Previous month"
             accessibilityState={{ disabled }}
@@ -111,10 +121,7 @@ export function DatePickerHeader({
           <Pressable
             disabled={disabled}
             onPress={onNextMonth}
-            style={({ pressed }) => [
-              styles.iconButton,
-              pressed && Platform.OS !== 'web' && styles.pressed,
-            ]}
+            style={(state) => navButtonStyle(state, theme, disabled)}
             accessibilityRole="button"
             accessibilityLabel="Next month"
             accessibilityState={{ disabled }}
@@ -127,14 +134,38 @@ export function DatePickerHeader({
   )
 }
 
+/**
+ * Month navigation buttons: a 28px square target (the glyph stays 18px), a
+ * quiet hover wash, and a focus ring on web.
+ */
+function navButtonStyle(
+  state: PressableStateCallbackType,
+  theme: ResolvedThemeMode,
+  disabled: boolean
+): StyleProp<ViewStyle> {
+  const { pressed, hovered, focused } = state as PressableStateCallbackType & {
+    hovered?: boolean
+    focused?: boolean
+  }
+  return [
+    styles.iconButton,
+    !disabled && (hovered || pressed) && { backgroundColor: colors.bg[theme].muted },
+    Platform.OS === 'web' &&
+      ({
+        outlineStyle: 'none',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        transition: 'background-color 80ms ease-out',
+        boxShadow: focused && !disabled ? `0 0 0 2px ${colors.border[theme].focus}` : 'none',
+      } as unknown as ViewStyle),
+  ]
+}
+
 const styles = StyleSheet.create({
   iconButton: {
-    width: 18,
-    height: 18,
+    width: 28,
+    height: 28,
+    borderRadius: borderRadius.m,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
   },
 })

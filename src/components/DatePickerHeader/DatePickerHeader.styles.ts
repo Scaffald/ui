@@ -29,7 +29,8 @@ export function getContainerStyles(
   const baseContainer: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing[8],
+    paddingLeft: spacing[8],
+    paddingRight: 0,
     paddingVertical: 0,
     gap: spacing[4],
   }
@@ -54,8 +55,9 @@ export function getContainerStyles(
  */
 export function getMonthYearTextStyles(theme: ResolvedThemeMode = 'light'): TextStyle {
   return {
-    ...typography.smallMedium,
-    color: colors.text[theme].secondary,
+    ...typography.bodyBold,
+    letterSpacing: 0,
+    color: colors.text[theme].primary,
     textAlign: 'center',
     includeFontPadding: false,
   }
@@ -68,7 +70,7 @@ export function getArrowsContainerStyles(): ViewStyle {
   return {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[4],
+    gap: spacing[2],
   }
 }
 

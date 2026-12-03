@@ -32,7 +32,11 @@
  */
 
 import { useState, } from 'react'
-import { View, StyleSheet } from 'react-native'
+import { View, StyleSheet, Pressable, Text, Platform, type ViewStyle } from 'react-native'
+import { colors } from '../../tokens/colors'
+import { spacing } from '../../tokens/spacing'
+import { borderRadius } from '../../tokens/borders'
+import { typography } from '../../tokens/typography'
 import { DatePickerBase } from '../DatePickerBase'
 import { Button } from '../Button'
 import type { DatePickerProps } from './DatePicker.types'
@@ -159,8 +163,8 @@ export function DatePicker({
 
   const containerStyles = getContainerStyles(size, theme)
   const calendarsContainerStyles = getCalendarsContainerStyles()
-  const presetButtonsContainerStyles = getPresetButtonsContainerStyles()
-  const actionsContainerStyles = getActionsContainerStyles()
+  const presetButtonsContainerStyles = getPresetButtonsContainerStyles(theme)
+  const actionsContainerStyles = getActionsContainerStyles(theme)
 
   // Render preset buttons for expanded size
   const renderPresetButtons = () => {
@@ -169,17 +173,42 @@ export function DatePicker({
     }
 
     return (
-      <View style={presetButtonsContainerStyles}>
+      <View style={presetButtonsContainerStyles} accessibilityRole="list">
         {presetOptions.map((preset, index) => (
-          <Button
+          <Pressable
             key={preset.label || index}
-            variant="outline"
-            color="gray"
             onPress={preset.onSelect}
-            style={styles.presetButton}
+            accessibilityRole="button"
+            style={(state) => {
+              const { pressed, hovered, focused } = state as {
+                pressed: boolean
+                hovered?: boolean
+                focused?: boolean
+              }
+              return [
+                styles.presetButton,
+                (hovered || pressed) && { backgroundColor: colors.bg[theme].muted },
+                Platform.OS === 'web' &&
+                  ({
+                    outlineStyle: 'none',
+                    cursor: 'pointer',
+                    transition: 'background-color 80ms ease-out',
+                    boxShadow: focused ? `0 0 0 2px ${colors.border[theme].focus}` : 'none',
+                  } as unknown as ViewStyle),
+              ]
+            }}
           >
-            {preset.label}
-          </Button>
+            <Text
+              style={{
+                ...typography.small,
+                letterSpacing: 0,
+                color: colors.text[theme].secondary,
+              }}
+              numberOfLines={1}
+            >
+              {preset.label}
+            </Text>
+          </Pressable>
         ))}
       </View>
     )
@@ -194,12 +223,12 @@ export function DatePicker({
     return (
       <View style={actionsContainerStyles}>
         {onCancel && (
-          <Button variant="outline" color="gray" onPress={onCancel}>
+          <Button variant="outline" color="gray" size="sm" onPress={onCancel}>
             Cancel
           </Button>
         )}
         {onApply && (
-          <Button variant="filled" color="primary" onPress={onApply}>
+          <Button variant="filled" color="primary" size="sm" onPress={onApply}>
             Apply
           </Button>
         )}
@@ -261,7 +290,7 @@ export function DatePicker({
   }
 
   return (
-    <View style={[containerStyles, style]}>
+    <View style={[containerStyles, style]} accessibilityLabel={accessibilityLabel}>
       {size === 'expanded' && renderPresetButtons()}
       {renderCalendars()}
       {renderActions()}
@@ -272,5 +301,9 @@ export function DatePicker({
 const styles = StyleSheet.create({
   presetButton: {
     width: '100%',
+    minHeight: 32,
+    justifyContent: 'center',
+    paddingHorizontal: spacing[8],
+    borderRadius: borderRadius.m,
   },
 })
