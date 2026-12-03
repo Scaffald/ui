@@ -6,7 +6,11 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { Dropdown, DropdownSection, DropdownItem } from '../../../components/Dropdown'
 import { View, StyleSheet } from 'react-native'
+import { Copy, Pencil, Share2, Trash2 } from 'lucide-react-native'
 import { spacing } from '../../../tokens/spacing'
+import { getDropdownStyles } from '../../../components/Dropdown/Dropdown.styles'
+import { useThemeContext } from '../../../theme'
+import { Cell, Section, Showcase } from '../FieldAnatomy/storyKit'
 
 const meta: Meta<typeof Dropdown> = {
   title: 'Components/Dropdown',
@@ -191,6 +195,97 @@ export const States: Story = {
           </Dropdown>
         </View>
       </View>
+    )
+  },
+}
+
+/** Trigger variants and sizes. `field` is the select trigger, drawn as an Input. */
+export const Variants: Story = {
+  render: () => (
+    <Showcase>
+      <Section title="Solid (menu button)" row>
+        <Dropdown trigger="Actions">
+          <DropdownItem>Edit</DropdownItem>
+        </Dropdown>
+        <Dropdown trigger="Disabled" disabled>
+          <DropdownItem>Edit</DropdownItem>
+        </Dropdown>
+      </Section>
+      <Section title="Field (select trigger) — sizes" row>
+        {(['sm', 'md', 'lg'] as const).map((size) => (
+          <Cell key={size}>
+            <Dropdown variant="field" size={size} trigger="Select a trade" placeholder position="bottom-left">
+              <DropdownItem>Electrician</DropdownItem>
+            </Dropdown>
+          </Cell>
+        ))}
+      </Section>
+      <Section title="Field — states" row>
+        <Cell>
+          <Dropdown variant="field" trigger="Electrician" position="bottom-left">
+            <DropdownItem>Electrician</DropdownItem>
+          </Dropdown>
+        </Cell>
+        <Cell>
+          <Dropdown variant="field" trigger="Pick one" placeholder error position="bottom-left">
+            <DropdownItem>Electrician</DropdownItem>
+          </Dropdown>
+        </Cell>
+        <Cell>
+          <Dropdown variant="field" trigger="Locked" disabled position="bottom-left">
+            <DropdownItem>Electrician</DropdownItem>
+          </Dropdown>
+        </Cell>
+      </Section>
+    </Showcase>
+  ),
+}
+
+/**
+ * The open menu, drawn in place so its items can be compared in both themes:
+ * plain, icon, selected (select menus), checked, shortcut, badge, submenu,
+ * hover and disabled rows.
+ */
+export const MenuAnatomy: Story = {
+  render: () => {
+    const { theme } = useThemeContext()
+    const menu = getDropdownStyles(theme).menu
+    return (
+      <Showcase width={560}>
+        <Section title="Menu panel" row>
+          <View style={menu}>
+            <DropdownSection heading="Item">
+              <DropdownItem icon={Pencil} shortcut="⌘E">
+                Edit
+              </DropdownItem>
+              <DropdownItem icon={Copy} state="hover" shortcut="⌘D">
+                Duplicate (hover)
+              </DropdownItem>
+              <DropdownItem icon={Share2} hasSubmenu>
+                Share
+              </DropdownItem>
+              <DropdownItem badge="3">Comments</DropdownItem>
+              <DropdownItem disabled>Archive (disabled)</DropdownItem>
+            </DropdownSection>
+            <DropdownSection divider>{null}</DropdownSection>
+            <DropdownItem icon={Trash2}>Delete</DropdownItem>
+          </View>
+          <View style={menu}>
+            <DropdownSection heading="Select menu">
+              <DropdownItem>Carpenter</DropdownItem>
+              <DropdownItem selected>Electrician</DropdownItem>
+              <DropdownItem>Plumber</DropdownItem>
+            </DropdownSection>
+            <DropdownSection heading="Multi-select">
+              <DropdownItem checked>Weekdays</DropdownItem>
+              <DropdownItem>Weekends</DropdownItem>
+              <DropdownItem showToggle toggleValue>
+                Notify me
+              </DropdownItem>
+            </DropdownSection>
+          </View>
+        </Section>
+      </Showcase>
     )
   },
 }
