@@ -203,6 +203,7 @@ function SheetAutoHeightDemo() {
 
 function SheetWithScrollableContentDemo() {
   const [visible, setVisible] = useState(false)
+  const { theme } = useThemeContext()
 
   return (
     <View>
@@ -212,7 +213,7 @@ function SheetWithScrollableContentDemo() {
         <SheetContent>
           <Stack gap={16}>
             {Array.from({ length: 20 }).map((_, i) => (
-              <View key={i} style={[styles.listItem, { backgroundColor: colors.bg[useThemeContext().theme].subtle }]}>
+              <View key={i} style={[styles.listItem, { backgroundColor: colors.bg[theme].subtle }]}>
                 <Text weight="medium">Item {i + 1}</Text>
                 <Text size="sm" color="secondary">
                   This is a description for item {i + 1}

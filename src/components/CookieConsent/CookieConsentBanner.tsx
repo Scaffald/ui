@@ -118,17 +118,17 @@ export function CookieConsentBanner({
             </Paragraph>
           </Stack>
           <Row gap={spacing[8]} justify="space-between" align="center" style={{ flexWrap: 'wrap' }}>
-            {/* Accept and Reject sit side by side at one size. Accept takes the
-                interactive teal rather than a traffic-light green, and Reject
-                is a plain outline, not a red "danger" button: declining is
-                not an error. */}
+            {/* Accept and Reject sit side by side with identical weight:
+                refusing consent must be as easy and as prominent as giving it,
+                so neither is the filled call to action. No traffic-light
+                green or "danger" red either: declining is not an error. */}
             <Button variant="text" color="gray" size="md" onPress={openPreferences}>
               Manage
             </Button>
             <Row gap={spacing[8]}>
               <Button
-                color="primary"
-                variant="filled"
+                color="gray"
+                variant="outline"
                 size="md"
                 onPress={async () => {
                   setPendingAction('accept')

@@ -275,7 +275,6 @@ export function AppearanceThemeCard({
       disabled={disabled}
       // One of three choices: a radio, so the choice is announced as checked.
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected, selected, disabled: disabled ?? false }}
       accessibilityLabel={`${getLabel()} theme`}
       {...(Platform.OS === 'web' ? ({ 'aria-checked': selected } as Record<string, unknown>) : null)}
       {...interactiveProps}
@@ -292,6 +291,14 @@ export function AppearanceThemeCard({
         style,
       ]}
       {...pressableProps}
+      // After the spread: a caller's `accessibilityState={{ selected }}` (the
+      // Settings screen passes one) must not drop `checked` from the radio.
+      accessibilityState={{
+        ...pressableProps.accessibilityState,
+        checked: selected,
+        selected,
+        disabled: disabled ?? false,
+      }}
     >
       {renderPreview()}
       <Text style={styles.label}>{getLabel()}</Text>
