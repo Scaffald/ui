@@ -30,7 +30,15 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-const TONES: StatusTone[] = ['neutral', 'accent', 'info', 'success', 'warning', 'attention', 'error']
+const TONES: StatusTone[] = [
+  'neutral',
+  'accent',
+  'info',
+  'success',
+  'warning',
+  'attention',
+  'error',
+]
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const { theme } = useThemeContext()
@@ -43,6 +51,16 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export const Default: Story = {
+  // Storybook's root is a block box, where the tag's own alignSelf has no
+  // flex parent to act on and it stretches to the canvas width. Every real
+  // parent is a flex container, so give the canvas one too.
+  decorators: [
+    (Story) => (
+      <View style={{ alignItems: 'flex-start' }}>
+        <Story />
+      </View>
+    ),
+  ],
   args: { children: '3', size: 'md' },
 }
 
@@ -97,9 +115,30 @@ export const InContext: Story = {
     return (
       <View style={styles.context}>
         <Row label="Inbox" tag={<NotificationTag tone="accent">4</NotificationTag>} />
-        <Row label="Email channel" tag={<NotificationTag tone="success" size="sm">Live</NotificationTag>} />
-        <Row label="SMS channel" tag={<NotificationTag tone="attention" size="sm">Pending</NotificationTag>} />
-        <Row label="Webhook" tag={<NotificationTag tone="error" size="sm">Failing</NotificationTag>} />
+        <Row
+          label="Email channel"
+          tag={
+            <NotificationTag tone="success" size="sm">
+              Live
+            </NotificationTag>
+          }
+        />
+        <Row
+          label="SMS channel"
+          tag={
+            <NotificationTag tone="attention" size="sm">
+              Pending
+            </NotificationTag>
+          }
+        />
+        <Row
+          label="Webhook"
+          tag={
+            <NotificationTag tone="error" size="sm">
+              Failing
+            </NotificationTag>
+          }
+        />
         <Row label="Push" tag={<NotificationTag size="sm">Off</NotificationTag>} />
       </View>
     )

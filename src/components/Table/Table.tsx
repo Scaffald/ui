@@ -46,22 +46,34 @@ function InteractiveRow({
   onPress,
   children,
   accessibilityLabel,
+  asRow = false,
 }: {
   theme: ResolvedThemeMode
   selected: boolean
   onPress?: () => void
   children: ReactNode
   accessibilityLabel?: string
+  /**
+   * The row of a column table on web: the element itself carries `role="row"`
+   * so its cells sit directly in a row inside the table. A button wrapped
+   * around a row would orphan the row (and its cells) from the table.
+   */
+  asRow?: boolean
 }) {
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
+  const rowRole = asRow && Platform.OS === 'web' ? ({ role: 'row' } as const) : null
   if (!onPress) {
-    return <View style={{ backgroundColor: rowSurface(theme, { selected }) }}>{children}</View>
+    return (
+      <View style={{ backgroundColor: rowSurface(theme, { selected }) }} {...rowRole}>
+        {children}
+      </View>
+    )
   }
   return (
     <Pressable
       onPress={onPress}
       {...interactiveProps}
-      accessibilityRole="button"
+      {...(rowRole ?? { accessibilityRole: 'button' as const })}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
       style={({ pressed }) => [
@@ -74,6 +86,17 @@ function InteractiveRow({
     </Pressable>
   )
 }
+
+/**
+ * Table semantics on web: a column table is a `table` of `row`s of `cell`s
+ * under a `row` of `columnheader`s, so `aria-sort` and the headings reach
+ * assistive tech. A partial set (a header row with no table around it)
+ * orphans the roles, which is worse than none. Stacked cards keep none.
+ */
+const isWebPlatform = Platform.OS === 'web'
+const WEB_TABLE = (isWebPlatform ? { role: 'table' } : {}) as object
+const WEB_ROW = (isWebPlatform ? { role: 'row' } : {}) as object
+const WEB_CELL = (isWebPlatform ? { role: 'cell' } : {}) as object
 
 /** Placeholder rows while `loading`: the table keeps its shape. */
 export const TABLE_LOADING_ROWS = 5
@@ -353,6 +376,7 @@ export function Table({
             if (column.render) {
               return (
                 <TableCell
+                  {...WEB_CELL}
                   key={column.id}
                   type={cellType}
                   width={column.width}
@@ -375,6 +399,7 @@ export function Table({
             if (selectableRows && column.showCheckbox) {
               return (
                 <TableCell
+                  {...WEB_CELL}
                   key={column.id}
                   type="checkbox-only"
                   width={column.width}
@@ -388,6 +413,7 @@ export function Table({
             if (expandableRows && (!column.title || column.title === '') && column.width === 40) {
               return (
                 <TableCell
+                  {...WEB_CELL}
                   key={column.id}
                   type={isExpanded ? 'icon-close' : 'icon-open'}
                   width={column.width}
@@ -400,6 +426,7 @@ export function Table({
             if (column.headerEmpty) {
               return (
                 <TableCell
+                  {...WEB_CELL}
                   key={column.id}
                   type="empty"
                   width={column.width}
@@ -410,6 +437,7 @@ export function Table({
 
             return (
               <TableCell
+                {...WEB_CELL}
                 key={column.id}
                 type={cellType}
                 width={column.width}
@@ -430,6 +458,7 @@ export function Table({
             theme={theme}
             selected={isSelected}
             onPress={isPressable ? () => onRowPress?.(row, rowIndex) : undefined}
+            asRow
           >
             {rowContent}
           </InteractiveRow>
@@ -478,7 +507,7 @@ export function Table({
 
   const renderHeader = useCallback(
     () => (
-      <View style={{ flexDirection: 'row' }} {...(Platform.OS === 'web' && { role: 'row' })}>
+      <View style={{ flexDirection: 'row' }} {...WEB_ROW}>
         {table.visibleColumns.map((column) => {
           const selectColumn = table.visibleColumns.find((col) => col.showCheckbox)
           const showSelectAllCheckbox =
@@ -533,11 +562,12 @@ export function Table({
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={fill.content}
           >
-            <View style={fill.rows}>
+            <View style={fill.rows} {...WEB_TABLE}>
               {renderHeader()}
               {LOADING_ROW_IDS.map((rowKey, r) => (
                 <View
                   key={rowKey}
+                  {...WEB_ROW}
                   style={{
                     flexDirection: 'row',
                     minHeight: 52,
@@ -549,6 +579,7 @@ export function Table({
                   {skeletonColumns.map((column, c) => (
                     <View
                       key={column.id}
+                      {...WEB_CELL}
                       style={[columnSizing(column.width), { paddingHorizontal: spacing[16] }]}
                     >
                       {column.title && !column.headerEmpty ? (
@@ -731,7 +762,7 @@ export function Table({
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={fill.content}
         >
-          <View style={fill.rows}>
+          <View style={fill.rows} {...WEB_TABLE}>
             {renderHeader()}
             {table.displayData.map((item, index) => (
               <Fragment key={getRowIdProp?.(item, index) ?? item.id ?? String(index)}>

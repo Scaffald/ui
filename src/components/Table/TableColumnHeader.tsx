@@ -85,7 +85,12 @@ export function TableColumnHeader({
 
   // Render empty state
   if (state === 'empty') {
-    return <View style={[styles.container, style]} />
+    return (
+      <View
+        style={[styles.container, style]}
+        {...(Platform.OS === 'web' && ({ role: 'columnheader' } as object))}
+      />
+    )
   }
 
   const Container = pressable ? Pressable : View
@@ -93,7 +98,8 @@ export function TableColumnHeader({
   // The active column and a hovered sortable heading lift to the primary ink;
   // the rest stay in the quiet header tone.
   const titleColor = sorted || isHovered ? colors.text[theme].primary : undefined
-  const ariaSort = sortDirection === 'asc' ? 'ascending' : sortDirection === 'desc' ? 'descending' : 'none'
+  const ariaSort =
+    sortDirection === 'asc' ? 'ascending' : sortDirection === 'desc' ? 'descending' : 'none'
 
   return (
     <Container
@@ -102,10 +108,15 @@ export function TableColumnHeader({
         role: 'columnheader',
         ...(sortable && { 'aria-sort': ariaSort }),
       })}
-      {...(pressable && {
-        accessibilityRole: 'button' as const,
-        accessibilityLabel: `${title ?? ''}, sort ${sortDirection === 'asc' ? 'descending' : sortDirection === 'desc' ? 'off' : 'ascending'}`,
-      })}
+      // Native has no table semantics, so a sortable heading is a button
+      // whose name carries the action. On web the columnheader role wins over
+      // accessibilityRole and `aria-sort` carries the state, so the heading
+      // keeps its own text as its name.
+      {...(pressable &&
+        Platform.OS !== 'web' && {
+          accessibilityRole: 'button' as const,
+          accessibilityLabel: `${title ?? ''}, sort ${sortDirection === 'asc' ? 'descending' : sortDirection === 'desc' ? 'off' : 'ascending'}`,
+        })}
       onPress={sortable ? handleSort : undefined}
       // Only a Pressable calls a style function. A plain View was handed the
       // same function and dropped it, so an unsortable heading lost its
@@ -148,7 +159,10 @@ export function TableColumnHeader({
       >
         {children ||
           (title && (
-            <Text style={[styles.text, titleColor ? { color: titleColor } : null, textStyle]} numberOfLines={1}>
+            <Text
+              style={[styles.text, titleColor ? { color: titleColor } : null, textStyle]}
+              numberOfLines={1}
+            >
               {title}
             </Text>
           ))}
