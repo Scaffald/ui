@@ -1,41 +1,20 @@
-# Website
+# ui.scaffald.com
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
-
-## Installation
-
-```bash
-yarn
-```
-
-## Local Development
+The documentation site for `@scaffald/ui`, built with Docusaurus. Storybook is
+published beside it at `/storybook/`.
 
 ```bash
-yarn start
+# from the package root
+pnpm build                       # the kit's dist, which the docs import
+pnpm build-storybook             # storybook-static/
+cp -R storybook-static docs-site/static/storybook   # optional: serve both together
+pnpm docs:build                  # docs-site/build/ (includes /storybook/ if copied)
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
-
-## Build
-
-```bash
-yarn build
-```
-
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
-
-## Deployment
-
-Using SSH:
-
-```bash
-USE_SSH=true yarn deploy
-```
-
-Not using SSH:
-
-```bash
-GIT_USER=<Your GitHub username> yarn deploy
-```
-
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+- Component pages embed their Storybook stories with `<StorybookStories />`
+  (available in every MDX file). The `scaffald-storybook-index` plugin in
+  `docusaurus.config.ts` reads Storybook's `index.json` at build time; with no
+  Storybook build present, the embed renders nothing.
+- Token pages (`docs/tokens/colors.mdx`, `typography.mdx`) render from
+  `@scaffald/ui/tokens`, so they cannot drift from `src/tokens`.
+- The deploy is `.github/workflows/deploy-docs.yml` (GitHub Pages).

@@ -1,610 +1,457 @@
 /**
- * Scaffald UI Documentation - Custom Styles
- * Earth-tone theme matching the Scaffald app
+ * Scaffald UI docs — site theme.
+ *
+ * Every value here is a token from packages/ui/src/tokens (colors.ts,
+ * typography.ts, borders.ts), so the docs look like the kit they document:
+ * warm stone grounds, teal as the one interactive accent, amber only for
+ * priority/context (Scaffald/SaaS#983), a display serif for page titles and
+ * Roboto for everything you read.
+ *
+ * The previous theme was an orange (#fb612a) the kit never shipped.
  */
 
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap');
 
+/* The app's display face, declared the way apps/scaffald/global.css does. */
+@font-face {
+  font-family: 'Scaffald Display';
+  src: url('/fonts/CormorantGaramond-Variable.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Scaffald Display Fallback';
+  src: local('Georgia'), local('Times New Roman');
+  font-weight: 300 700;
+  size-adjust: 92%;
+}
+
 /* ============================================
-   COLOR SYSTEM - Scaffald Earth-Tone Brand Colors
+   TOKENS
    ============================================ */
 :root {
-  /* Primary Brand Color - Warm Terracotta/Orange */
-  --ifm-color-primary: #fb612a;
-  --ifm-color-primary-dark: #d54e21;
-  --ifm-color-primary-darker: #a63c17;
-  --ifm-color-primary-darkest: #6a260f;
-  --ifm-color-primary-light: #ff7a4f;
-  --ifm-color-primary-lighter: #ff9c78;
-  --ifm-color-primary-lightest: #ffc4a8;
+  /* Kit tokens, light (colors.*.light) */
+  --sc-bg: #ffffff;              /* bg.default */
+  --sc-bg-subtle: #f9f8f6;       /* bg.subtle */
+  --sc-bg-muted: #f1efeb;        /* bg.muted */
+  --sc-bg-selected: #e8f6f9;     /* bg.selected */
+  --sc-bg-attention: #fff3e4;    /* bg.attention */
+  --sc-border: #e3dfd9;          /* border.default */
+  --sc-border-strong: #cdc8c0;   /* border.muted */
+  --sc-text: #16110d;            /* text.primary */
+  --sc-text-body: #3c352c;       /* text.secondary */
+  --sc-text-muted: #6e6760;      /* text.tertiary */
+  --sc-accent: #176476;          /* text.emphasis — primary[600] */
+  --sc-accent-fill: #1d7282;     /* primary[500] */
+  --sc-accent-fill-hover: #176476;
+  --sc-on-accent: #ffffff;
+  --sc-attention: #7d5411;       /* text.attention — warning[700] */
+  --sc-attention-rule: #a06f24;  /* border.attention */
+  --sc-focus: #1d7282;           /* border.focus */
+  --sc-shadow-sm: 0 1px 2px rgba(22, 17, 13, 0.06);
+  --sc-shadow-md: 0 1px 2px rgba(22, 17, 13, 0.05), 0 8px 24px -12px rgba(22, 17, 13, 0.18);
+  --sc-radius: 7px;              /* borderRadius.l */
+  --sc-radius-sm: 4px;           /* borderRadius.xs */
+  --sc-font-display: 'Scaffald Display', 'Scaffald Display Fallback', Georgia, serif;
 
-  /* Neutral Earth Tones - Warm Beige/Tan */
-  --ifm-color-secondary: #6b6055;
-  --ifm-color-secondary-light: #9a8b7a;
-  --ifm-color-secondary-lighter: #c8b6a1;
-  --ifm-color-secondary-lightest: #d9c9b6;
+  /* Infima */
+  --ifm-color-primary: #176476;
+  --ifm-color-primary-dark: #145a6a;
+  --ifm-color-primary-darker: #135565;
+  --ifm-color-primary-darkest: #0f4653;
+  --ifm-color-primary-light: #1a6e82;
+  --ifm-color-primary-lighter: #1b7387;
+  --ifm-color-primary-lightest: #1d7282;
 
-  /* Semantic Colors - Earthy palette */
-  --ifm-color-success: #10b978;
-  --ifm-color-warning: #f59e0b;
-  --ifm-color-danger: #f62c2c;
-  --ifm-color-info: #0ba5ec;
+  --ifm-color-success: #3a7d4c;
+  --ifm-color-info: #2e72a0;
+  --ifm-color-warning: #a06f24;
+  --ifm-color-danger: #b84f3b;
 
-  /* Background Colors - Warm neutrals */
-  --ifm-background-color: #ffffff;
-  --ifm-background-surface-color: #fbf8f3;
-  --ifm-background-surface-secondary: #f7f2eb;
+  --ifm-background-color: var(--sc-bg);
+  --ifm-background-surface-color: var(--sc-bg-subtle);
+  --ifm-font-color-base: var(--sc-text-body);
+  --ifm-font-color-secondary: var(--sc-text-muted);
+  --ifm-heading-color: var(--sc-text);
+  --ifm-color-emphasis-100: var(--sc-bg-subtle);
+  --ifm-color-emphasis-200: var(--sc-bg-muted);
+  --ifm-color-emphasis-300: var(--sc-border);
+  --ifm-toc-border-color: var(--sc-border);
+  --ifm-hr-background-color: var(--sc-border);
+  --ifm-table-border-color: var(--sc-border);
+  --ifm-table-stripe-background: var(--sc-bg-subtle);
 
-  /* Typography - Matching Scaffald App (Roboto) */
-  --ifm-font-family-base: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
-  --ifm-font-family-monospace: 'Roboto Mono', 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
-  --ifm-font-size-base: 16px;
-  --ifm-line-height-base: 1.5;
+  --ifm-font-family-base: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --ifm-font-family-monospace: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ifm-heading-font-family: var(--ifm-font-family-base);
+  --ifm-font-size-base: 15px;
+  --ifm-line-height-base: 1.65;
   --ifm-heading-font-weight: 600;
-  --ifm-heading-color: #1a1510;
-  --ifm-font-color-base: #2d2520;
-  --ifm-font-color-secondary: #4a3f36;
+  --ifm-h1-font-size: 2.625rem;  /* fontScale.display 42 */
+  --ifm-h2-font-size: 1.875rem;  /* step6 30 */
+  --ifm-h3-font-size: 1.375rem;  /* step5 22 */
+  --ifm-h4-font-size: 1.0625rem; /* step4 17 */
 
-  /* Spacing */
-  --ifm-spacing-horizontal: 1.5rem;
-  --ifm-spacing-vertical: 1.5rem;
-  --ifm-global-radius: 0.5rem;
+  --ifm-global-radius: var(--sc-radius);
+  --ifm-code-font-size: 0.86em;
+  --ifm-code-background: var(--sc-bg-muted);
+  --ifm-code-border-radius: var(--sc-radius-sm);
+  --ifm-code-padding-horizontal: 0.35rem;
+  --ifm-code-padding-vertical: 0.1rem;
+  --ifm-pre-background: var(--sc-bg-subtle);
 
-  /* Code - Warm tones */
-  --ifm-code-font-size: 0.875rem;
-  --ifm-code-background: #f7f2eb;
-  --ifm-code-border-radius: 0.375rem;
-  --ifm-code-padding-horizontal: 0.4rem;
-  --ifm-code-padding-vertical: 0.2rem;
+  --ifm-navbar-height: 64px;
+  --ifm-navbar-background-color: color-mix(in srgb, var(--sc-bg) 88%, transparent);
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-link-color: var(--sc-text-body);
+  --ifm-navbar-link-hover-color: var(--sc-accent);
+  --ifm-navbar-padding-horizontal: 1.5rem;
 
-  /* Navbar - Warm earth tones with increased spacing */
-  --ifm-navbar-height: 80px;
-  --ifm-navbar-background-color: rgba(255, 255, 255, 0.98);
-  --ifm-navbar-shadow: 0 2px 8px 0 rgba(251, 97, 42, 0.08), 0 1px 3px 0 rgba(251, 97, 42, 0.06);
-  --ifm-navbar-link-hover-color: var(--ifm-color-primary);
-  --ifm-navbar-padding-horizontal: 2.5rem;
-  --ifm-navbar-padding-vertical: 1.25rem;
+  --ifm-menu-color: var(--sc-text-body);
+  --ifm-menu-color-active: var(--sc-accent);
+  --ifm-menu-color-background-active: var(--sc-bg-selected);
+  --ifm-menu-color-background-hover: var(--sc-bg-muted);
+  --ifm-menu-link-padding-vertical: 0.3rem;
 
-  /* Sidebar - Earth tones */
-  --ifm-menu-color-background-active: rgba(251, 97, 42, 0.08);
-  --ifm-menu-color-background-hover: rgba(251, 97, 42, 0.04);
-
-  /* Cards & Containers */
-  --ifm-card-border-radius: 0.75rem;
-  --ifm-card-shadow: 0 1px 3px 0 rgba(58, 52, 47, 0.1), 0 1px 2px 0 rgba(58, 52, 47, 0.06);
-  --ifm-card-shadow-hover: 0 10px 15px -3px rgba(58, 52, 47, 0.1), 0 4px 6px -2px rgba(58, 52, 47, 0.05);
-
-  /* Syntax Highlighting - Warm accents */
-  --docusaurus-highlighted-code-line-bg: rgba(251, 97, 42, 0.08);
-
-  /* Link Colors */
-  --ifm-link-color: var(--ifm-color-primary);
-  --ifm-link-hover-color: var(--ifm-color-primary-dark);
+  --ifm-link-color: var(--sc-accent);
+  --ifm-link-hover-color: var(--sc-accent);
   --ifm-link-decoration: none;
   --ifm-link-hover-decoration: underline;
+
+  --ifm-card-background-color: var(--sc-bg);
+  --ifm-footer-background-color: var(--sc-bg-subtle);
+  --ifm-footer-link-color: var(--sc-text-body);
+  --ifm-footer-title-color: var(--sc-text);
+
+  --docusaurus-highlighted-code-line-bg: rgba(29, 114, 130, 0.1);
+  --ifm-transition-fast: 120ms;
 }
 
-/* Dark Mode Theme - Warm dark earth tones */
 [data-theme='dark'] {
-  --ifm-color-primary: #ff7a4f;
-  --ifm-color-primary-dark: #ff612a;
-  --ifm-color-primary-darker: #fb612a;
-  --ifm-color-primary-darkest: #d54e21;
-  --ifm-color-primary-light: #ff9c78;
-  --ifm-color-primary-lighter: #ffc4a8;
-  --ifm-color-primary-lightest: #ffe3d4;
+  /* Kit tokens, dark (colors.*.dark) */
+  --sc-bg: #16110d;
+  --sc-bg-subtle: #1e1914;
+  --sc-bg-muted: #2f2820;
+  --sc-bg-selected: #0a3540;
+  --sc-bg-attention: #3a270d;
+  --sc-border: #3c352c;          /* border.subtle — chrome hairline */
+  --sc-border-strong: #504940;   /* border.muted */
+  --sc-text: #ffffff;
+  --sc-text-body: #e3dfd9;
+  --sc-text-muted: #9e9790;
+  --sc-accent: #3fb5c7;          /* text.emphasis — primary[300] */
+  --sc-accent-fill: #1d7282;
+  --sc-accent-fill-hover: #1e96a8;
+  --sc-attention: #e1ad66;
+  --sc-attention-rule: #c28d41;
+  --sc-focus: #3fb5c7;
+  --sc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sc-shadow-md: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -12px rgba(0, 0, 0, 0.6);
 
-  /* Text colors - CRITICAL for readability */
-  --ifm-font-color-base: #e5e7eb;
-  --ifm-font-color-secondary: #97a1af;
-  --ifm-heading-color: #f9fafb;
+  --ifm-color-primary: #3fb5c7;
+  --ifm-color-primary-dark: #36a6b7;
+  --ifm-color-primary-darker: #339dad;
+  --ifm-color-primary-darkest: #2a818e;
+  --ifm-color-primary-light: #55bfcf;
+  --ifm-color-primary-lighter: #60c3d2;
+  --ifm-color-primary-lightest: #7fd1de;
 
-  /* Backgrounds */
-  --ifm-background-color: #1a232d;
-  --ifm-background-surface-color: #27313f;
-  --ifm-background-surface-secondary: #344051;
+  --ifm-color-success: #74b480;
+  --ifm-color-info: #7cb0d5;
+  --ifm-color-warning: #c28d41;
+  --ifm-color-danger: #e58e80;
 
-  /* Navbar */
-  --ifm-navbar-background-color: rgba(26, 35, 45, 0.98);
-  --ifm-navbar-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3);
-  --ifm-navbar-link-color: #e5e7eb;
-
-  /* Code */
-  --ifm-code-background: #344051;
-  --docusaurus-highlighted-code-line-bg: rgba(255, 122, 79, 0.15);
-
-  /* Sidebar */
-  --ifm-menu-color-background-active: rgba(255, 122, 79, 0.15);
-  --ifm-menu-color-background-hover: rgba(255, 122, 79, 0.08);
-
-  /* Shadows */
-  --ifm-card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
-  --ifm-card-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+  --docusaurus-highlighted-code-line-bg: rgba(63, 181, 199, 0.14);
 }
 
 /* ============================================
-   GLOBAL TYPOGRAPHY ENHANCEMENTS
+   BASE TYPE
    ============================================ */
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Roboto', sans-serif;
-  font-weight: var(--ifm-heading-font-weight);
-  color: var(--ifm-heading-color);
+/* Page titles and section heads use the display serif, as the app's web
+   headings do. Smaller heads stay on Roboto, carried by weight. */
+.markdown h1,
+.markdown h2,
+h1.hero__title {
+  font-family: var(--sc-font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.12;
 }
-
-h1 {
-  font-size: 3rem;
-  line-height: 1.11;
-  letter-spacing: -0.02em;
-  margin-bottom: 1.5rem;
-  font-weight: 700;
+.markdown h1 {
+  --ifm-h1-font-size: 2.625rem;
+  margin-bottom: 0.75rem;
 }
-
-h2 {
-  font-size: 2.25rem;
-  line-height: 1.13;
-  letter-spacing: -0.02em;
-  margin-bottom: 1.25rem;
+.markdown h2 {
+  --ifm-h2-font-size: 1.875rem;
+  margin-top: 2.75rem;
+  padding-top: 0.25rem;
+}
+.markdown h3 {
+  --ifm-h3-font-size: 1.125rem;
   margin-top: 2rem;
-  font-weight: 700;
-}
-
-h3 {
-  font-size: 1.75rem;
-  line-height: 1.17;
-  letter-spacing: -0.01em;
-  font-weight: 600;
-}
-
-h4 {
-  font-size: 1.5rem;
-  line-height: 1.22;
-  letter-spacing: -0.01em;
-  font-weight: 600;
-}
-
-h5 {
-  font-size: 1.25rem;
-  line-height: 1.29;
-  letter-spacing: -0.01em;
-  font-weight: 600;
-}
-
-h6 {
-  font-size: 1.125rem;
-  line-height: 1.33;
-  letter-spacing: -0.01em;
-  font-weight: 500;
-}
-
-body {
-  font-family: 'Roboto', sans-serif;
-  font-size: 1rem;
-  line-height: 1.5;
   letter-spacing: 0;
-  font-weight: 400;
-  /* Override React Native Web runtime injection of background-color: rgb(255,255,255) */
-  background-color: var(--ifm-background-color) !important;
-  overflow: visible !important;
+}
+.markdown h4 {
+  --ifm-h4-font-size: 1rem;
+}
+.markdown > p:first-of-type,
+.markdown > header + p {
+  font-size: 1.0625rem;
+  color: var(--sc-text-body);
 }
 
-p {
-  font-family: 'Roboto', sans-serif;
-  font-size: 1rem;
-  line-height: 1.5;
-  letter-spacing: 0;
-  font-weight: 400;
+.markdown code {
+  border: 1px solid var(--sc-border);
+  color: var(--sc-text);
+}
+.markdown a code {
+  color: inherit;
 }
 
-/* ============================================
-   NAVBAR ENHANCEMENTS
-   ============================================ */
-.navbar {
-  backdrop-filter: blur(12px);
-  border-bottom: 2px solid rgba(251, 97, 42, 0.12);
-  padding: 1.25rem 0;
-  min-height: 80px;
+/* Tables: hairline grid, no zebra, quiet header. */
+.markdown table {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  overflow: hidden;
+  font-size: 0.93rem;
 }
-
-.navbar__inner {
-  padding: 0 2.5rem;
-  display: flex;
-  align-items: center;
+.markdown table thead tr {
+  background: var(--sc-bg-subtle);
+  border-bottom: 0;
 }
-
-[data-theme='dark'] .navbar {
-  border-bottom: 2px solid rgba(255, 122, 79, 0.18);
-}
-
-[data-theme='dark'] .navbar__brand {
-  color: #f9fafb;
-}
-
-[data-theme='dark'] .navbar__link:hover {
-  background-color: rgba(255, 122, 79, 0.08);
-}
-
-.navbar__brand {
+.markdown table th {
   font-weight: 600;
-  font-size: 1.125rem;
-  letter-spacing: -0.01em;
-  font-family: 'Roboto', sans-serif;
-  display: flex;
-  align-items: center;
+  color: var(--sc-text);
+  text-align: left;
 }
-
-.navbar__logo {
-  margin-right: 0.75rem;
-  height: 18px;
-  width: 18px;
-  display: flex;
-  align-items: center;
+.markdown table th,
+.markdown table td {
+  border: 0;
+  border-bottom: 1px solid var(--sc-border);
+  padding: 0.6rem 0.9rem;
 }
-
-.navbar__link {
-  font-weight: 500;
-  font-size: 0.9375rem;
-  transition: color 0.2s ease;
-  padding: 0.5rem 1rem;
-  font-family: 'Roboto', sans-serif;
-  display: flex;
-  align-items: center;
+.markdown table tr:last-child td {
+  border-bottom: 0;
 }
-
-.navbar__link:hover {
-  color: var(--ifm-navbar-link-hover-color);
-  background-color: rgba(251, 97, 42, 0.05);
-  border-radius: 0.375rem;
-}
-
-.navbar__item {
-  padding: 0 0.5rem;
-  display: flex;
-  align-items: center;
-}
-
-.navbar__items {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-/* ============================================
-   SIDEBAR ENHANCEMENTS
-   ============================================ */
-.menu__link {
-  font-size: 0.9rem;
-  border-radius: 0.375rem;
-  transition: all 0.2s ease;
-}
-
-.menu__link--active {
-  font-weight: 600;
-  color: var(--ifm-color-primary);
-  border-left: 3px solid var(--ifm-color-primary);
-  padding-left: calc(var(--ifm-menu-link-padding-horizontal) - 3px);
-}
-
-.menu__list-item-collapsible {
-  border-radius: 0.375rem;
-}
-
-/* ============================================
-   CODE BLOCKS & SYNTAX HIGHLIGHTING
-   ============================================ */
-code {
-  background-color: var(--ifm-code-background);
-  border-radius: var(--ifm-code-border-radius);
-  padding: var(--ifm-code-padding-vertical) var(--ifm-code-padding-horizontal);
-  font-size: var(--ifm-code-font-size);
-  border: 1px solid rgba(251, 97, 42, 0.1);
-  color: var(--ifm-color-primary-darker);
-}
-
-[data-theme='dark'] code {
-  border: 1px solid rgba(255, 122, 79, 0.15);
-  color: var(--ifm-color-primary-light);
-}
-
-pre code {
-  border: none;
-}
-
-.prism-code {
-  border-radius: var(--ifm-card-border-radius);
-  box-shadow: var(--ifm-card-shadow);
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
-
-div[class*='codeBlockTitle'] {
-  background-color: rgba(251, 97, 42, 0.05);
-  border-bottom: 1px solid rgba(251, 97, 42, 0.15);
-  font-weight: 600;
-  font-size: 0.875rem;
-}
-
-[data-theme='dark'] div[class*='codeBlockTitle'] {
-  background-color: rgba(255, 122, 79, 0.08);
-  border-bottom: 1px solid rgba(255, 122, 79, 0.15);
-}
-
-button[class*='copyButton'] {
-  border-radius: 0.375rem;
-  opacity: 0.7;
-  transition: opacity 0.2s ease;
-}
-
-button[class*='copyButton']:hover {
-  opacity: 1;
-}
-
-/* ============================================
-   BUTTONS & INTERACTIVE ELEMENTS
-   ============================================ */
-.button {
-  border-radius: var(--ifm-global-radius);
-  font-weight: 600;
-  padding: 0.75rem 1.5rem;
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 2px 0 rgba(58, 52, 47, 0.05);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 6px -1px rgba(58, 52, 47, 0.15), 0 2px 4px -1px rgba(58, 52, 47, 0.1);
-}
-
-.button--primary {
-  background: linear-gradient(135deg, #fb612a 0%, #d54e21 100%);
-  border: none;
-}
-
-.button--secondary {
-  background: linear-gradient(135deg, #c8b6a1 0%, #9a8b7a 100%);
-  border: none;
-}
-
-.button--outline {
-  border: 2px solid var(--ifm-color-primary);
+.markdown table tr:nth-child(2n) {
   background: transparent;
 }
 
-.button--lg {
-  font-size: 1.125rem;
-  padding: 1rem 2rem;
+/* Code blocks */
+.theme-code-block {
+  border: 1px solid var(--sc-border);
+  box-shadow: none !important;
 }
-
-/* ============================================
-   DOCUMENTATION CONTENT AREA
-   ============================================ */
-.markdown {
-  --ifm-spacing-horizontal: 1.5rem;
-}
-
-.markdown > h1:first-child {
-  margin-top: 0;
-}
-
-.markdown img {
-  border-radius: var(--ifm-card-border-radius);
-  box-shadow: var(--ifm-card-shadow);
-}
-
-.markdown table {
-  border-radius: var(--ifm-global-radius);
-  overflow: hidden;
-  box-shadow: var(--ifm-card-shadow);
-}
-
-.markdown thead {
-  background-color: rgba(251, 97, 42, 0.08);
-}
-
-[data-theme='dark'] .markdown thead {
-  background-color: rgba(255, 122, 79, 0.15);
-}
-
-.admonition {
-  border-radius: var(--ifm-card-border-radius);
-  box-shadow: var(--ifm-card-shadow);
-  border-left-width: 4px;
-}
-
-/* ============================================
-   TABS
-   ============================================ */
-.tabs {
-  border-radius: var(--ifm-card-border-radius);
-  overflow: hidden;
-  box-shadow: var(--ifm-card-shadow);
-}
-
-.tabs__item {
+div[class*='codeBlockTitle'] {
+  border-bottom: 1px solid var(--sc-border) !important;
+  font-size: 0.8rem;
   font-weight: 500;
-  border-radius: var(--ifm-global-radius) var(--ifm-global-radius) 0 0;
-  transition: all 0.2s ease;
 }
 
-.tabs__item:hover {
-  background-color: rgba(251, 97, 42, 0.04);
+/* Admonitions: tinted ground + a 2px rule, the kit's Alert shape. */
+.theme-admonition {
+  border: 1px solid var(--sc-border);
+  border-left-width: 2px;
+  border-radius: var(--sc-radius);
+  box-shadow: none;
+  background: var(--sc-bg-subtle);
+  color: var(--sc-text-body);
 }
+.theme-admonition a {
+  color: var(--sc-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.alert--info { border-left-color: var(--ifm-color-info); }
+.alert--success { border-left-color: var(--ifm-color-success); }
+.alert--warning { border-left-color: var(--sc-attention-rule); }
+.alert--danger { border-left-color: var(--ifm-color-danger); }
+.alert--secondary { border-left-color: var(--sc-border-strong); }
 
-.tabs__item--active {
-  background-color: rgba(251, 97, 42, 0.1);
-  border-bottom-color: var(--ifm-color-primary);
-  color: var(--ifm-color-primary);
+/* ============================================
+   NAVBAR
+   ============================================ */
+.navbar {
+  border-bottom: 1px solid var(--sc-border);
+  backdrop-filter: saturate(140%) blur(10px);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+}
+.navbar__brand {
+  gap: 0.25rem;
+}
+.navbar__title {
+  font-family: var(--sc-font-display);
+  font-size: 1.45rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--sc-text);
 }
-
-[data-theme='dark'] .tabs__item:hover {
-  background-color: rgba(255, 122, 79, 0.08);
+.navbar__logo {
+  height: 1.5rem;
+  margin-right: 0.4rem;
 }
-
-[data-theme='dark'] .tabs__item--active {
-  background-color: rgba(255, 122, 79, 0.15);
-}
-
-/* ============================================
-   FOOTER
-   ============================================ */
-.footer {
-  background: linear-gradient(180deg, var(--ifm-background-surface-color) 0%, var(--ifm-background-color) 100%);
-  padding: 3rem 0 2rem;
-  border-top: 1px solid rgba(251, 97, 42, 0.1);
-}
-
-[data-theme='dark'] .footer {
-  border-top: 1px solid rgba(255, 122, 79, 0.15);
-}
-
-.footer__title {
-  font-weight: 700;
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ifm-color-primary);
-}
-
-.footer__link-item {
+.navbar__link {
   font-size: 0.9rem;
-  transition: color 0.2s ease;
+  font-weight: 500;
+}
+.navbar__link--active {
+  color: var(--sc-accent);
+}
+/* The Storybook item: a quiet pill, so the primary destination is findable. */
+.navbar__item.navbar-storybook {
+  margin-left: 0.25rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--sc-border);
+  border-radius: 999px;
+  color: var(--sc-text);
+}
+.navbar__item.navbar-storybook:hover {
+  border-color: var(--sc-accent);
+  color: var(--sc-accent);
+  text-decoration: none;
 }
 
 /* ============================================
-   SEARCH BAR
+   SIDEBAR & TOC
    ============================================ */
-.navbar__search-input {
-  border-radius: var(--ifm-global-radius);
-  border: 1px solid rgba(251, 97, 42, 0.2);
-  padding: 0.5rem 1rem;
+.theme-doc-sidebar-container {
+  border-right: 1px solid var(--sc-border) !important;
+}
+.menu {
   font-size: 0.9rem;
+  padding: 0.75rem 0.5rem !important;
+}
+.menu__link {
+  border-radius: var(--sc-radius-sm);
+  font-weight: 400;
+}
+.menu__link--active:not(.menu__link--sublist) {
+  font-weight: 500;
+}
+.menu__list-item-collapsible {
+  border-radius: var(--sc-radius-sm);
+}
+.menu__link--sublist-caret::after,
+.menu__caret::before {
+  opacity: 0.6;
+}
+.table-of-contents {
+  font-size: 0.82rem;
+}
+.table-of-contents__link--active {
+  font-weight: 500;
 }
 
-[data-theme='dark'] .navbar__search-input {
-  border: 1px solid rgba(255, 122, 79, 0.3);
-  background-color: rgba(255, 122, 79, 0.05);
+/* Breadcrumbs */
+.breadcrumbs__item--active .breadcrumbs__link {
+  background: var(--sc-bg-selected);
+  color: var(--sc-accent);
 }
 
 /* ============================================
-   PAGINATION
+   BUTTONS (Infima) — the kit's Button shape
+   ============================================ */
+.button {
+  border-radius: var(--sc-radius);
+  font-weight: 500;
+  transition: background-color var(--ifm-transition-fast) ease-out, border-color var(--ifm-transition-fast) ease-out, color var(--ifm-transition-fast) ease-out;
+}
+.button--primary {
+  --ifm-button-background-color: var(--sc-accent-fill);
+  --ifm-button-border-color: var(--sc-accent-fill);
+  color: var(--sc-on-accent);
+}
+.button--primary:hover {
+  --ifm-button-background-color: var(--sc-accent-fill-hover);
+  --ifm-button-border-color: var(--sc-accent-fill-hover);
+}
+.button--secondary {
+  --ifm-button-background-color: var(--sc-bg);
+  --ifm-button-border-color: var(--sc-border-strong);
+  color: var(--sc-text);
+}
+.button--secondary:hover {
+  --ifm-button-background-color: var(--sc-bg-muted);
+}
+
+/* ============================================
+   PAGINATION / FOOTER
    ============================================ */
 .pagination-nav__link {
-  border-radius: var(--ifm-card-border-radius);
-  border: 1px solid rgba(251, 97, 42, 0.15);
-  box-shadow: var(--ifm-card-shadow);
-  transition: all 0.2s ease;
+  border-color: var(--sc-border);
+  border-radius: var(--sc-radius);
+  transition: border-color var(--ifm-transition-fast) ease-out;
 }
-
 .pagination-nav__link:hover {
-  border-color: var(--ifm-color-primary);
-  box-shadow: var(--ifm-card-shadow-hover);
-  transform: translateY(-2px);
+  border-color: var(--sc-accent);
 }
-
-[data-theme='dark'] .pagination-nav__link {
-  border: 1px solid rgba(255, 122, 79, 0.2);
+.footer {
+  border-top: 1px solid var(--sc-border);
+  padding: 3rem 0 2.5rem;
+  font-size: 0.9rem;
 }
-
-/* ============================================
-   UTILITY CLASSES
-   ============================================ */
-.text--center {
-  text-align: center;
+.footer__title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sc-text-muted);
 }
-
-.margin-top--lg {
-  margin-top: 2rem;
+.footer__link-item:hover {
+  color: var(--sc-accent);
 }
-
-.margin-bottom--lg {
-  margin-bottom: 2rem;
-}
-
-.padding--lg {
-  padding: 2rem;
+.footer__copyright {
+  color: var(--sc-text-muted);
+  font-size: 0.82rem;
 }
 
 /* ============================================
-   RESPONSIVE DESIGN
+   FOCUS & MOTION
    ============================================ */
-@media (max-width: 996px) {
-  h1 {
-    font-size: 2rem;
-  }
-
-  h2 {
-    font-size: 1.75rem;
-  }
-
-  .navbar__item {
-    padding: 0.5rem;
-  }
+:focus-visible {
+  outline: 2px solid var(--sc-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
-
-@media (max-width: 768px) {
-  :root {
-    --ifm-font-size-base: 15px;
-  }
-
-  h1 {
-    font-size: 1.75rem;
-  }
-
-  h2 {
-    font-size: 1.5rem;
-  }
-
-  .button--lg {
-    font-size: 1rem;
-    padding: 0.875rem 1.5rem;
-  }
-}
-
-/* ============================================
-   SCROLL BEHAVIOR
-   ============================================ */
 html {
   scroll-behavior: smooth;
 }
-
-/* ============================================
-   ACCESSIBILITY
-   ============================================ */
-.skip-to-content {
-  position: absolute;
-  left: -999px;
-  z-index: 999;
-  padding: 1rem;
-  background-color: var(--ifm-color-primary);
-  color: white;
-}
-
-.skip-to-content:focus {
-  left: 0;
-}
-
-:focus-visible {
-  outline: 2px solid var(--ifm-color-primary);
-  outline-offset: 2px;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
 /* ============================================
-   REACT NATIVE WEB - Font family resets
-   (unique to UI docs — live component showcase)
+   REACT NATIVE WEB — form controls inside live previews inherit the kit's
+   body face rather than the browser default.
    ============================================ */
-[class*="css-view"] button,
-[class*="css-view"] input,
-[class*="css-view"] select,
-[class*="css-view"] textarea,
-[class*="r-fontFamily"] {
-  font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+[class*='css-view'] button,
+[class*='css-view'] input,
+[class*='css-view'] select,
+[class*='css-view'] textarea {
+  font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Storybook is part of this site (/storybook/), not an external destination. */
+.navbar-storybook svg,
+.footer a[href='/storybook/'] svg {
+  display: none;
+}
+
+/* Code blocks sit on the kit's warm ground in both themes; the Prism themes'
+   own backgrounds (One Dark is a cool blue-grey) fought the palette. */
+.theme-code-block,
+.prism-code {
+  --prism-background-color: var(--sc-bg-subtle) !important;
 }

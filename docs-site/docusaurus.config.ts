@@ -1,14 +1,15 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import fs from 'fs';
 import path from 'path';
 import webpack from 'webpack';
 
 /** Docs site: deploy workflow runs on push to main when docs-site/ or src/ change. */
 const config: Config = {
   title: 'Scaffald UI',
-  tagline: 'Best-in-class UI framework for Expo (React Native + Web)',
-  favicon: 'img/favicon.ico',
+  tagline: 'React Native components for iOS, Android and the web, with the finish of a product.',
+  favicon: 'img/scaffald-logo.svg',
 
   future: {
     v4: true,
@@ -59,6 +60,44 @@ const config: Config = {
   ],
 
   plugins: [
+    // Storybook is published at /storybook/ beside this site (Scaffald/SaaS#959).
+    // At build time this reads Storybook's index.json, so a component page can
+    // embed its own stories; with no Storybook build present the map is empty
+    // and the pages simply render without the embed.
+    function storybookIndexPlugin() {
+      return {
+        name: 'scaffald-storybook-index',
+        async loadContent() {
+          const candidates = [
+            process.env.STORYBOOK_INDEX,
+            path.resolve(__dirname, 'static/storybook/index.json'),
+            path.resolve(__dirname, '../storybook-static/index.json'),
+          ].filter(Boolean) as string[];
+          for (const file of candidates) {
+            if (fs.existsSync(file)) {
+              return JSON.parse(fs.readFileSync(file, 'utf8'));
+            }
+          }
+          return null;
+        },
+        async contentLoaded({ content, actions }) {
+          type Entry = { id: string; title: string; name: string; type: 'story' | 'docs' };
+          const entries: Entry[] = content ? Object.values((content as { entries: Record<string, Entry> }).entries) : [];
+          // Group by component: key = the title's last segment, normalised
+          // the way doc ids are ("SaaSSectionHeader" ~ "saa-ssection-header").
+          const components: Record<string, { title: string; docsId?: string; stories: Array<{ id: string; name: string }> }> = {};
+          for (const e of entries) {
+            const leaf = e.title.split('/').pop() ?? e.title;
+            const key = leaf.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const c = (components[key] ??= { title: e.title, stories: [] });
+            if (e.title !== c.title) continue; // a later file with the same leaf; first one wins
+            if (e.type === 'docs') c.docsId = e.id;
+            else c.stories.push({ id: e.id, name: e.name });
+          }
+          actions.setGlobalData({ components });
+        },
+      };
+    },
     function reactNativeWebPlugin() {
       const mockDir = path.resolve(__dirname, '../.storybook/mocks');
       return {
@@ -104,6 +143,9 @@ const config: Config = {
               ],
             },
             plugins: [
+              // React Native's `__DEV__` global (Metro defines it, webpack does
+              // not); components such as InputLabel read it and threw without it.
+              new webpack.DefinePlugin({ __DEV__: JSON.stringify(process.env.NODE_ENV !== 'production') }),
               // Force replacement of react-native codegen file so server bundle never parses Flow
               new webpack.NormalModuleReplacementPlugin(
                 /[/\\]react-native[/\\]Libraries[/\\]Utilities[/\\]codegenNativeComponent\.js$/,
@@ -118,6 +160,7 @@ const config: Config = {
 
   themeConfig: {
     image: 'img/scaffald-ui-social-card.png',
+    metadata: [{ name: 'theme-color', content: '#16110d', media: '(prefers-color-scheme: dark)' }],
     colorMode: {
       defaultMode: 'light',
       disableSwitch: false,
@@ -154,6 +197,16 @@ const config: Config = {
           label: 'npm',
           position: 'right',
         },
+        {
+          // `pathname://` leaves the router (Storybook is a separate static
+          // app under /storybook/) and skips the broken-link check, which
+          // cannot see files the deploy copies in after the docs build.
+          href: 'pathname:///storybook/',
+          label: 'Storybook',
+          position: 'right',
+          target: '_self',
+          className: 'navbar-storybook',
+        },
       ],
     },
     footer: {
@@ -173,6 +226,10 @@ const config: Config = {
             {
               label: 'Components',
               to: '/docs/components/overview',
+            },
+            {
+              label: 'Storybook',
+              href: 'pathname:///storybook/',
             },
           ],
         },
@@ -207,11 +264,11 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Scaffald. Built with Docusaurus.`,
+      copyright: `© ${new Date().getFullYear()} Scaffald. MIT licensed.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: prismThemes.oneLight,
+      darkTheme: prismThemes.oneDark,
       additionalLanguages: ['bash', 'typescript', 'tsx', 'jsx'],
     },
     algolia: undefined, // Can be added later for search

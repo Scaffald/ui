@@ -73,32 +73,28 @@ export default {
 };
 ```
 
-## Font Setup (Optional but Recommended)
+## Fonts
 
-Scaffald UI uses system fonts by default, but for the best experience, install Inter font:
-
-```bash
-npx expo install expo-font @expo-google-fonts/inter
-```
-
-Then load fonts in your app:
+The kit is set in **Roboto** for everything you read, and on the web its headings use a display serif under the family name `Scaffald Display` (the app ships Cormorant Garamond under that name). If a face is missing the kit falls back to the system sans and Georgia, so loading them is optional but recommended.
 
 ```tsx
-import { useFonts, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
+import { useFonts, Roboto_400Regular, Roboto_500Medium, Roboto_700Bold } from '@expo-google-fonts/roboto';
 
 export default function App() {
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_500Medium,
-    Inter_600SemiBold,
-    Inter_700Bold,
-  });
-
-  if (!fontsLoaded) {
-    return null;
-  }
-
+  const [fontsLoaded] = useFonts({ Roboto_400Regular, Roboto_500Medium, Roboto_700Bold });
+  if (!fontsLoaded) return null;
   return <YourApp />;
+}
+```
+
+On the web, declare the display face once in your global CSS:
+
+```css
+@font-face {
+  font-family: 'Scaffald Display';
+  src: url('/fonts/CormorantGaramond-Variable.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
 }
 ```
 
