@@ -5,7 +5,7 @@ import type { SearchSelectOption } from './SearchSelect.types'
 export interface UseSearchSelectProps {
   options: SearchSelectOption[]
   value?: string | string[]
-  onChange?: (value: any) => void
+  onChange?: (value: string | string[]) => void
   multiple?: boolean
   searchable?: boolean
   disabled?: boolean

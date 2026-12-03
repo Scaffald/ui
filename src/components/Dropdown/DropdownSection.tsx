@@ -7,6 +7,7 @@
 import { View, Text } from 'react-native'
 import type { DropdownSectionProps } from './Dropdown.types'
 import { getDropdownStyles } from './Dropdown.styles'
+import { useThemeContext } from '../../theme'
 
 export function DropdownSection({
   heading,
@@ -15,11 +16,16 @@ export function DropdownSection({
   style,
   headingStyle,
 }: DropdownSectionProps) {
-  const styles = getDropdownStyles()
+  const { theme } = useThemeContext()
+  const styles = getDropdownStyles(theme)
 
   return (
     <View style={[styles.section, style]}>
-      {heading && <Text style={[styles.sectionHeading, headingStyle]}>{heading}</Text>}
+      {heading && (
+        <Text style={[styles.sectionHeading, headingStyle]} accessibilityRole="header">
+          {heading}
+        </Text>
+      )}
       {children}
       {divider && <View style={styles.divider} />}
     </View>

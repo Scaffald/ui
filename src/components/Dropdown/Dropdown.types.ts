@@ -63,6 +63,39 @@ export interface DropdownProps {
    * Custom menu container style
    */
   menuStyle?: ViewStyle
+
+  /**
+   * Trigger treatment. `solid` is the filled menu button ("Actions ▾");
+   * `field` draws the trigger as a form field (same box as Input) for selects.
+   * @default 'solid'
+   */
+  variant?: 'solid' | 'field'
+
+  /**
+   * Field size when `variant="field"`
+   * @default 'md'
+   */
+  size?: 'sm' | 'md' | 'lg'
+
+  /**
+   * Error state when `variant="field"`
+   * @default false
+   */
+  error?: boolean
+
+  /**
+   * The trigger text is a placeholder (drawn in the placeholder colour) when
+   * `variant="field"`
+   * @default false
+   */
+  placeholder?: boolean
+
+  /**
+   * Accessible name for the trigger
+   */
+  accessibilityLabel?: string
+  /** Test id for the trigger */
+  testID?: string
 }
 
 /**
@@ -103,6 +136,12 @@ export interface DropdownMenuProps {
    * Custom menu style
    */
   style?: ViewStyle
+
+  /**
+   * Make the menu at least as wide as the trigger (select-style menus)
+   * @default false
+   */
+  matchTriggerWidth?: boolean
 }
 
 /**

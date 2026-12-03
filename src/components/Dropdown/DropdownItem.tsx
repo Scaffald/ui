@@ -4,85 +4,66 @@
  * Mapped from Figma Forsured Design System
  */
 
-import { Pressable, Text, View } from 'react-native'
+import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
+import { Check, ChevronRight } from 'lucide-react-native'
 import type { DropdownItemProps, DropdownItemState } from './Dropdown.types'
 import { getDropdownStyles } from './Dropdown.styles'
-import { colors } from '../../tokens/colors'
+import { colors, type ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { borderRadius } from '../../tokens/borders'
+import { useThemeContext } from '../../theme'
 
 /**
- * Simple right arrow icon for submenu indicator
- */
-function SubmenuArrowIcon({ size, color }: { size: number; color: string }) {
-  // Simple right arrow using View borders
-  return (
-    <View style={{ width: size, height: size, justifyContent: 'center', alignItems: 'center' }}>
-      <View
-        style={{
-          width: 0,
-          height: 0,
-          borderTopWidth: size / 3,
-          borderBottomWidth: size / 3,
-          borderLeftWidth: size / 2,
-          borderTopColor: 'transparent',
-          borderBottomColor: 'transparent',
-          borderLeftColor: color,
-          borderRightColor: 'transparent',
-        }}
-      />
-    </View>
-  )
-}
-
-/**
- * Placeholder Toggle component (until proper Toggle is implemented)
+ * Compact switch for menu rows. Theme-aware; the track uses the interactive
+ * teal when on (#983).
  */
 function PlaceholderToggle({
   value,
   onValueChange,
   disabled,
+  theme,
 }: {
   value: boolean
   onValueChange?: (value: boolean) => void
   disabled?: boolean
+  theme: ResolvedThemeMode
 }) {
   return (
     <Pressable
       onPress={() => !disabled && onValueChange?.(!value)}
       disabled={disabled}
-      style={toggleContainerStyle}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value, disabled }}
+      style={{ padding: spacing[2] }}
     >
       <View
         style={[
-          toggleTrackStyle,
-          value && { backgroundColor: colors.primary[500] },
+          {
+            width: 28,
+            height: 16,
+            borderRadius: borderRadius.max,
+            backgroundColor: value ? colors.fg[theme].selected : colors.bg[theme].active,
+            justifyContent: 'center' as const,
+            paddingHorizontal: spacing[2],
+          },
           disabled && { opacity: 0.5 },
         ]}
       >
-        <View style={[toggleThumbStyle, value && { transform: [{ translateX: 16 }] }]} />
+        <View
+          style={[
+            {
+              width: 12,
+              height: 12,
+              borderRadius: borderRadius.max,
+              backgroundColor: colors.white, // the thumb is white on either track
+            },
+            value && { transform: [{ translateX: 12 }] },
+            Platform.OS === 'web' && ({ transition: 'transform 120ms ease-out' } as unknown as ViewStyle),
+          ]}
+        />
       </View>
     </Pressable>
   )
-}
-
-const toggleContainerStyle = {
-  padding: spacing[2],
-}
-
-const toggleTrackStyle = {
-  width: 32,
-  height: 16,
-  borderRadius: 8,
-  backgroundColor: colors.gray[300],
-  justifyContent: 'center' as const,
-  paddingHorizontal: 2,
-}
-
-const toggleThumbStyle = {
-  width: 12,
-  height: 12,
-  borderRadius: 6,
-  backgroundColor: colors.white,
 }
 
 export function DropdownItem({
@@ -106,7 +87,8 @@ export function DropdownItem({
   textStyle,
   ...pressableProps
 }: DropdownItemProps) {
-  const styles = getDropdownStyles()
+  const { theme } = useThemeContext()
+  const styles = getDropdownStyles(theme)
 
   // Determine actual state
   const actualState: DropdownItemState = disabled
@@ -116,26 +98,16 @@ export function DropdownItem({
   const isDisabled = actualState === 'disabled' || disabled
   const isSelected = selected || checked || actualState === 'active'
 
-  // Build item styles based on state
-  const itemStyles = [
-    styles.item,
-    actualState === 'hover' && styles.itemHover,
-    isSelected && styles.itemActive,
-    isDisabled && {
-      opacity: 0.5,
-    },
-    style,
-  ]
-
   const textStyles = [
     styles.itemText,
-    isDisabled && {
-      color: colors.text.light.disabled,
-    },
+    isSelected && !checked && { color: colors.text[theme].emphasis },
+    isDisabled && { color: colors.text[theme].disabled },
     textStyle,
   ]
 
-  // Determine what to render in the leading position (priority: flag > avatar > icon > checkbox)
+  // Leading content (priority: flag > avatar > icon > checkbox). Nothing is
+  // reserved when there is none: a text-only menu should not carry a blank
+  // 20px gutter.
   const renderLeadingContent = () => {
     if (flag) {
       return <View style={{ width: 20, height: 20 }}>{flag}</View>
@@ -144,20 +116,20 @@ export function DropdownItem({
       return <View style={styles.avatar}>{avatar}</View>
     }
     if (Icon) {
-      return <Icon size={20} color={styles.iconColor} />
+      return <Icon size={16} color={isDisabled ? colors.icon[theme].disabled : styles.iconColor} />
     }
     if (checked) {
       return (
-        <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
-          {checked && <Text style={checkboxCheckmarkStyle}>✓</Text>}
+        <View style={[styles.checkbox, styles.checkboxChecked]}>
+          <Check size={12} strokeWidth={3} color={colors.text[theme].quaternary} />
         </View>
       )
     }
-    // Reserve space even if nothing is shown
-    return <View style={{ width: 20, height: 20 }} />
+    return null
   }
 
-  // Render trailing content (shortcut, badge, toggle, submenu arrow)
+  // Trailing content (toggle, badge, shortcut, submenu arrow, or the
+  // selected check of a select menu)
   const renderTrailingContent = () => {
     if (showToggle) {
       return (
@@ -165,6 +137,7 @@ export function DropdownItem({
           value={toggleValue}
           onValueChange={onToggleChange}
           disabled={isDisabled}
+          theme={theme}
         />
       )
     }
@@ -181,9 +154,12 @@ export function DropdownItem({
     if (hasSubmenu) {
       return (
         <View style={styles.submenuArrow}>
-          <SubmenuArrowIcon size={20} color={styles.iconColor} />
+          <ChevronRight size={16} color={styles.iconColor} />
         </View>
       )
+    }
+    if (selected && !checked) {
+      return <Check size={16} strokeWidth={2.25} color={colors.fg[theme].selected} />
     }
     return null
   }
@@ -192,28 +168,32 @@ export function DropdownItem({
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
-      style={({ pressed }) => [
-        ...itemStyles,
-        pressed && !isDisabled && actualState !== 'hover' && styles.itemHover,
-      ]}
+      accessibilityRole="menuitem"
+      accessibilityState={{ disabled: isDisabled, selected: isSelected, checked: checked || undefined }}
+      style={(state) => {
+        const { pressed, hovered, focused } = state as {
+          pressed: boolean
+          hovered?: boolean
+          focused?: boolean
+        }
+        return [
+          styles.item,
+          (actualState === 'hover' || ((hovered || focused || pressed) && !isDisabled)) &&
+            styles.itemHover,
+          isSelected && type === 'menu-item' && checked && styles.itemActive,
+          isDisabled && Platform.OS === 'web' && ({ cursor: 'not-allowed' } as unknown as ViewStyle),
+          style,
+        ]
+      }}
       {...pressableProps}
     >
-      {/* Leading content (flag, avatar, icon, or checkbox) */}
       {renderLeadingContent()}
 
-      {/* Item Text */}
       <Text style={textStyles} numberOfLines={1}>
         {children}
       </Text>
 
-      {/* Trailing content (toggle, badge, shortcut, or submenu arrow) */}
       {renderTrailingContent()}
     </Pressable>
   )
-}
-
-const checkboxCheckmarkStyle = {
-  color: colors.white,
-  fontSize: 14,
-  fontWeight: 'bold' as const,
 }
