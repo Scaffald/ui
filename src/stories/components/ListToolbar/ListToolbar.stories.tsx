@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     gap: spacing[4],
   },
   flyout: {
-    padding: spacing[3],
+    padding: spacing[12],
     maxWidth: 320,
   },
   hint: {

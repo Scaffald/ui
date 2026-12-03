@@ -28,7 +28,7 @@
  */
 
 import { useState } from 'react'
-import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { Filter, Search, X } from 'lucide-react-native'
 import { useThemeContext } from '../../theme'
 import { colors } from '../../tokens/colors'
@@ -39,7 +39,9 @@ import { Text } from '../Typography/Text'
 import { Input } from '../Input'
 import { Popover, PopoverContent } from '../Popover'
 import { Tabs } from '../Tabs'
-import type { ListToolbarProps } from './ListToolbar.types'
+import { useResponsive } from '../../hooks/useResponsive'
+import { navA11yState, navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
+import type { ListToolbarFilterChip, ListToolbarProps } from './ListToolbar.types'
 
 export function ListToolbar({
   tabs,
@@ -83,53 +85,22 @@ export function ListToolbar({
       : `${resultCount} ${resultCount === 1 ? resultNoun : (resultNounPlural ?? `${resultNoun}s`)}`
 
   const trigger = (
-    <Pressable
+    <FilterTrigger
+      open={open}
+      activeFilterCount={activeFilterCount}
       onPress={() => setOpen(!open)}
-      accessibilityRole="button"
-      accessibilityState={{ expanded: open }}
-      accessibilityLabel={
-        activeFilterCount > 0 ? `Filters and sort, ${activeFilterCount} active` : 'Filters and sort'
-      }
-      style={[
-        styles.filterTrigger,
-        {
-          borderColor:
-            open || activeFilterCount > 0
-              ? colors.border[theme].active
-              : colors.border[theme].default,
-          backgroundColor: colors.bg[theme].default,
-        },
-      ]}
-    >
-      <Filter size={16} color={colors.text[theme].secondary} />
-      <Text
-        style={{
-          fontSize: fontSize.md,
-          fontWeight: fontWeight.medium,
-          color: colors.text[theme].primary,
-        }}
-      >
-        Filters &amp; sort
-      </Text>
-      {activeFilterCount > 0 ? (
-        <Text
-          style={{
-            fontSize: fontSize.md,
-            fontVariant: ['tabular-nums'],
-            color: colors.text[theme].attention,
-          }}
-        >
-          · {activeFilterCount}
-        </Text>
-      ) : null}
-    </Pressable>
+    />
   )
 
   const hasTabs = tabs != null && tabs.length > 0
-  // The search/filters/count/actions row wraps on web. On a phone-width
-  // native screen it renders as stacked rows instead (#1467).
-  const { width: windowWidth } = useWindowDimensions()
-  const stacked = Platform.OS !== 'web' && windowWidth < STACK_BELOW
+  // Below STACK_BELOW the toolbar is stacked rows on every platform: the
+  // search takes the full width, and the filter trigger and the result count
+  // share the line beneath it (Scaffald/SaaS#1140). A wrapping row left the
+  // search sharing its line with the count at ~330–360px of content, and on
+  // native Yoga sized that wrapping row to its first line only, drawing the
+  // later lines over whatever came next (#1467).
+  const { width: viewportWidth } = useResponsive()
+  const stacked = viewportWidth > 0 && viewportWidth < STACK_BELOW
   const showPrimaryRow =
     showSearch || filterContent != null || countLabel != null || actions != null
 
@@ -195,9 +166,7 @@ export function ListToolbar({
     >
       {showPrimaryRow ? (
         stacked ? (
-          // Phone-width native: three plain rows, no wrapping. Yoga sized the
-          // wrapping row below to its first line only, so the Filters line and
-          // the actions line were drawn over whatever came next (#1467).
+          // Phone width: plain rows, no wrapping (see `stacked` above).
           <View style={styles.rows}>
             {searchEl}
             {filterEl || countEl ? (
@@ -223,66 +192,10 @@ export function ListToolbar({
       {chips && chips.length > 0 ? (
         <View style={styles.chipStrip}>
           {chips.map((chip) => (
-            <View
-              key={chip.id}
-              style={[
-                styles.chip,
-                {
-                  borderColor: chip.active
-                    ? colors.border[theme].attention
-                    : colors.border[theme].default,
-                  backgroundColor: chip.active
-                    ? colors.bg[theme].attention
-                    : colors.bg[theme].default,
-                },
-              ]}
-            >
-              <Pressable onPress={chip.onPress} accessibilityRole="button">
-                <Text
-                  style={{
-                    fontSize: fontSize.sm,
-                    lineHeight: lineHeight.sm,
-                    color: colors.text[theme].primary,
-                  }}
-                >
-                  {chip.value ? `${chip.label}: ${chip.value}` : chip.label}
-                </Text>
-              </Pressable>
-              {chip.onClear ? (
-                <Pressable
-                  onPress={chip.onClear}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Remove ${chip.label} filter`}
-                  // 12px glyph + 16 each side = a 44px target. Removing the
-                  // filter is the whole point of a removable chip, and at the
-                  // previous hitSlop of 8 that target was 28px — under the
-                  // comfortable minimum, on a control whose entire job is to
-                  // be tapped. The glyph stays small; only the target grows.
-                  hitSlop={16}
-                >
-                  <X size={12} color={colors.text[theme].tertiary} />
-                </Pressable>
-              ) : null}
-            </View>
+            <FilterChip key={chip.id} chip={chip} />
           ))}
 
-          {onClearAll ? (
-            <Pressable
-              onPress={onClearAll}
-              accessibilityRole="button"
-              accessibilityLabel="Clear all filters"
-            >
-              <Text
-                style={{
-                  fontSize: fontSize.sm,
-                  color: colors.text[theme].emphasis,
-                  textDecorationLine: 'underline',
-                }}
-              >
-                Clear all
-              </Text>
-            </Pressable>
-          ) : null}
+          {onClearAll ? <ClearAll onPress={onClearAll} /> : null}
         </View>
       ) : null}
     </View>
@@ -306,7 +219,168 @@ export function ListToolbar({
   )
 }
 
-/** Native window widths below this stack the toolbar instead of wrapping it. */
+/**
+ * "Filters & sort · n". Sits at the search field's height (40) so the row
+ * reads as one control group; teal edge when open or filtering (interactive
+ * accent, #983), amber count (it is context: how much is filtered).
+ */
+function FilterTrigger({
+  open,
+  activeFilterCount,
+  onPress,
+}: {
+  open: boolean
+  activeFilterCount: number
+  onPress: () => void
+}) {
+  const { theme } = useThemeContext()
+  const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction()
+  const engaged = open || activeFilterCount > 0
+  return (
+    <Pressable
+      onPress={onPress}
+      {...interactiveProps}
+      accessibilityRole="button"
+      {...navA11yState({ expanded: open })}
+      accessibilityLabel={
+        activeFilterCount > 0 ? `Filters and sort, ${activeFilterCount} active` : 'Filters and sort'
+      }
+      style={({ pressed }) => [
+        styles.filterTrigger,
+        navWebBase(),
+        {
+          borderColor: engaged
+            ? colors.border[theme].focus
+            : isHovered
+              ? colors.border[theme].emphasis
+              : colors.border[theme].default,
+          backgroundColor: pressed
+            ? colors.bg[theme].muted
+            : isHovered || open
+              ? colors.bg[theme].subtle
+              : colors.bg[theme].default,
+        },
+        navFocusRing(theme, isFocusVisible),
+      ]}
+    >
+      <Filter size={16} strokeWidth={2} color={colors.icon[theme].subtle} />
+      <Text
+        numberOfLines={1}
+        style={{
+          fontSize: fontSize.md,
+          lineHeight: lineHeight.sm,
+          fontWeight: fontWeight.medium,
+          color: colors.text[theme].primary,
+        }}
+      >
+        Filters &amp; sort
+      </Text>
+      {activeFilterCount > 0 ? (
+        <Text
+          style={{
+            fontSize: fontSize.md,
+            lineHeight: lineHeight.sm,
+            fontWeight: fontWeight.medium,
+            fontVariant: ['tabular-nums'],
+            color: colors.text[theme].attention,
+          }}
+        >
+          · {activeFilterCount}
+        </Text>
+      ) : null}
+    </Pressable>
+  )
+}
+
+/** An applied filter: tap the label to edit it, the X to drop it. */
+function FilterChip({ chip }: { chip: ListToolbarFilterChip }) {
+  const { theme } = useThemeContext()
+  const label = useNavInteraction()
+  const clear = useNavInteraction()
+  return (
+    <View
+      style={[
+        styles.chip,
+        {
+          borderColor: chip.active ? colors.border[theme].attention : colors.border[theme].default,
+          backgroundColor: chip.active
+            ? colors.bg[theme].attention
+            : label.isHovered
+              ? colors.bg[theme].subtle
+              : colors.bg[theme].default,
+        },
+      ]}
+    >
+      <Pressable
+        onPress={chip.onPress}
+        {...label.interactiveProps}
+        accessibilityRole="button"
+        style={[styles.chipLabel, navWebBase(), navFocusRing(theme, label.isFocusVisible)]}
+      >
+        <Text
+          numberOfLines={1}
+          style={{
+            fontSize: fontSize.sm,
+            lineHeight: lineHeight.sm,
+            color: colors.text[theme].primary,
+          }}
+        >
+          {chip.value ? `${chip.label}: ${chip.value}` : chip.label}
+        </Text>
+      </Pressable>
+      {chip.onClear ? (
+        <Pressable
+          onPress={chip.onClear}
+          {...clear.interactiveProps}
+          accessibilityRole="button"
+          accessibilityLabel={`Remove ${chip.label} filter`}
+          // 12px glyph + 16 each side = a 44px target. Removing the
+          // filter is the whole point of a removable chip, and at the
+          // previous hitSlop of 8 that target was 28px — under the
+          // comfortable minimum, on a control whose entire job is to
+          // be tapped. The glyph stays small; only the target grows.
+          hitSlop={16}
+          style={[styles.chipClear, navWebBase(), navFocusRing(theme, clear.isFocusVisible)]}
+        >
+          <X
+            size={12}
+            strokeWidth={2.25}
+            color={clear.isHovered ? colors.icon[theme].default : colors.icon[theme].muted}
+          />
+        </Pressable>
+      ) : null}
+    </View>
+  )
+}
+
+function ClearAll({ onPress }: { onPress: () => void }) {
+  const { theme } = useThemeContext()
+  const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction()
+  return (
+    <Pressable
+      onPress={onPress}
+      {...interactiveProps}
+      accessibilityRole="button"
+      accessibilityLabel="Clear all filters"
+      hitSlop={8}
+      style={[styles.chipLabel, navWebBase(), navFocusRing(theme, isFocusVisible)]}
+    >
+      <Text
+        style={{
+          fontSize: fontSize.sm,
+          lineHeight: lineHeight.sm,
+          fontWeight: fontWeight.medium,
+          color: colors.text[theme].emphasis,
+          textDecorationLine: isHovered ? 'underline' : 'none',
+        }}
+      >
+        Clear all
+      </Text>
+    </Pressable>
+  )
+}
+
+/** Viewport widths below this stack the toolbar instead of wrapping it. */
 const STACK_BELOW = 600
 
 const styles = StyleSheet.create({
@@ -348,10 +422,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[6],
+    minHeight: 40,
     paddingVertical: spacing[8],
     paddingHorizontal: spacing[12],
     borderWidth: 1,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
   },
   spacer: {
     flexGrow: 1,
@@ -370,10 +445,23 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[6],
-    paddingVertical: spacing[4],
-    paddingHorizontal: spacing[8],
+    gap: spacing[4],
+    minHeight: 28,
+    paddingLeft: spacing[10],
+    paddingRight: spacing[8],
     borderWidth: 1,
     borderRadius: radius.md,
+    maxWidth: '100%',
+  },
+  chipLabel: {
+    flexShrink: 1,
+    borderRadius: radius.xs,
+  },
+  chipClear: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 16,
+    height: 16,
+    borderRadius: radius.xs,
   },
 })
