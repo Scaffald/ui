@@ -8,6 +8,8 @@ import { Caption } from '../Typography'
 import { Row, Separator, Stack } from '../Layout'
 import { SocialButton } from '../SocialButton'
 import { colors } from '../../tokens/colors'
+import { spacing } from '../../tokens/spacing'
+import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 
 export interface SocialLoginGroupProps {
@@ -50,9 +52,9 @@ export function SocialLoginGroup({
   const textTertiary = colors.text[theme].tertiary
 
   return (
-    <Stack gap={20}>
+    <Stack gap={spacing[20]}>
       <OrDivider label={orLabel} textColor={textTertiary} />
-      <Stack gap={12} style={{ alignSelf: 'stretch', width: '100%' }}>
+      <Stack gap={spacing[12]} style={{ alignSelf: 'stretch', width: '100%' }}>
         <SocialButton
           brand="google"
           onPress={onGooglePress}
@@ -81,13 +83,16 @@ interface OrDividerProps {
 
 function OrDivider({ label, textColor }: OrDividerProps) {
   return (
-    <Row align="center" gap={12} style={{ width: '100%' }}>
+    <Row align="center" gap={spacing[12]} style={{ width: '100%' }} accessibilityRole="none">
       <Separator style={{ flex: 1 }} />
       <Caption
         style={{
           backgroundColor: 'transparent',
-          paddingHorizontal: 12,
           textTransform: 'uppercase',
+          letterSpacing: 0.6,
+          fontSize: fontSize.xxs,
+          lineHeight: lineHeight.xxs,
+          fontWeight: fontWeight.medium,
           textAlign: 'center',
           color: textColor,
         }}

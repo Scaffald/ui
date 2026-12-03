@@ -26,6 +26,7 @@ import { Input } from '../Input'
 import { Button } from '../Button'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { borderRadius } from '../../tokens/borders'
 import { typographyVariants } from '../../tokens/typography'
 
 export function TradeControls({
@@ -69,7 +70,7 @@ export function TradeControls({
           style={[
             typographyVariants.h6SemiBold,
             {
-              color: theme === 'light' ? colors.text.light.primary : colors.text.dark.primary,
+              color: colors.text[theme].primary,
             },
           ]}
         >
@@ -80,7 +81,7 @@ export function TradeControls({
             style={[
               typographyVariants.paragraphSRegular,
               {
-                color: theme === 'light' ? colors.text.light.secondary : colors.text.dark.secondary,
+                color: colors.text[theme].secondary,
               },
             ]}
           >
@@ -113,7 +114,7 @@ export function TradeControls({
                 typographyVariants.paragraphSRegular,
                 {
                   color:
-                    theme === 'light' ? colors.text.light.secondary : colors.text.dark.secondary,
+                    colors.text[theme].secondary,
                 },
               ]}
             >
@@ -122,8 +123,9 @@ export function TradeControls({
             <Text
               style={[
                 typographyVariants.paragraphMMedium,
+                styles.figure,
                 {
-                  color: theme === 'light' ? colors.text.light.primary : colors.text.dark.primary,
+                  color: colors.text[theme].primary,
                 },
               ]}
             >
@@ -139,7 +141,7 @@ export function TradeControls({
             style={[
               typographyVariants.paragraphSRegular,
               {
-                color: theme === 'light' ? colors.text.light.secondary : colors.text.dark.secondary,
+                color: colors.text[theme].secondary,
               },
             ]}
           >
@@ -149,8 +151,9 @@ export function TradeControls({
             <Text
               style={[
                 typographyVariants.paragraphSMedium,
+                styles.figure,
                 {
-                  color: theme === 'light' ? colors.text.light.primary : colors.text.dark.primary,
+                  color: colors.text[theme].primary,
                 },
               ]}
             >
@@ -162,7 +165,7 @@ export function TradeControls({
                   typographyVariants.paragraphSRegular,
                   {
                     color:
-                      theme === 'light' ? colors.text.light.tertiary : colors.text.dark.tertiary,
+                      colors.text[theme].tertiary,
                   },
                 ]}
               >
@@ -194,7 +197,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: spacing[16],
     padding: spacing[24],
-    borderRadius: 12,
+    borderRadius: borderRadius.l,
     borderWidth: 1,
   },
   header: {
@@ -218,5 +221,9 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: spacing[12],
     marginTop: spacing[8],
+  },
+  // Figures line up digit for digit.
+  figure: {
+    fontVariant: ['tabular-nums'],
   },
 })

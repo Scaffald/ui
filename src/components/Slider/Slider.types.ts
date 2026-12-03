@@ -111,4 +111,10 @@ export interface SliderProps {
    * Useful for indicating scale context (e.g. a rabbit icon for fast speed).
    */
   maxIcon?: React.ReactNode
+
+  /**
+   * What the slider sets, for assistive tech ("Hourly rate"). A range slider
+   * names its handles "<label> minimum" / "<label> maximum".
+   */
+  accessibilityLabel?: string
 }

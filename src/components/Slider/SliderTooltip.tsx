@@ -6,6 +6,8 @@
 import { View, Text, StyleSheet } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
 import { colors } from '../../tokens/colors'
+import { useThemeContext } from '../../theme'
+import { accentFill } from '../Button/interaction'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { typography } from '../../tokens/typography'
@@ -51,16 +53,15 @@ export function SliderTooltip({
   style,
   textStyle,
 }: SliderTooltipProps) {
+  const { theme } = useThemeContext()
   if (position === 'none') return null
 
   const getBackgroundColor = (): string => {
-    if (color === 'primary') {
-      return colors.primary[500]
-    }
-    // Gray variant - use theme-aware gray
-    // For tooltip, use dark gray in both themes for contrast
-    return colors.gray[900]
+    if (color === 'primary') return accentFill(theme).fill
+    // Gray variant: inverted neutral, so it reads on either ground.
+    return theme === 'dark' ? colors.gray[100] : colors.gray[900]
   }
+  const ink = color !== 'primary' && theme === 'dark' ? colors.gray[900] : colors.white
 
   const getDisplayText = (): string => {
     if (range) {
@@ -75,10 +76,10 @@ export function SliderTooltip({
   const tooltipPosition: ViewStyle =
     position === 'bottom'
       ? {
-          top: 20, // 20px below handle (from Figma)
+          top: 26, // 6px below the 20px handle
         }
       : {
-          bottom: 26, // 26px above handle (from Figma: -26px becomes bottom: 26px)
+          bottom: 26, // 6px above the 20px handle
         }
 
   return (
@@ -93,29 +94,30 @@ export function SliderTooltip({
         style,
       ]}
     >
-      <Text style={[styles.text, textStyle]}>{getDisplayText()}</Text>
+      <Text style={[styles.text, { color: ink }, textStyle]} numberOfLines={1}>{getDisplayText()}</Text>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
+    // No horizontal inset: the handle container centres its children, so an
+    // absolute child with no left/right sits centred over the thumb however
+    // wide its label is (the old -12px margin only centred 24px labels).
     position: 'absolute',
-    left: '50%',
-    marginLeft: -12, // Half of minWidth to center (approximate)
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing[8],
+    paddingHorizontal: spacing[6],
     paddingVertical: spacing[2],
-    borderRadius: borderRadius.xxxl, // 32px
-    minWidth: 24, // Minimum width to ensure pill shape
+    borderRadius: borderRadius.xs,
+    minWidth: 24,
   },
   text: {
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
     fontWeight: typography.caption.fontWeight,
     lineHeight: typography.caption.lineHeight,
-    color: colors.white,
+    fontVariant: ['tabular-nums'],
     textAlign: 'center',
   },
 })

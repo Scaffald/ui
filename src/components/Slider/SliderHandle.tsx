@@ -35,51 +35,55 @@ export interface SliderHandleProps {
   style?: ViewStyle
 }
 
-const HANDLE_SIZE = 28 // 28px diameter — iOS 26 thumb size
+const HANDLE_SIZE = 20 // 20px thumb on a 4px track
 
 export function SliderHandle({
   state = 'default',
-  color = 'primary',
+  color: _color = 'primary',
   disabled = false,
   style,
 }: SliderHandleProps) {
   const { theme } = useThemeContext()
-  const _isLight = theme === 'light'
+  const active = state === 'active' && !disabled
 
-  // iOS 26: White circle thumb with shadow, no visible border
+  // A white thumb with a hairline edge (so it holds its shape on the light
+  // ground) and a short, soft shadow. Dragging lifts the shadow a step.
   const baseStyle: ViewStyle = {
     width: HANDLE_SIZE,
     height: HANDLE_SIZE,
     borderRadius: HANDLE_SIZE / 2,
-    backgroundColor: colors.white,
-    // iOS 26 thumb shadow
+    borderWidth: 1,
+    borderColor: theme === 'dark' ? colors.gray[300] : colors.border.light.muted,
+    backgroundColor: disabled ? colors.bg[theme].muted : colors.white,
     ...(Platform.OS === 'web'
-      ? { boxShadow: '0px 2px 4px rgba(0, 0, 0, 0.15)' } as ViewStyle
+      ? ({
+          boxShadow: disabled
+            ? 'none'
+            : active
+              ? '0 2px 6px rgba(22, 17, 13, 0.22)'
+              : '0 1px 3px rgba(22, 17, 13, 0.16)',
+          transition: 'box-shadow 100ms ease-out',
+        } as ViewStyle)
       : {
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.15,
-          shadowRadius: 4,
-          elevation: 3,
+          shadowColor: colors.gray[900],
+          shadowOffset: { width: 0, height: active ? 2 : 1 },
+          shadowOpacity: disabled ? 0 : active ? 0.22 : 0.16,
+          shadowRadius: active ? 3 : 1.5,
+          elevation: disabled ? 0 : 2,
         }),
   }
 
   const webHandleStyle = webStyle({
-    cursor: disabled ? 'not-allowed' : 'pointer',
+    cursor: disabled ? 'not-allowed' : active ? 'grabbing' : 'grab',
     userSelect: 'none',
   })
 
-  return (
-    <View style={[styles.handle, baseStyle, disabled && styles.disabled, webHandleStyle, style]} />
-  )
+  return <View style={[styles.handle, baseStyle, webHandleStyle, style]} />
 }
 
 const styles = StyleSheet.create({
   handle: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  disabled: {
-    opacity: 0.5,
   },
 })
