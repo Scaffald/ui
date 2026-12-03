@@ -1,18 +1,22 @@
 /**
  * CancelIcon component
- * X/cancel icon for error states and dismissible elements
- * Uses View-based rendering for React Native compatibility
+ * X/cancel icon for error states and dismissible elements.
+ *
+ * SVG with round caps, so the strokes meet cleanly at any size. It used to be
+ * two rotated 1.5px Views, whose ends were square and whose centre blurred on
+ * sub-pixel positions.
  *
  * @example
  * ```tsx
  * import { CancelIcon } from '@scaffald/ui'
  *
- * <CancelIcon size={16} color="#637083" />
+ * <CancelIcon size={16} />
  * ```
  */
 
-import { View, } from 'react-native'
+import { View } from 'react-native'
 import type { ViewStyle } from 'react-native'
+import Svg, { Path } from 'react-native-svg'
 import { useThemeContext } from '../../theme'
 import { colors } from '../../tokens/colors'
 
@@ -37,48 +41,21 @@ export interface CancelIconProps {
 
 /**
  * Cancel/X icon
- * Two crossing lines forming an X shape
  */
 export function CancelIcon({ size = 16, color, style }: CancelIconProps) {
   const { theme } = useThemeContext()
-  const iconColor =
-    color || (theme === 'light' ? colors.text.light.tertiary : colors.text.dark.tertiary)
-
-  const lineWidth = size * 0.6
-  const lineHeight = 1.5
+  const iconColor = color ?? colors.text[theme].tertiary
 
   return (
-    <View
-      style={[
-        {
-          width: size,
-          height: size,
-          alignItems: 'center',
-          justifyContent: 'center',
-        },
-        style,
-      ]}
-    >
-      {/* X shape - two crossing lines */}
-      <View
-        style={{
-          position: 'absolute',
-          width: lineWidth,
-          height: lineHeight,
-          backgroundColor: iconColor,
-          transform: [{ rotate: '45deg' }],
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          width: lineWidth,
-          height: lineHeight,
-          backgroundColor: iconColor,
-          transform: [{ rotate: '-45deg' }],
-        }}
-      />
+    <View style={[{ width: size, height: size }, style]}>
+      <Svg width={size} height={size} viewBox="0 0 16 16" fill="none">
+        <Path
+          d="M4.5 4.5l7 7M11.5 4.5l-7 7"
+          stroke={iconColor}
+          strokeWidth={1.5}
+          strokeLinecap="round"
+        />
+      </Svg>
     </View>
   )
 }
-
