@@ -37,8 +37,7 @@
  * ```
  */
 
-import { useState } from 'react'
-import { View, Text, Pressable, StyleSheet, Platform } from 'react-native'
+import { View, Text, Pressable, StyleSheet } from 'react-native'
 import type { NotificationListItemProps } from './NotificationListItem.types'
 import {
   getContainerStyles,
@@ -58,6 +57,8 @@ import { useThemeContext } from '../../theme'
 import { Avatar } from '../Avatar'
 import { typography } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
+import { colors } from '../../tokens/colors'
+import { focusRing, interactiveWebBase, useDataInteraction } from '../List/dataInteraction'
 
 export function NotificationListItem({
   variant = 'single-text',
@@ -76,10 +77,11 @@ export function NotificationListItem({
   accessibilityLabel,
 }: NotificationListItemProps) {
   const { theme } = useThemeContext()
-  const [internalHovered, setInternalHovered] = useState(false)
+  const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(disabled || !onPress)
 
   // Determine current state
-  const currentState = stateProp === 'read' && internalHovered ? 'hover' : stateProp
+  const currentState = stateProp === 'read' && isHovered ? 'hover' : stateProp
+  const unread = stateProp === 'new'
 
   const containerStyles = getContainerStyles(currentState, disabled, theme)
   const avatarContainerStyles = getAvatarContainerStyles()
@@ -93,9 +95,9 @@ export function NotificationListItem({
       {/* Avatar */}
       {avatarSrc && (
         <View style={avatarContainerStyles}>
-          <Avatar src={avatarSrc} size={40} />
+          <Avatar src={avatarSrc} size={36} />
           {avatarIndicatorColor && (
-            <View style={getAvatarIndicatorStyles(avatarIndicatorColor)} />
+            <View style={getAvatarIndicatorStyles(avatarIndicatorColor, theme)} />
           )}
         </View>
       )}
@@ -117,7 +119,8 @@ export function NotificationListItem({
                 onPress={action.onPress}
                 style={({ pressed }) => [
                   getActionButtonStyles(action.variant || 'secondary', theme),
-                  pressed && Platform.OS !== 'web' && styles.buttonPressed,
+                  pressed && styles.buttonPressed,
+                  interactiveWebBase(),
                 ]}
                 accessibilityRole="button"
                 accessibilityLabel={action.label}
@@ -136,7 +139,8 @@ export function NotificationListItem({
               onPress={actions[0].onPress}
               style={({ pressed }) => [
                 getActionButtonStyles(actions[0].variant || 'primary', theme),
-                pressed && Platform.OS !== 'web' && styles.buttonPressed,
+                pressed && styles.buttonPressed,
+                interactiveWebBase(),
               ]}
               accessibilityRole="button"
               accessibilityLabel={actions[0].label}
@@ -156,7 +160,7 @@ export function NotificationListItem({
                 onPress={link.onPress}
                 style={({ pressed }) => [
                   styles.linkContainer,
-                  pressed && Platform.OS !== 'web' && styles.linkPressed,
+                  pressed && styles.linkPressed,
                 ]}
                 accessibilityRole="link"
                 accessibilityLabel={link.label}
@@ -183,6 +187,20 @@ export function NotificationListItem({
           </View>
         )}
       </View>
+
+      {/* Unread: a teal dot on the trailing edge, level with the first line. */}
+      {unread ? (
+        <View
+          accessibilityLabel="Unread"
+          style={{
+            width: 8,
+            height: 8,
+            borderRadius: 4,
+            marginTop: 6,
+            backgroundColor: colors.fg[theme].active,
+          }}
+        />
+      ) : null}
     </View>
   )
 
@@ -194,15 +212,17 @@ export function NotificationListItem({
     <Pressable
       disabled={disabled}
       onPress={onPress}
-      {...(Platform.OS === 'web' && {
-        onMouseEnter: () => setInternalHovered(true),
-        onMouseLeave: () => setInternalHovered(false),
-      } as object)}
+      {...interactiveProps}
       style={({ pressed }) => [
-        pressed && Platform.OS !== 'web' && styles.pressed,
+        pressed && !disabled && { backgroundColor: colors.bg[theme].muted },
+        interactiveWebBase(disabled),
+        isFocusVisible && focusRing(theme, { inset: true }),
       ]}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel || 'Notification'}
+      accessibilityLabel={
+        accessibilityLabel ||
+        (typeof content === 'string' ? `${unread ? 'Unread: ' : ''}${content}` : 'Notification')
+      }
       accessibilityState={{ disabled }}
     >
       {itemContent}
@@ -211,11 +231,8 @@ export function NotificationListItem({
 }
 
 const styles = StyleSheet.create({
-  pressed: {
-    opacity: 0.8,
-  },
   buttonPressed: {
-    opacity: 0.8,
+    opacity: 0.85,
   },
   linkContainer: {
     paddingVertical: spacing[4],

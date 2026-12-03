@@ -51,12 +51,12 @@ export function ProductListItem({
               width: 48,
               height: 48,
               borderRadius: borderRadius.s,
-              backgroundColor: colors.primary[500],
+              backgroundColor: theme === 'dark' ? colors.primary[500] : colors.primary[600],
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Text style={{ color: colors.gray[50], fontSize: 24 }}>*</Text>
+            <Text style={{ color: colors.white, fontSize: 24 }}>*</Text>
           </View>
         )}
       </View>
@@ -93,7 +93,7 @@ export function ProductListItem({
               gap: spacing[4],
             }}
           >
-            <ArrowUpRight size={24} color={colors.text[theme].primary} />
+            <ArrowUpRight size={16} color={colors.icon[theme].subtle} />
             {count !== undefined && (
               <Text
                 style={{

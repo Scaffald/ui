@@ -20,9 +20,66 @@ import { ExpandedTableRow } from './ExpandedTableRow'
 import { Input } from '../Input'
 import { Button } from '../Button'
 import { Pagination } from '../Pagination'
+import { EmptyState } from '../States'
+import { Skeleton } from '../Skeleton'
 import { colors } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { fontSize, lineHeight } from '../../tokens/typography'
 import { useTable } from './useTable'
+import {
+  focusRing,
+  interactiveWebBase,
+  ruleColor,
+  rowSurface,
+  tabularNums,
+  useDataInteraction,
+} from '../List/dataInteraction'
+
+/**
+ * A pressable row: a wash on hover (web) and press instead of fading the
+ * text, an inset keyboard-focus ring, and the selected wash when picked.
+ */
+function InteractiveRow({
+  theme,
+  selected,
+  onPress,
+  children,
+  accessibilityLabel,
+}: {
+  theme: ResolvedThemeMode
+  selected: boolean
+  onPress?: () => void
+  children: ReactNode
+  accessibilityLabel?: string
+}) {
+  const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
+  if (!onPress) {
+    return <View style={{ backgroundColor: rowSurface(theme, { selected }) }}>{children}</View>
+  }
+  return (
+    <Pressable
+      onPress={onPress}
+      {...interactiveProps}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected }}
+      style={({ pressed }) => [
+        { backgroundColor: rowSurface(theme, { hovered: isHovered, pressed, selected }) },
+        interactiveWebBase(),
+        isFocusVisible && focusRing(theme, { inset: true }),
+      ]}
+    >
+      {children}
+    </Pressable>
+  )
+}
+
+/** Placeholder rows while `loading`: the table keeps its shape. */
+export const TABLE_LOADING_ROWS = 5
+const LOADING_ROW_IDS = ['load-1', 'load-2', 'load-3', 'load-4', 'load-5'] as const
+const LOADING_CARD_IDS = ['card-1', 'card-2', 'card-3'] as const
+const SKELETON_WIDTHS = ['72%', '56%', '64%', '48%', '60%'] as const
 
 /**
  * Which columns become labelled lines in a stacked row.
@@ -53,11 +110,12 @@ import { useTable } from './useTable'
  * become a <Text>; anything else (a rendered element) is used as-is.
  */
 export function stackedCellContent(value: unknown, color: string): ReactNode {
+  const text = { color, fontSize: fontSize.sm, lineHeight: lineHeight.sm, ...tabularNums }
   if (value === null || value === undefined || value === '') {
-    return <Text style={{ color, fontSize: 14 }}>—</Text>
+    return <Text style={text}>—</Text>
   }
   if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-    return <Text style={{ color, fontSize: 14 }}>{String(value)}</Text>
+    return <Text style={text}>{String(value)}</Text>
   }
   return value as ReactNode
 }
@@ -235,7 +293,7 @@ export function Table({
         const dataColumns = stackedDataColumns(table.visibleColumns, selectableRows)
 
         const card = (
-          <View style={[styles.stackedCard, { borderBottomColor: colors.border[theme].default }]}>
+          <View style={[styles.stackedCard, { borderBottomColor: ruleColor(theme) }]}>
             {dataColumns.map((column) => {
               const cellValue = row[column.id]
               // A column's `render` may return a bare string or number — the
@@ -254,7 +312,11 @@ export function Table({
                   <Text
                     style={[
                       styles.stackedLabel,
-                      { color: colors.text[theme].tertiary, fontSize: 13 },
+                      {
+                        color: colors.text[theme].tertiary,
+                        fontSize: fontSize.sm,
+                        lineHeight: lineHeight.sm,
+                      },
                     ]}
                   >
                     {column.title}
@@ -268,17 +330,13 @@ export function Table({
 
         return (
           <View key={rowId}>
-            {isPressable ? (
-              <Pressable
-                onPress={() => onRowPress?.(row, rowIndex)}
-                accessibilityRole="button"
-                style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-              >
-                {card}
-              </Pressable>
-            ) : (
-              card
-            )}
+            <InteractiveRow
+              theme={theme}
+              selected={isSelected}
+              onPress={isPressable ? () => onRowPress?.(row, rowIndex) : undefined}
+            >
+              {card}
+            </InteractiveRow>
             {expandableRows && isExpanded && renderExpandedRow ? (
               <ExpandedTableRow>{renderExpandedRow(row, rowIndex)}</ExpandedTableRow>
             ) : null}
@@ -368,19 +426,13 @@ export function Table({
 
       return (
         <View key={rowId}>
-          {isPressable ? (
-            <Pressable
-              onPress={() => onRowPress?.(row, rowIndex)}
-              style={({ pressed }) => [
-                { opacity: pressed ? 0.8 : 1 },
-                Platform.OS === 'web' && { cursor: 'pointer' as const },
-              ]}
-            >
-              {rowContent}
-            </Pressable>
-          ) : (
-            rowContent
-          )}
+          <InteractiveRow
+            theme={theme}
+            selected={isSelected}
+            onPress={isPressable ? () => onRowPress?.(row, rowIndex) : undefined}
+          >
+            {rowContent}
+          </InteractiveRow>
 
           {isExpanded && (
             <View>
@@ -418,12 +470,15 @@ export function Table({
       selectableRows,
       expandableRows,
       renderExpandedRow,
+      stacked,
+      styles,
+      theme,
     ]
   )
 
   const renderHeader = useCallback(
     () => (
-      <View style={{ flexDirection: 'row', backgroundColor: colors.bg[theme].default }}>
+      <View style={{ flexDirection: 'row' }} {...(Platform.OS === 'web' && { role: 'row' })}>
         {table.visibleColumns.map((column) => {
           const selectColumn = table.visibleColumns.find((col) => col.showCheckbox)
           const showSelectAllCheckbox =
@@ -456,6 +511,76 @@ export function Table({
 
   if (loading && renderLoading) {
     return <View style={[styles.container, style]}>{renderLoading()}</View>
+  }
+
+  // Loading without a custom renderer: the table keeps its shape — the
+  // headings, then ruled placeholder rows — instead of flashing the empty
+  // message while the first page is in flight.
+  if (loading) {
+    const skeletonColumns = stacked
+      ? stackedDataColumns(table.visibleColumns, selectableRows).slice(0, 3)
+      : table.visibleColumns
+    return (
+      <View
+        style={[stacked ? styles.stackedContainer : styles.container, style]}
+        accessibilityLabel="Loading"
+        aria-busy
+      >
+        {!stacked && (
+          <ScrollView
+            style={[styles.body, bodyStyle]}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={fill.content}
+          >
+            <View style={fill.rows}>
+              {renderHeader()}
+              {LOADING_ROW_IDS.map((rowKey, r) => (
+                <View
+                  key={rowKey}
+                  style={{
+                    flexDirection: 'row',
+                    minHeight: 52,
+                    alignItems: 'center',
+                    borderBottomWidth: 1,
+                    borderBottomColor: ruleColor(theme),
+                  }}
+                >
+                  {skeletonColumns.map((column, c) => (
+                    <View
+                      key={column.id}
+                      style={[columnSizing(column.width), { paddingHorizontal: spacing[16] }]}
+                    >
+                      {column.title && !column.headerEmpty ? (
+                        <Skeleton
+                          height={10}
+                          width={SKELETON_WIDTHS[(r + c) % SKELETON_WIDTHS.length]}
+                          borderRadius={2}
+                        />
+                      ) : null}
+                    </View>
+                  ))}
+                </View>
+              ))}
+            </View>
+          </ScrollView>
+        )}
+        {stacked &&
+          LOADING_CARD_IDS.map((cardKey) => (
+            <View
+              key={cardKey}
+              style={[styles.stackedCard, { borderBottomColor: ruleColor(theme), gap: spacing[8] }]}
+            >
+              {skeletonColumns.map((column) => (
+                <View key={column.id} style={styles.stackedLine}>
+                  <Skeleton height={10} width={72} borderRadius={2} />
+                  <Skeleton height={10} width={120} borderRadius={2} />
+                </View>
+              ))}
+            </View>
+          ))}
+      </View>
+    )
   }
 
   if (table.displayData.length === 0) {
@@ -496,15 +621,26 @@ export function Table({
           style={[
             styles.body,
             bodyStyle,
-            { padding: spacing[32], alignItems: 'center', justifyContent: 'center' },
+            {
+              paddingVertical: spacing[24],
+              paddingHorizontal: spacing[16],
+              alignItems: 'center',
+              justifyContent: 'center',
+            },
           ]}
         >
           {renderEmpty ? (
             renderEmpty()
           ) : (
-            <Text style={{ color: colors.text[theme].secondary, fontSize: 14 }}>
-              {emptyMessage}
-            </Text>
+            // The kit's empty state, compact: a table's "nothing here" reads
+            // as part of the table, not a page-level hero.
+            <EmptyState
+              size="sm"
+              title={emptyMessage}
+              description={
+                table.searchValue ? `Nothing matches “${table.searchValue}”.` : undefined
+              }
+            />
           )}
         </View>
       </View>

@@ -17,9 +17,9 @@ export function Checklist({
 }: ChecklistProps) {
   if (isLoading) {
     return (
-      <Stack gap={spacing[4]} style={{ padding: spacing[4] }}>
+      <Stack gap={spacing[16]} style={{ padding: spacing[16] }}>
         <Skeleton width={180} height={20} shape="text" />
-        <SkeletonBox width="100%" height={8} borderRadius={99} />
+        <SkeletonBox width="100%" height={6} borderRadius={99} />
         {[0, 1, 2, 3].map((i) => (
           <Row key={i} gap={12} align="center">
             <SkeletonAvatar size={20} />
@@ -31,7 +31,7 @@ export function Checklist({
   }
 
   return (
-    <Stack gap={spacing[4]} style={{ padding: spacing[4] }}>
+    <Stack gap={spacing[16]} style={{ padding: spacing[16] }}>
       {(title || subtitle) && <ChecklistHeader title={title} subtitle={subtitle} />}
       {showProgress && <ChecklistProgress completionPercentage={completionPercentage} />}
       <ChecklistList items={items} onItemPress={onItemPress} />

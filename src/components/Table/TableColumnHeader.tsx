@@ -24,15 +24,15 @@
  * ```
  */
 
-import { useState } from 'react'
 import { View, Text, Pressable, Platform } from 'react-native'
-import { ChevronUp, ChevronDown } from 'lucide-react-native'
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react-native'
 import type { TableColumnHeaderProps, SortDirection } from './TableColumnHeader.types'
 import { getTableColumnHeaderStyles } from './TableColumnHeader.styles'
 import { useThemeContext } from '../../theme'
 import { Checkbox } from '../Checkbox'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { focusRing, interactiveWebBase, useDataInteraction } from '../List/dataInteraction'
 
 /**
  * TableColumnHeader component
@@ -55,7 +55,8 @@ export function TableColumnHeader({
   ...pressableProps
 }: TableColumnHeaderProps) {
   const { theme } = useThemeContext()
-  const [_isHovered, setIsHovered] = useState(false)
+  const pressable = sortable && !!onSort
+  const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!pressable)
 
   // Get styles for current state, alignment, and theme
   const styles = getTableColumnHeaderStyles(state, align, theme, width)
@@ -87,17 +88,24 @@ export function TableColumnHeader({
     return <View style={[styles.container, style]} />
   }
 
-  const pressable = sortable && !!onSort
   const Container = pressable ? Pressable : View
+  const sorted = sortDirection === 'asc' || sortDirection === 'desc'
+  // The active column and a hovered sortable heading lift to the primary ink;
+  // the rest stay in the quiet header tone.
+  const titleColor = sorted || isHovered ? colors.text[theme].primary : undefined
+  const ariaSort = sortDirection === 'asc' ? 'ascending' : sortDirection === 'desc' ? 'descending' : 'none'
 
   return (
     <Container
-      {...(Platform.OS === 'web' &&
-        sortable &&
-        ({
-          onMouseEnter: () => setIsHovered(true),
-          onMouseLeave: () => setIsHovered(false),
-        } as object))}
+      {...(pressable ? interactiveProps : {})}
+      {...(Platform.OS === 'web' && {
+        role: 'columnheader',
+        ...(sortable && { 'aria-sort': ariaSort }),
+      })}
+      {...(pressable && {
+        accessibilityRole: 'button' as const,
+        accessibilityLabel: `${title ?? ''}, sort ${sortDirection === 'asc' ? 'descending' : sortDirection === 'desc' ? 'off' : 'ascending'}`,
+      })}
       onPress={sortable ? handleSort : undefined}
       // Only a Pressable calls a style function. A plain View was handed the
       // same function and dropped it, so an unsortable heading lost its
@@ -107,7 +115,9 @@ export function TableColumnHeader({
         pressable
           ? ({ pressed }: { pressed: boolean }) => [
               styles.container,
-              pressed && Platform.OS !== 'web' && { opacity: 0.8 },
+              pressed && { backgroundColor: colors.bg[theme].muted },
+              interactiveWebBase(),
+              isFocusVisible && focusRing(theme, { inset: true }),
               style,
             ]
           : [styles.container, style]
@@ -125,26 +135,43 @@ export function TableColumnHeader({
         />
       )}
 
-      {/* Title or custom content */}
-      <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing[8] }}>
-        {children || (title && <Text style={[styles.text, textStyle]}>{title}</Text>)}
-      </View>
+      {/* Title or custom content, with the sort glyph beside the words it
+          sorts — not pushed to the far edge of the column, where it read as
+          belonging to the next heading. */}
+      <View
+        style={{
+          flexShrink: 1,
+          flexDirection: align === 'right' ? 'row-reverse' : 'row',
+          alignItems: 'center',
+          gap: spacing[4],
+        }}
+      >
+        {children ||
+          (title && (
+            <Text style={[styles.text, titleColor ? { color: titleColor } : null, textStyle]} numberOfLines={1}>
+              {title}
+            </Text>
+          ))}
 
-      {/* Sort icon */}
-      {showRightIcon && sortable && (
-        <View style={{ width: 14, height: 14, alignItems: 'center', justifyContent: 'center' }}>
-          {sortDirection === 'asc' ? (
-            <ChevronUp size={14} color={styles.iconColor || colors.text[theme].secondary} />
-          ) : sortDirection === 'desc' ? (
-            <ChevronDown size={14} color={styles.iconColor || colors.text[theme].secondary} />
-          ) : (
-            <View style={{ flexDirection: 'column', gap: 1 }}>
-              <ChevronUp size={7} color={colors.text[theme].tertiary} />
-              <ChevronDown size={7} color={colors.text[theme].tertiary} />
-            </View>
-          )}
-        </View>
-      )}
+        {showRightIcon && sortable && (
+          <View
+            aria-hidden
+            style={{ width: 12, height: 12, alignItems: 'center', justifyContent: 'center' }}
+          >
+            {sortDirection === 'asc' ? (
+              <ArrowUp size={12} strokeWidth={2.25} color={colors.icon[theme].active} />
+            ) : sortDirection === 'desc' ? (
+              <ArrowDown size={12} strokeWidth={2.25} color={colors.icon[theme].active} />
+            ) : (
+              <ArrowUpDown
+                size={12}
+                strokeWidth={2}
+                color={isHovered ? colors.icon[theme].muted : colors.icon[theme].emphasis}
+              />
+            )}
+          </View>
+        )}
+      </View>
     </Container>
   )
 }

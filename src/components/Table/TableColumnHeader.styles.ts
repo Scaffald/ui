@@ -12,13 +12,14 @@ import { typographyVariants } from '../../tokens/typography'
 import type { TableColumnHeaderState, TableColumnHeaderAlign } from './TableColumnHeader.types'
 
 /**
- * Column header dimensions from Figma
- * Height: 40px
- * Padding: 20px horizontal, 10px vertical
+ * Column header dimensions. The header sits on the page ground (no filled
+ * band) and is ruled off from the body by a slightly firmer hairline than the
+ * rows: the redesign's ruled table, not a boxed grid. Horizontal padding
+ * matches the cells so headings sit on their columns' text edge.
  */
-const HEADER_HEIGHT = 40
-const HEADER_PADDING_H = spacing[20]
-const HEADER_PADDING_V = spacing[10]
+const HEADER_HEIGHT = 36
+const HEADER_PADDING_H = spacing[16]
+const HEADER_PADDING_V = spacing[8]
 
 /**
  * Header style configuration interface
@@ -47,9 +48,9 @@ export function getTableColumnHeaderStyles(
     alignItems: 'center',
     justifyContent: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start',
     borderBottomWidth: borderWidth.thin,
-    borderBottomColor: colors.border[theme].default,
-    backgroundColor: colors.bg[theme].subtle || colors.gray[50],
-    gap: spacing[4],
+    borderBottomColor: theme === 'dark' ? colors.border.dark.muted : colors.border.light.default,
+    backgroundColor: 'transparent',
+    gap: spacing[8],
     ...(width && { width: resolveColumnWidth(width) }),
   }
 
@@ -59,7 +60,7 @@ export function getTableColumnHeaderStyles(
     fontSize: typographyVariants.paragraphSMedium.fontSize,
     fontWeight: typographyVariants.paragraphSMedium.fontWeight,
     lineHeight: typographyVariants.paragraphSMedium.lineHeight,
-    color: colors.text[theme].secondary,
+    color: colors.text[theme].tertiary,
     textAlign: align,
   }
 
@@ -78,7 +79,7 @@ export function getTableColumnHeaderStyles(
   return {
     container: baseContainer,
     text: baseText,
-    iconColor: colors.text[theme].secondary,
+    iconColor: colors.icon[theme].muted,
   }
 }
 

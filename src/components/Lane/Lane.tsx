@@ -27,6 +27,13 @@
 
 import { Fragment } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
+import {
+  focusRing,
+  interactiveWebBase,
+  ruleColor,
+  rowSurface,
+  useDataInteraction,
+} from '../List/dataInteraction'
 import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
 import { colors } from '../../tokens/colors'
@@ -122,6 +129,7 @@ export function Lane({
   const { theme } = useThemeContext()
   const { width } = useResponsive()
   const stacked = width > 0 && width < stackBelow
+  const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
 
   const visibleColumns = columns ?? []
 
@@ -232,8 +240,10 @@ export function Lane({
         styles.row,
         stacked && styles.rowStacked,
         {
-          borderBottomColor: colors.border[theme].default,
-          backgroundColor: selected ? colors.bg[theme].selected : 'transparent',
+          borderBottomColor: ruleColor(theme),
+          // Hover lifts the whole row, actions included, so the row reads as
+          // one object; the press itself stays on the main area.
+          backgroundColor: rowSurface(theme, { hovered: isHovered, selected }),
         },
         style,
       ]}
@@ -245,7 +255,14 @@ export function Lane({
           accessibilityRole={accessibilityRole}
           accessibilityLabel={accessibilityLabel}
           accessibilityState={{ selected }}
-          style={[styles.main, stacked && styles.mainStacked]}
+          {...interactiveProps}
+          style={({ pressed }) => [
+            styles.main,
+            stacked && styles.mainStacked,
+            interactiveWebBase(),
+            pressed && !selected && { backgroundColor: colors.bg[theme].muted },
+            isFocusVisible && focusRing(theme, { inset: true }),
+          ]}
         >
           {main}
         </Pressable>

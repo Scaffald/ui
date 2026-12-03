@@ -54,10 +54,10 @@ export function UserProfile02ListItem({
           <Text style={styles.title}>{name}</Text>
           <View
             style={{
-              width: 8,
-              height: 8,
-              borderRadius: 4,
-              backgroundColor: colors.gray[700],
+              width: 3,
+              height: 3,
+              borderRadius: 1.5,
+              backgroundColor: colors.text[theme].tertiary,
             }}
           />
           <Text style={styles.subtitle}>{username}</Text>
@@ -78,7 +78,7 @@ export function UserProfile02ListItem({
               paddingHorizontal: spacing[16],
               paddingVertical: spacing[8],
               borderRadius: borderRadius.s,
-              backgroundColor: colors.bg[theme].subtle || colors.gray[50],
+              backgroundColor: colors.bg[theme].subtle,
             }}
           >
             <Text

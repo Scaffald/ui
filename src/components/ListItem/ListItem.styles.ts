@@ -37,7 +37,7 @@ export function getListItemStyles(
     alignItems: 'center',
     padding: spacing[12],
     gap: spacing[12],
-    minHeight: 68, // Standard list item height
+    minHeight: 56, // 56 on the 4px grid: a 40px avatar plus its 8px breathing room
   }
 
   // Base content section

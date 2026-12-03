@@ -27,9 +27,21 @@ export interface ListProps {
 
   /**
    * Gap between list items
-   * @default 10
+   * @default 12
    */
   gap?: number
+
+  /**
+   * Rule a hairline between items (the redesign's ruled rows on the ground).
+   * The gap is split above and below each rule.
+   * @default true
+   */
+  divided?: boolean
+
+  /**
+   * Shown in place of the items when there are none
+   */
+  emptyState?: React.ReactNode
 
   /**
    * Accessibility label

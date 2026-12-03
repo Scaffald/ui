@@ -72,9 +72,9 @@ export function AssessmentHeader({
       category: {
         fontSize: fontSize.xs,
         fontWeight: fontWeight.semibold,
-        color: colors.primary[500],
+        color: colors.text[theme].emphasis,
         textTransform: 'uppercase',
-        letterSpacing: 2,
+        letterSpacing: 1.2,
         textAlign: align,
       } as TextStyle,
       title: {

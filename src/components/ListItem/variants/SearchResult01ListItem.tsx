@@ -66,7 +66,7 @@ export function SearchResult01ListItem({
             {onReadMorePress && (
               <Text
                 style={{
-                  color: colors.primary[500],
+                  color: colors.text[theme].emphasis,
                   fontFamily: typographyVariants.paragraphSRegular.fontFamily,
                   fontSize: typographyVariants.paragraphSRegular.fontSize,
                   fontWeight: typographyVariants.paragraphSRegular.fontWeight,

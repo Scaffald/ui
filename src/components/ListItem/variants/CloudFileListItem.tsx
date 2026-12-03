@@ -48,11 +48,11 @@ export function CloudFileListItem({
               borderRadius: borderRadius.l,
               ...(Platform.OS === 'web'
                 ? {
-                    background: `linear-gradient(to bottom, ${colors.bg[theme].subtle || colors.gray[50]}, ${colors.bg[theme].default || colors.gray[100]})`,
-                    boxShadow: `0px 0px 0px 2px ${colors.gray[50]}, 0px 0px 0px 3px ${colors.gray[100]}`,
+                    background: `linear-gradient(to bottom, ${colors.bg[theme].subtle}, ${colors.bg[theme].default})`,
+                    boxShadow: `0px 0px 0px 1px ${theme === 'dark' ? colors.border.dark.subtle : colors.border.light.default}`,
                   }
                 : {
-                    backgroundColor: colors.bg[theme].subtle || colors.gray[50],
+                    backgroundColor: colors.bg[theme].subtle,
                   }),
               alignItems: 'center',
               justifyContent: 'center',
@@ -77,10 +77,10 @@ export function CloudFileListItem({
                     <>
                       <View
                         style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: 4,
-                          backgroundColor: colors.gray[700],
+                          width: 3,
+                          height: 3,
+                          borderRadius: 1.5,
+                          backgroundColor: colors.text[theme].tertiary,
                         }}
                       />
                       <Text style={styles.subtitle}>{size}</Text>

@@ -15,17 +15,19 @@ export function getAssessmentOptionCardStyles(
   theme: ResolvedThemeMode
 ): AssessmentOptionCardStyleConfig {
   const container: ViewStyle = {
-    borderWidth: 2,
+    // A 1px edge that turns teal when chosen, over the theme's selected wash.
+    // The 2px edge doubled every card's weight whether chosen or not; the
+    // dark border token is a 3.4:1 control edge, so the resting card takes
+    // the quieter step there.
+    borderWidth: 1,
     borderRadius: borderRadius.xl,
-    padding: spacing[20],
+    padding: spacing[16],
     borderColor: isSelected
-      ? colors.primary[500]
-      : colors.border[theme].default,
-    backgroundColor: isSelected
-      ? theme === 'dark'
-        ? 'rgba(29, 114, 130, 0.1)' // primary[500] at 10%
-        : 'rgba(29, 114, 130, 0.05)' // primary[500] at 5%
-      : colors.bg[theme].default,
+      ? colors.border[theme].selected
+      : theme === 'dark'
+        ? colors.border.dark.muted
+        : colors.border.light.default,
+    backgroundColor: isSelected ? colors.bg[theme].selected : colors.bg[theme].default,
     opacity: disabled ? 0.5 : 1,
   }
 

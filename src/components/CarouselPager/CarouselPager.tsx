@@ -27,11 +27,13 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 import { colors } from '../../tokens/colors'
+import { borderRadius } from '../../tokens/borders'
 import { useThemeContext } from '../../theme'
+import { focusRing, interactiveWebBase, useDataInteraction } from '../List/dataInteraction'
 
-const ARROW_ICON_SIZE = 18
+const ARROW_ICON_SIZE = 16
 const ARROW_HIT_SLOP = 8
-const ARROW_PADDING = 4
+const ARROW_PADDING = 6
 const ARROW_GAP = 4
 const DOT_SIZE = 6
 const DOT_GAP = 6
@@ -45,6 +47,58 @@ export interface CarouselArrowsProps {
   canNext?: boolean
   /** Override icon color. Defaults to current theme's default icon color. */
   color?: string
+  /** Accessible name of the previous button. Defaults to "Previous". */
+  prevLabel?: string
+  /** Accessible name of the next button. Defaults to "Next". */
+  nextLabel?: string
+}
+
+function ArrowButton({
+  onPress,
+  enabled,
+  label,
+  color,
+  direction,
+}: {
+  onPress: () => void
+  enabled: boolean
+  label: string
+  color?: string
+  direction: 'prev' | 'next'
+}) {
+  const { theme } = useThemeContext()
+  const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!enabled)
+  const ink = !enabled ? colors.icon[theme].disabled : (color ?? colors.icon[theme].default)
+  const Icon = direction === 'prev' ? ChevronLeft : ChevronRight
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!enabled}
+      hitSlop={ARROW_HIT_SLOP}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !enabled }}
+      aria-disabled={!enabled}
+      {...interactiveProps}
+      style={({ pressed }) => [
+        {
+          padding: ARROW_PADDING,
+          borderRadius: borderRadius.l,
+          backgroundColor: !enabled
+            ? 'transparent'
+            : pressed
+              ? colors.bg[theme].muted
+              : isHovered
+                ? colors.bg[theme].subtle
+                : 'transparent',
+        },
+        interactiveWebBase(!enabled),
+        isFocusVisible ? focusRing(theme) : null,
+      ]}
+    >
+      <Icon size={ARROW_ICON_SIZE} color={ink} />
+    </Pressable>
+  )
 }
 
 export function CarouselArrows({
@@ -53,34 +107,13 @@ export function CarouselArrows({
   canPrev = true,
   canNext = true,
   color,
+  prevLabel = 'Previous',
+  nextLabel = 'Next',
 }: CarouselArrowsProps) {
-  const { theme } = useThemeContext()
-  const iconColor = color ?? colors.icon[theme].default
-
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: ARROW_GAP }}>
-      <Pressable
-        onPress={onPrev}
-        disabled={!canPrev}
-        hitSlop={ARROW_HIT_SLOP}
-        style={({ pressed }) => ({
-          padding: ARROW_PADDING,
-          opacity: !canPrev ? 0.3 : pressed ? 0.4 : 0.7,
-        })}
-      >
-        <ChevronLeft size={ARROW_ICON_SIZE} color={iconColor} />
-      </Pressable>
-      <Pressable
-        onPress={onNext}
-        disabled={!canNext}
-        hitSlop={ARROW_HIT_SLOP}
-        style={({ pressed }) => ({
-          padding: ARROW_PADDING,
-          opacity: !canNext ? 0.3 : pressed ? 0.4 : 0.7,
-        })}
-      >
-        <ChevronRight size={ARROW_ICON_SIZE} color={iconColor} />
-      </Pressable>
+      <ArrowButton onPress={onPrev} enabled={canPrev} label={prevLabel} color={color} direction="prev" />
+      <ArrowButton onPress={onNext} enabled={canNext} label={nextLabel} color={color} direction="next" />
     </View>
   )
 }
@@ -89,10 +122,51 @@ export interface CarouselDotsProps {
   count: number
   activeIndex: number
   onDotPress?: (index: number) => void
-  /** Active dot color. Defaults to primary.500 */
+  /** Active dot color. Defaults to the theme's teal accent. */
   activeColor?: string
   /** Inactive dot color. Defaults to border.default */
   inactiveColor?: string
+}
+
+function Dot({
+  index,
+  count,
+  active,
+  onPress,
+  on,
+  off,
+}: {
+  index: number
+  count: number
+  active: boolean
+  onPress?: (index: number) => void
+  on: string
+  off: string
+}) {
+  const { theme } = useThemeContext()
+  const { isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
+  return (
+    <Pressable
+      onPress={onPress ? () => onPress(index) : undefined}
+      disabled={!onPress}
+      hitSlop={6}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={`${index + 1} of ${count}`}
+      accessibilityState={{ selected: active }}
+      aria-current={active ? 'true' : undefined}
+      {...interactiveProps}
+      style={[
+        {
+          width: DOT_SIZE,
+          height: DOT_SIZE,
+          borderRadius: DOT_SIZE / 2,
+          backgroundColor: active ? on : off,
+        },
+        onPress ? interactiveWebBase(false) : null,
+        isFocusVisible ? focusRing(theme) : null,
+      ]}
+    />
+  )
 }
 
 export function CarouselDots({
@@ -103,23 +177,23 @@ export function CarouselDots({
   inactiveColor,
 }: CarouselDotsProps) {
   const { theme } = useThemeContext()
-  const on = activeColor ?? colors.primary[500]
+  const on = activeColor ?? (theme === 'dark' ? colors.primary[300] : colors.primary[500])
   const off = inactiveColor ?? colors.border[theme].default
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: DOT_GAP }}>
-      {Array.from({ length: count }).map((_, i) => (
-        <Pressable
-          key={i}
-          onPress={onDotPress ? () => onDotPress(i) : undefined}
-          disabled={!onDotPress}
-          hitSlop={6}
-          style={{
-            width: DOT_SIZE,
-            height: DOT_SIZE,
-            borderRadius: DOT_SIZE / 2,
-            backgroundColor: i === activeIndex ? on : off,
-          }}
+    <View
+      style={{ flexDirection: 'row', alignItems: 'center', gap: DOT_GAP }}
+      accessibilityLabel={`Page ${activeIndex + 1} of ${count}`}
+    >
+      {Array.from({ length: count }, (_, i) => i).map((i) => (
+        <Dot
+          key={`dot-${i}`}
+          index={i}
+          count={count}
+          active={i === activeIndex}
+          onPress={onDotPress}
+          on={on}
+          off={off}
         />
       ))}
     </View>
