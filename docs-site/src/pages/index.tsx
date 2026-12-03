@@ -48,7 +48,7 @@ function HeroSpecimen({ mode }: { mode: Mode }) {
   const [invited, setInvited] = useState(false);
   return (
     <ThemeProvider theme={mode} onThemeChange={() => {}}>
-      <div className={styles.specimen} aria-label="Example: a crew member card built from Scaffald UI">
+      <div className={styles.specimen} role="figure" aria-label="Example: a crew member card built from Scaffald UI">
         <div className={styles.specimenHead}>
           <Avatar initials="MR" size={48} color="primary" />
           <div className={styles.specimenWho}>
