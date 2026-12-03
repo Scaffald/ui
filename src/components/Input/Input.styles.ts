@@ -104,16 +104,18 @@ export function getInputStyles(
       : {}
 
   // Web: the classic shadow joins the focus ring rather than being replaced by it.
+  // With an addon the ring belongs to the whole group (see `addonGroup`), so
+  // the field itself draws none; otherwise the ring would stop at the seam.
+  const anyAddonForShadow = hasExternalAddon || hasExternalAddonEnd
+  const webBoxShadow =
+    isFocused && !disabled
+      ? getFieldFocusRing(theme, isError)
+      : theme === 'light' && !disabled
+        ? boxShadows.button
+        : 'none'
   const webShadow: ViewStyle =
     Platform.OS === 'web' && type === 'classic'
-      ? ({
-          boxShadow:
-            isFocused && !disabled
-              ? getFieldFocusRing(theme, isError)
-              : theme === 'light' && !disabled
-                ? boxShadows.button
-                : 'none',
-        } as ViewStyle)
+      ? ({ boxShadow: anyAddonForShadow ? 'none' : webBoxShadow } as ViewStyle)
       : {}
 
   // Beside an external addon the field takes the rest of the row. It had no
@@ -198,6 +200,10 @@ export function getInputStyles(
     iconSize: sizeConfig.iconSize,
     externalAddonContainer,
     externalAddonText,
+    addonGroup:
+      Platform.OS === 'web' && type === 'classic' && anyAddon
+        ? ({ borderRadius: fieldRadius, boxShadow: webBoxShadow } as ViewStyle)
+        : undefined,
   }
 }
 

@@ -281,14 +281,17 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
 
       {/* Input Container */}
       <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'stretch',
-          width: '100%',
-          minWidth: '100%',
-          maxWidth: '100%',
-          flexShrink: 0,
-        }}
+        style={[
+          {
+            flexDirection: 'row',
+            alignItems: 'stretch',
+            width: '100%',
+            minWidth: '100%',
+            maxWidth: '100%',
+            flexShrink: 0,
+          },
+          styles.addonGroup,
+        ]}
         {...hoverProps}
       >
         {/* External Addon (Prefix) */}

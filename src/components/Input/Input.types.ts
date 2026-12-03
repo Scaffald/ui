@@ -184,4 +184,9 @@ export interface InputStyleConfig {
   iconSize?: number
   externalAddonContainer?: ViewStyle
   externalAddonText?: TextStyle
+  /**
+   * Web: the row that holds an addon and the field. With an addon the focus
+   * ring and hairline shadow go around the whole group, not the field alone.
+   */
+  addonGroup?: ViewStyle
 }
