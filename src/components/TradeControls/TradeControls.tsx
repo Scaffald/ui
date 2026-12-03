@@ -68,7 +68,7 @@ export function TradeControls({
       <View style={styles.header}>
         <Text
           style={[
-            typographyVariants.h6SemiBold,
+            typographyVariants.h5SemiBold,
             {
               color: colors.text[theme].primary,
             },
