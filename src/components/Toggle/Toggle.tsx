@@ -9,24 +9,22 @@
  * ```
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  Animated,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
-import { boxShadows } from '../../tokens/shadows'
+import { lineHeight } from '../../tokens/typography'
 import type { ToggleProps } from './Toggle.types'
 import { useThemeContext } from '../../theme'
-import { HelperText } from '../HelperText'
-import { useInteractiveState } from '../../hooks/useInteractiveState'
+import { a11yState } from '../../accessibility/a11yState'
+import {
+  controlWebBase,
+  focusRingStyle,
+  selectionColors,
+  useControlInteraction,
+} from '../Button/interaction'
+import { SelectionLabel } from '../Checkbox/SelectionLabel'
 import { useHaptics } from '../../platform/useHaptics'
 import { useReducedMotion } from '../../animation/useReducedMotion'
 import { springConfigs } from '../../animation/presets'
@@ -75,7 +73,7 @@ export function Toggle({
   const displayMessage = shouldShowError && errorMessage ? errorMessage : helperText
 
   const { theme } = useThemeContext()
-  const { isHovered, isFocused, interactiveProps } = useInteractiveState(disabled)
+  const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled)
   const prefersReducedMotion = useReducedMotion()
   const haptics = useHaptics()
 
@@ -108,55 +106,46 @@ export function Toggle({
     onChange?.(newValue)
   }
 
-  const colorConfig = useMemo(() => {
+  const trackColors = (pressed: boolean) => {
+    const dark = theme === 'dark'
+    if (disabled) {
+      return {
+        track: checked
+          ? dark ? colors.primary[800] : colors.primary[200]
+          : colors.bg[theme].emphasis,
+        thumb: dark ? colors.gray[500] : colors.white,
+      }
+    }
     if (color === 'red-green') {
-      return {
-        trackOff: checked ? colors.success[500] : colors.error[500],
-        trackOn: checked ? colors.success[500] : colors.error[500],
-        trackOffHover: checked ? colors.success[600] : colors.error[600],
-        trackOnHover: checked ? colors.success[600] : colors.error[600],
-        thumbColor: colors.white,
-      }
+      // A status switch: red when off, green when on — both are "set".
+      const palette = selectionColors(theme, {
+        on: true,
+        tone: checked ? 'success' : 'error',
+        hovered: isHovered,
+        pressed,
+      })
+      return { track: palette.fill, thumb: colors.white }
     }
-    if (color === 'primary') {
-      return {
-        trackOff: colors.gray[300],
-        trackOn: colors.primary[500],
-        trackOffHover: colors.gray[400],
-        trackOnHover: colors.primary[600],
-        thumbColor: colors.white,
-      }
+    if (checked) {
+      const palette = selectionColors(theme, {
+        on: true,
+        tone: color === 'gray' ? 'gray' : 'primary',
+        hovered: isHovered,
+        pressed,
+      })
+      return { track: palette.fill, thumb: color === 'gray' && dark ? colors.gray[900] : colors.white }
     }
-    return {
-      trackOff: colors.gray[300],
-      trackOn: colors.gray[600],
-      trackOffHover: colors.gray[400],
-      trackOnHover: colors.gray[700],
-      thumbColor: colors.white,
-    }
-  }, [color, checked])
+    // Off: a neutral track the white thumb still stands out on, in both themes.
+    const off = dark
+      ? pressed ? colors.gray[400] : isHovered ? colors.gray[500] : colors.gray[600]
+      : pressed ? colors.gray[500] : isHovered ? colors.gray[400] : colors.gray[300]
+    return { track: off, thumb: colors.white }
+  }
 
-  const trackBackgroundColor =
-    isHovered && !disabled
-      ? checked
-        ? colorConfig.trackOnHover
-        : colorConfig.trackOffHover
-      : checked
-        ? colorConfig.trackOn
-        : colorConfig.trackOff
-
-  const finalTrackBackgroundColor = disabled
-    ? theme === 'light'
-      ? colors.bg.light.disabled
-      : colors.bg.dark.disabled
-    : trackBackgroundColor
-
-  const focusRing =
-    isFocused && !disabled
-      ? Platform.OS === 'web'
-        ? { boxShadow: boxShadows.focusBase }
-        : {}
-      : {}
+  const gap = size === 'sm' ? spacing[8] : spacing[10]
+  // Centre the track on the label's first line.
+  const labelLineHeight = size === 'sm' ? lineHeight.sm : lineHeight.md
+  const trackOffset = Math.max(0, (labelLineHeight - sizeConfig.trackHeight) / 2)
 
   return (
     <View style={[styles.container, style]}>
@@ -164,105 +153,59 @@ export function Toggle({
         onPress={handlePress}
         disabled={disabled}
         accessibilityRole="switch"
-        accessibilityState={{ checked, disabled }}
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel={accessibilityLabel ?? label}
+        {...a11yState({ checked, disabled })}
         {...interactiveProps}
-        style={({ pressed }) => [
-          styles.pressable,
-          isHovered && !disabled && { opacity: 0.9 },
-          pressed && !disabled && { opacity: 0.8 },
-        ]}
+        style={[styles.pressable, { gap }, controlWebBase(disabled)]}
       >
-        <View style={styles.toggleWrapper}>
-          <View
-            style={[
-              styles.toggleTrack,
-              {
-                width: sizeConfig.trackWidth,
-                height: sizeConfig.trackHeight,
-                backgroundColor: finalTrackBackgroundColor,
-                ...focusRing,
-              },
-              disabled && styles.disabled,
-              contentStyle,
-            ]}
-          >
-            <Animated.View
-              style={[
-                styles.toggleThumb,
-                {
-                  width: sizeConfig.thumbSize,
-                  height: sizeConfig.thumbSize,
-                  transform: [{ translateX: thumbPosition }],
-                },
-              ]}
-            />
-          </View>
-        </View>
-
-        {(label || labelElement || displayMessage) && (
-          <View style={styles.textContainer}>
-            {(label || labelElement) && (
-              <View style={styles.labelRow}>
-                {labelElement ? (
-                  labelElement
-                ) : (
-                  <>
-                    <Text
-                      style={[
-                        styles.label,
-                        {
-                          fontSize:
-                            size === 'sm' ? typography.small.fontSize : typography.body.fontSize,
-                          lineHeight:
-                            size === 'sm'
-                              ? typography.small.lineHeight
-                              : typography.body.lineHeight,
-                          color: disabled
-                            ? colors.text[theme].disabled
-                            : colors.text[theme].primary,
-                        },
-                        labelStyle,
-                      ]}
-                    >
-                      {label}
-                    </Text>
-                    {optional && (
-                      <Text
-                        style={[
-                          styles.optionalText,
-                          {
-                            fontSize:
-                              size === 'sm' ? typography.small.fontSize : typography.body.fontSize,
-                            lineHeight:
-                              size === 'sm'
-                                ? typography.small.lineHeight
-                                : typography.body.lineHeight,
-                            color: disabled
-                              ? colors.text[theme].disabled
-                              : colors.text[theme].tertiary,
-                          },
-                        ]}
-                      >
-                        {' '}
-                        (optional)
-                      </Text>
-                    )}
-                  </>
-                )}
+        {({ pressed }) => {
+          const { track, thumb } = trackColors(pressed && !disabled)
+          return (
+            <>
+              <View style={{ paddingTop: label || labelElement ? trackOffset : 0 }}>
+                <View
+                  style={[
+                    styles.toggleTrack,
+                    controlWebBase(disabled),
+                    {
+                      width: sizeConfig.trackWidth,
+                      height: sizeConfig.trackHeight,
+                      backgroundColor: track,
+                    },
+                    isFocusVisible && focusRingStyle(theme),
+                    contentStyle,
+                  ]}
+                >
+                  <Animated.View
+                    style={[
+                      styles.toggleThumb,
+                      {
+                        width: sizeConfig.thumbSize,
+                        height: sizeConfig.thumbSize,
+                        backgroundColor: thumb,
+                        transform: [{ translateX: thumbPosition }],
+                      },
+                      disabled && styles.thumbFlat,
+                    ]}
+                  />
+                </View>
               </View>
-            )}
 
-            {displayMessage && (
-              <HelperText
-                type={disabled ? 'disabled' : shouldShowError ? 'error' : 'default'}
-                textStyle={helperTextStyle}
-              >
-                {displayMessage}
-              </HelperText>
-            )}
-          </View>
-        )}
+              <SelectionLabel
+                theme={theme}
+                size={size}
+                disabled={disabled}
+                label={label}
+                labelElement={labelElement}
+                optional={optional}
+                message={displayMessage}
+                messageType={disabled ? 'disabled' : shouldShowError ? 'error' : 'default'}
+                labelStyle={labelStyle}
+                helperTextStyle={helperTextStyle}
+              />
+            </>
+          )
+        }}
       </Pressable>
     </View>
   )
@@ -272,30 +215,27 @@ export type { ToggleProps, ToggleSize, ToggleColor, ToggleState } from './Toggle
 
 const styles = StyleSheet.create({
   container: { flexDirection: 'row', alignItems: 'flex-start' },
-  pressable: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing[10] },
-  toggleWrapper: {},
+  pressable: { flexDirection: 'row', alignItems: 'flex-start' },
   toggleTrack: {
     borderRadius: borderRadius.max,
     justifyContent: 'center',
-    padding: 2,
+    padding: spacing[2],
   },
   toggleThumb: {
     borderRadius: borderRadius.max,
-    backgroundColor: colors.white,
     ...Platform.select({
-      web: { boxShadow: '0 1px 2px rgba(0, 0, 0, 0.1)' },
-      default: { elevation: 1 },
+      web: { boxShadow: '0 1px 2px rgba(22, 17, 13, 0.2), 0 1px 1px rgba(22, 17, 13, 0.06)' },
+      default: {
+        shadowColor: colors.gray[900],
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.2,
+        shadowRadius: 1.5,
+        elevation: 1,
+      },
     }),
   },
-  textContainer: { flexDirection: 'column', flex: 1, gap: spacing[4] },
-  labelRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  label: {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontWeight: typography.bodyMedium.fontWeight,
-  },
-  optionalText: {
-    fontFamily: typography.body.fontFamily,
-    fontWeight: typography.body.fontWeight,
-  },
-  disabled: { opacity: 0.5 },
+  thumbFlat: Platform.select({
+    web: { boxShadow: 'none' },
+    default: { shadowOpacity: 0, elevation: 0 },
+  }) as object,
 })

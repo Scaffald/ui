@@ -3,8 +3,14 @@
  * Interactive slider for single value or range selection
  */
 
+import { useState } from 'react'
 import { View, StyleSheet, Platform, Pressable } from 'react-native'
 import type { SliderProps } from './Slider.types'
+import { useThemeContext } from '../../theme'
+import { a11yState } from '../../accessibility/a11yState'
+import { useFocusVisible } from '../../platform/web/useFocusVisible'
+import { focusRingStyle } from '../Button/interaction'
+import { webStyle } from '../../utils/webStyles'
 import { SliderTrack } from './SliderTrack'
 import { SliderHandle } from './SliderHandle'
 import { SliderTooltip } from './SliderTooltip'
@@ -29,10 +35,12 @@ export function Slider({
   tooltipStyle,
   minIcon,
   maxIcon,
+  accessibilityLabel,
 }: SliderProps) {
-  // Derive handle size from custom style or default (28px — iOS 26)
-  const handleHeight = (handleStyle?.height as number) ?? 28
-  const handleWidth = (handleStyle?.width as number) ?? 28
+  const { theme } = useThemeContext()
+  // Derive handle size from custom style or default (20px thumb)
+  const handleHeight = (handleStyle?.height as number) ?? 20
+  const handleWidth = (handleStyle?.width as number) ?? 20
   const halfHandle = Math.max(handleHeight, handleWidth) / 2
   const slider = useSlider({
     value,
@@ -62,6 +70,70 @@ export function Slider({
 
   const hasIcons = minIcon || maxIcon
 
+  // Keyboard + assistive tech: each thumb is a `slider` (adjustable) with its
+  // value on the DOM (aria-valuenow/min/max) and the arrow-key pattern.
+  const { isFocusVisible, focusVisibleProps } = useFocusVisible()
+  const [focusedHandle, setFocusedHandle] = useState<'single' | 'start' | 'end' | null>(null)
+  const bigStep = Math.max(step, Math.round((max - min) / 10 / step) * step)
+
+  const handleA11y = (handle: 'single' | 'start' | 'end', now: number) => {
+    const nudge = (delta: number) => slider.setHandleValue(handle, now + delta)
+    const name =
+      handle === 'single'
+        ? accessibilityLabel
+        : `${accessibilityLabel ? `${accessibilityLabel} ` : ''}${handle === 'start' ? 'minimum' : 'maximum'}`
+    return {
+      accessibilityRole: 'adjustable' as const,
+      accessibilityLabel: name,
+      accessibilityValue: { min, max, now },
+      'aria-valuemin': min,
+      'aria-valuemax': max,
+      'aria-valuenow': now,
+      ...a11yState({ disabled: disabled || undefined }),
+      accessibilityActions: [{ name: 'increment' as const }, { name: 'decrement' as const }],
+      onAccessibilityAction: (e: { nativeEvent: { actionName: string } }) => {
+        if (e.nativeEvent.actionName === 'increment') nudge(step)
+        if (e.nativeEvent.actionName === 'decrement') nudge(-step)
+      },
+      ...(Platform.OS === 'web'
+        ? {
+            tabIndex: (disabled ? -1 : 0) as 0 | -1,
+            onFocus: () => {
+              focusVisibleProps.onFocus?.()
+              setFocusedHandle(handle)
+            },
+            onBlur: () => {
+              focusVisibleProps.onBlur?.()
+              setFocusedHandle(null)
+            },
+            onKeyDown: (e: { key: string; preventDefault: () => void }) => {
+              const map: Record<string, number | 'min' | 'max'> = {
+                ArrowRight: step,
+                ArrowUp: step,
+                ArrowLeft: -step,
+                ArrowDown: -step,
+                PageUp: bigStep,
+                PageDown: -bigStep,
+                Home: 'min',
+                End: 'max',
+              }
+              const move = map[e.key]
+              if (move === undefined || disabled) return
+              e.preventDefault()
+              if (move === 'min') slider.setHandleValue(handle, min)
+              else if (move === 'max') slider.setHandleValue(handle, max)
+              else nudge(move)
+            },
+          }
+        : {}),
+    }
+  }
+
+  const ring = (handle: 'single' | 'start' | 'end') =>
+    isFocusVisible && focusedHandle === handle && !disabled
+      ? [focusRingStyle(theme), { borderRadius: handleHeight / 2 }]
+      : null
+
   return (
     <View style={[styles.container, style]}>
       <View style={hasIcons ? styles.iconRow : undefined}>
@@ -73,7 +145,7 @@ export function Slider({
         >
       <View
         ref={slider.trackRef}
-        style={[styles.trackContainer, { height: Math.max(28, handleHeight) }]}
+        style={[styles.trackContainer, { height: Math.max(28, handleHeight + 8) }]}
         onLayout={slider.handleTrackLayout}
         {...(slider.trackPanResponder?.panHandlers ?? {})}
       >
@@ -103,12 +175,14 @@ export function Slider({
             <View
               style={[
                 styles.handleContainer,
+              noOutline,
                 {
                   left: handleStartPosition,
                   marginTop: -halfHandle,
                   marginLeft: -halfHandle,
                 },
               ]}
+              {...handleA11y('start', slider.currentRange[0])}
               {...(slider.startHandlePanResponder?.panHandlers ?? {})}
               {...(Platform.OS === 'web'
                 ? {
@@ -120,7 +194,7 @@ export function Slider({
                 state={slider.activeHandle === 'start' ? handleState : 'default'}
                 color={color}
                 disabled={disabled}
-                style={handleStyle}
+                style={StyleSheet.flatten([handleStyle, ring('start')])}
               />
               {actualIndicatorPosition !== 'none' && (
                 <SliderTooltip
@@ -136,12 +210,14 @@ export function Slider({
             <View
               style={[
                 styles.handleContainer,
+              noOutline,
                 {
                   left: handleEndPosition,
                   marginTop: -halfHandle,
                   marginLeft: -halfHandle,
                 },
               ]}
+              {...handleA11y('end', slider.currentRange[1])}
               {...(slider.endHandlePanResponder?.panHandlers ?? {})}
               {...(Platform.OS === 'web'
                 ? {
@@ -153,11 +229,13 @@ export function Slider({
                 state={slider.activeHandle === 'end' ? handleState : 'default'}
                 color={color}
                 disabled={disabled}
-                style={handleStyle}
+                style={StyleSheet.flatten([handleStyle, ring('end')])}
               />
               {actualIndicatorPosition !== 'none' && (
                 <SliderTooltip
-                  range={slider.currentRange}
+                  // Each thumb labels its own value; the end thumb used to
+                  // print the whole range ("25-70") and wrap.
+                  value={slider.currentRange[1]}
                   color={color}
                   position={actualIndicatorPosition}
                   style={tooltipStyle}
@@ -169,12 +247,14 @@ export function Slider({
           <View
             style={[
               styles.handleContainer,
+              noOutline,
               {
                 left: handlePosition,
                 marginTop: -halfHandle,
                 marginLeft: -halfHandle,
               },
             ]}
+            {...handleA11y('single', slider.currentValue)}
             {...(slider.singleHandlePanResponder?.panHandlers ?? {})}
             {...(Platform.OS === 'web'
               ? {
@@ -186,7 +266,7 @@ export function Slider({
               state={handleState}
               color={color}
               disabled={disabled}
-              style={handleStyle}
+              style={StyleSheet.flatten([handleStyle, ring('single')])}
             />
             {actualIndicatorPosition !== 'none' && (
               <SliderTooltip
@@ -205,6 +285,10 @@ export function Slider({
     </View>
   )
 }
+
+// The thumb draws the family focus ring; the browser outline would sit on the
+// (larger) handle container.
+const noOutline = webStyle({ outlineStyle: 'none' })
 
 const styles = StyleSheet.create({
   container: {

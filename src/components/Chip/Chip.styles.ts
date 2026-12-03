@@ -1,22 +1,38 @@
+/**
+ * Chip styles — the prototype's near-square `.tag`, as a control.
+ *
+ *   size  height  pad-x  gap  icon  label
+ *   sm    24      8      4    12    11 / 17
+ *   md    28      10     6    14    12.5 / 19
+ *   lg    32      12     6    16    14 / 22
+ *
+ * Tones (neutral / accent / attention / outline) colour an unselected chip;
+ * `selected` always reads as the teal accent tag (#983: selection is
+ * interaction, so it is teal, never amber). Every colour reads the theme.
+ */
+
 import type { ViewStyle, TextStyle } from 'react-native'
 import { StyleSheet } from 'react-native'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import type { ChipSize, ChipTone } from './Chip.types'
+import { focusRingStyle, neutralStates } from '../Button/interaction'
 
 export const staticStyles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    alignSelf: 'flex-start',
     // Near-square, like the prototype's `.tag` — the pill went with #861's
     // quiet surfaces; a tag is a label, not a button.
     borderRadius: borderRadius.xxs,
     borderWidth: 1,
   },
+  /** @deprecated The focus ring is `focusRingStyle` from the controls family. */
   focusRing: {
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
@@ -25,15 +41,16 @@ export const staticStyles = StyleSheet.create({
   },
   text: {
     fontFamily: typography.bodyMedium.fontFamily,
-    fontWeight: typography.bodyMedium.fontWeight,
+    fontWeight: fontWeight.medium,
     textAlign: 'center',
   },
   closeButton: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: -spacing[2],
-    padding: spacing[2],
+    borderRadius: borderRadius.xxs,
+    marginRight: -spacing[4],
   },
+  /** @deprecated The close glyph is a drawn icon now. */
   closeIconContainer: {
     width: '100%',
     height: '100%',
@@ -41,15 +58,18 @@ export const staticStyles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
   },
+  /** @deprecated The close glyph is a drawn icon now. */
   closeIconLine: {
     position: 'absolute',
     width: 10,
     height: 1.5,
     borderRadius: 0.75,
   },
+  /** @deprecated */
   closeIconLine1: {
     transform: [{ rotate: '45deg' }],
   },
+  /** @deprecated */
   closeIconLine2: {
     transform: [{ rotate: '-45deg' }],
   },
@@ -58,31 +78,75 @@ export const staticStyles = StyleSheet.create({
 const sizeConfigs = {
   sm: {
     height: 24,
-    paddingHorizontal: spacing[6],
-    paddingVertical: spacing[4],
-    fontSize: typography.caption.fontSize,
-    lineHeight: typography.caption.lineHeight,
-    iconSize: 16,
+    paddingHorizontal: spacing[8],
+    paddingVertical: spacing[0],
+    fontSize: fontSize.xxs,
+    lineHeight: lineHeight.xxs,
+    iconSize: 12,
     gap: spacing[4],
   },
   md: {
     height: 28,
-    paddingHorizontal: spacing[8],
-    paddingVertical: spacing[4],
-    fontSize: typography.small.fontSize,
-    lineHeight: typography.small.lineHeight,
-    iconSize: 18,
-    gap: spacing[4],
+    paddingHorizontal: spacing[10],
+    paddingVertical: spacing[0],
+    fontSize: fontSize.xs,
+    lineHeight: lineHeight.xs,
+    iconSize: 14,
+    gap: spacing[6],
   },
   lg: {
     height: 32,
-    paddingHorizontal: spacing[10],
-    paddingVertical: spacing[4],
-    fontSize: typography.small.fontSize,
-    lineHeight: typography.small.lineHeight,
-    iconSize: 20,
-    gap: spacing[4],
+    paddingHorizontal: spacing[12],
+    paddingVertical: spacing[0],
+    fontSize: fontSize.md,
+    lineHeight: lineHeight.md,
+    iconSize: 16,
+    gap: spacing[6],
   },
+}
+
+interface ChipPalette {
+  bg: string
+  border: string
+  ink: string
+  hoverBg: string
+  pressedBg: string
+}
+
+/** Ground, rule and ink for a chip in one tone/selection, per theme. */
+export function getChipPalette(
+  theme: ResolvedThemeMode,
+  selected: boolean,
+  tone: ChipTone = 'neutral'
+): ChipPalette {
+  const dark = theme === 'dark'
+  if (selected || tone === 'accent') {
+    return dark
+      ? { bg: colors.bg.dark.selected, border: colors.primary[600], ink: colors.primary[200], hoverBg: colors.primary[800], pressedBg: colors.primary[700] }
+      : { bg: colors.primary[50], border: colors.primary[300], ink: colors.primary[700], hoverBg: colors.primary[100], pressedBg: colors.primary[200] }
+  }
+  if (tone === 'attention') {
+    return dark
+      ? { bg: colors.warning[900], border: colors.warning[700], ink: colors.warning[300], hoverBg: colors.warning[800], pressedBg: colors.warning[700] }
+      : { bg: colors.warning[100], border: colors.warning[300], ink: colors.warning[800], hoverBg: colors.warning[200], pressedBg: colors.warning[300] }
+  }
+  const neutral = neutralStates(theme)
+  if (tone === 'outline') {
+    return {
+      bg: 'transparent',
+      border: dark ? colors.primary[300] : colors.primary[600],
+      ink: colors.text[theme].emphasis,
+      hoverBg: colors.bg[theme].selected,
+      pressedBg: dark ? colors.primary[800] : colors.primary[100],
+    }
+  }
+  return {
+    bg: colors.bg[theme].default,
+    border: colors.border[theme].default,
+    ink: colors.text[theme].primary,
+    hoverBg: neutral.hover,
+    pressedBg: neutral.pressed,
+  }
 }
 
 export function getChipStyles(
@@ -92,104 +156,53 @@ export function getChipStyles(
   isHovered: boolean,
   isFocused: boolean,
   disabled: boolean,
-  tone: ChipTone = 'neutral'
+  tone: ChipTone = 'neutral',
+  isPressed = false
 ): ViewStyle[] {
   const sizeConfig = sizeConfigs[size]
-  const isLight = theme === 'light'
-  const resolvedTheme = theme
-  const baseStyles: ViewStyle[] = [
+  const palette = getChipPalette(theme, selected, tone)
+  const ground = disabled
+    ? palette.bg
+    : isPressed
+      ? palette.pressedBg
+      : isHovered
+        ? palette.hoverBg
+        : palette.bg
+
+  const styles: ViewStyle[] = [
     staticStyles.chip,
     {
       height: sizeConfig.height,
       paddingHorizontal: sizeConfig.paddingHorizontal,
       paddingVertical: sizeConfig.paddingVertical,
       gap: sizeConfig.gap,
+      backgroundColor: ground,
+      borderColor: palette.border,
     },
   ]
 
-  // Fill and border: a selected chip is always the accent tag; an unselected
-  // one takes its tone. Hover lifts a neutral chip to the subtle ground and
-  // leaves tinted tags as they are.
-  const borderDefault = colors.border[theme].default
-  const toneStyle: ViewStyle = (() => {
-    if (selected || tone === 'accent') {
-      return isLight
-        ? { backgroundColor: colors.primary[50], borderColor: colors.primary[300] }
-        : { backgroundColor: colors.primary[900], borderColor: colors.primary[700] }
-    }
-    if (tone === 'attention') {
-      return isLight
-        ? { backgroundColor: colors.warning[100], borderColor: colors.warning[300] }
-        : { backgroundColor: colors.warning[900], borderColor: colors.warning[700] }
-    }
-    if (tone === 'outline') {
-      return {
-        backgroundColor: 'transparent',
-        borderColor: isLight ? colors.primary[600] : colors.primary[300],
-      }
-    }
-    const hovered = isHovered && !disabled
-    return {
-      backgroundColor: hovered ? colors.bg[theme].subtle : colors.bg[theme].default,
-      borderColor: borderDefault,
-    }
-  })()
-  baseStyles.push({ ...toneStyle, borderWidth: 1 })
+  if (isFocused && !disabled) styles.push(focusRingStyle(theme))
+  if (disabled) styles.push({ opacity: 0.5 })
 
-  // Focus state
-  if (isFocused && !disabled) {
-    baseStyles.push({
-      ...staticStyles.focusRing,
-      shadowColor: colors.icon[resolvedTheme].muted,
-    })
-  }
-
-  // Disabled state
-  if (disabled) {
-    baseStyles.push({
-      opacity: 0.4,
-    })
-  }
-
-  return baseStyles
+  return styles
 }
 
 export function getChipTextStyles(
   size: ChipSize,
   theme: ResolvedThemeMode,
   selected: boolean,
-  disabled: boolean,
+  _disabled: boolean,
   tone: ChipTone = 'neutral'
 ): TextStyle[] {
   const sizeConfig = sizeConfigs[size]
-  const isLight = theme === 'light'
-  
-  const baseTextStyles: TextStyle[] = [
+  return [
     staticStyles.text,
     {
       fontSize: sizeConfig.fontSize,
       lineHeight: sizeConfig.lineHeight,
+      color: getChipPalette(theme, selected, tone).ink,
     },
   ]
-
-  const accentText = isLight ? colors.primary[700] : colors.primary[200]
-  const color =
-    selected || tone === 'accent' || tone === 'outline'
-      ? accentText
-      : tone === 'attention'
-        ? isLight
-          ? colors.warning[800]
-          : colors.warning[300]
-        : colors.text[theme].primary
-  baseTextStyles.push({ color })
-
-  if (disabled) {
-    baseTextStyles.push({
-      color: isLight ? colors.text.light.disabled : colors.text.dark.disabled,
-    })
-  }
-
-  return baseTextStyles
 }
 
 export function getChipSizeConfig(size: ChipSize) {

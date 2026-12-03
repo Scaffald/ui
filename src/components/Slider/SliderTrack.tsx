@@ -8,6 +8,7 @@ import type { ViewStyle, LayoutChangeEvent, DimensionValue } from 'react-native'
 import { colors } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
 import { useThemeContext } from '../../theme'
+import { accentFill } from '../Button/interaction'
 import type { SliderColor } from './Slider.types'
 
 export interface SliderTrackProps {
@@ -75,25 +76,18 @@ export function SliderTrack({
   fillStyle,
 }: SliderTrackProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
-  const getBackgroundColor = (): string => {
-    // iOS 26: systemGray4 for track background
-    return colors.systemGray[theme].gray4
-  }
+  const getBackgroundColor = (): string => colors.bg[theme].emphasis
 
   const getFillColor = (): string => {
+    if (disabled) return colors.bg[theme].active
     if (color === 'primary') {
-      // The brand primary, not iOS system blue.
-      //
-      // `color="primary"` resolved to `accents[theme].blue` while the value
-      // tooltip on the same control resolved to `primary[500]` — so one
-      // slider showed two different "primary" colours, a blue track under a
-      // teal bubble, on a screen with nothing else blue on it.
-      return colors.primary[500]
+      // The brand accent fill, the same teal a checked box or an on switch
+      // wears — not iOS system blue.
+      return accentFill(theme).fill
     }
-    // Gray variant
-    return isLight ? colors.gray[900] : colors.gray[100]
+    // Gray variant: the ink colour, inverted per theme.
+    return colors.text[theme].primary
   }
 
   // Calculate fill width(s) and position(s)
@@ -139,7 +133,6 @@ export function SliderTrack({
         {
           backgroundColor: getBackgroundColor(),
           height: TRACK_HEIGHT,
-          opacity: disabled ? 0.5 : 1,
         },
         style,
       ]}

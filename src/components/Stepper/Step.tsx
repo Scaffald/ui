@@ -1,19 +1,48 @@
 /**
  * Step component
- * Individual step element for use in Stepper
+ * Individual step element for use in Stepper.
+ *
+ * completed — accent disc with a check
+ * current   — accent ring, accent numeral, label in full ink (aria-current="step")
+ * next      — hairline ring, quiet numeral and label
  */
 
-import { useState } from 'react'
-import { View, Text, StyleSheet, Pressable, Platform } from 'react-native'
+import { View, Text, StyleSheet, Pressable } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
 import { colors } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
-import type { StepProps } from './Stepper.types'
+import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import type { StepProps, StepStatus, StepperColor } from './Stepper.types'
 import { CheckIcon } from './StepperIcons'
 import { useThemeContext } from '../../theme'
-import { webStyle } from '../../utils/webStyles'
+import { a11yState } from '../../accessibility/a11yState'
+import { accentFill, controlWebBase, focusRingStyle, useControlInteraction } from '../Button/interaction'
+
+const BADGE = 24
+
+function badgeColors(status: StepStatus, color: StepperColor, theme: ResolvedThemeMode) {
+  const dark = theme === 'dark'
+  const accent =
+    color === 'primary'
+      ? accentFill(theme)
+      : dark
+        ? { fill: colors.gray[100], on: colors.gray[900] }
+        : { fill: colors.gray[900], on: colors.white }
+  const ring = color === 'primary' ? colors.border[theme].focus : colors.text[theme].primary
+  if (status === 'completed') {
+    return { bg: accent.fill, border: accent.fill, ink: accent.on }
+  }
+  if (status === 'current') {
+    return {
+      bg: color === 'primary' ? colors.bg[theme].selected : colors.bg[theme].muted,
+      border: ring,
+      ink: color === 'primary' ? colors.text[theme].emphasis : colors.text[theme].primary,
+    }
+  }
+  return { bg: 'transparent', border: colors.border[theme].default, ink: colors.text[theme].tertiary }
+}
 
 export function Step({
   status,
@@ -30,145 +59,48 @@ export function Step({
   descriptionStyle,
 }: StepProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
-  const [isHovered, setIsHovered] = useState(false)
+  const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(!interactive || disabled)
+  const badge = badgeColors(status, color, theme)
 
-  // Get container styles based on interactive state
-  const getContainerStyles = (): ViewStyle[] => {
-    const baseStyles: ViewStyle[] = [styles.container]
+  const labelColor =
+    status === 'next'
+      ? colors.text[theme].tertiary
+      : status === 'completed'
+        ? colors.text[theme].secondary
+        : colors.text[theme].primary
 
-    if (interactive && !disabled) {
-      // Add web-only styles for interactivity
-      if (Platform.OS === 'web') {
-        baseStyles.push(
-          webStyle({
-            cursor: 'pointer',
-            transition: 'opacity 0.2s ease',
-          })
-        )
-      }
-      if (isHovered) {
-        baseStyles.push({
-          opacity: 0.8,
-        })
-      }
-    }
-
-    if (disabled) {
-      baseStyles.push({ opacity: 0.5 })
-    }
-
-    return baseStyles
-  }
-
-  // Get badge styles based on status and color
-  const getBadgeStyles = (): ViewStyle[] => {
-    const baseStyles: ViewStyle[] = [
-      styles.badge,
-      {
-        width: 24,
-        height: 24,
-        borderRadius: borderRadius.max,
-      },
-    ]
-
-    if (status === 'completed') {
-      // Completed: filled background with checkmark
-      if (color === 'primary') {
-        baseStyles.push({ backgroundColor: colors.primary[500] })
-      } else {
-        baseStyles.push({
-          backgroundColor: isLight ? colors.gray[900] : colors.gray[100],
-        })
-      }
-    } else if (status === 'current') {
-      // Current: gray background with step number
-      baseStyles.push({
-        backgroundColor: isLight ? colors.gray[200] : colors.gray[700],
-        borderWidth: 0,
-      })
-    } else {
-      // Next: border only with step number
-      baseStyles.push({
-        backgroundColor: 'transparent',
-        borderWidth: 1,
-        borderColor: isLight ? colors.border.light.default : colors.border.dark.default,
-      })
-    }
-
-    return baseStyles
-  }
-
-  // Get label styles based on status
-  const getLabelStyles = (): TextStyle[] => {
-    const baseStyles: TextStyle[] = [styles.label]
-
-    if (status === 'completed') {
-      baseStyles.push({
-        color: isLight ? colors.text.light.primary : colors.text.dark.primary,
-        fontWeight: typography.body.fontWeight,
-      })
-    } else if (status === 'current') {
-      baseStyles.push({
-        color: isLight ? colors.text.light.primary : colors.text.dark.primary,
-        fontWeight: typography.bodyMedium.fontWeight,
-      })
-    } else {
-      baseStyles.push({
-        color: isLight ? colors.text.light.tertiary : colors.text.dark.tertiary,
-        fontWeight: typography.body.fontWeight,
-      })
-    }
-
-    return baseStyles
-  }
-
-  // Get description styles
-  const getDescriptionStyles = (): TextStyle[] => {
-    return [
-      styles.description,
-      {
-        color: isLight ? colors.text.light.tertiary : colors.text.dark.tertiary,
-      },
-    ]
-  }
-
-  // Get badge content
-  const renderBadgeContent = () => {
-    if (status === 'completed') {
-      return <CheckIcon size={16} color={colors.white} />
-    }
-    return (
-      <Text
-        style={[
-          styles.badgeText,
-          {
-            color:
-              status === 'current'
-                ? isLight
-                  ? colors.text.light.primary
-                  : colors.text.dark.primary
-                : isLight
-                  ? colors.text.light.tertiary
-                  : colors.text.dark.tertiary,
-          },
-        ]}
-      >
-        {stepNumber}
-      </Text>
-    )
-  }
+  const labelStyles: TextStyle[] = [
+    styles.label,
+    {
+      color: interactive && isHovered && !disabled ? colors.text[theme].emphasis : labelColor,
+      fontWeight: status === 'current' ? fontWeight.semibold : fontWeight.regular,
+    },
+  ]
 
   const content = (
     <>
-      <View style={getBadgeStyles()}>{renderBadgeContent()}</View>
-
+      <View
+        style={[
+          styles.badge,
+          { backgroundColor: badge.bg, borderColor: badge.border },
+          status === 'current' && { borderWidth: 1.5 },
+        ]}
+      >
+        {status === 'completed' ? (
+          <CheckIcon size={14} color={badge.ink} />
+        ) : (
+          <Text style={[styles.badgeText, { color: badge.ink }]}>{stepNumber}</Text>
+        )}
+      </View>
       <View style={styles.textContainer}>
-        <Text style={[...getLabelStyles(), labelStyle]} numberOfLines={1}>
+        <Text style={[...labelStyles, labelStyle]} numberOfLines={1}>
           {label}
         </Text>
         {showDescription && description && (
-          <Text style={[...getDescriptionStyles(), descriptionStyle]} numberOfLines={1}>
+          <Text
+            style={[styles.description, { color: colors.text[theme].tertiary }, descriptionStyle]}
+            numberOfLines={1}
+          >
             {description}
           </Text>
         )}
@@ -176,45 +108,59 @@ export function Step({
     </>
   )
 
+  const current = status === 'current' ? ({ 'aria-current': 'step' } as const) : {}
+  const containerStyle: ViewStyle[] = [styles.container, disabled ? { opacity: 0.5 } : {}]
+
   if (interactive) {
     return (
       <Pressable
         onPress={disabled ? undefined : onPress}
         disabled={disabled}
+        accessibilityRole="button"
+        {...a11yState({ disabled })}
+        {...current}
+        {...interactiveProps}
         style={({ pressed }) => [
-          ...getContainerStyles(),
+          ...containerStyle,
+          controlWebBase(disabled),
           pressed && !disabled && { opacity: 0.7 },
+          isFocusVisible && focusRingStyle(theme),
           style,
         ]}
-        {...(Platform.OS === 'web' && {
-          onMouseEnter: () => setIsHovered(true),
-          onMouseLeave: () => setIsHovered(false),
-        })}
       >
         {content}
       </Pressable>
     )
   }
 
-  return <View style={[...getContainerStyles(), style]}>{content}</View>
+  return (
+    <View style={[...containerStyle, style]} {...current}>
+      {content}
+    </View>
+  )
 }
 
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[6],
+    gap: spacing[8],
+    borderRadius: borderRadius.xxs,
   },
   badge: {
+    width: BADGE,
+    height: BADGE,
+    borderRadius: borderRadius.max,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing[10],
   },
   badgeText: {
     fontFamily: typography.smallBold.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.smallBold.fontWeight,
-    lineHeight: typography.small.lineHeight,
+    fontSize: fontSize.xs,
+    lineHeight: lineHeight.xs,
+    fontWeight: fontWeight.semibold,
+    fontVariant: ['tabular-nums'],
     textAlign: 'center',
   },
   textContainer: {
@@ -224,14 +170,14 @@ const styles = StyleSheet.create({
   },
   label: {
     fontFamily: typography.body.fontFamily,
-    fontSize: typography.small.fontSize,
-    lineHeight: typography.small.lineHeight,
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
     textAlign: 'left',
   },
   description: {
     fontFamily: typography.caption.fontFamily,
-    fontSize: typography.caption.fontSize,
-    lineHeight: typography.caption.lineHeight,
+    fontSize: fontSize.xxs,
+    lineHeight: lineHeight.xxs,
     textAlign: 'left',
   },
 })

@@ -27,6 +27,7 @@ import { spacing } from '../../tokens/spacing'
 import { typography } from '../../tokens/typography'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
+import { a11yState } from '../../accessibility/a11yState'
 import type { RadioGroupProps } from './RadioGroup.types'
 
 export function RadioGroup({
@@ -51,7 +52,12 @@ export function RadioGroup({
   }
 
   return (
-    <View style={[styles.container, containerStyle]}>
+    <View
+      style={[styles.container, containerStyle]}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={label}
+      {...a11yState({ disabled: disabled || undefined })}
+    >
       {label && (
         <Text
           style={[
@@ -101,7 +107,7 @@ const styles = StyleSheet.create({
     fontSize: typography.body.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: typography.body.lineHeight,
-    marginBottom: spacing[8],
+    marginBottom: spacing[10],
   },
   radioContainer: {
     // Container for radio buttons

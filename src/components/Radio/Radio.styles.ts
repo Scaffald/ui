@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { borderRadius } from '../../tokens/borders'
 import { typography } from '../../tokens/typography'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import type { RadioColor, RadioSize } from './Radio.types'
@@ -20,7 +21,7 @@ export const staticStyles = StyleSheet.create({
   },
   radioCircle: {
     borderWidth: 1.5,
-    borderRadius: 9999, // Fully circular
+    borderRadius: borderRadius.max, // Fully circular
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -54,11 +55,11 @@ export const staticStyles = StyleSheet.create({
 const sizeConfigs = {
   sm: {
     size: 16,
-    iconSize: 8,
+    iconSize: 6,
   },
   md: {
     size: 20,
-    iconSize: 10,
+    iconSize: 8,
   },
 }
 
@@ -66,6 +67,10 @@ export function getRadioSizeConfig(size: RadioSize) {
   return sizeConfigs[size]
 }
 
+/**
+ * @deprecated Radio now takes its colours from the controls family's
+ * `selectionColors` (Button/interaction.ts). Kept for direct importers.
+ */
 export function getRadioColorConfig(
   error: boolean,
   checked: boolean,

@@ -12,6 +12,9 @@ import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
 import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { spacing } from '../../tokens/spacing'
+import { webStyle } from '../../utils/webStyles'
+import { neutralStates } from '../Button/interaction'
 
 export interface SegmentedControlStyleConfig {
   container: ViewStyle
@@ -19,6 +22,10 @@ export interface SegmentedControlStyleConfig {
   /** Added to every segment after the first. */
   segmentDivider: ViewStyle
   segmentHovered: ViewStyle
+  /** Pressed ground. */
+  segmentPressed: ViewStyle
+  /** Keyboard focus: an inset ring, since the box clips anything outside it. */
+  segmentFocused: ViewStyle
   /** The inset ring drawn inside the selected segment. */
   ring: ViewStyle
   label: TextStyle
@@ -26,7 +33,7 @@ export interface SegmentedControlStyleConfig {
 }
 
 export function getSegmentedControlStyles(theme: ResolvedThemeMode): SegmentedControlStyleConfig {
-  const accent = theme === 'dark' ? colors.primary[300] : colors.primary[600]
+  const accent = colors.text[theme].emphasis
   const hairline = colors.border[theme].default
 
   const container: ViewStyle = {
@@ -50,8 +57,9 @@ export function getSegmentedControlStyles(theme: ResolvedThemeMode): SegmentedCo
     flexBasis: 'auto',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 7,
-    paddingHorizontal: 12,
+    minHeight: 32,
+    paddingVertical: spacing[6],
+    paddingHorizontal: spacing[12],
     position: 'relative',
   }
 
@@ -61,8 +69,16 @@ export function getSegmentedControlStyles(theme: ResolvedThemeMode): SegmentedCo
   }
 
   const segmentHovered: ViewStyle = {
-    backgroundColor: colors.bg[theme].subtle,
+    backgroundColor: neutralStates(theme).hover,
   }
+
+  const segmentPressed: ViewStyle = {
+    backgroundColor: neutralStates(theme).pressed,
+  }
+
+  const segmentFocused: ViewStyle = webStyle({
+    boxShadow: `inset 0 0 0 2px ${colors.border[theme].focus}`,
+  })
 
   const ring: ViewStyle = {
     position: 'absolute',
@@ -89,5 +105,15 @@ export function getSegmentedControlStyles(theme: ResolvedThemeMode): SegmentedCo
     color: accent,
   }
 
-  return { container, segment, segmentDivider, segmentHovered, ring, label, selectedLabel }
+  return {
+    container,
+    segment,
+    segmentDivider,
+    segmentHovered,
+    segmentPressed,
+    segmentFocused,
+    ring,
+    label,
+    selectedLabel,
+  }
 }

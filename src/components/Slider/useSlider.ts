@@ -309,8 +309,33 @@ export function useSlider({
     [disabled, handleDragStart]
   )
 
+  /**
+   * Set one handle's value directly — the keyboard path (arrow keys,
+   * Home/End, PageUp/PageDown). Clamps and snaps like a drag does.
+   */
+  const setHandleValue = useCallback(
+    (handle: 'single' | 'start' | 'end', next: number) => {
+      if (disabled) return
+      if (handle === 'single') {
+        const v = clampValue(next)
+        if (!isControlled) setInternalValue(v)
+        onValueChange?.(v)
+        return
+      }
+      const [start, end] = currentRange
+      const newRange: [number, number] =
+        handle === 'start'
+          ? [Math.max(min, Math.min(clampValue(next), end - step)), end]
+          : [start, Math.max(start + step, Math.min(clampValue(next), max))]
+      if (!isControlled) setInternalRange(newRange)
+      onRangeChange?.(newRange)
+    },
+    [disabled, clampValue, isControlled, onValueChange, currentRange, min, max, step, onRangeChange]
+  )
+
   return {
     isRange,
+    setHandleValue,
     currentValue,
     currentRange,
     trackRef,

@@ -141,11 +141,22 @@ describe('Button', () => {
   })
 
   describe('Loading State', () => {
-    it('should show loading indicator', () => {
-      const { container, queryByText } = render(<Button loading>Loading</Button>)
-      // ActivityIndicator is rendered, text is not
-      expect(queryByText('Loading')).toBeNull()
-      expect(container).toBeTruthy()
+    // #471: a loading button keeps its label and colours, shows a spinner in
+    // the label's colour, and reports busy — so callers stop hand-rolling it.
+    it('keeps its label and reports aria-busy', () => {
+      const { getByText, getByRole } = render(<Button loading>Saving</Button>)
+      expect(getByText('Saving')).toBeTruthy()
+      expect(getByRole('button').getAttribute('aria-busy')).toBe('true')
+    })
+
+    it('shows loadingText in place of the children', () => {
+      const { getByText, queryByText } = render(
+        <Button loading loadingText="Saving…">
+          Save
+        </Button>,
+      )
+      expect(getByText('Saving…')).toBeTruthy()
+      expect(queryByText('Save')).toBeNull()
     })
 
     it('should not show icons when loading', () => {
@@ -173,6 +184,29 @@ describe('Button', () => {
       const { getByText, container } = render(<Button style={customStyle}>Styled</Button>)
       expect(getByText('Styled')).toBeTruthy()
       expect(container).toBeTruthy()
+    })
+
+    it('lets a caller-set horizontal padding win over the icon-side trim', () => {
+      const { getByRole } = render(
+        <Button iconStart={MockIcon} style={{ paddingHorizontal: 6 }} accessibilityLabel="Remove">
+          Remove
+        </Button>
+      )
+      const el = getByRole('button') as unknown as HTMLElement
+      const cs = window.getComputedStyle(el)
+      expect(cs.paddingLeft).toBe('6px')
+      expect(cs.paddingRight).toBe('6px')
+    })
+
+    it('renders no label for an empty-string child', () => {
+      const { getByRole } = render(
+        <Button iconStart={MockIcon} accessibilityLabel="Delete">
+          {''}
+        </Button>
+      )
+      const el = getByRole('button') as unknown as HTMLElement
+      expect(el.querySelectorAll('[dir="auto"]').length).toBe(0)
+      expect(el.textContent).toBe('')
     })
 
     it('should apply custom text style', () => {

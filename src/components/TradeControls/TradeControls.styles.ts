@@ -6,6 +6,7 @@ import type { ViewStyle } from 'react-native'
 import { StyleSheet } from 'react-native'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { borderRadius } from '../../tokens/borders'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
 export function getContainerStyles(theme: ResolvedThemeMode = 'light'): ViewStyle {
@@ -13,10 +14,10 @@ export function getContainerStyles(theme: ResolvedThemeMode = 'light'): ViewStyl
     flexDirection: 'column',
     gap: spacing[16],
     padding: spacing[24],
-    backgroundColor: theme === 'light' ? colors.bg.light.default : colors.bg.dark.default,
-    borderRadius: 12,
+    backgroundColor: colors.bg[theme].default,
+    borderRadius: borderRadius.l,
     borderWidth: 1,
-    borderColor: theme === 'light' ? colors.border.light.default : colors.border.dark.default,
+    borderColor: colors.border[theme].default,
   }
 }
 
@@ -25,7 +26,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: spacing[16],
     padding: spacing[24],
-    borderRadius: 12,
+    borderRadius: borderRadius.l,
     borderWidth: 1,
   },
   header: {

@@ -37,7 +37,6 @@ export function Stepper({
   stepStyle,
 }: StepperProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   const getStepStatus = (index: number): StepStatus => {
     if (index < currentStep) {
@@ -56,7 +55,7 @@ export function Stepper({
     }
   }
 
-  const arrowColor = isLight ? colors.text.light.tertiary : colors.text.dark.tertiary
+  const arrowColor = colors.icon[theme].muted
 
   return (
     <View style={[styles.container, style]}>
@@ -81,7 +80,7 @@ export function Stepper({
 
             {!isLast && (
               <View style={styles.separator}>
-                <ArrowRightIcon size={20} color={arrowColor} />
+                <ArrowRightIcon size={16} color={arrowColor} />
               </View>
             )}
           </View>
@@ -106,7 +105,7 @@ const styles = StyleSheet.create({
     flexShrink: 0, // Prevent steps from shrinking
   },
   separator: {
-    marginHorizontal: spacing[6],
+    marginHorizontal: spacing[10],
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0, // Prevent separators from shrinking
