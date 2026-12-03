@@ -7,8 +7,10 @@ import { View, Pressable, StyleSheet, Text } from 'react-native'
 import type { TabTriggerProps } from './Tabs.types'
 import { useTabsContext } from './TabsContext'
 import { useTabItemContext } from './TabItem'
-import { getTabTriggerStyles } from './Tabs.styles'
+import { getTabIconSize, getTabTriggerStyles } from './Tabs.styles'
 import { useThemeContext } from '../../theme'
+import { useFocusVisible } from '../../platform/web/useFocusVisible'
+import { navFocusRing, navWebBase } from './navInteraction'
 
 export function TabTrigger({
   children,
@@ -23,8 +25,8 @@ export function TabTrigger({
   const tabsContext = useTabsContext()
   const itemContext = useTabItemContext()
   const { theme } = useThemeContext()
+  const { isFocusVisible, focusVisibleProps } = useFocusVisible()
 
-  // Get styles based on current props and theme
   const styles = getTabTriggerStyles(
     tabsContext.type,
     tabsContext.color,
@@ -38,16 +40,27 @@ export function TabTrigger({
     tabsContext.triggerSizing
   )
 
-  // Calculate icon size based on tab size
-  const iconSize = 20 // All sizes use 20px icons per Figma
+  const iconSize = getTabIconSize(tabsContext.size)
+  const triggerProps = itemContext.getTriggerProps(onPressProp)
+  // An icon-only tab has no visible text, so it needs a name: the caller's
+  // accessibilityLabel, or the string child it was given.
+  const label =
+    pressableProps.accessibilityLabel ??
+    (iconOnly && typeof children === 'string' ? children : undefined)
 
   return (
     <Pressable
-      {...itemContext.getTriggerProps(onPressProp)}
+      {...triggerProps}
+      onFocus={focusVisibleProps.onFocus}
+      onBlur={focusVisibleProps.onBlur}
+      accessibilityLabel={label}
       style={({ pressed }) => [
         styles.container,
-        // Pressed state
-        pressed && !itemContext.disabled && { opacity: 0.8 },
+        navWebBase(itemContext.disabled),
+        pressed && !itemContext.disabled && !itemContext.isSelected && { opacity: 0.72 },
+        navFocusRing(theme, isFocusVisible && !itemContext.disabled, {
+          inset: tabsContext.type !== 'shadow',
+        }),
         containerStyle,
       ]}
       {...pressableProps}
@@ -56,21 +69,21 @@ export function TabTrigger({
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.backdrop]} />
       ) : null}
 
-      {/* Icon Start */}
       {IconStart && (
         <View style={{ width: iconSize, height: iconSize }}>
           <IconStart size={iconSize} color={styles.iconColor} />
         </View>
       )}
 
-      {/* Tab Text */}
-      {!iconOnly && children && (
-        <Text style={[styles.text, textStyle]}>
-          {typeof children === 'string' ? children : children}
+      {!iconOnly && children != null && (
+        <Text
+          style={[styles.text, textStyle]}
+          numberOfLines={tabsContext.orientation === 'horizontal' ? 1 : undefined}
+        >
+          {children}
         </Text>
       )}
 
-      {/* Icon End */}
       {IconEnd && !iconOnly && (
         <View style={{ width: iconSize, height: iconSize }}>
           <IconEnd size={iconSize} color={styles.iconColor} />
@@ -79,4 +92,3 @@ export function TabTrigger({
     </Pressable>
   )
 }
-

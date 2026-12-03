@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import { Platform } from 'react-native'
 import type { TabsContextValue } from './Tabs.types'
+import { navA11yState } from './navInteraction'
 
 export interface UseTabItemProps {
   /** Unique value for this tab */
@@ -51,10 +52,11 @@ export function useTabItem({ value, disabled: disabledProp = false, context }: U
         }
       },
       accessibilityRole: 'tab' as const,
-      accessibilityState: {
-        selected: isSelected,
-        disabled,
-      },
+      // role + aria-* as well: React Native Web 0.21 ignores
+      // accessibilityState, so without these the DOM never learns which tab
+      // is selected.
+      role: 'tab' as const,
+      ...navA11yState({ selected: isSelected, disabled }),
       ...(Platform.OS === 'web' && {
         onMouseEnter: () => setIsHovered(true),
         onMouseLeave: () => setIsHovered(false),

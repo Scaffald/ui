@@ -1,94 +1,153 @@
 /**
  * Tabs component stories
+ *
+ * Every story reads the theme (see ../Layout/storyKit), so each renders
+ * correctly from the toolbar's Light / Dark switch.
  */
 
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
-import { View, Text, StyleSheet } from 'react-native'
-import Svg, { Circle, Path } from 'react-native-svg'
+import { View } from 'react-native'
+import { BarChart3, Bell, Home, Settings, User, Users } from 'lucide-react-native'
 import { Tabs } from '../../../components/Tabs'
-import { colors } from '../../../tokens/colors'
+import type { TabColor, TabSize, TabType } from '../../../components/Tabs'
 import { spacing } from '../../../tokens/spacing'
-import { typography } from '../../../tokens/typography'
+import {
+  StoryFrame,
+  StoryNote,
+  StorySection,
+  StoryStack,
+  StoryText,
+} from '../Layout/storyKit'
 
-const meta = {
+const meta: Meta<typeof Tabs> = {
   title: 'Components/Tabs',
   component: Tabs,
   parameters: {
-    layout: 'centered',
+    layout: 'padded',
   },
   tags: ['autodocs'],
-} satisfies Meta<typeof Tabs>
+}
 
 export default meta
-type Story = StoryObj<typeof meta>
+type Story = StoryObj<typeof Tabs>
 
-// Example icon components
-const SettingsIcon = ({ size, color }: { size: number; color: string }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <Circle cx="12" cy="12" r="2" fill={color} />
-    <Path
-      d="M12 4V2M12 22V20M4 12H2M22 12H20M19.07 4.93L17.66 6.34M6.34 17.66L4.93 19.07M19.07 19.07L17.66 17.66M6.34 6.34L4.93 4.93"
-      stroke={color}
-      strokeWidth="2"
-      strokeLinecap="round"
-    />
-  </Svg>
-)
+const TYPES: Array<{ type: TabType; note: string }> = [
+  { type: 'default', note: 'Underline on a continuous hairline; hover tints the tab.' },
+  { type: 'line', note: 'The same underline without the hover tint — for dense toolbars.' },
+  { type: 'shadow', note: 'Segmented: a raised chip in a recessed track.' },
+  { type: 'folder', note: 'The list screens’ folder tabs (#968): the selected tab joins the panel.' },
+]
+const SIZES: TabSize[] = ['sm', 'md', 'lg']
 
-const HomeIcon = ({ size, color }: { size: number; color: string }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <Path
-      d="M3 9L12 2L21 9V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V9Z"
-      stroke={color}
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <Path
-      d="M9 22V12H15V22"
-      stroke={color}
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </Svg>
-)
+function Strip({
+  type = 'default',
+  size = 'md',
+  color = 'gray',
+  labels = ['Overview', 'Activity', 'Members', 'Settings'],
+  defaultValue,
+}: {
+  type?: TabType
+  size?: TabSize
+  color?: TabColor
+  labels?: string[]
+  defaultValue?: string
+}) {
+  return (
+    <Tabs type={type} size={size} color={color} defaultValue={defaultValue ?? labels[0]}>
+      {labels.map((label) => (
+        <Tabs.Item key={label} value={label}>
+          <Tabs.Trigger>{label}</Tabs.Trigger>
+        </Tabs.Item>
+      ))}
+    </Tabs>
+  )
+}
 
-const UserIcon = ({ size, color }: { size: number; color: string }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-    <Path
-      d="M20 21V19C20 17.9391 19.5786 16.9217 18.8284 16.1716C18.0783 15.4214 17.0609 15 16 15H8C6.93913 15 5.92172 15.4214 5.17157 16.1716C4.42143 16.9217 4 17.9391 4 19V21"
-      stroke={color}
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <Circle cx="12" cy="7" r="4" stroke={color} strokeWidth="2" />
-  </Svg>
-)
-
-// Basic tabs (uncontrolled)
+// Basic tabs (uncontrolled), with panels.
 export const Default: Story = {
   render: () => (
-    <View style={styles.container}>
-      <Tabs defaultValue="tab1">
-        <Tabs.Item value="tab1">
+    <View style={{ maxWidth: 640, gap: spacing[16] }}>
+      <Tabs defaultValue="summary">
+        <Tabs.Item value="summary">
           <Tabs.Trigger>Summary</Tabs.Trigger>
-          <Tabs.Content>Summary content goes here. This is the default tab.</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Transactions</Tabs.Trigger>
           <Tabs.Content>
-            Transactions content goes here. View all your transaction history.
+            <StoryText>Summary of the job: crew, schedule and the next milestone.</StoryText>
           </Tabs.Content>
         </Tabs.Item>
-        <Tabs.Item value="tab3">
-          <Tabs.Trigger>Orders History</Tabs.Trigger>
-          <Tabs.Content>Orders history content goes here. Track all your orders.</Tabs.Content>
+        <Tabs.Item value="crew">
+          <Tabs.Trigger>Crew</Tabs.Trigger>
+          <Tabs.Content>
+            <StoryText>Six people on site this week.</StoryText>
+          </Tabs.Content>
+        </Tabs.Item>
+        <Tabs.Item value="documents">
+          <Tabs.Trigger>Documents</Tabs.Trigger>
+          <Tabs.Content>
+            <StoryText>Permits, drawings and the safety plan.</StoryText>
+          </Tabs.Content>
         </Tabs.Item>
       </Tabs>
     </View>
+  ),
+}
+
+// Every type at every size — the whole matrix on one screen.
+export const TypeVariants: Story = {
+  render: () => (
+    <StoryStack>
+      {TYPES.map(({ type, note }) => (
+        <StorySection key={type} title={type} description={note}>
+          <View style={{ gap: spacing[20] }}>
+            {SIZES.map((size) => (
+              <View key={size} style={{ gap: spacing[6] }}>
+                <StoryNote>size="{size}"</StoryNote>
+                <Strip type={type} size={size} />
+              </View>
+            ))}
+          </View>
+        </StorySection>
+      ))}
+    </StoryStack>
+  ),
+}
+
+// Sizes, with icons, so the label and glyph steps are both visible.
+export const Sizes: Story = {
+  render: () => (
+    <StoryStack gap={spacing[24]}>
+      {SIZES.map((size) => (
+        <StorySection key={size} title={`size="${size}"`}>
+          <Tabs size={size} defaultValue="home">
+            <Tabs.Item value="home">
+              <Tabs.Trigger iconStart={Home}>Home</Tabs.Trigger>
+            </Tabs.Item>
+            <Tabs.Item value="team">
+              <Tabs.Trigger iconStart={Users}>Team</Tabs.Trigger>
+            </Tabs.Item>
+            <Tabs.Item value="reports">
+              <Tabs.Trigger iconStart={BarChart3}>Reports</Tabs.Trigger>
+            </Tabs.Item>
+          </Tabs>
+        </StorySection>
+      ))}
+    </StoryStack>
+  ),
+}
+
+// gray (neutral) vs primary (teal, the interactive accent — #983).
+export const ColorVariants: Story = {
+  render: () => (
+    <StoryStack>
+      {(['gray', 'primary'] as const).map((color) => (
+        <StorySection key={color} title={`color="${color}"`}>
+          <View style={{ gap: spacing[20] }}>
+            <Strip color={color} />
+            <Strip color={color} type="shadow" />
+          </View>
+        </StorySection>
+      ))}
+    </StoryStack>
   ),
 }
 
@@ -96,7 +155,7 @@ export const Default: Story = {
 // lining figures so "0" and "1" do not read as "o" and "ı" (Scaffald/SaaS#1101).
 export const FolderWithCounts: Story = {
   render: () => (
-    <View style={styles.container}>
+    <View style={{ maxWidth: 760 }}>
       <Tabs type="folder" defaultValue="all">
         {[
           ['all', 'All · 12'],
@@ -110,6 +169,11 @@ export const FolderWithCounts: Story = {
           </Tabs.Item>
         ))}
       </Tabs>
+      <StoryFrame
+        style={{ borderTopWidth: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0 }}
+      >
+        <StoryText>The panel the selected folder tab opens onto.</StoryText>
+      </StoryFrame>
     </View>
   ),
 }
@@ -117,599 +181,255 @@ export const FolderWithCounts: Story = {
 // Controlled mode
 export const Controlled: Story = {
   render: () => {
-    const [value, setValue] = useState<string>('tab1')
-
+    const [value, setValue] = useState<string>('Overview')
     return (
-      <View style={styles.container}>
-        <Tabs value={value} onValueChange={setValue}>
-          <Tabs.Item value="tab1">
-            <Tabs.Trigger>Tab 1</Tabs.Trigger>
-            <Tabs.Content>Content for tab 1</Tabs.Content>
-          </Tabs.Item>
-          <Tabs.Item value="tab2">
-            <Tabs.Trigger>Tab 2</Tabs.Trigger>
-            <Tabs.Content>Content for tab 2</Tabs.Content>
-          </Tabs.Item>
-          <Tabs.Item value="tab3">
-            <Tabs.Trigger>Tab 3</Tabs.Trigger>
-            <Tabs.Content>Content for tab 3</Tabs.Content>
-          </Tabs.Item>
+      <View style={{ maxWidth: 640, gap: spacing[12] }}>
+        <Tabs value={value} onValueChange={setValue} color="primary">
+          {['Overview', 'Activity', 'Members'].map((label) => (
+            <Tabs.Item key={label} value={label}>
+              <Tabs.Trigger>{label}</Tabs.Trigger>
+            </Tabs.Item>
+          ))}
         </Tabs>
-        <Text style={styles.debug}>Current value: {value}</Text>
+        <StoryNote>Selected: {value}</StoryNote>
       </View>
     )
   },
 }
 
-// Type variants
-export const TypeVariants: Story = {
-  render: () => (
-    <View style={styles.container}>
-      <Text style={styles.variantTitle}>Default Type</Text>
-      <Text style={styles.variantDescription}>
-        Background color changes on selection with border indicator
-      </Text>
-      <Tabs type="default" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Tab 1</Tabs.Trigger>
-          <Tabs.Content>Default type content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Tab 2</Tabs.Trigger>
-          <Tabs.Content>Default type content 2</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-
-      <View style={{ marginTop: spacing[32] }} />
-
-      <Text style={styles.variantTitle}>Line Type</Text>
-      <Text style={styles.variantDescription}>
-        Border/underline indicator only, no background changes
-      </Text>
-      <Tabs type="line" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Tab 1</Tabs.Trigger>
-          <Tabs.Content>Line type content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Tab 2</Tabs.Trigger>
-          <Tabs.Content>Line type content 2</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-
-      <View style={{ marginTop: spacing[32] }} />
-
-      <Text style={styles.variantTitle}>Shadow Type</Text>
-      <Text style={styles.variantDescription}>Box shadow for selected tab</Text>
-      <Tabs type="shadow" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Tab 1</Tabs.Trigger>
-          <Tabs.Content>Shadow type content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Tab 2</Tabs.Trigger>
-          <Tabs.Content>Shadow type content 2</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-    </View>
-  ),
-}
-
-// Color variants
-export const ColorVariants: Story = {
-  render: () => (
-    <View style={styles.container}>
-      <Text style={styles.variantTitle}>Gray (Base Gray)</Text>
-      <Tabs color="gray" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Tab 1</Tabs.Trigger>
-          <Tabs.Content>Gray color content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Tab 2</Tabs.Trigger>
-          <Tabs.Content>Gray color content 2</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-
-      <View style={{ marginTop: spacing[32] }} />
-
-      <Text style={styles.variantTitle}>Primary (Brand)</Text>
-      <Tabs color="primary" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Tab 1</Tabs.Trigger>
-          <Tabs.Content>Primary color content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Tab 2</Tabs.Trigger>
-          <Tabs.Content>Primary color content 2</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-    </View>
-  ),
-}
-
-// Size variants
-export const Sizes: Story = {
-  render: () => (
-    <View style={styles.container}>
-      <Text style={styles.variantTitle}>Small</Text>
-      <Tabs size="sm" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Tab 1</Tabs.Trigger>
-          <Tabs.Content>Small size content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Tab 2</Tabs.Trigger>
-          <Tabs.Content>Small size content 2</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-
-      <View style={{ marginTop: spacing[32] }} />
-
-      <Text style={styles.variantTitle}>Medium (Default)</Text>
-      <Tabs size="md" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Tab 1</Tabs.Trigger>
-          <Tabs.Content>Medium size content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Tab 2</Tabs.Trigger>
-          <Tabs.Content>Medium size content 2</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-
-      <View style={{ marginTop: spacing[32] }} />
-
-      <Text style={styles.variantTitle}>Large</Text>
-      <Tabs size="lg" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Tab 1</Tabs.Trigger>
-          <Tabs.Content>Large size content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Tab 2</Tabs.Trigger>
-          <Tabs.Content>Large size content 2</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-    </View>
-  ),
-}
-
-// Orientation variants
+// Horizontal and vertical.
 export const Orientations: Story = {
   render: () => (
-    <View style={styles.container}>
-      <Text style={styles.variantTitle}>Horizontal (Default)</Text>
-      <Tabs orientation="horizontal" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Tab 1</Tabs.Trigger>
-          <Tabs.Content>Horizontal orientation content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Tab 2</Tabs.Trigger>
-          <Tabs.Content>Horizontal orientation content 2</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab3">
-          <Tabs.Trigger>Tab 3</Tabs.Trigger>
-          <Tabs.Content>Horizontal orientation content 3</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-
-      <View style={{ marginTop: spacing[32] }} />
-
-      <Text style={styles.variantTitle}>Vertical</Text>
-      <View style={styles.verticalContainer}>
-        <Tabs orientation="vertical" defaultValue="tab1">
-          <Tabs.Item value="tab1">
-            <Tabs.Trigger>Tab 1</Tabs.Trigger>
-            <Tabs.Content>Vertical orientation content</Tabs.Content>
+    <StoryStack>
+      <StorySection title="horizontal">
+        <Strip />
+      </StorySection>
+      <StorySection title="vertical" description="Each item's panel opens under its tab.">
+        <Tabs orientation="vertical" defaultValue="profile">
+          <Tabs.Item value="profile">
+            <Tabs.Trigger iconStart={User}>Profile</Tabs.Trigger>
           </Tabs.Item>
-          <Tabs.Item value="tab2">
-            <Tabs.Trigger>Tab 2</Tabs.Trigger>
-            <Tabs.Content>Vertical orientation content 2</Tabs.Content>
+          <Tabs.Item value="alerts">
+            <Tabs.Trigger iconStart={Bell}>Alerts</Tabs.Trigger>
           </Tabs.Item>
-          <Tabs.Item value="tab3">
-            <Tabs.Trigger>Tab 3</Tabs.Trigger>
-            <Tabs.Content>Vertical orientation content 3</Tabs.Content>
+          <Tabs.Item value="settings">
+            <Tabs.Trigger iconStart={Settings}>Settings</Tabs.Trigger>
           </Tabs.Item>
         </Tabs>
-      </View>
-    </View>
+      </StorySection>
+    </StoryStack>
   ),
 }
 
-// With icons
 export const WithIcons: Story = {
   render: () => (
-    <View style={styles.container}>
-      <Tabs defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger iconStart={HomeIcon}>Home</Tabs.Trigger>
-          <Tabs.Content>Home content goes here</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger iconStart={UserIcon}>Profile</Tabs.Trigger>
-          <Tabs.Content>Profile content goes here</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab3">
-          <Tabs.Trigger iconStart={SettingsIcon}>Settings</Tabs.Trigger>
-          <Tabs.Content>Settings content goes here</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-    </View>
-  ),
-}
-
-// Icon-only tabs
-export const IconOnly: Story = {
-  render: () => (
-    <View style={styles.container}>
-      <Tabs defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger iconStart={HomeIcon} iconOnly />
-          <Tabs.Content>Home content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger iconStart={UserIcon} iconOnly />
-          <Tabs.Content>Profile content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab3">
-          <Tabs.Trigger iconStart={SettingsIcon} iconOnly />
-          <Tabs.Content>Settings content</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-    </View>
-  ),
-}
-
-// Disabled state
-export const Disabled: Story = {
-  render: () => (
-    <View style={styles.container}>
-      <Tabs defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Active Tab</Tabs.Trigger>
-          <Tabs.Content>This tab is active and can be clicked.</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2" disabled>
-          <Tabs.Trigger>Disabled Tab</Tabs.Trigger>
-          <Tabs.Content>This tab is disabled and cannot be clicked.</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab3">
-          <Tabs.Trigger>Another Active Tab</Tabs.Trigger>
-          <Tabs.Content>This tab is also active.</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-    </View>
-  ),
-}
-
-// All disabled
-export const AllDisabled: Story = {
-  render: () => (
-    <View style={styles.container}>
-      <Tabs disabled defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Tab 1</Tabs.Trigger>
-          <Tabs.Content>Content 1</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Tab 2</Tabs.Trigger>
-          <Tabs.Content>Content 2</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-    </View>
-  ),
-}
-
-// Full width
-export const FullWidth: Story = {
-  render: () => (
-    <View style={styles.fullWidthContainer}>
-      <Tabs fullWidth defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Summary</Tabs.Trigger>
-          <Tabs.Content>Full width tab content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Transactions</Tabs.Trigger>
-          <Tabs.Content>Full width tab content 2</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab3">
-          <Tabs.Trigger>Settings</Tabs.Trigger>
-          <Tabs.Content>Full width tab content 3</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-    </View>
-  ),
-}
-
-// Multiple tabs (like Figma example)
-export const MultipleTabs: Story = {
-  render: () => (
-    <View style={styles.container}>
-      <Tabs type="default" size="md" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Summary</Tabs.Trigger>
-          <Tabs.Content>Summary content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Transactions</Tabs.Trigger>
-          <Tabs.Content>Transactions content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab3">
-          <Tabs.Trigger>Orders History</Tabs.Trigger>
-          <Tabs.Content>Orders history content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab4">
-          <Tabs.Trigger>Services</Tabs.Trigger>
-          <Tabs.Content>Services content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab5">
-          <Tabs.Trigger>Settings</Tabs.Trigger>
-          <Tabs.Content>Settings content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab6">
-          <Tabs.Trigger>Hidden Lists</Tabs.Trigger>
-          <Tabs.Content>Hidden lists content</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab7">
-          <Tabs.Trigger>Add More</Tabs.Trigger>
-          <Tabs.Content>Add more content</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-    </View>
-  ),
-}
-
-// Bordered content variant
-export const BorderedContent: Story = {
-  render: () => (
-    <View style={styles.container}>
-      <Text style={styles.variantTitle}>Bordered Content Variant</Text>
-      <Text style={styles.variantDescription}>
-        Content is styled with border, padding, and background for visual grouping
-      </Text>
-      <Tabs contentVariant="bordered" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Summary</Tabs.Trigger>
-          <Tabs.Content>
-            <View>
-              <Text style={styles.contentTitle}>Summary Overview</Text>
-              <Text style={styles.contentText}>
-                This is the summary content with bordered styling. The border, padding, and
-                background help visually group the content with its tab.
-              </Text>
-            </View>
-          </Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Transactions</Tabs.Trigger>
-          <Tabs.Content>
-            <View>
-              <Text style={styles.contentTitle}>Transaction History</Text>
-              <Text style={styles.contentText}>
-                View all your transactions here. The bordered content variant makes it clear this
-                content belongs to the selected tab.
-              </Text>
-            </View>
-          </Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab3">
-          <Tabs.Trigger>Settings</Tabs.Trigger>
-          <Tabs.Content>
-            <View>
-              <Text style={styles.contentTitle}>Settings Panel</Text>
-              <Text style={styles.contentText}>
-                Configure your preferences. The bordered variant provides visual separation and
-                grouping for the tab content.
-              </Text>
-            </View>
-          </Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-    </View>
-  ),
-}
-
-// Trigger sizing variants
-export const TriggerSizing: Story = {
-  render: () => (
-    <View style={styles.container}>
-      <Text style={styles.variantTitle}>Auto (Content-based width)</Text>
-      <Text style={styles.variantDescription}>
-        Tabs size based on their content. Tab widths are independent of content width.
-      </Text>
-      <Tabs triggerSizing="auto" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Short</Tabs.Trigger>
-          <Tabs.Content>This is a short tab with minimal content.</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Medium Length Tab</Tabs.Trigger>
-          <Tabs.Content>
-            This is a medium length tab with much more extensive content that demonstrates that the
-            tab trigger width is completely independent of the content width.
-          </Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab3">
-          <Tabs.Trigger>Tab 3</Tabs.Trigger>
-          <Tabs.Content>Another tab with different content length.</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-
-      <View style={{ marginTop: spacing[32] }} />
-
-      <Text style={styles.variantTitle}>Equal (All tabs same width)</Text>
-      <Text style={styles.variantDescription}>
-        All tabs have equal width, distributed evenly across the container.
-      </Text>
-      <Tabs triggerSizing="equal" defaultValue="tab1" fullWidth>
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Short</Tabs.Trigger>
-          <Tabs.Content>Short tab content.</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Medium Length Tab</Tabs.Trigger>
-          <Tabs.Content>Medium tab with longer content.</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab3">
-          <Tabs.Trigger>Tab 3</Tabs.Trigger>
-          <Tabs.Content>Tab 3 content.</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-
-      <View style={{ marginTop: spacing[32] }} />
-
-      <Text style={styles.variantTitle}>Fixed (Fixed width based on size)</Text>
-      <Text style={styles.variantDescription}>
-        All tabs have a fixed width based on the size variant.
-      </Text>
-      <Tabs triggerSizing="fixed" size="lg" defaultValue="tab1">
-        <Tabs.Item value="tab1">
-          <Tabs.Trigger>Short</Tabs.Trigger>
-          <Tabs.Content>Short tab content.</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab2">
-          <Tabs.Trigger>Medium Length Tab</Tabs.Trigger>
-          <Tabs.Content>Medium tab with longer content.</Tabs.Content>
-        </Tabs.Item>
-        <Tabs.Item value="tab3">
-          <Tabs.Trigger>Tab 3</Tabs.Trigger>
-          <Tabs.Content>Tab 3 content.</Tabs.Content>
-        </Tabs.Item>
-      </Tabs>
-    </View>
-  ),
-}
-
-// Interactive playground
-export const Playground: Story = {
-  render: () => {
-    const [value, setValue] = useState<string>('tab1')
-
-    return (
-      <View style={styles.playgroundContainer}>
-        <Text style={styles.playgroundTitle}>Tabs Playground</Text>
-        <Text style={styles.playgroundDescription}>
-          Try different combinations of type, color, size, and orientation
-        </Text>
-
-        <Tabs
-          type="default"
-          color="gray"
-          size="md"
-          orientation="horizontal"
-          value={value}
-          onValueChange={setValue}
-          defaultValue="tab1"
-        >
-          <Tabs.Item value="tab1">
-            <Tabs.Trigger iconStart={HomeIcon}>Home</Tabs.Trigger>
-            <Tabs.Content>
-              <View style={styles.contentBox}>
-                <Text style={styles.contentTitle}>Home</Text>
-                <Text style={styles.contentText}>
-                  Welcome to the home tab. This is where you'll find your dashboard and overview.
-                </Text>
-              </View>
-            </Tabs.Content>
+    <StoryStack gap={spacing[24]}>
+      <StorySection title="icon start">
+        <Tabs defaultValue="home">
+          <Tabs.Item value="home">
+            <Tabs.Trigger iconStart={Home}>Home</Tabs.Trigger>
           </Tabs.Item>
-          <Tabs.Item value="tab2">
-            <Tabs.Trigger iconStart={UserIcon}>Profile</Tabs.Trigger>
-            <Tabs.Content>
-              <View style={styles.contentBox}>
-                <Text style={styles.contentTitle}>Profile</Text>
-                <Text style={styles.contentText}>
-                  Manage your profile settings and preferences here.
-                </Text>
-              </View>
-            </Tabs.Content>
+          <Tabs.Item value="profile">
+            <Tabs.Trigger iconStart={User}>Profile</Tabs.Trigger>
           </Tabs.Item>
-          <Tabs.Item value="tab3">
-            <Tabs.Trigger iconStart={SettingsIcon}>Settings</Tabs.Trigger>
-            <Tabs.Content>
-              <View style={styles.contentBox}>
-                <Text style={styles.contentTitle}>Settings</Text>
-                <Text style={styles.contentText}>
-                  Configure your application settings and preferences.
-                </Text>
-              </View>
-            </Tabs.Content>
+          <Tabs.Item value="settings">
+            <Tabs.Trigger iconStart={Settings}>Settings</Tabs.Trigger>
           </Tabs.Item>
         </Tabs>
+      </StorySection>
+      <StorySection title="segmented, with icons">
+        <Tabs type="shadow" defaultValue="home">
+          <Tabs.Item value="home">
+            <Tabs.Trigger iconStart={Home}>Home</Tabs.Trigger>
+          </Tabs.Item>
+          <Tabs.Item value="profile">
+            <Tabs.Trigger iconStart={User}>Profile</Tabs.Trigger>
+          </Tabs.Item>
+          <Tabs.Item value="settings">
+            <Tabs.Trigger iconStart={Settings}>Settings</Tabs.Trigger>
+          </Tabs.Item>
+        </Tabs>
+      </StorySection>
+    </StoryStack>
+  ),
+}
 
-        <Text style={styles.debug}>Current value: {value}</Text>
-      </View>
+// Icon-only tabs take their string child as the accessible name.
+export const IconOnly: Story = {
+  render: () => (
+    <StoryStack gap={spacing[24]}>
+      {(['default', 'shadow'] as const).map((type) => (
+        <StorySection key={type} title={type}>
+          <Tabs type={type} defaultValue="home">
+            <Tabs.Item value="home">
+              <Tabs.Trigger iconStart={Home} iconOnly>
+                Home
+              </Tabs.Trigger>
+            </Tabs.Item>
+            <Tabs.Item value="profile">
+              <Tabs.Trigger iconStart={User} iconOnly>
+                Profile
+              </Tabs.Trigger>
+            </Tabs.Item>
+            <Tabs.Item value="settings">
+              <Tabs.Trigger iconStart={Settings} iconOnly>
+                Settings
+              </Tabs.Trigger>
+            </Tabs.Item>
+          </Tabs>
+        </StorySection>
+      ))}
+    </StoryStack>
+  ),
+}
+
+// One disabled tab in each type.
+export const Disabled: Story = {
+  render: () => (
+    <StoryStack gap={spacing[24]}>
+      {TYPES.map(({ type }) => (
+        <StorySection key={type} title={type}>
+          <Tabs type={type} defaultValue="active">
+            <Tabs.Item value="active">
+              <Tabs.Trigger>Active</Tabs.Trigger>
+            </Tabs.Item>
+            <Tabs.Item value="available">
+              <Tabs.Trigger>Available</Tabs.Trigger>
+            </Tabs.Item>
+            <Tabs.Item value="locked" disabled>
+              <Tabs.Trigger>Locked</Tabs.Trigger>
+            </Tabs.Item>
+          </Tabs>
+        </StorySection>
+      ))}
+    </StoryStack>
+  ),
+}
+
+export const AllDisabled: Story = {
+  render: () => (
+    <View style={{ maxWidth: 640 }}>
+      <Tabs disabled defaultValue="Overview">
+        {['Overview', 'Activity', 'Members'].map((label) => (
+          <Tabs.Item key={label} value={label}>
+            <Tabs.Trigger>{label}</Tabs.Trigger>
+          </Tabs.Item>
+        ))}
+      </Tabs>
+    </View>
+  ),
+}
+
+// Equal-width triggers across the full width.
+export const FullWidth: Story = {
+  render: () => (
+    <StoryStack gap={spacing[24]}>
+      {(['default', 'shadow'] as const).map((type) => (
+        <StorySection key={type} title={type}>
+          <Tabs type={type} fullWidth triggerSizing="equal" defaultValue="Day">
+            {['Day', 'Week', 'Month', 'Year'].map((label) => (
+              <Tabs.Item key={label} value={label}>
+                <Tabs.Trigger>{label}</Tabs.Trigger>
+              </Tabs.Item>
+            ))}
+          </Tabs>
+        </StorySection>
+      ))}
+    </StoryStack>
+  ),
+}
+
+// Many tabs: below 768 the strip wraps rather than running off the edge;
+// `scrollable` opts into a scroller instead.
+export const MultipleTabs: Story = {
+  render: () => {
+    const labels = ['Dashboard', 'Projects', 'Crew', 'Schedule', 'Documents', 'Invoices', 'Audit log']
+    return (
+      <StoryStack gap={spacing[24]}>
+        <StorySection title="wraps on a narrow screen">
+          <Strip labels={labels} />
+        </StorySection>
+        <StorySection title="scrollable">
+          <Tabs scrollable defaultValue="Dashboard">
+            {labels.map((label) => (
+              <Tabs.Item key={label} value={label}>
+                <Tabs.Trigger>{label}</Tabs.Trigger>
+              </Tabs.Item>
+            ))}
+          </Tabs>
+        </StorySection>
+      </StoryStack>
     )
   },
 }
 
-const styles = StyleSheet.create({
-  container: {
-    minWidth: 500,
-    gap: spacing[16],
+export const BorderedContent: Story = {
+  render: () => (
+    <View style={{ maxWidth: 640 }}>
+      <Tabs contentVariant="bordered" defaultValue="account">
+        <Tabs.Item value="account">
+          <Tabs.Trigger>Account</Tabs.Trigger>
+          <Tabs.Content>
+            <StoryText>Name, email and the company you work for.</StoryText>
+          </Tabs.Content>
+        </Tabs.Item>
+        <Tabs.Item value="security">
+          <Tabs.Trigger>Security</Tabs.Trigger>
+          <Tabs.Content>
+            <StoryText>Password and two-factor authentication.</StoryText>
+          </Tabs.Content>
+        </Tabs.Item>
+      </Tabs>
+    </View>
+  ),
+}
+
+export const TriggerSizing: Story = {
+  render: () => (
+    <StoryStack gap={spacing[24]}>
+      {(['auto', 'equal', 'fixed'] as const).map((sizing) => (
+        <StorySection key={sizing} title={`triggerSizing="${sizing}"`}>
+          <View style={{ maxWidth: 640 }}>
+            <Tabs triggerSizing={sizing} defaultValue="Tab">
+              {['Tab', 'Longer tab', 'A much longer tab'].map((label) => (
+                <Tabs.Item key={label} value={label}>
+                  <Tabs.Trigger>{label}</Tabs.Trigger>
+                </Tabs.Item>
+              ))}
+            </Tabs>
+          </View>
+        </StorySection>
+      ))}
+    </StoryStack>
+  ),
+}
+
+export const Playground: Story = {
+  args: {
+    type: 'default',
+    color: 'gray',
+    size: 'md',
+    orientation: 'horizontal',
+    disabled: false,
   },
-  verticalContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    minHeight: 300,
+  argTypes: {
+    type: { control: 'select', options: ['default', 'line', 'shadow', 'folder'] },
+    color: { control: 'select', options: ['gray', 'primary'] },
+    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    orientation: { control: 'select', options: ['horizontal', 'vertical'] },
   },
-  fullWidthContainer: {
-    width: 800,
-    padding: spacing[16],
-  },
-  debug: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.small.fontSize,
-    color: colors.text.light.tertiary,
-    marginTop: spacing[16],
-  },
-  variantTitle: {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    color: colors.text.light.primary,
-    marginBottom: spacing[8],
-  },
-  variantDescription: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.small.fontSize,
-    color: colors.text.light.secondary,
-    marginBottom: spacing[16],
-  },
-  playgroundContainer: {
-    minWidth: 600,
-    gap: spacing[24],
-  },
-  playgroundTitle: {
-    fontFamily: typography.h6.fontFamily,
-    fontSize: typography.h6.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    color: colors.text.light.primary,
-  },
-  playgroundDescription: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.small.fontSize,
-    color: colors.text.light.secondary,
-  },
-  contentBox: {
-    padding: spacing[16],
-    backgroundColor: colors.bg.light.default,
-    borderRadius: 8,
-    marginTop: spacing[16],
-  },
-  contentTitle: {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    color: colors.text.light.primary,
-    marginBottom: spacing[8],
-  },
-  contentText: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.small.fontSize,
-    color: colors.text.light.secondary,
-    lineHeight: typography.small.lineHeight * 1.5,
-  },
-})
+  render: (args) => (
+    <View style={{ maxWidth: 640 }}>
+      <Tabs {...args} defaultValue="Overview">
+        {['Overview', 'Activity', 'Members'].map((label) => (
+          <Tabs.Item key={label} value={label}>
+            <Tabs.Trigger iconStart={label === 'Overview' ? Home : undefined}>{label}</Tabs.Trigger>
+            <Tabs.Content>
+              <StoryText>{label} panel</StoryText>
+            </Tabs.Content>
+          </Tabs.Item>
+        ))}
+      </Tabs>
+    </View>
+  ),
+}

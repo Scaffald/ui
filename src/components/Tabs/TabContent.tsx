@@ -27,7 +27,7 @@ export function TabContent({
   const styles = getTabContentStyles(tabsContext.contentVariant, theme)
 
   return (
-    <View style={[styles.container, containerStyle]}>
+    <View role="tabpanel" style={[styles.container, containerStyle]}>
       {typeof children === 'string' ? (
         <Text style={[styles.content, contentStyle]}>
           {children}
