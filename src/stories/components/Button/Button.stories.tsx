@@ -1,216 +1,271 @@
 /**
  * Button Component Stories
+ *
+ * The gold standard of the actions & controls family (Scaffald/SaaS#1483):
+ * every variant × colour, the size matrix, icon placement, icon-only, loading,
+ * disabled, destructive, full width and the keyboard focus ring — in both
+ * themes (toggle Theme in the toolbar).
  */
 
 import type { Meta, StoryObj } from '@storybook/react'
+import { View } from 'react-native'
+import { ArrowRight, Download, Plus, Settings, Trash2, Search } from 'lucide-react-native'
 import { Button } from '../../../components/Button'
-import { View, StyleSheet } from 'react-native'
+import type { ButtonColor, ButtonVariant } from '../../../components/Button'
 import { spacing } from '../../../tokens/spacing'
+import { Section, SpecimenRow, Stack, Panel } from './ControlsStoryKit'
 
 const meta: Meta<typeof Button> = {
   title: 'Components/Button',
   component: Button,
   parameters: {
-    layout: 'centered',
+    layout: 'padded',
     docs: {
       description: {
-        component: 'Button component with multiple variants, sizes, and states.',
+        component:
+          'Outline is the default; filled is reserved for the one CTA a screen leads with. Sizes sm 36 / md 44 / lg 52. Loading keeps the colours and label and adds a spinner in the label colour. Focus ring shows on keyboard focus only.',
       },
     },
   },
   argTypes: {
-    color: {
-      control: 'select',
-      options: ['gray', 'primary', 'error'],
-      description: 'Button color variant',
-    },
+    color: { control: 'select', options: ['gray', 'primary', 'success', 'error'] },
     variant: {
       control: 'select',
-      options: ['filled', 'outline', 'light', 'text'],
-      description: 'Button style variant',
+      options: ['filled', 'outline', 'subtle', 'ghost', 'glass', 'bordered-prominent', 'bordered', 'borderless'],
     },
-    size: {
-      control: 'select',
-      options: ['sm', 'md', 'lg'],
-      description: 'Button size',
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disabled state',
-    },
-    loading: {
-      control: 'boolean',
-      description: 'Loading state',
-    },
-    fullWidth: {
-      control: 'boolean',
-      description: 'Full width button',
-    },
-    children: {
-      control: 'text',
-      description: 'Button text content',
-    },
+    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    disabled: { control: 'boolean' },
+    loading: { control: 'boolean' },
+    destructive: { control: 'boolean' },
+    fullWidth: { control: 'boolean' },
+    children: { control: 'text' },
   },
 }
 
 export default meta
 type Story = StoryObj<typeof Button>
 
+const VARIANTS: ButtonVariant[] = ['filled', 'outline', 'subtle', 'ghost']
+const COLORS: ButtonColor[] = ['primary', 'gray', 'success', 'error']
+
 export const Default: Story = {
   args: {
-    children: 'Button',
-    color: 'primary',
+    children: 'Save changes',
     variant: 'filled',
     size: 'md',
   },
 }
 
+/** Every classic variant in every colour. */
 export const Variants: Story = {
   render: () => (
-    <View style={styles.container}>
-      <View style={styles.row}>
-        <Button variant="filled" color="primary">
-          Filled Primary
-        </Button>
-        <Button variant="outline" color="primary">
-          Outline Primary
-        </Button>
-        <Button variant="light" color="primary">
-          Light Primary
-        </Button>
-        <Button variant="text" color="primary">
-          Text Primary
-        </Button>
-      </View>
-      <View style={styles.row}>
-        <Button variant="filled" color="gray">
-          Filled Gray
-        </Button>
-        <Button variant="outline" color="gray">
-          Outline Gray
-        </Button>
-        <Button variant="light" color="gray">
-          Light Gray
-        </Button>
-        <Button variant="text" color="gray">
-          Text Gray
-        </Button>
-      </View>
-      <View style={styles.row}>
-        <Button variant="filled" color="error">
-          Filled Error
-        </Button>
-        <Button variant="outline" color="error">
-          Outline Error
-        </Button>
-        <Button variant="light" color="error">
-          Light Error
-        </Button>
-        <Button variant="text" color="error">
-          Text Error
-        </Button>
-      </View>
-    </View>
+    <Stack>
+      {COLORS.map((color) => (
+        <SpecimenRow key={color} label={color}>
+          {VARIANTS.map((variant) => (
+            <Button key={variant} variant={variant} color={color}>
+              {variant[0].toUpperCase() + variant.slice(1)}
+            </Button>
+          ))}
+        </SpecimenRow>
+      ))}
+    </Stack>
   ),
 }
 
+/** sm 36 · md 44 · lg 52, with and without icons, and the square icon-only form. */
 export const Sizes: Story = {
   render: () => (
-    <View style={styles.container}>
-      <View style={styles.row}>
-        <Button size="sm">Small</Button>
-        <Button size="md">Medium</Button>
-        <Button size="lg">Large</Button>
-      </View>
-    </View>
+    <Stack>
+      {(['sm', 'md', 'lg'] as const).map((size) => (
+        <SpecimenRow key={size} label={size}>
+          <Button size={size} variant="filled">
+            Continue
+          </Button>
+          <Button size={size} iconStart={Plus}>
+            New job
+          </Button>
+          <Button size={size} iconEnd={ArrowRight} variant="subtle" color="primary">
+            Next
+          </Button>
+          <Button size={size} iconStart={Settings} iconOnly accessibilityLabel="Settings" />
+          <Button size={size} iconStart={Search} iconOnly variant="ghost" accessibilityLabel="Search" />
+        </SpecimenRow>
+      ))}
+    </Stack>
   ),
 }
 
+/** Rest, disabled and loading for each variant. Disabled labels clear 3:1 (#1000). */
 export const States: Story = {
   render: () => (
-    <View style={styles.container}>
-      <View style={styles.row}>
-        <Button>Default</Button>
-        <Button disabled>Disabled</Button>
-        <Button loading>Loading</Button>
-      </View>
-    </View>
+    <Stack>
+      {VARIANTS.map((variant) => (
+        <SpecimenRow key={variant} label={variant}>
+          <Button variant={variant} color="primary">
+            Default
+          </Button>
+          <Button variant={variant} color="primary" disabled>
+            Disabled
+          </Button>
+          <Button variant={variant} color="primary" loading loadingText="Saving…">
+            Save
+          </Button>
+          <Button variant={variant} color="primary" iconStart={Plus} iconOnly loading accessibilityLabel="Add" />
+        </SpecimenRow>
+      ))}
+    </Stack>
+  ),
+}
+
+/** The spinner and label take the button's own ink (#471) — no hand-rolled Text. */
+export const Loading: Story = {
+  render: () => (
+    <Stack>
+      <SpecimenRow label="filled">
+        <Button variant="filled" loading loadingText="Saving…">
+          Save changes
+        </Button>
+        <Button variant="filled" color="gray" loading>
+          Publishing
+        </Button>
+        <Button variant="filled" destructive loading loadingText="Deleting…">
+          Delete
+        </Button>
+      </SpecimenRow>
+      <SpecimenRow label="quiet">
+        <Button loading>Refreshing</Button>
+        <Button variant="subtle" color="primary" loading>
+          Syncing
+        </Button>
+        <Button variant="ghost" loading>
+          Loading
+        </Button>
+      </SpecimenRow>
+    </Stack>
+  ),
+}
+
+export const WithIcons: Story = {
+  render: () => (
+    <Stack>
+      <SpecimenRow label="start">
+        <Button variant="filled" iconStart={Plus}>
+          Post a job
+        </Button>
+        <Button iconStart={Download}>Export CSV</Button>
+        <Button variant="ghost" color="primary" iconStart={Settings}>
+          Settings
+        </Button>
+      </SpecimenRow>
+      <SpecimenRow label="end">
+        <Button variant="filled" iconEnd={ArrowRight}>
+          Continue
+        </Button>
+        <Button iconEnd={ArrowRight}>View all</Button>
+      </SpecimenRow>
+      <SpecimenRow label="icon only">
+        {VARIANTS.map((variant) => (
+          <Button key={variant} variant={variant} color="primary" iconStart={Plus} iconOnly accessibilityLabel="Add" />
+        ))}
+      </SpecimenRow>
+    </Stack>
+  ),
+}
+
+/** `destructive` is the error colour on every variant. */
+export const Destructive: Story = {
+  render: () => (
+    <SpecimenRow>
+      <Button variant="filled" destructive iconStart={Trash2}>
+        Delete account
+      </Button>
+      <Button destructive>Revoke key</Button>
+      <Button variant="subtle" destructive>
+        Remove
+      </Button>
+      <Button variant="ghost" destructive>
+        Discard
+      </Button>
+      <Button variant="filled" destructive disabled>
+        Delete
+      </Button>
+    </SpecimenRow>
   ),
 }
 
 export const FullWidth: Story = {
   render: () => (
-    <View style={styles.fullWidthContainer}>
-      <Button fullWidth>Full Width Button</Button>
+    <View style={{ width: 360, gap: spacing[12] }}>
+      <Button variant="filled" fullWidth>
+        Create account
+      </Button>
+      <Button fullWidth>Continue with email</Button>
+    </View>
+  ),
+}
+
+/** On a raised surface: quiet variants sit on transparent, so they take the panel's ground. */
+export const OnSurface: Story = {
+  render: () => (
+    <Panel width={420}>
+      <SpecimenRow>
+        <Button variant="filled">Approve</Button>
+        <Button>Request changes</Button>
+        <Button variant="ghost">Skip</Button>
+      </SpecimenRow>
+    </Panel>
+  ),
+}
+
+export const ModalActionsWithLoading: Story = {
+  render: () => (
+    <View style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: spacing[8], width: 420 }}>
+      <Button disabled>Cancel</Button>
+      <Button variant="filled" loading loadingText="Sending…">
+        Send invite
+      </Button>
     </View>
   ),
 }
 
 /**
- * Modal-style footer: secondary Cancel + primary Saving (loading).
- * Use to verify loading indicator fits inside the button at all sizes.
+ * The keyboard focus ring: 2px of page ground, then 2px of teal. It appears
+ * on Tab focus only, never on a click. Click the canvas, then press Tab.
  */
-export const ModalActionsWithLoading: Story = {
+export const KeyboardFocus: Story = {
   render: () => (
-    <View style={styles.container}>
-      <View style={styles.row}>
-        <Button variant="outline" color="gray" size="md" onPress={() => {}}>
-          Cancel
-        </Button>
-        <Button
-          variant="filled"
-          color="primary"
-          size="md"
-          loading
-          onPress={() => {}}
-        >
-          Saving
-        </Button>
-      </View>
-      <View style={styles.row}>
-        <Button variant="outline" color="gray" size="sm" onPress={() => {}}>
-          Cancel
-        </Button>
-        <Button
-          variant="filled"
-          color="primary"
-          size="sm"
-          loading
-          onPress={() => {}}
-        >
-          Saving
-        </Button>
-      </View>
-      <View style={styles.row}>
-        <Button variant="outline" color="gray" size="lg" onPress={() => {}}>
-          Cancel
-        </Button>
-        <Button
-          variant="filled"
-          color="primary"
-          size="lg"
-          loading
-          onPress={() => {}}
-        >
-          Saving
-        </Button>
-      </View>
-    </View>
+    <Section title="Focus-visible">
+      <SpecimenRow>
+        <Button variant="filled">Focused</Button>
+        <Button>Outline</Button>
+        <Button variant="ghost">Ghost</Button>
+      </SpecimenRow>
+    </Section>
   ),
 }
 
-const styles = StyleSheet.create({
-  container: {
-    gap: spacing[16],
-    padding: spacing[16],
-  },
-  row: {
-    flexDirection: 'row',
-    gap: spacing[8],
-    flexWrap: 'wrap',
-  },
-  fullWidthContainer: {
-    width: 400,
-    padding: spacing[16],
-  },
-})
+/** iOS 26 variants, kept for native sheets and toolbars. */
+export const IOSVariants: Story = {
+  render: () => (
+    <Stack>
+      {(['bordered-prominent', 'bordered', 'borderless'] as const).map((variant) => (
+        <SpecimenRow key={variant} label={variant}>
+          <Button variant={variant} size="sm">
+            Small
+          </Button>
+          <Button variant={variant}>Medium</Button>
+          <Button variant={variant} size="lg">
+            Large
+          </Button>
+          <Button variant={variant} destructive>
+            Delete
+          </Button>
+          <Button variant={variant} disabled>
+            Disabled
+          </Button>
+        </SpecimenRow>
+      ))}
+    </Stack>
+  ),
+}
