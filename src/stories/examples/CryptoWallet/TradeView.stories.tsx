@@ -4,17 +4,18 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/react'
+import { useState } from 'react'
 import { View, StyleSheet, Text, ScrollView } from 'react-native'
 import { Tabs } from '../../../components/Tabs'
 import { TradeControls } from '../../../components/TradeControls'
 import { Chart, LinearChart } from '../../../components/Chart'
 import { spacing } from '../../../tokens/spacing'
 import { colors } from '../../../tokens/colors'
-import { typographyVariants } from '../../../tokens/typography'
+import { borderRadius } from '../../../tokens/borders'
+import { fontSize, lineHeight, typographyVariants } from '../../../tokens/typography'
 import { useThemeContext } from '../../../theme'
 import { getMarketData, getChartData } from './mockData'
 import { cryptoAssets } from './mockData'
-import { TrendingUp, } from 'lucide-react-native'
 
 const meta: Meta = {
   title: 'Examples/CryptoWallet/TradeView',
@@ -22,7 +23,8 @@ const meta: Meta = {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'Static example of the crypto trading interface with buy/sell controls and price charts.',
+        component:
+          'Static example of the crypto trading interface with buy/sell controls and price charts.',
       },
     },
   },
@@ -34,7 +36,7 @@ type Story = StoryObj<typeof meta>
 
 function TradeSingleView() {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
+  const [chartWidth, setChartWidth] = useState(0)
 
   // Get BTC data for trading
   const asset = cryptoAssets.find((a) => a.symbol === 'BTC')
@@ -46,32 +48,18 @@ function TradeSingleView() {
   }
 
   return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: isLight ? colors.bg.light.default : colors.bg.dark.default },
-      ]}
-    >
-
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-      >
+    <View style={[styles.container, { backgroundColor: colors.bg[theme].default }]}>
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
         {/* Asset Header */}
         <View style={styles.assetHeader}>
           <View style={styles.assetInfo}>
-            <Text
-              style={[
-                typographyVariants.h4SemiBold,
-                { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
-              ]}
-            >
+            <Text style={[typographyVariants.h4SemiBold, { color: colors.text[theme].primary }]}>
               {asset.symbol}
             </Text>
             <Text
               style={[
                 typographyVariants.paragraphMRegular,
-                { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+                { color: colors.text[theme].secondary },
               ]}
             >
               {asset.name}
@@ -80,8 +68,13 @@ function TradeSingleView() {
           <View style={styles.priceInfo}>
             <Text
               style={[
-                typographyVariants.h5SemiBold,
-                { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
+                typographyVariants.paragraphLSemiBold,
+                {
+                  color: colors.text[theme].primary,
+                  fontSize: fontSize.xl,
+                  lineHeight: lineHeight.xl,
+                  fontVariant: ['tabular-nums'],
+                },
               ]}
             >
               ${asset.price.toLocaleString()}
@@ -92,8 +85,8 @@ function TradeSingleView() {
                 {
                   color:
                     asset.changeType === 'positive'
-                      ? colors.success[500]
-                      : colors.error[500],
+                      ? colors.fg[theme].success
+                      : colors.fg[theme].error,
                 },
               ]}
             >
@@ -103,20 +96,32 @@ function TradeSingleView() {
         </View>
 
         {/* Chart */}
-        <View style={styles.chartSection}>
-          <Chart
-            xAxisLabels={['1W', '1M', '3M', '6M', '1Y', 'All']}
-            yAxisLabels={[40000, 42000, 44000, 46000, 48000]}
-            period="month"
-            showGrid
-            height={300}
-            width="100%"
-          >
-            <LinearChart
-              data={chartData}
-              color={asset.changeType === 'positive' ? colors.success[500] : colors.error[500]}
-            />
-          </Chart>
+        {/* Chart takes a numeric width (a "100%" string is parsed as 100px) and
+            positions its grid from a zero baseline, so the story measures the
+            column, lists the price labels top-down and leaves the grid off.
+            Tracked on Scaffald/SaaS (Chart axis issue, linked from #1483). */}
+        <View
+          style={styles.chartSection}
+          onLayout={(e) => setChartWidth(e.nativeEvent.layout.width)}
+        >
+          {chartWidth > 0 ? (
+            <Chart
+              xAxisLabels={['Nov 3', 'Nov 10', 'Nov 17', 'Nov 24', 'Dec 1']}
+              yAxisLabels={[48000, 46000, 44000, 42000, 40000]}
+              showGrid={false}
+              height={280}
+              width={chartWidth}
+            >
+              <LinearChart
+                data={chartData}
+                color={
+                  asset.changeType === 'positive'
+                    ? colors.fg[theme].success
+                    : colors.fg[theme].error
+                }
+              />
+            </Chart>
+          ) : null}
         </View>
 
         {/* Market Stats */}
@@ -125,8 +130,8 @@ function TradeSingleView() {
             style={[
               styles.statCard,
               {
-                backgroundColor: isLight ? colors.bg.light[100] : colors.bg.dark[100],
-                borderColor: isLight ? colors.border.light.default : colors.border.dark.default,
+                backgroundColor: colors.bg[theme].muted,
+                borderColor: colors.border[theme].default,
               },
             ]}
           >
@@ -134,17 +139,14 @@ function TradeSingleView() {
               style={[
                 typographyVariants.paragraphSRegular,
                 {
-                  color: isLight ? colors.text.light.secondary : colors.text.dark.secondary,
+                  color: colors.text[theme].secondary,
                 },
               ]}
             >
               24h High
             </Text>
             <Text
-              style={[
-                typographyVariants.paragraphMMedium,
-                { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
-              ]}
+              style={[typographyVariants.paragraphMMedium, { color: colors.text[theme].primary }]}
             >
               ${marketData.high24h.toLocaleString()}
             </Text>
@@ -153,8 +155,8 @@ function TradeSingleView() {
             style={[
               styles.statCard,
               {
-                backgroundColor: isLight ? colors.bg.light[100] : colors.bg.dark[100],
-                borderColor: isLight ? colors.border.light.default : colors.border.dark.default,
+                backgroundColor: colors.bg[theme].muted,
+                borderColor: colors.border[theme].default,
               },
             ]}
           >
@@ -162,17 +164,14 @@ function TradeSingleView() {
               style={[
                 typographyVariants.paragraphSRegular,
                 {
-                  color: isLight ? colors.text.light.secondary : colors.text.dark.secondary,
+                  color: colors.text[theme].secondary,
                 },
               ]}
             >
               24h Low
             </Text>
             <Text
-              style={[
-                typographyVariants.paragraphMMedium,
-                { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
-              ]}
+              style={[typographyVariants.paragraphMMedium, { color: colors.text[theme].primary }]}
             >
               ${marketData.low24h.toLocaleString()}
             </Text>
@@ -181,8 +180,8 @@ function TradeSingleView() {
             style={[
               styles.statCard,
               {
-                backgroundColor: isLight ? colors.bg.light[100] : colors.bg.dark[100],
-                borderColor: isLight ? colors.border.light.default : colors.border.dark.default,
+                backgroundColor: colors.bg[theme].muted,
+                borderColor: colors.border[theme].default,
               },
             ]}
           >
@@ -190,7 +189,7 @@ function TradeSingleView() {
               style={[
                 typographyVariants.paragraphSRegular,
                 {
-                  color: isLight ? colors.text.light.secondary : colors.text.dark.secondary,
+                  color: colors.text[theme].secondary,
                 },
               ]}
             >
@@ -202,8 +201,8 @@ function TradeSingleView() {
                 {
                   color:
                     marketData.priceChangePercent24h >= 0
-                      ? colors.success[500]
-                      : colors.error[500],
+                      ? colors.fg[theme].success
+                      : colors.fg[theme].error,
                 },
               ]}
             >
@@ -285,7 +284,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 150,
     padding: spacing[16],
-    borderRadius: 8,
+    borderRadius: borderRadius.l,
     borderWidth: 1,
     flexDirection: 'column',
     gap: spacing[4],

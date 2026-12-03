@@ -48,10 +48,10 @@ type Story = StoryObj<typeof meta>
 // User chip component for "Add Users" input
 function UserChip({ name, onRemove }: { name: string; onRemove: () => void }) {
   const { theme } = useThemeContext()
-  const borderColor = theme === 'light' ? colors.border.light.default : colors.border.dark.default
-  const bgColor = theme === 'light' ? colors.bg.light[100] : colors.bg.dark[100]
-  const textColor = theme === 'light' ? colors.text.light.primary : colors.text.dark.primary
-  const closeBgColor = theme === 'light' ? colors.bg.light[100] : colors.bg.dark[100]
+  const borderColor = colors.border[theme].default
+  const bgColor = colors.bg[theme].muted
+  const textColor = colors.text[theme].primary
+  const closeBgColor = colors.bg[theme].muted
 
   return (
     <View
@@ -66,7 +66,7 @@ function UserChip({ name, onRemove }: { name: string; onRemove: () => void }) {
       <View style={styles.chipAvatar} />
       <Text style={[styles.chipText, { color: textColor }]}>{name}</Text>
       <Pressable onPress={onRemove} style={[styles.chipClose, { backgroundColor: closeBgColor }]}>
-        <CloseIcon size={10} color={colors.text.light.secondary} />
+        <CloseIcon size={10} color={colors.text[theme].secondary} />
       </Pressable>
     </View>
   )
@@ -82,25 +82,15 @@ function AddUsersInput() {
     setUsers(users.filter((u) => u !== name))
   }
 
-  const borderColor = theme === 'light' ? colors.border.light.default : colors.border.dark.default
-  const bgColor = theme === 'light' ? colors.bg.light.default : colors.bg.dark.default
-  const textColor = theme === 'light' ? colors.text.light.tertiary : colors.text.dark.tertiary
+  const borderColor = colors.border[theme].default
+  const bgColor = colors.bg[theme].default
+  const textColor = colors.text[theme].tertiary
 
   return (
     <View style={styles.inputContainer}>
-      <Text
-        style={[
-          styles.label,
-          { color: theme === 'light' ? colors.text.light.primary : colors.text.dark.primary },
-        ]}
-      >
+      <Text style={[styles.label, { color: colors.text[theme].primary }]}>
         Add Users
-        <Text
-          style={[
-            styles.optionalText,
-            { color: theme === 'light' ? colors.text.light.tertiary : colors.text.dark.tertiary },
-          ]}
-        >
+        <Text style={[styles.optionalText, { color: colors.text[theme].tertiary }]}>
           {' '}
           (optional)
         </Text>

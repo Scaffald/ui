@@ -1,0 +1,97 @@
+---
+sidebar_position: 2
+---
+
+import { SemanticColors, ColorRamp, AccentPair } from '@site/src/components/tokens/ColorTokens';
+
+# Color Tokens
+
+Warm stone grounds, one teal accent for everything interactive, and one amber for priority. Every value on this page is read from `@scaffald/ui/tokens` when the docs are built, so it is always the palette that ships.
+
+## Token structure
+
+```typescript
+colors.{semantic}[theme].{variant}   // semantic: bg, text, border, fg, icon
+colors.{family}[step]                // family: primary, gray, warning, error, success, info
+```
+
+Reach for the semantic tokens first. They carry both themes, so a component that reads `colors.text[theme].primary` is right in light and dark without a branch. The ramps are for the rare case no semantic token describes.
+
+## Two accents, each with a job
+
+**Teal** is interaction: links, selected and active states, focus rings and the brand. **Amber** is priority and context: caution, and act-on-this states like overdue, over-SLA and stale in stage. Amber is never an error and never a second interactive colour.
+
+<AccentPair />
+
+Text in teal is `text[theme].emphasis` and text in amber is `text[theme].attention`. Both clear 6:1 on their ground. The raw accent steps (`primary[500]`, `warning[600]`) are for fills, rules and borders, not text.
+
+## Backgrounds
+
+<SemanticColors group="bg" />
+
+## Text
+
+<SemanticColors group="text" />
+
+## Borders
+
+<SemanticColors group="border" />
+
+## Foreground
+
+Non-text marks such as glyphs, rules and chart ink.
+
+<SemanticColors group="fg" />
+
+## Icons
+
+<SemanticColors group="icon" />
+
+## Ramps
+
+<ColorRamp name="primary" label="Teal: the brand and the interactive accent" />
+<ColorRamp name="gray" label="Warm stone: every ground, border and text colour" />
+<ColorRamp name="warning" label="Amber: caution and attention" />
+<ColorRamp name="error" label="Terracotta: errors and destructive actions" />
+<ColorRamp name="success" label="Moss: success" />
+<ColorRamp name="info" label="Slate: information" />
+
+In dark mode the ramps invert. Light steps (`300`, `400`) carry text and focus on a dark ground, because the deep steps disappear into it. The semantic tokens already make that switch for you.
+
+## Usage
+
+```tsx
+import { useThemeContext } from '@scaffald/ui';
+import { colors } from '@scaffald/ui/tokens';
+
+function JobCard() {
+  const { theme } = useThemeContext();
+
+  return (
+    <View
+      style={{
+        backgroundColor: colors.bg[theme].subtle,
+        borderColor: colors.border[theme].default,
+      }}
+    >
+      <Text style={{ color: colors.text[theme].primary }}>Journeyman electrician</Text>
+      <Text style={{ color: colors.text[theme].attention }}>Closes tomorrow</Text>
+    </View>
+  );
+}
+```
+
+## Common mistakes
+
+```tsx
+colors.background[theme].default  // ✗ 'background' does not exist, use 'bg'
+colors.text.primary               // ✗ a light-only alias, use colors.text[theme].primary
+colors.bg.light.default           // ✗ pins light in dark mode, read the theme
+'#1d7282'                         // ✗ a literal, use the token
+```
+
+## See also
+
+- [Design tokens overview](./overview)
+- [Theming guide](../guide/theming)
+- [Colors in Storybook](pathname:///storybook/?path=/docs/foundations-tokens-colors--docs)

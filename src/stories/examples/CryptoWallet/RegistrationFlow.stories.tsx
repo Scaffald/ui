@@ -10,6 +10,7 @@ import { Button } from '../../../components/Button'
 import { Checkbox } from '../../../components/Checkbox'
 import { spacing } from '../../../tokens/spacing'
 import { colors } from '../../../tokens/colors'
+import { borderRadius } from '../../../tokens/borders'
 import { typographyVariants } from '../../../tokens/typography'
 import { useThemeContext } from '../../../theme'
 
@@ -32,14 +33,10 @@ type Story = StoryObj<typeof meta>
 // Registration Step 1: Email/Password Form
 function RegistrationStep1() {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   return (
     <ScrollView
-      style={[
-        styles.container,
-        { backgroundColor: isLight ? colors.bg.light.default : colors.bg.dark.default },
-      ]}
+      style={[styles.container, { backgroundColor: colors.bg[theme].default }]}
       contentContainerStyle={styles.contentContainer}
     >
       <View style={styles.formContainer}>
@@ -47,7 +44,7 @@ function RegistrationStep1() {
           style={[
             typographyVariants.h4SemiBold,
             styles.title,
-            { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
+            { color: colors.text[theme].primary },
           ]}
         >
           Create Account
@@ -56,7 +53,7 @@ function RegistrationStep1() {
           style={[
             typographyVariants.paragraphMRegular,
             styles.subtitle,
-            { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+            { color: colors.text[theme].secondary },
           ]}
         >
           Sign up to start trading cryptocurrencies
@@ -70,12 +67,7 @@ function RegistrationStep1() {
             keyboardType="email-address"
             autoCapitalize="none"
           />
-          <Input
-            label="Password"
-            placeholder="Create a password"
-            value=""
-            secureTextEntry
-          />
+          <Input label="Password" placeholder="Create a password" value="" secureTextEntry />
           <Input
             label="Confirm Password"
             placeholder="Confirm your password"
@@ -99,14 +91,14 @@ function RegistrationStep1() {
             <Text
               style={[
                 typographyVariants.paragraphSRegular,
-                { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+                { color: colors.text[theme].secondary },
               ]}
             >
               Already have an account?{' '}
               <Text
                 style={[
                   typographyVariants.paragraphSMedium,
-                  { color: colors.primary[500] },
+                  { color: colors.text[theme].emphasis },
                 ]}
               >
                 Sign in
@@ -122,31 +114,25 @@ function RegistrationStep1() {
 // Registration Step 2: Confirmation Screen
 function RegistrationConfirmation() {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: isLight ? colors.bg.light.default : colors.bg.dark.default },
-      ]}
-    >
+    <View style={[styles.container, { backgroundColor: colors.bg[theme].default }]}>
       <View style={styles.confirmationContainer}>
         <View style={styles.iconContainer}>
           <View
             style={[
               styles.iconCircle,
-              { backgroundColor: colors.success[100] },
+              { backgroundColor: theme === 'light' ? colors.success[100] : colors.success[900] },
             ]}
           >
-            <Text style={styles.checkmark}>✓</Text>
+            <Text style={[styles.checkmark, { color: colors.fg[theme].success }]}>✓</Text>
           </View>
         </View>
         <Text
           style={[
             typographyVariants.h4SemiBold,
             styles.title,
-            { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
+            { color: colors.text[theme].primary },
           ]}
         >
           Check Your Email
@@ -156,11 +142,11 @@ function RegistrationConfirmation() {
             typographyVariants.paragraphMRegular,
             styles.subtitle,
             styles.confirmationText,
-            { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+            { color: colors.text[theme].secondary },
           ]}
         >
-          We've sent a confirmation link to your email address. Please check your inbox and click the
-          link to verify your account.
+          We've sent a confirmation link to your email address. Please check your inbox and click
+          the link to verify your account.
         </Text>
         <View style={styles.buttonContainer}>
           <Button color="primary" variant="filled" size="lg" fullWidth onPress={() => {}}>
@@ -175,14 +161,10 @@ function RegistrationConfirmation() {
 // Registration Step 3: Location Selection
 function LocationSelection() {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   return (
     <ScrollView
-      style={[
-        styles.container,
-        { backgroundColor: isLight ? colors.bg.light.default : colors.bg.dark.default },
-      ]}
+      style={[styles.container, { backgroundColor: colors.bg[theme].default }]}
       contentContainerStyle={styles.contentContainer}
     >
       <View style={styles.formContainer}>
@@ -190,7 +172,7 @@ function LocationSelection() {
           style={[
             typographyVariants.h4SemiBold,
             styles.title,
-            { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
+            { color: colors.text[theme].primary },
           ]}
         >
           Select Your Location
@@ -199,28 +181,16 @@ function LocationSelection() {
           style={[
             typographyVariants.paragraphMRegular,
             styles.subtitle,
-            { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+            { color: colors.text[theme].secondary },
           ]}
         >
           Choose your country to continue
         </Text>
 
         <View style={styles.form}>
-          <Input
-            label="Country"
-            placeholder="Select your country"
-            value=""
-          />
-          <Input
-            label="State/Province"
-            placeholder="Select your state or province"
-            value=""
-          />
-          <Input
-            label="City"
-            placeholder="Enter your city"
-            value=""
-          />
+          <Input label="Country" placeholder="Select your country" value="" />
+          <Input label="State/Province" placeholder="Select your state or province" value="" />
+          <Input label="City" placeholder="Enter your city" value="" />
 
           <View style={styles.buttonContainer}>
             <Button color="primary" variant="filled" size="lg" fullWidth onPress={() => {}}>
@@ -236,14 +206,10 @@ function LocationSelection() {
 // Registration Step 4: Buy Crypto Deposit
 function BuyCryptoDeposit() {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   return (
     <ScrollView
-      style={[
-        styles.container,
-        { backgroundColor: isLight ? colors.bg.light.default : colors.bg.dark.default },
-      ]}
+      style={[styles.container, { backgroundColor: colors.bg[theme].default }]}
       contentContainerStyle={styles.contentContainer}
     >
       <View style={styles.formContainer}>
@@ -251,7 +217,7 @@ function BuyCryptoDeposit() {
           style={[
             typographyVariants.h4SemiBold,
             styles.title,
-            { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
+            { color: colors.text[theme].primary },
           ]}
         >
           Buy Crypto
@@ -260,38 +226,29 @@ function BuyCryptoDeposit() {
           style={[
             typographyVariants.paragraphMRegular,
             styles.subtitle,
-            { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+            { color: colors.text[theme].secondary },
           ]}
         >
           Make your first deposit to start trading
         </Text>
 
         <View style={styles.form}>
-          <Input
-            label="Amount"
-            placeholder="0.00"
-            value=""
-            keyboardType="numeric"
-          />
-          <Input
-            label="Payment Method"
-            placeholder="Select payment method"
-            value=""
-          />
+          <Input label="Amount" placeholder="0.00" value="" keyboardType="numeric" />
+          <Input label="Payment Method" placeholder="Select payment method" value="" />
 
           <View
             style={[
               styles.infoBox,
               {
-                backgroundColor: isLight ? colors.bg.light[100] : colors.bg.dark[100],
-                borderColor: isLight ? colors.border.light.default : colors.border.dark.default,
+                backgroundColor: colors.bg[theme].muted,
+                borderColor: colors.border[theme].default,
               },
             ]}
           >
             <Text
               style={[
                 typographyVariants.paragraphSRegular,
-                { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+                { color: colors.text[theme].secondary },
               ]}
             >
               Minimum deposit: $10.00
@@ -375,13 +332,12 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 80,
     height: 80,
-    borderRadius: 40,
+    borderRadius: borderRadius.max,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkmark: {
     fontSize: 48,
-    color: colors.success[600],
     fontWeight: '600',
   },
   confirmationText: {
@@ -391,7 +347,7 @@ const styles = StyleSheet.create({
   },
   infoBox: {
     padding: spacing[16],
-    borderRadius: 8,
+    borderRadius: borderRadius.l,
     borderWidth: 1,
   },
 })

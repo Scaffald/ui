@@ -1,7 +1,30 @@
 import type { StorybookConfig } from '@storybook/react-webpack5'
+import { categorizeTitle } from './categories'
 
 const config: StorybookConfig = {
-  stories: ['../src/stories/**/*.stories.@(js|jsx|ts|tsx|mdx)'],
+  stories: [
+    // The welcome page and any other hand-written docs pages for the kit.
+    './pages/**/*.mdx',
+    '../src/stories/**/*.stories.@(js|jsx|ts|tsx|mdx)',
+  ],
+  // Brand assets (logo, the display face) for the manager and the canvas.
+  staticDirs: ['./public'],
+  core: {
+    disableTelemetry: true,
+  },
+  // File `Components/<Name>` stories under their category (Actions, Forms, …)
+  // at index time, without touching the story files the component lanes own.
+  // See ./categories.ts. Ids follow the indexed title, and the preview reads
+  // the title from the index, so the two always agree.
+  experimental_indexers: async (existing) =>
+    (existing ?? []).map((indexer) => ({
+      ...indexer,
+      createIndex: (fileName, options) =>
+        indexer.createIndex(fileName, {
+          ...options,
+          makeTitle: (userTitle?: string) => categorizeTitle(options.makeTitle(userTitle)),
+        }),
+    })),
   addons: [
     '@storybook/addon-links',
     '@storybook/addon-essentials',
@@ -53,6 +76,19 @@ const config: StorybookConfig = {
       'react-native/Libraries/ReactNative/requireNativeComponent': require.resolve('./mocks/requireNativeComponent.js'),
       'react-native/Libraries/Alert/RCTAlertManager': require.resolve('./mocks/RCTAlertManager.js'),
       'react-native/Libraries/TurboModule/TurboModuleRegistry': require.resolve('./mocks/TurboModuleRegistry.js'),
+    }
+
+    // React Native's `__DEV__` global. Metro defines it; webpack does not, so
+    // any component that reads it (InputLabel, Tooltip, BarChart, …) threw
+    // "__DEV__ is not defined" and its story never rendered. Storybook already
+    // registers a DefinePlugin; reuse its class rather than importing webpack,
+    // which is not a direct dependency of this package.
+    type DefineCtor = new (defs: Record<string, string>) => NonNullable<typeof config.plugins>[number]
+    const Define = config.plugins?.find((p) => p?.constructor?.name === 'DefinePlugin')?.constructor as
+      | DefineCtor
+      | undefined
+    if (Define) {
+      config.plugins = [...(config.plugins ?? []), new Define({ __DEV__: JSON.stringify(config.mode !== 'production') })]
     }
 
     // Ensure TypeScript files are processed by babel-loader

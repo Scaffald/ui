@@ -11,6 +11,7 @@ on:
     paths:
       - 'docs-site/**'
       - 'src/**'
+      - '.storybook/**'
       - 'README.md'
       - '.github/workflows/deploy-docs.yml'
   workflow_dispatch:
@@ -65,8 +66,34 @@ jobs:
       - name: Build package
         run: pnpm run build
 
+      # Storybook is served at ui.scaffald.com/storybook/ beside the docs
+      # (Scaffald/SaaS#959). It is built first and copied into the docs site's
+      # static dir, so Docusaurus ships it in build/ and the docs build can read
+      # its index.json to embed each component's stories on its page.
+      # Storybook emits relative asset paths, so it works under /storybook/.
+      - name: Build Storybook
+        run: pnpm run build-storybook --quiet
+
+      - name: Stage Storybook under /storybook/
+        run: |
+          rm -rf docs-site/static/storybook
+          cp -R storybook-static docs-site/static/storybook
+          test -f docs-site/static/storybook/index.json
+
       - name: Build documentation site
         run: pnpm run docs:build
+
+      - name: Check the combined output
+        run: |
+          test -f docs-site/build/index.html
+          test -f docs-site/build/storybook/index.html
+          test -f docs-site/build/storybook/iframe.html
+          # Every asset reference in the Storybook entry points must be
+          # relative, or it 404s under /storybook/.
+          if grep -Eo '(src|href)="/[^"/][^"]*"' docs-site/build/storybook/index.html docs-site/build/storybook/iframe.html; then
+            echo "Storybook references an absolute path; it will break under /storybook/" >&2
+            exit 1
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

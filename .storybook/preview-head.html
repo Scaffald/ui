@@ -1,0 +1,29 @@
+<!-- Fonts the components render with (Scaffald/SaaS#1483). Headings resolve to
+     'Scaffald Display' on web (Typography.styles.ts), exactly as the app's
+     global.css declares it; the body face is Roboto. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&family=Roboto+Serif:wght@400;500;600&display=swap" />
+<style>
+  @font-face {
+    font-family: 'Scaffald Display';
+    src: url('./fonts/CormorantGaramond-Variable.woff2') format('woff2');
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Scaffald Display Fallback';
+    src: local('Georgia'), local('Times New Roman');
+    font-weight: 300 700;
+    size-adjust: 92%;
+  }
+  html, body {
+    font-family: Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* The canvas ground follows the theme; set by the decorator, eased here. */
+  body { transition: background-color 160ms ease-out; }
+  @media (prefers-reduced-motion: reduce) { body { transition: none; } }
+</style>

@@ -8,6 +8,7 @@ import { createContext, useState, useEffect, useCallback, useContext } from 'rea
 import { View, StyleSheet } from 'react-native'
 import type { ThemeMode } from './useTheme'
 import { colors } from '../tokens/colors'
+import { ThemeContext as KitThemeContext } from '../theme/ThemeProvider'
 
 // Re-export ThemeMode for convenience
 export type { ThemeMode } from './useTheme'
@@ -22,6 +23,15 @@ export const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 export function useThemeContext(): ThemeContextValue {
   const context = useContext(ThemeContext)
+  // Outside a playground provider, follow the kit's (Storybook's decorator).
+  const kit = useContext(KitThemeContext)
+  if (!context && kit) {
+    return {
+      theme: kit.theme,
+      setTheme: (t: ThemeMode) => kit.setTheme(t),
+      toggleTheme: kit.toggleTheme,
+    }
+  }
   if (!context) {
     throw new Error('useThemeContext must be used within a ThemeProvider')
   }
@@ -54,8 +64,7 @@ export function ThemeProvider({ children, initialTheme = 'light' }: ThemeProvide
     if (typeof window !== 'undefined') {
       localStorage.setItem(THEME_STORAGE_KEY, theme)
       // Update document background for better visual context
-      document.body.style.backgroundColor =
-        theme === 'light' ? colors.bg.light.default : colors.bg.dark.default
+      document.body.style.backgroundColor = colors.bg[theme].default
     }
   }, [theme])
 
@@ -76,7 +85,7 @@ export function ThemeProvider({ children, initialTheme = 'light' }: ThemeProvide
   // Apply theme styles to container
   const containerStyle = {
     ...styles.container,
-    backgroundColor: theme === 'light' ? colors.bg.light.default : colors.bg.dark.default,
+    backgroundColor: colors.bg[theme].default,
   }
 
   return (

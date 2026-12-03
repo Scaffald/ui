@@ -4,12 +4,13 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/react'
-import { View, StyleSheet, Text, ScrollView, } from 'react-native'
+import { View, StyleSheet, Text, ScrollView } from 'react-native'
 import { spacing } from '../../../tokens/spacing'
 import { colors } from '../../../tokens/colors'
+import { borderRadius } from '../../../tokens/borders'
 import { typographyVariants } from '../../../tokens/typography'
 import { useThemeContext } from '../../../theme'
-import { Wallet, TrendingUp, UserPlus, } from 'lucide-react-native'
+import { Wallet, TrendingUp, UserPlus } from 'lucide-react-native'
 
 const meta: Meta = {
   title: 'Examples/CryptoWallet',
@@ -30,25 +31,21 @@ type Story = StoryObj<typeof meta>
 
 function CryptoWalletOverview() {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   return (
     <ScrollView
-      style={[
-        styles.container,
-        { backgroundColor: isLight ? colors.bg.light.default : colors.bg.dark.default },
-      ]}
+      style={[styles.container, { backgroundColor: colors.bg[theme].default }]}
       contentContainerStyle={styles.contentContainer}
     >
       <View style={styles.header}>
-        <View style={styles.iconContainer}>
-          <Wallet size={48} color={colors.primary[500]} />
+        <View style={[styles.iconContainer, { backgroundColor: colors.bg[theme].selected }]}>
+          <Wallet size={48} color={colors.icon[theme].active} />
         </View>
         <Text
           style={[
             typographyVariants.h3SemiBold,
             styles.title,
-            { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
+            { color: colors.text[theme].primary },
           ]}
         >
           Crypto Wallet Examples
@@ -57,7 +54,7 @@ function CryptoWalletOverview() {
           style={[
             typographyVariants.paragraphLRegular,
             styles.subtitle,
-            { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+            { color: colors.text[theme].secondary },
           ]}
         >
           Static Storybook examples showcasing a complete crypto wallet application flow
@@ -70,29 +67,24 @@ function CryptoWalletOverview() {
           style={[
             styles.section,
             {
-              backgroundColor: isLight ? colors.bg.light[100] : colors.bg.dark[100],
-              borderColor: isLight ? colors.border.light.default : colors.border.dark.default,
+              backgroundColor: colors.bg[theme].muted,
+              borderColor: colors.border[theme].default,
             },
           ]}
         >
           <View style={styles.sectionHeader}>
-            <View style={styles.sectionIcon}>
-              <UserPlus size={24} color={colors.primary[500]} />
+            <View style={[styles.sectionIcon, { backgroundColor: colors.bg[theme].selected }]}>
+              <UserPlus size={24} color={colors.icon[theme].active} />
             </View>
             <View style={styles.sectionInfo}>
-              <Text
-                style={[
-                  typographyVariants.h5SemiBold,
-                  { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
-                ]}
-              >
+              <Text style={[typographyVariants.h5SemiBold, { color: colors.text[theme].primary }]}>
                 Registration Flow
               </Text>
               <Text
                 style={[
                   typographyVariants.paragraphSRegular,
                   {
-                    color: isLight ? colors.text.light.secondary : colors.text.dark.secondary,
+                    color: colors.text[theme].secondary,
                   },
                 ]}
               >
@@ -106,19 +98,16 @@ function CryptoWalletOverview() {
               style={[
                 typographyVariants.paragraphSRegular,
                 styles.featureList,
-                { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+                { color: colors.text[theme].secondary },
               ]}
             >
-              • Email/Password Registration{'\n'}• Email Confirmation{'\n'}• Location Selection{'\n'}•
-              Buy Crypto Deposit
+              • Email/Password Registration{'\n'}• Email Confirmation{'\n'}• Location Selection
+              {'\n'}• Buy Crypto Deposit
             </Text>
           </View>
           <View style={styles.sectionFooter}>
             <Text
-              style={[
-                typographyVariants.paragraphSMedium,
-                { color: colors.primary[500] },
-              ]}
+              style={[typographyVariants.paragraphSMedium, { color: colors.text[theme].emphasis }]}
             >
               View in Storybook →
             </Text>
@@ -130,29 +119,24 @@ function CryptoWalletOverview() {
           style={[
             styles.section,
             {
-              backgroundColor: isLight ? colors.bg.light[100] : colors.bg.dark[100],
-              borderColor: isLight ? colors.border.light.default : colors.border.dark.default,
+              backgroundColor: colors.bg[theme].muted,
+              borderColor: colors.border[theme].default,
             },
           ]}
         >
           <View style={styles.sectionHeader}>
-            <View style={styles.sectionIcon}>
-              <Wallet size={24} color={colors.primary[500]} />
+            <View style={[styles.sectionIcon, { backgroundColor: colors.bg[theme].selected }]}>
+              <Wallet size={24} color={colors.icon[theme].active} />
             </View>
             <View style={styles.sectionInfo}>
-              <Text
-                style={[
-                  typographyVariants.h5SemiBold,
-                  { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
-                ]}
-              >
+              <Text style={[typographyVariants.h5SemiBold, { color: colors.text[theme].primary }]}>
                 Dashboard
               </Text>
               <Text
                 style={[
                   typographyVariants.paragraphSRegular,
                   {
-                    color: isLight ? colors.text.light.secondary : colors.text.dark.secondary,
+                    color: colors.text[theme].secondary,
                   },
                 ]}
               >
@@ -165,7 +149,7 @@ function CryptoWalletOverview() {
               style={[
                 typographyVariants.paragraphSRegular,
                 styles.featureList,
-                { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+                { color: colors.text[theme].secondary },
               ]}
             >
               • Portfolio Summary{'\n'}• Balance Widgets{'\n'}• Market Overview{'\n'}• Asset List
@@ -173,10 +157,7 @@ function CryptoWalletOverview() {
           </View>
           <View style={styles.sectionFooter}>
             <Text
-              style={[
-                typographyVariants.paragraphSMedium,
-                { color: colors.primary[500] },
-              ]}
+              style={[typographyVariants.paragraphSMedium, { color: colors.text[theme].emphasis }]}
             >
               View in Storybook →
             </Text>
@@ -188,29 +169,24 @@ function CryptoWalletOverview() {
           style={[
             styles.section,
             {
-              backgroundColor: isLight ? colors.bg.light[100] : colors.bg.dark[100],
-              borderColor: isLight ? colors.border.light.default : colors.border.dark.default,
+              backgroundColor: colors.bg[theme].muted,
+              borderColor: colors.border[theme].default,
             },
           ]}
         >
           <View style={styles.sectionHeader}>
-            <View style={styles.sectionIcon}>
-              <TrendingUp size={24} color={colors.primary[500]} />
+            <View style={[styles.sectionIcon, { backgroundColor: colors.bg[theme].selected }]}>
+              <TrendingUp size={24} color={colors.icon[theme].active} />
             </View>
             <View style={styles.sectionInfo}>
-              <Text
-                style={[
-                  typographyVariants.h5SemiBold,
-                  { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
-                ]}
-              >
+              <Text style={[typographyVariants.h5SemiBold, { color: colors.text[theme].primary }]}>
                 Trade View
               </Text>
               <Text
                 style={[
                   typographyVariants.paragraphSRegular,
                   {
-                    color: isLight ? colors.text.light.secondary : colors.text.dark.secondary,
+                    color: colors.text[theme].secondary,
                   },
                 ]}
               >
@@ -223,7 +199,7 @@ function CryptoWalletOverview() {
               style={[
                 typographyVariants.paragraphSRegular,
                 styles.featureList,
-                { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+                { color: colors.text[theme].secondary },
               ]}
             >
               • Price Charts{'\n'}• Market Statistics{'\n'}• Buy/Sell Controls{'\n'}• Trade Tabs
@@ -231,10 +207,7 @@ function CryptoWalletOverview() {
           </View>
           <View style={styles.sectionFooter}>
             <Text
-              style={[
-                typographyVariants.paragraphSMedium,
-                { color: colors.primary[500] },
-              ]}
+              style={[typographyVariants.paragraphSMedium, { color: colors.text[theme].emphasis }]}
             >
               View in Storybook →
             </Text>
@@ -244,10 +217,7 @@ function CryptoWalletOverview() {
 
       <View style={styles.footer}>
         <Text
-          style={[
-            typographyVariants.paragraphSRegular,
-            { color: isLight ? colors.text.light.tertiary : colors.text.dark.tertiary },
-          ]}
+          style={[typographyVariants.paragraphSRegular, { color: colors.text[theme].tertiary }]}
         >
           All examples are static and use mock data for demonstration purposes.
         </Text>
@@ -279,8 +249,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 96,
     height: 96,
-    borderRadius: 48,
-    backgroundColor: colors.primary[100],
+    borderRadius: borderRadius.max,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing[8],
@@ -298,7 +267,7 @@ const styles = StyleSheet.create({
   },
   section: {
     padding: spacing[24],
-    borderRadius: 12,
+    borderRadius: borderRadius.l,
     borderWidth: 1,
     flexDirection: 'column',
     gap: spacing[16],
@@ -311,8 +280,7 @@ const styles = StyleSheet.create({
   sectionIcon: {
     width: 48,
     height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.primary[50],
+    borderRadius: borderRadius.max,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,41 +1,65 @@
-import React, { useState } from 'react';
+import React, { type ReactNode, useState } from 'react';
 import { LiveProvider, LiveEditor, LiveError, LivePreview as ReactLivePreview } from 'react-live';
 import { themes as prismThemes } from 'prism-react-renderer';
+import { useSiteColorMode } from '@site/src/hooks/useSiteColorMode';
 import * as ScaffaldUI from '@scaffald/ui';
+import { colors } from '@scaffald/ui/tokens';
+import styles from './LivePreview.module.css';
 
 interface LivePreviewProps {
   code: string;
   noInline?: boolean;
 }
 
+/**
+ * The live editor's scope is the whole kit. `ThemeProvider` inside an example
+ * is replaced with a pass-through: most examples open with
+ * `<ThemeProvider initialTheme="light">`, which pinned every preview to light
+ * no matter what the page or the toggle said. The preview's own provider
+ * (below) is the one that decides.
+ */
+const PassThroughThemeProvider = ({ children }: { children?: ReactNode }) => <>{children}</>;
+
 const scope = {
   ...ScaffaldUI,
+  ThemeProvider: PassThroughThemeProvider,
   React,
 };
 
 export default function LivePreview({ code, noInline = false }: LivePreviewProps): React.ReactElement {
-  const [isDark, setIsDark] = useState(false);
+  const colorMode = useSiteColorMode();
+  // `null` follows the site; a click pins the opposite for this preview only.
+  const [override, setOverride] = useState<'light' | 'dark' | null>(null);
+  const mode = override ?? colorMode;
+  const other = mode === 'dark' ? 'light' : 'dark';
 
   return (
-    <div style={{ border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: 8, overflow: 'hidden', marginBottom: 16 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--ifm-color-emphasis-100)', borderBottom: '1px solid var(--ifm-color-emphasis-300)' }}>
-        <span style={{ fontSize: 12, color: 'var(--ifm-color-emphasis-600)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Live Preview</span>
+    <div className={styles.frame}>
+      <div className={styles.bar}>
+        <span className={styles.label}>Live preview</span>
         <button
           type="button"
-          onClick={() => setIsDark(d => !d)}
-          style={{ fontSize: 12, padding: '4px 10px', borderRadius: 4, border: '1px solid var(--ifm-color-emphasis-300)', background: 'transparent', cursor: 'pointer', color: 'var(--ifm-font-color-base)' }}
+          className={styles.toggle}
+          onClick={() => setOverride(override ? null : other)}
         >
-          {isDark ? '☀️ Light' : '🌙 Dark'}
+          {override ? `Follow site (${colorMode})` : `Preview in ${other}`}
         </button>
       </div>
-      <LiveProvider code={code} scope={scope} noInline={noInline} theme={prismThemes.github}>
-        <div style={{ padding: 24, background: isDark ? '#1a232d' : 'var(--ifm-background-surface-color, #fbf8f3)', minHeight: 80, transition: 'background 0.2s ease' }}>
-          <ScaffaldUI.ThemeProvider initialTheme={isDark ? 'dark' : 'light'}>
+      <LiveProvider
+        code={code}
+        scope={scope}
+        noInline={noInline}
+        theme={colorMode === 'dark' ? prismThemes.oneDark : prismThemes.oneLight}
+      >
+        <div className={styles.stage} style={{ background: colors.bg[mode].default }} data-theme-preview={mode}>
+          <ScaffaldUI.ThemeProvider theme={mode} onThemeChange={() => {}}>
             <ReactLivePreview />
           </ScaffaldUI.ThemeProvider>
         </div>
-        <LiveError style={{ color: 'var(--ifm-color-danger)', background: 'var(--ifm-color-danger-contrast-background, #fff5f5)', padding: '8px 12px', fontSize: 13, fontFamily: 'monospace', margin: 0 }} />
-        <LiveEditor style={{ fontSize: 13 }} />
+        <LiveError className={styles.error} />
+        <div className={styles.editor}>
+          <LiveEditor />
+        </div>
       </LiveProvider>
     </div>
   );

@@ -36,7 +36,7 @@ export const portfolio: Portfolio = {
     {
       symbol: 'SOL',
       balance: 120.0,
-      balanceUSD: 11850.00,
+      balanceUSD: 11850.0,
       allocation: 9.4,
     },
     {
@@ -48,13 +48,13 @@ export const portfolio: Portfolio = {
     {
       symbol: 'ADA',
       balance: 5000.0,
-      balanceUSD: 2600.00,
+      balanceUSD: 2600.0,
       allocation: 2.1,
     },
     {
       symbol: 'XRP',
       balance: 2500.0,
-      balanceUSD: 1550.00,
+      balanceUSD: 1550.0,
       allocation: 1.2,
     },
   ],

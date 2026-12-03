@@ -1,296 +1,311 @@
-import type React from 'react';
-import { useState, useCallback } from 'react';
+/**
+ * ui.scaffald.com — the landing page.
+ *
+ * It sells the kit by showing it: the hero specimen and the light/dark pair
+ * are real @scaffald/ui components, themed from the site's colour mode, and
+ * the token strips are read from the shipped tokens.
+ */
+import React, { type ReactNode, useState } from 'react';
 import Link from '@docusaurus/Link';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
-import { Feature } from '../components/homepage/Feature';
-import { HomepageHeader } from '../components/homepage/HomepageHeader';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import { useSiteColorMode } from '@site/src/hooks/useSiteColorMode';
+import { Avatar, Button, Checkbox, Chip, Input, ProgressBar, ThemeProvider, Toggle } from '@scaffald/ui';
+import { colors, fontScale, spacing } from '@scaffald/ui/tokens';
 import styles from './index.module.css';
-import * as ScaffaldUI from '@scaffald/ui';
 
-const {
-  ThemeContext,
-  DashboardWidget,
-  DashboardWidgetHeader,
-  Button,
-  Card,
-  CardHeader,
-  CardContent,
-  Stack,
-  Row,
-  Text,
-  Input,
-  Checkbox,
-  Toggle,
-  Avatar,
-  Chip,
-  Spinner,
-  Alert,
-  ProgressBar,
-  Skeleton,
-  SkeletonText,
-  Accordion,
-  Separator,
-} = ScaffaldUI;
+type Mode = 'light' | 'dark';
 
-function LiveComponentShowcase() {
-  const [theme, setThemeState] = useState<'light' | 'dark'>('light');
-  const setTheme = useCallback((t: 'light' | 'dark') => setThemeState(t), []);
-  const toggleTheme = useCallback(() => setThemeState(p => p === 'light' ? 'dark' : 'light'), []);
+const INSTALL = 'pnpm add @scaffald/ui';
 
+function CopyInstall() {
+  const [copied, setCopied] = useState(false);
   return (
-    <section className={styles.componentShowcase}>
-      <div className="container">
-        <div className="text--center margin-bottom--lg">
-          <h2>Live Component Showcase</h2>
-          <p>Real Scaffald UI components rendered right here. What you see is what you get.</p>
-        </div>
+    <button
+      type="button"
+      className={styles.install}
+      onClick={() => {
+        void navigator.clipboard?.writeText(INSTALL).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1600);
+        });
+      }}
+      aria-label={`Copy install command: ${INSTALL}`}
+    >
+      <span className={styles.installPrompt} aria-hidden>
+        $
+      </span>
+      <code>{INSTALL}</code>
+      <span className={styles.installHint} aria-live="polite">
+        {copied ? 'Copied' : 'Copy'}
+      </span>
+    </button>
+  );
+}
 
-        <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
-          <div className={styles.widgetGrid}>
-
-            <div className={styles.widget}>
-              <DashboardWidget>
-                <DashboardWidgetHeader title="Buttons" />
-                <Stack gap={12}>
-                  <Row gap={8} style={{flexWrap: 'wrap'}}>
-                    <Button variant="filled" color="primary">Primary</Button>
-                    <Button variant="outline" color="primary">Outline</Button>
-                    <Button variant="light" color="primary">Light</Button>
-                    <Button variant="text" color="primary">Text</Button>
-                  </Row>
-                  <Row gap={8} style={{flexWrap: 'wrap'}}>
-                    <Button size="sm" variant="filled" color="primary">Small</Button>
-                    <Button size="md" variant="filled" color="success">Medium</Button>
-                    <Button size="lg" variant="filled" color="error">Large</Button>
-                  </Row>
-                  <Row gap={8}>
-                    <Button loading variant="filled" color="primary">Loading</Button>
-                    <Button disabled variant="filled" color="gray">Disabled</Button>
-                  </Row>
-                </Stack>
-                <Link to="/docs/components/button" className={styles.widgetLink}>View Button docs →</Link>
-              </DashboardWidget>
-            </div>
-
-            <div className={styles.widget}>
-              <DashboardWidget>
-                <DashboardWidgetHeader title="Form Controls" />
-                <Stack gap={12}>
-                  <Input label="Email" placeholder="you@example.com" />
-                  <Row gap={16} style={{alignItems: 'center', flexWrap: 'wrap'}}>
-                    <Checkbox label="Remember me" />
-                    <Toggle label="Dark mode" size="sm" />
-                  </Row>
-                </Stack>
-                <Link to="/docs/components/input" className={styles.widgetLink}>View Input docs →</Link>
-              </DashboardWidget>
-            </div>
-
-            <div className={styles.widget}>
-              <DashboardWidget>
-                <DashboardWidgetHeader title="Feedback" />
-                <Stack gap={12}>
-                  <Alert type="info" title="Informational message for the user." />
-                  <Alert type="success" title="Operation completed successfully!" />
-                  <Alert type="warning" title="Please review before continuing." />
-                  <Row gap={12} style={{alignItems: 'center'}}>
-                    <Spinner size="sm" />
-                    <ProgressBar value={72} />
-                  </Row>
-                </Stack>
-                <Link to="/docs/components/alert" className={styles.widgetLink}>View Alert docs →</Link>
-              </DashboardWidget>
-            </div>
-
-            <div className={styles.widget}>
-              <DashboardWidget>
-                <DashboardWidgetHeader title="Data Display" />
-                <Stack gap={12}>
-                  <Row gap={8} style={{alignItems: 'center'}}>
-                    <Avatar initials="JD" size={40} color="primary" />
-                    <Avatar initials="AB" size={40} color="success" />
-                    <Avatar initials="XY" size={40} color="error" />
-                    <Avatar initials="MN" size={40} color="warning" />
-                  </Row>
-                  <Row gap={8} style={{flexWrap: 'wrap'}}>
-                    <Chip>React Native</Chip>
-                    <Chip selected>TypeScript</Chip>
-                    <Chip>Expo</Chip>
-                    <Chip>Cross-Platform</Chip>
-                  </Row>
-                  <SkeletonText lines={3} />
-                </Stack>
-                <Link to="/docs/components/avatar" className={styles.widgetLink}>View Avatar docs →</Link>
-              </DashboardWidget>
-            </div>
-
-            <div className={styles.widget}>
-              <DashboardWidget>
-                <DashboardWidgetHeader title="Cards" />
-                <Stack gap={12}>
-                  <Card variant="elevated" padding="md">
-                    <CardHeader title="Elevated Card" subtitle="With shadow" />
-                    <CardContent>
-                      <Text>Cards group related content with flexible styling options.</Text>
-                    </CardContent>
-                  </Card>
-                  <Card variant="outlined" padding="md">
-                    <CardContent>
-                      <Text weight="bold">Outlined Card</Text>
-                      <Text>Clean bordered style for subtle containers.</Text>
-                    </CardContent>
-                  </Card>
-                </Stack>
-                <Link to="/docs/components/card" className={styles.widgetLink}>View Card docs →</Link>
-              </DashboardWidget>
-            </div>
-
-            <div className={styles.widget}>
-              <DashboardWidget>
-                <DashboardWidgetHeader title="Accordion" />
-                <Accordion defaultValue="item1">
-                  <Accordion.Item value="item1">
-                    <Accordion.Trigger>What is Scaffald UI?</Accordion.Trigger>
-                    <Accordion.Content>
-                      <Text>A production-ready component library for React Native and Web with 90+ components.</Text>
-                    </Accordion.Content>
-                  </Accordion.Item>
-                  <Accordion.Item value="item2">
-                    <Accordion.Trigger>Is it cross-platform?</Accordion.Trigger>
-                    <Accordion.Content>
-                      <Text>Yes! Single codebase for iOS, Android, and Web via Expo.</Text>
-                    </Accordion.Content>
-                  </Accordion.Item>
-                  <Accordion.Item value="item3">
-                    <Accordion.Trigger>Does it support theming?</Accordion.Trigger>
-                    <Accordion.Content>
-                      <Text>Full light/dark mode with semantic color tokens and a ThemeProvider.</Text>
-                    </Accordion.Content>
-                  </Accordion.Item>
-                </Accordion>
-                <Link to="/docs/components/accordion" className={styles.widgetLink}>View Accordion docs →</Link>
-              </DashboardWidget>
-            </div>
-
+/** A slice of product UI, built only from the kit. */
+function HeroSpecimen({ mode }: { mode: Mode }) {
+  const [invited, setInvited] = useState(false);
+  return (
+    <ThemeProvider theme={mode} onThemeChange={() => {}}>
+      <div className={styles.specimen} role="figure" aria-label="Example: a crew member card built from Scaffald UI">
+        <div className={styles.specimenHead}>
+          <Avatar initials="MR" size={48} color="primary" />
+          <div className={styles.specimenWho}>
+            <div className={styles.specimenName}>Marcus Rivera</div>
+            <div className={styles.specimenMeta}>Journeyman electrician · Tulsa, OK</div>
           </div>
-        </ThemeContext.Provider>
+          <Chip tone="attention" size="sm">
+            Starts Monday
+          </Chip>
+        </div>
+        <div className={styles.specimenChips}>
+          <Chip tone="accent" size="sm" selected>
+            Licensed
+          </Chip>
+          <Chip tone="neutral" size="sm">
+            OSHA 30
+          </Chip>
+          <Chip tone="neutral" size="sm">
+            8 yrs
+          </Chip>
+        </div>
+        <div className={styles.specimenProgress}>
+          <div className={styles.specimenProgressLabel}>
+            <span>Profile</span>
+            <span>72%</span>
+          </div>
+          <ProgressBar value={72} showIndicator={false} />
+        </div>
+        <div className={styles.specimenActions}>
+          <Button variant="filled" color="primary" loading={invited} onPress={() => setInvited((v) => !v)}>
+            Invite to crew
+          </Button>
+          <Button variant="outline" color="gray">
+            Message
+          </Button>
+        </div>
+      </div>
+    </ThemeProvider>
+  );
+}
+
+function StatesPanel({ mode }: { mode: Mode }) {
+  const [agree, setAgree] = useState(true);
+  const [notify, setNotify] = useState(true);
+  return (
+    <ThemeProvider theme={mode} onThemeChange={() => {}}>
+      <div className={styles.statesPanel} style={{ background: colors.bg[mode].default, color: colors.text[mode].secondary }}>
+        <div className={styles.statesMode} style={{ color: colors.text[mode].tertiary }}>
+          {mode}
+        </div>
+        <div className={styles.statesRow}>
+          <Button variant="filled" color="primary">
+            Save
+          </Button>
+          <Button variant="outline" color="gray">
+            Cancel
+          </Button>
+          <Button variant="filled" color="primary" loading>
+            Saving
+          </Button>
+          <Button variant="filled" color="primary" disabled>
+            Disabled
+          </Button>
+        </div>
+        <Input label="Email" value="marcus@" error errorMessage="Enter a full email address" onChangeText={() => {}} />
+        <div className={styles.statesRow}>
+          <Checkbox checked={agree} onChange={setAgree} label="Share my certifications" />
+        </div>
+        <Toggle checked={notify} onChange={setNotify} label="Notify me about matching crews" />
+      </div>
+    </ThemeProvider>
+  );
+}
+
+const CATEGORIES: Array<{ name: string; blurb: string; items: string; story: string }> = [
+  { name: 'Actions', blurb: 'Buttons, links and toolbar actions with every state.', items: 'Button · TextLink · SocialButton', story: 'actions-button--docs' },
+  { name: 'Forms', blurb: 'One field box, one label, one error voice.', items: 'Input · Dropdown · Checkbox · DatePicker', story: 'forms-input--docs' },
+  { name: 'Surfaces', blurb: 'The layers content sits on.', items: 'Card · Modal · Sheet · Toast', story: 'surfaces-card--docs' },
+  { name: 'Data display', blurb: 'Dense, scannable, honest.', items: 'Table · List · Metric · Chart', story: 'data-display-table--docs' },
+  { name: 'Navigation', blurb: 'Always say where you are.', items: 'Tabs · Sidebar · Breadcrumb · Stepper', story: 'navigation-tabs--docs' },
+  { name: 'Patterns', blurb: 'Composed blocks lifted from the product.', items: 'ScreenHeader · Lane · Settings', story: 'patterns-screenheader--docs' },
+];
+
+function Section({ kicker, title, lead, children, id }: { kicker: string; title: string; lead?: ReactNode; children: ReactNode; id?: string }) {
+  return (
+    <section className={styles.section} id={id}>
+      <div className="container">
+        <div className={styles.sectionHead}>
+          <div className={styles.kicker}>{kicker}</div>
+          <h2 className={styles.sectionTitle}>{title}</h2>
+          {lead ? <p className={styles.sectionLead}>{lead}</p> : null}
+        </div>
+        {children}
       </div>
     </section>
   );
 }
 
-export default function Home(): React.ReactElement {
-  const {siteConfig} = useDocusaurusContext();
+function Ramp({ name }: { name: 'primary' | 'gray' | 'warning' }) {
+  const ramp = colors[name] as Record<string, string>;
+  const steps = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900'];
+  return (
+    <div className={styles.ramp}>
+      {steps.map((s) => (
+        <span key={s} style={{ background: ramp[s] }} title={`colors.${name}[${s}] ${ramp[s]}`} />
+      ))}
+    </div>
+  );
+}
 
+export default function Home(): ReactNode {
   return (
     <Layout
-      title={`${siteConfig.title} - Production-Ready UI for Expo`}
-      description="Best-in-class UI framework for Expo (React Native + Web). 90+ production-ready components with comprehensive theming and TypeScript support.">
-      <HomepageHeader
-        primaryCTA={{ label: 'Get Started', href: '/docs/guide/quick-start' }}
-        secondaryCTA={{ label: 'Browse Components', href: '/docs/components/overview' }}
-        npmCommand="npm install @scaffald/ui react react-native"
-      />
-      <main>
-        <section className={styles.features}>
-          <div className="container">
-            <div className="row">
-              <Feature
-                title="90+ Components"
-                icon="🎨"
-                description="Complete UI toolkit from buttons to complex data visualizations. Built from the Forsured Design System with consistent APIs."
-              />
-              <Feature
-                title="Cross-Platform"
-                icon="🌐"
-                description="Single codebase works seamlessly on iOS, Android, and Web. Optimized inline styles deliver maximum performance."
-              />
-              <Feature
-                title="Type-Safe"
-                icon="📘"
-                description="Full TypeScript support with IntelliSense everywhere. Comprehensive theme system with light/dark mode built-in."
-              />
-            </div>
-          </div>
-        </section>
+      title="React Native components with the finish of a product"
+      description="Scaffald UI: React Native components for iOS, Android and the web. Token-driven, light and dark, every interaction state."
+    >
+      <HomeContent />
+    </Layout>
+  );
+}
 
-        <LiveComponentShowcase />
-
-        <section className={styles.codeExample}>
-          <div className="container">
-            <div className="row">
-              <div className="col col--6">
-                <h2>Quick Start</h2>
-                <p>Beautiful, accessible components in minutes:</p>
-              </div>
-              <div className="col col--6">
-                <pre className={styles.codeBlock}>
-                  <code>{`import { Button, Stack, Input } from '@scaffald/ui';
-import { useState } from 'react';
-
-function LoginForm() {
-  const [email, setEmail] = useState('');
+function HomeContent() {
+  const colorMode = useSiteColorMode();
+  const storybook = useBaseUrl('/storybook/');
+  const scale = [fontScale.display, fontScale.step6, fontScale.step5, fontScale.step4, fontScale.step3, fontScale.step2, fontScale.step1];
+  const rhythm = [4, 8, 12, 16, 24, 32, 48, 64] as const;
 
   return (
-    <Stack gap={16}>
-      <Input
-        label="Email"
-        value={email}
-        onChangeText={setEmail}
-        placeholder="you@example.com"
-      />
-      <Button variant="filled" color="primary">
-        Sign In
-      </Button>
-    </Stack>
-  );
-}`}</code>
-                </pre>
-              </div>
+    <main>
+      <header className={styles.hero}>
+        <div className={`container ${styles.heroGrid}`}>
+          <div className={styles.heroCopy}>
+            <div className={styles.kicker}>@scaffald/ui · React Native + Web</div>
+            <h1 className={styles.heroTitle}>Components with the finish of a product.</h1>
+            <p className={styles.heroLead}>
+              The kit behind Scaffald, for iOS, Android and the web from one codebase. Warm stone grounds, a single teal
+              accent, a display serif for headings, and every state a real screen needs, in light and dark.
+            </p>
+            <div className={styles.heroActions}>
+              <Link className="button button--primary button--lg" to="/docs/intro">
+                Get started
+              </Link>
+              <a className="button button--secondary button--lg" href={storybook}>
+                Browse Storybook
+              </a>
             </div>
+            <CopyInstall />
           </div>
-        </section>
+          <div className={styles.heroStage}>
+            <HeroSpecimen mode={colorMode} />
+          </div>
+        </div>
+      </header>
 
-        <section className={styles.stats}>
-          <div className="container">
-            <div className="row">
-              <div className="col col--3">
-                <div className={styles.stat}><h3>90+</h3><p>Components</p></div>
-              </div>
-              <div className="col col--3">
-                <div className={styles.stat}><h3>1,196</h3><p>Active Imports</p></div>
-              </div>
-              <div className="col col--3">
-                <div className={styles.stat}><h3>100%</h3><p>TypeScript</p></div>
-              </div>
-              <div className="col col--3">
-                <div className={styles.stat}><h3>1.7 MB</h3><p>Package Size</p></div>
-              </div>
-            </div>
-          </div>
-        </section>
+      <Section
+        kicker="The kit"
+        title="Everything a screen is made of"
+        lead="Grouped by what each piece is for. Every component has live stories, a props table and both themes in Storybook."
+      >
+        <div className={styles.categories}>
+          {CATEGORIES.map((c) => (
+            <a key={c.name} className={styles.category} href={`${storybook}?path=/docs/${c.story}`}>
+              <span className={styles.categoryName}>
+                {c.name}
+                <span aria-hidden className={styles.arrow}>
+                  →
+                </span>
+              </span>
+              <span className={styles.categoryBlurb}>{c.blurb}</span>
+              <span className={styles.categoryItems}>{c.items}</span>
+            </a>
+          ))}
+        </div>
+      </Section>
 
-        <section className={styles.getStarted}>
-          <div className="container">
-            <div className="text--center">
-              <h2>Ready to Build?</h2>
-              <p>Create beautiful mobile and web apps with Scaffald UI</p>
-              <div className={styles.buttons}>
-                <Link className="button button--primary button--lg" to="/docs/guide/installation">
-                  Installation Guide
-                </Link>
-                <Link
-                  className="button button--outline button--primary button--lg"
-                  to="/docs/guide/theming"
-                  style={{marginLeft: '1rem'}}>
-                  Theming Guide
-                </Link>
-              </div>
+      <Section
+        kicker="Light and dark"
+        title="One set of tokens, two themes, no branches"
+        lead={
+          <>
+            Components read <code>colors.bg[theme]</code> and <code>colors.text[theme]</code>, so dark mode is not a
+            second stylesheet. These are the same components, rendered twice.
+          </>
+        }
+      >
+        <div className={styles.states}>
+          <StatesPanel mode="light" />
+          <StatesPanel mode="dark" />
+        </div>
+      </Section>
+
+      <Section
+        kicker="Foundations"
+        title="Tokens, not guesses"
+        lead="A short scale for every decision, so spacing has a rhythm and colour has a job."
+      >
+        <div className={styles.foundations}>
+          <div className={styles.foundation}>
+            <h3>Colour</h3>
+            <p>Teal is interaction. Amber is priority. Stone is everything else.</p>
+            <Ramp name="primary" />
+            <Ramp name="warning" />
+            <Ramp name="gray" />
+            <Link to="/docs/tokens/colors">Colour tokens →</Link>
+          </div>
+          <div className={styles.foundation}>
+            <h3>Type</h3>
+            <p>Six steps and a display size. Headings in a serif on the web, Roboto for reading.</p>
+            <div className={styles.typeScale}>
+              {scale.map((s, i) => (
+                <span
+                  key={s}
+                  style={{ fontSize: Math.min(s, 30), fontFamily: i < 4 ? 'var(--sc-font-display)' : undefined }}
+                >
+                  {s}
+                </span>
+              ))}
+            </div>
+            <Link to="/docs/tokens/typography">Type scale →</Link>
+          </div>
+          <div className={styles.foundation}>
+            <h3>Space</h3>
+            <p>A 4px base with named steps. Only valid indices compile.</p>
+            <div className={styles.rhythm}>
+              {rhythm.map((s) => (
+                <span key={s} className={styles.rhythmStep}>
+                  <span className={styles.rhythmBar} style={{ width: spacing[s] }} />
+                  <code>{s}</code>
+                </span>
+              ))}
+            </div>
+            <Link to="/docs/tokens/spacing">Spacing →</Link>
+          </div>
+        </div>
+      </Section>
+
+      <section className={styles.cta}>
+        <div className="container">
+          <div className={styles.ctaInner}>
+            <div>
+              <h2 className={styles.sectionTitle}>Every component, every state</h2>
+              <p className={styles.sectionLead}>
+                Storybook has each component's variants, sizes and states, a props table, and a theme switch that flips
+                everything. Check a layout at 390, 768 and 1440 from the toolbar.
+              </p>
+            </div>
+            <div className={styles.heroActions}>
+              <a className="button button--primary button--lg" href={storybook}>
+                Open Storybook
+              </a>
+              <Link className="button button--secondary button--lg" to="/docs/components/overview">
+                Component docs
+              </Link>
             </div>
           </div>
-        </section>
-      </main>
-    </Layout>
+        </div>
+      </section>
+    </main>
   );
 }

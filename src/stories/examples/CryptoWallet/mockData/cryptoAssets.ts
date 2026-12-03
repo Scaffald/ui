@@ -17,7 +17,7 @@ export const cryptoAssets: CryptoAsset[] = [
   {
     symbol: 'BTC',
     name: 'Bitcoin',
-    price: 45234.50,
+    price: 45234.5,
     change: '+5.2%',
     changeType: 'positive',
     marketCap: 850000000000,
@@ -26,7 +26,7 @@ export const cryptoAssets: CryptoAsset[] = [
   {
     symbol: 'ETH',
     name: 'Ethereum',
-    price: 2845.30,
+    price: 2845.3,
     change: '+3.8%',
     changeType: 'positive',
     marketCap: 340000000000,
