@@ -35,7 +35,9 @@ export function NotificationTag({
     <Row
       align="center"
       style={{
-        backgroundColor: colors.gray[100],
+        // The theme's muted ground: a fixed gray[100] stayed near-white in dark
+        // under text that followed the theme (Scaffald/SaaS#1137).
+        backgroundColor: colors.bg[t].muted,
         borderRadius: borderRadius.m,
         paddingHorizontal: s.paddingHorizontal,
         paddingVertical: s.paddingVertical,
