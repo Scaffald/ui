@@ -10,6 +10,7 @@ import { Spinner } from '../Spinner'
 import { Caption, Text } from '../Typography'
 import { CheckIcon, CancelIcon } from '../Icon'
 import { colors } from '../../tokens/colors'
+import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
 import { formatRelativeTime } from './formatRelativeTime'
 import type { SaveStatusIndicatorProps } from './SaveStatusIndicator.types'
@@ -20,6 +21,7 @@ export function SaveStatusIndicator({
   error,
   autoHideDuration = 3000,
 }: SaveStatusIndicatorProps) {
+  const { theme } = useThemeContext()
   const [showSavedState, setShowSavedState] = useState(false)
   const [relativeTime, setRelativeTime] = useState('')
 
@@ -46,26 +48,27 @@ export function SaveStatusIndicator({
   if (status === 'idle' && !lastSavedAt) return null
 
   return (
-    <Stack gap={spacing[2]} align="flex-end">
+    // Announced politely: a save status is information, not an interruption.
+    <Stack gap={spacing[2]} align="flex-end" accessibilityLiveRegion="polite" aria-live="polite">
       {status === 'saving' && (
-        <Row gap={spacing[2]} align="center">
-          <Spinner size="sm" color="primary" />
+        <Row gap={spacing[6]} align="center">
+          <Spinner size="xs" color="gray" accessibilityLabel="Saving" />
           <Caption color="tertiary">Saving...</Caption>
         </Row>
       )}
 
       {status === 'saved' && showSavedState && (
-        <Row gap={spacing[2]} align="center">
-          <CheckIcon size={16} color={colors.success[500]} />
-          <Text size="sm" weight="semibold" color="success">
+        <Row gap={spacing[6]} align="center">
+          <CheckIcon size={14} color={colors.fg[theme].success} />
+          <Text size="sm" weight="medium" color="success">
             Saved
           </Text>
         </Row>
       )}
 
       {status === 'error' && (
-        <Row gap={spacing[2]} align="center">
-          <CancelIcon size={16} color={colors.error[500]} />
+        <Row gap={spacing[6]} align="center">
+          <CancelIcon size={14} color={colors.fg[theme].error} />
           <Caption color="error">{error || 'Failed to save'}</Caption>
         </Row>
       )}

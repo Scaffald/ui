@@ -9,6 +9,8 @@ import { colors } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
 import type { ProgressBarBaseProps } from './ProgressBar.types'
 import { useThemeContext } from '../../theme'
+import { webStyle } from '../../utils/webStyles'
+import { duration, easing } from '../../tokens/animations'
 
 export function ProgressBarBase({
   value,
@@ -18,44 +20,44 @@ export function ProgressBarBase({
   fillStyle,
 }: ProgressBarBaseProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
+  const dark = theme === 'dark'
 
   // Clamp value between 0 and 100
   const clampedValue = Math.max(0, Math.min(100, value))
   const widthPercentage: DimensionValue = `${clampedValue}%`
 
-  // Get background color (container)
+  // The track is the theme's muted ground: `bg.subtle` was #f9f8f6 on white,
+  // a track you could not see. Fills read the theme too — teal is the lighter
+  // step on dark, where primary[500] sits at 3.4:1 on the ground.
   const getBackgroundColor = () => {
     if (variant === 'ios') {
-      return colors.fills[theme].primary // rgba(120,120,128,0.2)
+      return colors.fills[theme].primary
     }
-    if (isLight) {
-      return colors.bg.light.subtle // gray[100]
-    }
-    return colors.bg.dark.subtle // gray[700] or similar
+    return colors.bg[theme].muted
   }
 
-  // Get progress fill color based on color variant
   const getFillColor = () => {
     if (variant === 'ios') {
-      return colors.accents[theme].blue // #0088FF / #0A84FF
+      return colors.accents[theme].blue
     }
     switch (color) {
-      case 'primary':
-        return colors.primary[500]
       case 'gray':
-        return isLight ? colors.gray[900] : colors.gray[100]
+        return colors.fg[theme].subtle
       case 'error':
-        return colors.error[500]
+        return colors.fg[theme].error
       case 'success':
-        return colors.emerald[500] // Using emerald as success color (from Figma: #10b978)
+        return colors.fg[theme].success
       default:
-        return colors.primary[500]
+        return dark ? colors.primary[400] : colors.primary[600]
     }
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: getBackgroundColor() }, style]}>
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(clampedValue) }}
+      style={[styles.container, { backgroundColor: getBackgroundColor() }, style]}
+    >
       <View
         style={[
           styles.fill,
@@ -63,6 +65,8 @@ export function ProgressBarBase({
             backgroundColor: getFillColor(),
             width: widthPercentage,
           },
+          // Restrained motion: the bar eases to its new value, nothing more.
+          webStyle({ transition: `width ${duration.normal}ms ${easing.easeOut}` }),
           fillStyle,
         ]}
       />

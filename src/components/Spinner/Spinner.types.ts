@@ -4,6 +4,7 @@
 
 import type { ViewStyle } from 'react-native'
 
+/** Ring diameter: xs 12, sm 16, md 20, lg 32, xl 48 */
 export type SpinnerSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 export type SpinnerColor = 'primary' | 'gray'
 /** Visual style variant. 'ios' renders the iOS 26 8-spoke activity indicator. */
@@ -38,4 +39,10 @@ export interface SpinnerProps {
    * @default true
    */
   visible?: boolean
+
+  /**
+   * Accessible name announced for the busy indicator
+   * @default 'Loading'
+   */
+  accessibilityLabel?: string
 }

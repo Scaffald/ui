@@ -78,93 +78,72 @@ function IOSSpinner({ size: dimension, color: spokeColor }: { size: number; colo
   )
 }
 
-export function Spinner({ size = 'md', color = 'primary', variant = 'default', style, visible = true }: SpinnerProps) {
+/**
+ * Ring diameters. The ring used to run 48–128px (an 80px default), a size you
+ * only want for a page loader; a kit spinner lives inside buttons, rows and
+ * panels. Now xs/sm/md fit inline and lg/xl are for a section or a page.
+ */
+export const SPINNER_SIZES = { xs: 12, sm: 16, md: 20, lg: 32, xl: 48 } as const
+const RING_WIDTH = { xs: 1.5, sm: 2, md: 2, lg: 2.5, xl: 3 } as const
+
+export function Spinner({
+  size = 'md',
+  color = 'primary',
+  variant = 'default',
+  style,
+  visible = true,
+  accessibilityLabel = 'Loading',
+}: SpinnerProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   if (!visible) return null
 
-  // Get spinner size in pixels based on size prop
-  const getSpinnerSize = (): number => {
-    switch (size) {
-      case 'xs':
-        return 48
-      case 'sm':
-        return 64
-      case 'md':
-        return 80
-      case 'lg':
-        return 96
-      case 'xl':
-        return 128
-      default:
-        return 80
-    }
-  }
+  const spinnerSize = SPINNER_SIZES[size] ?? SPINNER_SIZES.md
+  // Teal is the interactive accent, read per theme: primary[500] sits at 3.4:1
+  // on the dark ground and all but disappears, so dark takes the lighter step.
+  const spinnerColor = color === 'primary' ? colors.fg[theme].active : colors.fg[theme].muted
+  // The track the arc runs on, so the ring reads as a ring at any size.
+  const trackColor = theme === 'dark' ? colors.border.dark.subtle : colors.border.light.default
 
-  // Get spinner color based on color variant
-  const getSpinnerColor = (): string => {
-    if (color === 'primary') {
-      return colors.primary[500]
-    }
-    // Gray color
-    return isLight ? colors.gray[900] : colors.gray[100]
+  const a11y = {
+    accessibilityRole: 'progressbar' as const,
+    accessibilityLabel,
+    accessibilityState: { busy: true },
+    'aria-busy': true,
   }
-
-  const spinnerSize = getSpinnerSize()
-  const spinnerColor = getSpinnerColor()
 
   // iOS 26 variant — 8-spoke activity indicator
   if (variant === 'ios') {
     const iosSize = size === 'xs' || size === 'sm' ? 22 : 30
     const iosColor = colors.labels[theme].secondary
     return (
-      <View style={[styles.container, style]}>
+      <View style={[styles.container, style]} {...a11y}>
         <IOSSpinner size={iosSize} color={iosColor} />
       </View>
     )
   }
 
-  // For web, use CSS-based spinner for better animation
-  // Calculate border width based on size (thicker for larger spinners)
-  const getBorderWidth = (): number => {
-    switch (size) {
-      case 'xs':
-        return 3
-      case 'sm':
-        return 3.5
-      case 'md':
-        return 4
-      case 'lg':
-        return 4.5
-      case 'xl':
-        return 5
-      default:
-        return 4
-    }
-  }
-
   if (Platform.OS === 'web') {
-    const borderWidth = getBorderWidth()
+    const borderWidth = RING_WIDTH[size] ?? 2
 
     // Inject CSS animation if not already present
     if (typeof document !== 'undefined') {
       const styleId = 'spinner-spin-animation'
       if (!document.getElementById(styleId)) {
-        const style = document.createElement('style')
-        style.id = styleId
-        style.textContent = `
+        const el = document.createElement('style')
+        el.id = styleId
+        el.textContent = `
           @keyframes spin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
           }
         `
-        document.head.appendChild(style)
+        document.head.appendChild(el)
       }
     }
 
     return (
-      <View style={[styles.container, style]}>
+      <View style={[styles.container, style]} {...a11y}>
         <View
           style={[
             styles.webSpinner,
@@ -172,22 +151,20 @@ export function Spinner({ size = 'md', color = 'primary', variant = 'default', s
               width: spinnerSize,
               height: spinnerSize,
               borderWidth,
-              borderColor: spinnerColor,
-              borderTopColor: 'transparent',
-              borderRightColor: 'transparent',
+              borderColor: trackColor,
+              borderTopColor: spinnerColor,
               borderRadius: spinnerSize / 2,
             },
-            webStyle({ animation: 'spin 1s linear infinite' }),
+            webStyle({ animation: 'spin 0.8s linear infinite' }),
           ]}
         />
       </View>
     )
   }
 
-  // For native, use ActivityIndicator with custom size
-  // ActivityIndicator only supports 'small' and 'large', so we'll use a View wrapper
+  // Native: ActivityIndicator only has two sizes; pick the one that fits the box.
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, style]} {...a11y}>
       <View
         style={{
           width: spinnerSize,
@@ -196,7 +173,7 @@ export function Spinner({ size = 'md', color = 'primary', variant = 'default', s
           justifyContent: 'center',
         }}
       >
-        <ActivityIndicator size="large" color={spinnerColor} />
+        <ActivityIndicator size={spinnerSize >= 32 ? 'large' : 'small'} color={spinnerColor} />
       </View>
     </View>
   )

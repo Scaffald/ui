@@ -1,17 +1,26 @@
 /**
  * EmptyState – centered empty state with optional icon and actions
  * Use when lists, search results, or data views have no content.
+ *
+ * Three sizes on one rhythm (see `stateAnatomy`): `sm` inside a table or a
+ * card, `md` for a panel, `lg` for an empty page. The glyph sits in a small
+ * square tile on the theme's subtle ground — it used to be a 64px disc with a
+ * fixed light grey in both themes (Scaffald/SaaS#1024).
  */
 
 import { View } from 'react-native'
-import { Stack, Row } from '../Layout'
-import { Paragraph, Text } from '../Typography'
 import { Button } from '../Button'
 import { spacing } from '../../tokens/spacing'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
-import { borderRadius } from '../../tokens/borders'
 import type { EmptyStateProps } from './States.types'
+import {
+  STATE_METRICS,
+  StateDescription,
+  StateTile,
+  StateTitle,
+  stateContainer,
+} from './stateAnatomy'
 
 export function EmptyState({
   icon: Icon,
@@ -20,63 +29,50 @@ export function EmptyState({
   action,
   secondaryAction,
   children,
+  size = 'md',
+  style,
+  testID,
 }: EmptyStateProps) {
-  // The icon disc was gray-100 with a gray-600 glyph in both themes: a white
-  // circle on the dark ground (Scaffald/SaaS#1024 captures).
   const { theme } = useThemeContext()
-  const t = theme === 'dark' ? 'dark' : 'light'
+  const m = STATE_METRICS[size]
+  const buttonSize = size === 'sm' ? 'sm' : 'md'
+
   return (
-    <Stack
-      align="center"
-      style={{ paddingVertical: spacing[12], paddingHorizontal: spacing[4] }}
-    >
+    <View style={stateContainer(size, style)} testID={testID}>
       {Icon && (
-        <Row justify="center" style={{ marginBottom: spacing[4] }}>
-          <View
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: borderRadius.max,
-              backgroundColor: colors.bg[t].muted,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Icon size={32} color={colors.icon[t].muted} />
-          </View>
-        </Row>
-      )}
-      <Text
-        size="lg"
-        weight="semibold"
-        color="secondary"
-        align="center"
-        style={{ marginBottom: spacing[2] }}
-      >
-        {title}
-      </Text>
-      {description && (
-        <Paragraph
-          color="tertiary"
-          align="center"
-          style={{ marginBottom: spacing[6], maxWidth: 448 }}
+        <StateTile
+          size={size}
+          bg={colors.bg[theme].subtle}
+          border={theme === 'dark' ? colors.border.dark.subtle : colors.border.light.default}
         >
-          {description}
-        </Paragraph>
+          <Icon size={m.glyph} color={colors.icon[theme].muted} />
+        </StateTile>
       )}
-      {children}
+      <StateTitle size={size} theme={theme}>
+        {title}
+      </StateTitle>
+      {description ? (
+        <StateDescription size={size} theme={theme}>
+          {description}
+        </StateDescription>
+      ) : null}
+      {children ? <View style={{ marginTop: m.gapActions, alignItems: 'center' }}>{children}</View> : null}
       {(action || secondaryAction) && (
-        <Row
-          align="center"
-          justify="center"
-          gap={spacing[4]}
-          style={{ marginTop: spacing[6] }}
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: spacing[8],
+            marginTop: m.gapActions,
+          }}
         >
           {action && (
             <Button
               onPress={action.onPress}
               variant={action.variant ?? 'filled'}
-              size={action.size ?? 'md'}
+              size={action.size ?? buttonSize}
               color={action.color ?? 'primary'}
             >
               {action.label}
@@ -86,14 +82,14 @@ export function EmptyState({
             <Button
               onPress={secondaryAction.onPress}
               variant={secondaryAction.variant ?? 'outline'}
-              size={secondaryAction.size ?? 'md'}
+              size={secondaryAction.size ?? buttonSize}
               color={secondaryAction.color ?? 'gray'}
             >
               {secondaryAction.label}
             </Button>
           )}
-        </Row>
+        </View>
       )}
-    </Stack>
+    </View>
   )
 }

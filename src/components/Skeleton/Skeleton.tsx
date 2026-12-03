@@ -5,7 +5,7 @@
 
 import type React from 'react'
 import { useEffect, useRef, useMemo, useState } from 'react'
-import { View, Animated, Easing, StyleSheet, Platform, type LayoutChangeEvent, type ViewStyle, type DimensionValue } from 'react-native'
+import { View, Animated, Easing, StyleSheet, Platform, AccessibilityInfo, type LayoutChangeEvent, type ViewStyle, type DimensionValue } from 'react-native'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
@@ -28,8 +28,40 @@ import type {
 // ============================================================================
 
 const DEFAULT_ANIMATION_DURATION = 1500
-const BASE_COLOR = colors.gray[200]
-const _HIGHLIGHT_COLOR = colors.gray[100]
+
+/**
+ * Placeholder grounds. Light is the muted step (gray-200 was a heavier bar
+ * than the text it stands in for); dark is the muted dark step (#1027).
+ * The wave highlight is a soft band of the ground's own light, not a fixed
+ * white bar — on dark that was a bright stripe sweeping the screen.
+ */
+const SKELETON_COLORS = {
+  light: { base: colors.bg.light.muted, highlight: 'rgba(255, 255, 255, 0.7)' },
+  dark: { base: colors.bg.dark.muted, highlight: 'rgba(255, 255, 255, 0.05)' },
+} as const
+
+/** Honour "reduce motion": the placeholder still shows, it just holds still. */
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(() => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.matchMedia) {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    }
+    return false
+  })
+  useEffect(() => {
+    if (Platform.OS === 'web') return
+    let alive = true
+    AccessibilityInfo.isReduceMotionEnabled?.()
+      .then((v) => {
+        if (alive) setReduced(v)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [])
+  return reduced
+}
 
 const SHAPE_RADIUS: Record<SkeletonShape, number> = {
   rectangle: radiusTokens.xs,
@@ -129,11 +161,13 @@ export function Skeleton({
   height = 20,
   shape = 'rectangle',
   borderRadius,
-  animation = 'wave',
+  animation: requestedAnimation = 'wave',
   animationDuration = DEFAULT_ANIMATION_DURATION,
   style,
   testID,
 }: SkeletonProps): React.ReactElement {
+  const reducedMotion = useReducedMotion()
+  const animation: SkeletonAnimation = reducedMotion ? 'none' : requestedAnimation
   const pulseValue = usePulseAnimation(animation, animationDuration)
   const { translateX, onLayout } = useShimmerAnimation(animation, animationDuration)
 
@@ -142,7 +176,8 @@ export function Skeleton({
   // stands in for (#1027). The muted ground reads as "something loads here"
   // in both themes.
   const { theme } = useThemeContext()
-  const baseColor = theme === 'dark' ? colors.bg.dark.muted : BASE_COLOR
+  const palette = SKELETON_COLORS[theme === 'dark' ? 'dark' : 'light']
+  const baseColor = palette.base
 
   const containerStyle = useMemo<ViewStyle>(
     () => ({
@@ -158,22 +193,38 @@ export function Skeleton({
   const pulseStyle = animation === 'pulse' ? {
     opacity: pulseValue.interpolate({
       inputRange: [0, 1],
-      outputRange: [1, 0.5],
+      outputRange: [1, 0.55],
     }),
   } : undefined
 
   return (
-    <Animated.View style={[containerStyle, pulseStyle, style]} onLayout={onLayout} testID={testID}>
+    <Animated.View
+      style={[containerStyle, pulseStyle, style]}
+      onLayout={onLayout}
+      testID={testID}
+      // A placeholder is decoration; the region that is loading announces it.
+      aria-hidden
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       {animation === 'wave' && (
         <Animated.View
-          style={{
-            position: 'absolute',
-            top: 0,
-            bottom: 0,
-            width: '40%',
-            backgroundColor: 'rgba(255, 255, 255, 0.55)',
-            transform: [{ translateX }],
-          }}
+          style={[
+            {
+              position: 'absolute',
+              top: 0,
+              bottom: 0,
+              width: '40%',
+              backgroundColor: palette.highlight,
+              transform: [{ translateX }],
+            },
+            // Feather the band's edges on web so it reads as light, not a slab.
+            Platform.OS === 'web' &&
+              ({
+                backgroundColor: 'transparent',
+                backgroundImage: `linear-gradient(90deg, transparent, ${palette.highlight}, transparent)`,
+              } as unknown as ViewStyle),
+          ]}
         />
       )}
     </Animated.View>
@@ -277,7 +328,10 @@ export function SkeletonCard({
     <View
       style={[
         styles.card,
-        { backgroundColor: colors.bg[t].default, borderColor: colors.border[t].default },
+        {
+          backgroundColor: colors.bg[t].default,
+          borderColor: t === 'dark' ? colors.border.dark.subtle : colors.border.light.default,
+        },
         style,
       ]}
       testID={testID}

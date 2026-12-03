@@ -1,17 +1,31 @@
 /**
  * ErrorState – error display with optional retry
  * Use when operations fail and need to communicate errors.
+ *
+ * Same anatomy as EmptyState. The tone lives in the glyph tile (the error
+ * ramp's soft wash) and nowhere else: the title is the primary ink rather
+ * than a red headline, so a failed panel reads as calm information with a
+ * way forward. Technical detail sits in a quiet monospace block that reads
+ * the theme (it was a fixed `error[50]` box — a pink slab in dark mode).
  */
 
-import { View } from 'react-native'
-import { Stack } from '../Layout'
-import { Paragraph, Text } from '../Typography'
+import { Text, View } from 'react-native'
+import { AlertCircle, RotateCw } from 'lucide-react-native'
 import { Button } from '../Button'
-import { CancelIcon } from '../Icon'
 import { spacing } from '../../tokens/spacing'
 import { colors } from '../../tokens/colors'
 import { borderRadius, borderWidth } from '../../tokens/borders'
+import { fontFamily, fontSize, lineHeight } from '../../tokens/typography'
+import { useThemeContext } from '../../theme'
+import { getStatusTone } from '../StatusIndicator/statusTone'
 import type { ErrorStateProps } from './States.types'
+import {
+  STATE_METRICS,
+  StateDescription,
+  StateTile,
+  StateTitle,
+  stateContainer,
+} from './stateAnatomy'
 
 export function ErrorState({
   icon,
@@ -20,63 +34,82 @@ export function ErrorState({
   error,
   retry,
   retryText = 'Retry',
+  size = 'md',
+  style,
+  testID,
 }: ErrorStateProps) {
+  const { theme } = useThemeContext()
+  const tone = getStatusTone('error', theme)
+  const m = STATE_METRICS[size]
   const errorMessage = error instanceof Error ? error.message : (error as string | undefined)
 
   return (
-    <Stack
-      flex={1}
-      align="center"
-      justify="center"
-      gap={spacing[4]}
-      style={{
-        padding: spacing[8],
-        minHeight: 300,
-      }}
+    <View
+      testID={testID}
+      accessibilityRole="alert"
+      style={[
+        stateContainer(size),
+        // Fills a sized parent and centres in it, as before; a content-sized
+        // parent gets the size's own padding.
+        { flex: 1, minHeight: size === 'sm' ? undefined : size === 'lg' ? 320 : 240 },
+        style,
+      ]}
     >
-      <Stack align="center">
-        {icon ?? <CancelIcon size={48} color={colors.error[500]} />}
-      </Stack>
-      <Text
-        size="xl"
-        weight="semibold"
-        color="error"
-        align="center"
-      >
-        {title}
-      </Text>
-      {description && (
-        <Paragraph
-          align="center"
-          color="secondary"
-          style={{ maxWidth: 400 }}
-        >
-          {description}
-        </Paragraph>
+      {icon ? (
+        <View style={{ marginBottom: m.gapIcon }}>{icon}</View>
+      ) : (
+        <StateTile size={size} bg={tone.softBg} border="transparent">
+          <AlertCircle size={m.glyph} color={tone.icon} strokeWidth={2} />
+        </StateTile>
       )}
-      {errorMessage && (
+      <StateTitle size={size} theme={theme}>
+        {title}
+      </StateTitle>
+      {description ? (
+        <StateDescription size={size} theme={theme}>
+          {description}
+        </StateDescription>
+      ) : null}
+      {errorMessage ? (
         <View
           style={{
-            backgroundColor: colors.error[50],
-            padding: spacing[4],
-            borderRadius: borderRadius.m,
-            maxWidth: 500,
+            marginTop: m.gapActions,
+            maxWidth: 480,
+            alignSelf: 'center',
+            backgroundColor: colors.bg[theme].subtle,
             borderWidth: borderWidth.thin,
-            borderColor: colors.error[200],
+            borderColor: theme === 'dark' ? colors.border.dark.subtle : colors.border.light.default,
+            borderRadius: borderRadius.m,
+            paddingVertical: spacing[8],
+            paddingHorizontal: spacing[12],
           }}
         >
-          <Text size="sm" style={{ fontFamily: 'monospace', color: colors.error[700] }}>
+          <Text
+            selectable
+            style={{
+              fontFamily: fontFamily.mono,
+              fontSize: fontSize.xs,
+              lineHeight: lineHeight.xs,
+              color: colors.text[theme].secondary,
+            }}
+          >
             {errorMessage}
           </Text>
         </View>
-      )}
+      ) : null}
       {retry && (
-        <Stack style={{ marginTop: spacing[4] }}>
-          <Button variant="filled" color="primary" onPress={retry}>
+        <View style={{ marginTop: m.gapActions }}>
+          <Button
+            variant="outline"
+            color="gray"
+            size={size === 'sm' ? 'sm' : 'md'}
+            iconStart={RotateCw}
+            onPress={retry}
+          >
             {retryText}
           </Button>
-        </Stack>
+        </View>
       )}
-    </Stack>
+    </View>
   )
 }

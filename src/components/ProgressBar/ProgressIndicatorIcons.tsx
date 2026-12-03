@@ -2,7 +2,8 @@
  * Icons for ProgressIndicator component
  */
 
-import { View, ActivityIndicator } from 'react-native'
+import { View, ActivityIndicator, Platform } from 'react-native'
+import { Spinner } from '../Spinner'
 import { CheckIcon } from '../Stepper/StepperIcons'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
@@ -17,8 +18,13 @@ interface SpinnerIconProps {
  */
 export function SpinnerIcon({ size = 24, color }: SpinnerIconProps) {
   const { theme } = useThemeContext()
-  const spinnerColor = color || (theme === 'light' ? colors.gray[300] : colors.gray[600])
+  const spinnerColor = color || colors.fg[theme].muted
 
+  // The kit's ring on web, sized to the glyph slot; ActivityIndicator on
+  // native (an explicit colour is honoured there).
+  if (Platform.OS === 'web' && !color) {
+    return <Spinner size={size <= 12 ? 'xs' : size <= 16 ? 'sm' : size <= 20 ? 'md' : 'lg'} color="gray" />
+  }
   return <ActivityIndicator size="small" color={spinnerColor} />
 }
 
@@ -30,7 +36,9 @@ interface CheckCircleIconProps {
 /**
  * Check circle icon (success)
  */
-export function CheckCircleIcon({ size = 24, color = '#10b978' }: CheckCircleIconProps) {
+export function CheckCircleIcon({ size = 24, color }: CheckCircleIconProps) {
+  const { theme } = useThemeContext()
+  const fill = color ?? colors.fg[theme].success
   // Simple check circle using View borders for now
   // This should ideally be an SVG, but for React Native compatibility we'll use a simple implementation
   return (
@@ -39,7 +47,7 @@ export function CheckCircleIcon({ size = 24, color = '#10b978' }: CheckCircleIco
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: color,
+        backgroundColor: fill,
         alignItems: 'center',
         justifyContent: 'center',
       }}
@@ -59,7 +67,7 @@ interface CancelIconProps {
  */
 export function CancelIcon({ size = 24, color }: CancelIconProps) {
   const { theme } = useThemeContext()
-  const iconColor = color || (theme === 'light' ? colors.text.light.tertiary : colors.text.dark.tertiary)
+  const iconColor = color || colors.icon[theme].muted
 
   // Simple X icon using View borders
   return (
