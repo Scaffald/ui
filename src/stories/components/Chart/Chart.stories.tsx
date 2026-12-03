@@ -3,7 +3,8 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/react'
-import { View, Text, StyleSheet } from 'react-native'
+import { View, StyleSheet } from 'react-native'
+import { Text } from '../../../components/Typography/Text'
 import {
   BarChart,
   LinearChart,
@@ -253,7 +254,6 @@ export const LinearChartVariants: Story = {
                   { x: 2, y: 15 },
                   { x: 3, y: 30 },
                 ],
-                color: '#8b5cf6',
               },
               {
                 name: 'Series 2',
@@ -263,7 +263,6 @@ export const LinearChartVariants: Story = {
                   { x: 2, y: 20 },
                   { x: 3, y: 35 },
                 ],
-                color: '#10b978',
               },
               {
                 name: 'Series 3',
@@ -273,7 +272,6 @@ export const LinearChartVariants: Story = {
                   { x: 2, y: 25 },
                   { x: 3, y: 40 },
                 ],
-                color: '#f59e0b',
               },
             ]}
             showShadow

@@ -154,6 +154,51 @@ export const MinColumnWidth: Story = {
   ),
 }
 
+/**
+ * A sparkline under the figure, in the one chart accent. A flat or empty
+ * series draws a dashed baseline rather than a misleading line.
+ */
+export const Sparklines: Story = {
+  args: { label: 'Applicants', value: '248' },
+  render: () => (
+    <Frame>
+      <MetricRow>
+        <MetricBlock label="Applicants" value="248" delta="▲ 12%" tone="positive" sparkline={[12, 18, 15, 22, 28, 26, 34]} />
+        <MetricBlock label="Time to hire" value="9.4d" delta="▲ 1.1d" tone="negative" sparkline={[7, 7.5, 8, 8.2, 8.9, 9.1, 9.4]} />
+        <MetricBlock label="Offers out" value="0" sparkline={[0, 0, 0, 0, 0]} />
+      </MetricRow>
+    </Frame>
+  ),
+}
+
+/** `loading` holds the shape of the figure and delta with skeleton bars. */
+export const Loading: Story = {
+  args: { label: 'Applicants', value: '248', loading: true },
+  render: () => (
+    <Frame>
+      <MetricRow>
+        <MetricBlock label="Open roles" value="12" loading />
+        <MetricBlock label="Applicants" value="248" loading sparkline={[1, 2, 3]} />
+        <MetricBlock label="In screening" value="18" loading />
+      </MetricRow>
+    </Frame>
+  ),
+}
+
+/** No value yet: an em dash in disabled ink, and no delta to argue with it. */
+export const Blank: Story = {
+  args: { label: 'Applicants', value: '' },
+  render: () => (
+    <Frame>
+      <MetricRow>
+        <MetricBlock label="Open roles" value="" delta="3 this week" />
+        <MetricBlock label="Avg. response" value="" />
+        <MetricBlock label="Hired this month" value="3" delta="▲ 1" tone="positive" />
+      </MetricRow>
+    </Frame>
+  ),
+}
+
 const styles = StyleSheet.create({
   frame: {
     padding: spacing[6],

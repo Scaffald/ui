@@ -38,23 +38,23 @@ export const Sizes: Story = {
       <View style={styles.sizeRow}>
         <View style={styles.sizeItem}>
           <Spinner size="xs" color="gray" />
-          <Text style={styles.sizeLabel}>Extra Small (48px)</Text>
+          <Text style={styles.sizeLabel}>xs · 12px</Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="sm" color="gray" />
-          <Text style={styles.sizeLabel}>Small (64px)</Text>
+          <Text style={styles.sizeLabel}>sm · 16px</Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="md" color="gray" />
-          <Text style={styles.sizeLabel}>Medium (80px)</Text>
+          <Text style={styles.sizeLabel}>md · 20px</Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="lg" color="gray" />
-          <Text style={styles.sizeLabel}>Large (96px)</Text>
+          <Text style={styles.sizeLabel}>lg · 32px</Text>
         </View>
         <View style={styles.sizeItem}>
           <Spinner size="xl" color="gray" />
-          <Text style={styles.sizeLabel}>Extra Large (128px)</Text>
+          <Text style={styles.sizeLabel}>xl · 48px</Text>
         </View>
       </View>
     </View>
