@@ -1,12 +1,14 @@
 /**
- * Spacing Token Showcase
+ * Spacing tokens — the 2/4px grid, and the named sets built on it.
  */
 
 import type { Meta, StoryObj } from '@storybook/react'
-import { View, Text, StyleSheet, ScrollView } from 'react-native'
-import { spacing, namedSpacing } from '../../tokens/spacing'
+import { View, StyleSheet } from 'react-native'
+import { spacing, namedSpacing, padding, gap, inset } from '../../tokens/spacing'
 import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
+import { radiusScale } from '../../tokens/borders'
+import { useThemeContext } from '../../theme'
+import { DocPage, DocSection, DocText, Token } from './TokenDocs'
 
 const meta: Meta = {
   title: 'Tokens/Spacing',
@@ -14,7 +16,8 @@ const meta: Meta = {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'Spacing tokens from the Figma Forsured Design System.',
+        component:
+          'The key IS the pixel value: spacing[16] is 16. Only the listed keys exist — spacing[3] is a type error, not 3px.',
       },
     },
   },
@@ -23,130 +26,147 @@ const meta: Meta = {
 export default meta
 type Story = StoryObj
 
-const SpacingExample = ({ name, value }: { name: string; value: number }) => (
-  <View style={styles.example}>
-    <View style={styles.labelContainer}>
-      <Text style={styles.label}>{name}</Text>
-      <Text style={styles.value}>{value}px</Text>
+const INTERFACE = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96] as const
+const LAYOUT = [128, 160, 192, 224, 256, 320, 384, 512, 640, 768] as const
+
+function Bar({ value, max }: { value: number; max: number }) {
+  const { theme } = useThemeContext()
+  return (
+    <View style={[styles.barRow, { borderBottomColor: colors.border[theme].subtle }]}>
+      <View style={styles.barLabel}>
+        <Token>spacing[{value}]</Token>
+      </View>
+      <View style={styles.barTrack}>
+        <View
+          style={{
+            width: `${(value / max) * 100}%`,
+            minWidth: value === 0 ? 0 : 2,
+            height: 12,
+            borderRadius: radiusScale.sm,
+            backgroundColor: theme === 'light' ? colors.primary[200] : colors.primary[700],
+          }}
+        />
+      </View>
     </View>
-    <View style={[styles.visual, { minHeight: Math.max(40, value + 8) }]}>
-      <View style={[styles.box, { width: value, height: value }]} />
-    </View>
-  </View>
-)
+  )
+}
 
 export const SpacingScale: Story = {
+  name: 'Scale',
   render: () => (
-    <ScrollView style={styles.container}>
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Spacing Primitives</Text>
-        <View style={styles.grid}>
-          {Object.entries(spacing).map(([key, value]) => (
-            <SpacingExample key={key} name={key.toString()} value={value} />
-          ))}
-        </View>
-      </View>
-    </ScrollView>
+    <DocPage
+      title="Spacing"
+      lede="A 4px grid with 2px half-steps for hairline adjustments. Gaps inside a group sit at 4–12; between groups at 16–32; between sections at 40 and up."
+    >
+      <DocSection title="Interface steps" description="Padding, gaps and margins inside and between components.">
+        {INTERFACE.map((v) => (
+          <Bar key={v} value={v} max={96} />
+        ))}
+      </DocSection>
+      <DocSection title="Layout steps" description="Column widths, rails and empty-state heights — not for padding.">
+        {LAYOUT.map((v) => (
+          <Bar key={v} value={v} max={768} />
+        ))}
+      </DocSection>
+    </DocPage>
   ),
+}
+
+function NamedSet({ name, set }: { name: string; set: Record<string, number> }) {
+  const { theme } = useThemeContext()
+  const entries = Object.entries(set).filter(([k]) => Number.isNaN(Number(k)))
+  return (
+    <View style={styles.namedSet}>
+      <DocText weight="semibold" tone="primary">
+        {name}
+      </DocText>
+      {entries.map(([k, v]) => (
+        <View key={k} style={[styles.namedRow, { borderBottomColor: colors.border[theme].subtle }]}>
+          <Token>
+            {name}.{k}
+          </Token>
+          <DocText mono size="caption" tone="tertiary">
+            {v}
+          </DocText>
+        </View>
+      ))}
+    </View>
+  )
 }
 
 export const NamedSpacing: Story = {
+  name: 'Named sets',
   render: () => (
-    <ScrollView style={styles.container}>
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Named Spacing</Text>
-        <View style={styles.grid}>
-          {Object.entries(namedSpacing).map(([key, value]) => (
-            <SpacingExample key={key} name={key} value={value} />
-          ))}
+    <DocPage title="Named spacing" lede="Aliases onto the grid for when a role reads better than a number. Each resolves to a spacing key.">
+      <DocSection title="Sets">
+        <View style={styles.namedGrid}>
+          <NamedSet name="gap" set={gap} />
+          <NamedSet name="padding" set={padding} />
+          <NamedSet name="inset" set={inset} />
+          <NamedSet name="namedSpacing" set={namedSpacing} />
         </View>
-      </View>
-    </ScrollView>
+      </DocSection>
+    </DocPage>
   ),
 }
 
-export const SpacingInContext: Story = {
-  render: () => (
-    <ScrollView style={styles.container}>
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Spacing in Context</Text>
-        <View style={styles.contextExample}>
-          <View style={[styles.card, { padding: spacing[16], gap: spacing[8] }]}>
-            <Text style={styles.cardTitle}>Card with padding: 16 (spacing[16])</Text>
-            <View style={[styles.card, { padding: spacing[8], gap: spacing[4] }]}>
-              <Text style={styles.cardText}>Nested card with padding: 8</Text>
-              <Text style={styles.cardText}>Gap between items: 4</Text>
+function Specimen() {
+  const { theme } = useThemeContext()
+  const guide = theme === 'light' ? 'rgba(30, 150, 168, 0.12)' : 'rgba(63, 181, 199, 0.16)'
+  return (
+    <View style={[styles.card, { borderColor: colors.border[theme].default, backgroundColor: colors.bg[theme].subtle }]}>
+      <View style={{ backgroundColor: guide, padding: spacing[16], borderRadius: radiusScale.md }}>
+        <View style={{ gap: spacing[4], backgroundColor: colors.bg[theme].subtle }}>
+          <DocText weight="semibold" tone="primary">
+            Concrete pour, Level 3
+          </DocText>
+          <DocText size="caption" tone="tertiary">
+            gap 4 inside the title group
+          </DocText>
+        </View>
+        <View style={{ height: spacing[16], backgroundColor: guide }} />
+        <View style={{ flexDirection: 'row', gap: spacing[8], backgroundColor: colors.bg[theme].subtle }}>
+          {['Mon 7:00', '6 crew', '42 m³'].map((t) => (
+            <View
+              key={t}
+              style={{
+                paddingHorizontal: spacing[8],
+                paddingVertical: spacing[2],
+                borderRadius: radiusScale.sm,
+                backgroundColor: colors.bg[theme].muted,
+              }}
+            >
+              <DocText size="caption" tone="secondary">
+                {t}
+              </DocText>
             </View>
-          </View>
+          ))}
         </View>
       </View>
-    </ScrollView>
+      <DocText size="caption" tone="tertiary" style={{ marginTop: spacing[12] }}>
+        Tinted: padding 16, the 16 between groups, chip gap 8. Tight inside, generous between.
+      </DocText>
+    </View>
+  )
+}
+
+export const SpacingInContext: Story = {
+  name: 'In context',
+  render: () => (
+    <DocPage title="Spacing in context">
+      <DocSection title="A card, with its spacing shown">
+        <Specimen />
+      </DocSection>
+    </DocPage>
   ),
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: spacing[16],
-    backgroundColor: colors.bg.light.default,
-  },
-  section: {
-    marginBottom: spacing[32],
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '600',
-    marginBottom: spacing[16],
-    color: colors.text.light.primary,
-  },
-  grid: {
-    gap: spacing[16],
-  },
-  example: {
-    gap: spacing[8],
-    paddingVertical: spacing[8],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.light.default,
-  },
-  labelContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: colors.text.light.primary,
-  },
-  value: {
-    fontSize: 12,
-    color: colors.text.light.tertiary,
-    fontFamily: 'monospace',
-  },
-  visual: {
-    justifyContent: 'center',
-    paddingVertical: spacing[4],
-  },
-  box: {
-    backgroundColor: colors.primary[500],
-    borderRadius: borderRadius.xs,
-  },
-  contextExample: {
-    gap: spacing[16],
-  },
-  card: {
-    backgroundColor: colors.bg.light.subtle,
-    borderRadius: borderRadius.m,
-    borderWidth: 1,
-    borderColor: colors.border.light.default,
-  },
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text.light.primary,
-  },
-  cardText: {
-    fontSize: 14,
-    color: colors.text.light.secondary,
-  },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 6, borderBottomWidth: 1 },
+  barLabel: { width: 120 },
+  barTrack: { flex: 1 },
+  namedGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 32 },
+  namedSet: { minWidth: 200, flexGrow: 1, flexBasis: 200, gap: 4 },
+  namedRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, borderBottomWidth: 1 },
+  card: { borderWidth: 1, borderRadius: radiusScale.lg, padding: spacing[16], maxWidth: 480 },
 })
