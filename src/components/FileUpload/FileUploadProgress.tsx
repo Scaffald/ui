@@ -15,26 +15,32 @@ import { View, StyleSheet } from 'react-native'
 import type { FileUploadProgressProps } from './FileUpload.types'
 import { colors } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
+import { useThemeContext } from '../../theme'
 
 /**
  * FileUploadProgress component
  */
 export function FileUploadProgress({
   progress,
-  color = colors.primary[500], // Orange by default
+  color,
   height = 4,
   style,
 }: FileUploadProgressProps) {
+  const { theme } = useThemeContext()
+  // The interactive teal, tuned per theme (#983)
+  const fill = color ?? colors.fg[theme].selected
   // Clamp progress between 0 and 100
   const clampedProgress = Math.max(0, Math.min(100, progress))
 
   return (
     <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(clampedProgress) }}
       style={[
         styles.container,
         {
           height,
-          backgroundColor: colors.bg.light.muted,
+          backgroundColor: colors.bg[theme].emphasis,
         },
         style,
       ]}
@@ -44,7 +50,7 @@ export function FileUploadProgress({
           styles.progress,
           {
             width: `${clampedProgress}%`,
-            backgroundColor: color,
+            backgroundColor: fill,
           },
         ]}
       />

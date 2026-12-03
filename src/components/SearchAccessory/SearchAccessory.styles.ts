@@ -5,6 +5,7 @@
 
 import type { ViewStyle } from 'react-native'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { spacing } from '../../tokens/spacing'
 
 export interface SearchAccessoryStyleConfig {
   container: ViewStyle
@@ -17,14 +18,14 @@ export function getSearchAccessoryStyles(
   _theme: ResolvedThemeMode,
 ): SearchAccessoryStyleConfig {
   const container: ViewStyle = {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingHorizontal: spacing[16],
+    paddingVertical: spacing[8],
   }
 
   const row: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing[8],
   }
 
   const searchWrapper: ViewStyle = {

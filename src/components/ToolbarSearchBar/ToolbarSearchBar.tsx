@@ -16,8 +16,9 @@
 
 import { useState, useRef, useCallback } from 'react'
 import type React from 'react'
-import { View, TextInput, Pressable } from 'react-native'
-import { Text } from '../Typography'
+import { View, TextInput, Pressable, Platform } from 'react-native'
+import { Search, X, Mic } from 'lucide-react-native'
+import { colors } from '../../tokens/colors'
 import type { ToolbarSearchBarProps } from './ToolbarSearchBar.types'
 import { getToolbarSearchBarStyles } from './ToolbarSearchBar.styles'
 import { useStyles } from '../../hooks'
@@ -37,9 +38,10 @@ export function ToolbarSearchBar({
   testID,
 }: ToolbarSearchBarProps): React.ReactElement {
   const { theme } = useThemeContext()
-  const styles = useStyles(getToolbarSearchBarStyles, [theme] as const)
   const inputRef = useRef<TextInput>(null)
   const [isFocused, setIsFocused] = useState(false)
+  const [isHovered, setIsHovered] = useState(false)
+  const styles = useStyles(getToolbarSearchBarStyles, [theme, isFocused, isHovered] as const)
 
   const _isActive = active ?? isFocused
   const hasValue = value.length > 0
@@ -60,11 +62,20 @@ export function ToolbarSearchBar({
   }, [onChangeText])
 
   return (
-    <View style={[styles.container, style]} testID={testID}>
+    <View
+      style={[styles.container, style]}
+      testID={testID}
+      {...(Platform.OS === 'web'
+        ? ({
+            onMouseEnter: () => setIsHovered(true),
+            onMouseLeave: () => setIsHovered(false),
+          } as object)
+        : {})}
+    >
       <View style={styles.row}>
         {/* Search icon */}
         <View style={styles.searchIcon}>
-          <Text style={{ fontSize: 16, color: styles.iconColor }}>⌕</Text>
+          <Search size={16} color={styles.iconColor} />
         </View>
 
         {/* Text input */}
@@ -88,18 +99,21 @@ export function ToolbarSearchBar({
         <View style={styles.trailingIcons}>
           {showClear && hasValue && (
             <Pressable
-              style={styles.iconButton}
+              style={({ pressed }) => [
+                styles.iconButton,
+                pressed && { backgroundColor: colors.bg[theme].muted },
+              ]}
               onPress={handleClear}
               accessibilityLabel="Clear search"
               accessibilityRole="button"
             >
-              <Text style={{ fontSize: 14, color: styles.iconColor }}>✕</Text>
+              <X size={14} color={styles.iconColor} />
             </Pressable>
           )}
 
           {showMicrophone && !hasValue && (
-            <View style={styles.iconButton}>
-              <Text style={{ fontSize: 16, color: styles.iconColor }}>🎤</Text>
+            <View style={styles.iconButton} accessibilityElementsHidden importantForAccessibility="no">
+              <Mic size={16} color={styles.iconColor} />
             </View>
           )}
         </View>

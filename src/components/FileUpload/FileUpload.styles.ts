@@ -3,8 +3,9 @@
  * Style factory functions for file upload component
  */
 
-import type { ViewStyle, TextStyle } from 'react-native'
+import { Platform, type ViewStyle, type TextStyle } from 'react-native'
 import { colors } from '../../tokens/colors'
+import { borderRadius } from '../../tokens/borders'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { typography } from '../../tokens/typography'
@@ -23,28 +24,20 @@ export function getFileUploadStyles(
   theme: ResolvedThemeMode,
   disabled: boolean
 ): FileUploadStyleConfig {
-  const isLight = theme === 'light'
-
-  // Get label color
-  const labelColor = disabled
-    ? isLight
-      ? colors.text.light.disabled
-      : colors.text.dark.disabled
-    : isLight
-      ? colors.text.light.primary
-      : colors.text.dark.primary
+  const labelColor = disabled ? colors.text[theme].disabled : colors.text[theme].secondary
 
   // Container styles
   const container: ViewStyle = {
-    gap: spacing[16],
+    gap: spacing[8],
   }
 
   // Label styles
+  // Same label as every other field (see Input/field.ts).
   const label: TextStyle = {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
-    lineHeight: typography.body.lineHeight,
+    fontFamily: typography.smallMedium.fontFamily,
+    fontSize: typography.smallMedium.fontSize,
+    fontWeight: typography.smallMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: typography.smallMedium.lineHeight,
     color: labelColor,
   }
 
@@ -58,7 +51,7 @@ export function getFileUploadStyles(
     fontFamily: typography.small.fontFamily,
     fontSize: typography.small.fontSize,
     lineHeight: typography.small.lineHeight,
-    color: colors.error[500],
+    color: colors.fg[theme].error,
   }
 
   return {
@@ -66,5 +59,83 @@ export function getFileUploadStyles(
     label,
     listContainer,
     error,
+  }
+}
+
+export interface DropZoneState {
+  disabled?: boolean
+  dragging?: boolean
+  hovered?: boolean
+  focused?: boolean
+}
+
+/**
+ * Drop zone surface, border and content colours for a state.
+ *
+ * Neutral at rest (a dashed warm-grey rule, not the stray violet it was), one
+ * step firmer on hover, and the interactive teal while a file is held over it
+ * (#983). Shared by the native and web drop zones.
+ */
+export function getDropZoneStyle(theme: ResolvedThemeMode, state: DropZoneState) {
+  const dark = theme === 'dark'
+  const border = state.disabled
+    ? colors.border[theme].disabled
+    : state.dragging
+      ? colors.border[theme].focus
+      : state.hovered
+        ? colors.border[theme].emphasis
+        : dark
+          ? colors.border.dark.muted
+          : colors.border.light.muted
+
+  const background = state.disabled
+    ? colors.bg[theme].disabled
+    : state.dragging
+      ? colors.bg[theme].selected
+      : state.hovered
+        ? colors.bg[theme].subtle
+        : dark
+          ? colors.bg.dark.subtle
+          : colors.bg.light.default
+
+  const container: ViewStyle = {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderRadius: borderRadius.l,
+    borderColor: border,
+    backgroundColor: background,
+    paddingHorizontal: spacing[24],
+    paddingVertical: spacing[28],
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...(Platform.OS === 'web'
+      ? ({
+          outlineStyle: 'none',
+          cursor: state.disabled ? 'not-allowed' : 'pointer',
+          transition: 'border-color 120ms ease-out, background-color 120ms ease-out, box-shadow 120ms ease-out',
+          boxShadow:
+            state.focused && !state.disabled ? `0 0 0 3px ${colors.bg[theme].selected}` : 'none',
+        } as unknown as ViewStyle)
+      : null),
+  }
+
+  return {
+    container,
+    iconWell: {
+      width: 40,
+      height: 40,
+      borderRadius: borderRadius.max,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: state.dragging ? colors.bg[theme].default : colors.bg[theme].muted,
+      marginBottom: spacing[8],
+    } as ViewStyle,
+    iconColor: state.disabled
+      ? colors.icon[theme].disabled
+      : state.dragging
+        ? colors.fg[theme].selected
+        : colors.icon[theme].muted,
+    messageColor: state.disabled ? colors.text[theme].disabled : colors.text[theme].primary,
+    helperColor: state.disabled ? colors.text[theme].disabled : colors.text[theme].tertiary,
   }
 }

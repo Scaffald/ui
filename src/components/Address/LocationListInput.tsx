@@ -4,10 +4,12 @@
  */
 
 import { useCallback, useEffect, useState } from 'react'
-import { View, Text } from 'react-native'
-import { Stack } from '../Layout'
+import { View } from 'react-native'
+import { Plus, X } from 'lucide-react-native'
 import { Button } from '../Button'
 import { Input } from '../Input'
+import { HelperText } from '../HelperText'
+import { spacing } from '../../tokens/spacing'
 import { AddressAutocomplete } from './AddressAutocomplete'
 import type { AddressResult } from './Address.types'
 import type { LocationListInputProps } from './Address.types'
@@ -62,9 +64,9 @@ export function LocationListInput({
   const slots = Array.from({ length: fieldCount }, (_, i) => i)
 
   return (
-    <Stack gap={16}>
+    <View style={{ gap: spacing[8] }}>
       {slots.map((index) => (
-        <View key={index} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+        <View key={index} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[8] }}>
           <View style={{ flex: 1 }}>
             {provider ? (
               <AddressAutocomplete
@@ -86,21 +88,33 @@ export function LocationListInput({
           </View>
           <Button
             variant="outline"
+            color="gray"
             size="sm"
+            iconOnly
+            iconStart={X}
             onPress={() => handleRemove(index)}
             disabled={disabled || value.length === 0}
-            style={{ minWidth: 40 }}
+            accessibilityLabel={`Remove location ${index + 1}`}
           >
-            −
+            Remove
           </Button>
         </View>
       ))}
       {fieldCount < maxLocations && (
-        <Button variant="outline" size="sm" onPress={handleAdd} disabled={disabled}>
-          + Add location
-        </Button>
+        <View style={{ alignItems: 'flex-start' }}>
+          <Button
+            variant="outline"
+            color="gray"
+            size="sm"
+            iconStart={Plus}
+            onPress={handleAdd}
+            disabled={disabled}
+          >
+            Add location
+          </Button>
+        </View>
       )}
-      {helpText && <Text style={{ fontSize: 12, color: '#6b7280' }}>{helpText}</Text>}
-    </Stack>
+      {helpText && <HelperText type={disabled ? 'disabled' : 'default'}>{helpText}</HelperText>}
+    </View>
   )
 }

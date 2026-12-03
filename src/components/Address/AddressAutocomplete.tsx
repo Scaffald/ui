@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { View, Pressable, Text } from 'react-native'
+import { MapPin } from 'lucide-react-native'
 import { Input } from '../Input'
 import { Spinner } from '../Spinner'
 import { AnchoredOverlay, getMenuItemStyle, useListboxNavigation } from '../AnchoredOverlay'
@@ -38,9 +39,15 @@ function ResultItem({
       {...optionProps}
       style={({ pressed }) => getMenuItemStyle(theme, { active: active || isHovered, pressed })}
     >
-      <Text style={{ fontSize: fontSize.md, color: colors.text[theme].primary }}>
-        {address.formattedAddress}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[8] }}>
+        <MapPin size={14} color={colors.icon[theme].muted} />
+        <Text
+          style={{ flex: 1, fontSize: fontSize.md, color: colors.text[theme].primary }}
+          numberOfLines={1}
+        >
+          {address.formattedAddress}
+        </Text>
+      </View>
     </Pressable>
   )
 }
@@ -141,6 +148,7 @@ export function AddressAutocomplete({
         onChangeText={handleChange}
         onFocus={() => results.length > 0 && setOpen(true)}
         placeholder={placeholder}
+        iconStart={MapPin}
         // Place names aren't dictionary words: iOS turned "Lansing" into
         // "Landing", and committing a pending correction on the first tap
         // re-ran the search under the finger (#1461).

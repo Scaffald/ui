@@ -27,11 +27,12 @@
 
 import { View, Text, StyleSheet } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
+import { CircleCheck, Circle } from 'lucide-react-native'
+import { colors, type ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { typography } from '../../tokens/typography'
-import { CheckIcon } from '../Icon'
-import { CancelIcon } from '../Icon'
+import { borderRadius } from '../../tokens/borders'
+import { useThemeContext } from '../../theme'
 import type {
   PasswordStrengthProps,
   PasswordStrengthLevel,
@@ -39,44 +40,27 @@ import type {
 } from './PasswordStrength.types'
 
 /**
- * Get strength level configuration
+ * Get strength level configuration. Role colours, tuned per theme: error,
+ * warning, then success — `good` and `strong` share the success colour and
+ * are told apart by how much of the meter is filled and by the word.
  */
-function getStrengthConfig(strength: PasswordStrengthLevel) {
+function getStrengthConfig(strength: PasswordStrengthLevel, theme: ResolvedThemeMode) {
+  const labelColor = colors.text[theme].tertiary
   switch (strength) {
     case 'too-weak':
-      return {
-        filledBars: 1,
-        color: colors.error[500],
-        label: 'Too weak',
-        labelColor: colors.text.light.secondary,
-      }
+      return { filledBars: 1, color: colors.fg[theme].error, label: 'Too weak', labelColor }
     case 'weak':
-      return {
-        filledBars: 2,
-        color: colors.warning[400],
-        label: 'Weak',
-        labelColor: colors.text.light.secondary,
-      }
+      return { filledBars: 2, color: colors.fg[theme].warning, label: 'Weak', labelColor }
     case 'good':
-      return {
-        filledBars: 3,
-        color: colors.lime[500],
-        label: 'Good',
-        labelColor: colors.text.light.secondary,
-      }
+      return { filledBars: 3, color: colors.fg[theme].success, label: 'Good', labelColor }
     case 'strong':
-      return {
-        filledBars: 4,
-        color: colors.success[600],
-        label: 'Strong',
-        labelColor: colors.text.light.secondary,
-      }
+      return { filledBars: 4, color: colors.fg[theme].success, label: 'Strong', labelColor }
     default:
       return {
         filledBars: 0,
-        color: colors.bg.light.muted,
+        color: colors.bg[theme].emphasis,
         label: 'Password strength',
-        labelColor: colors.text.light.secondary,
+        labelColor,
       }
   }
 }
@@ -131,12 +115,18 @@ function PasswordStrengthBar({
   textStyle,
   width,
 }: PasswordStrengthBarProps) {
-  const config = getStrengthConfig(strength)
+  const { theme } = useThemeContext()
+  const config = getStrengthConfig(strength, theme)
   const barHeight = 4
   const gap = spacing[4]
 
   return (
-    <View style={[{ width, alignItems: 'flex-end', gap: spacing[6] }, style]}>
+    <View
+      style={[{ width, alignItems: 'flex-end', gap: spacing[6] }, style]}
+      accessibilityRole="progressbar"
+      accessibilityLabel={`Password strength: ${config.label}`}
+      accessibilityValue={{ min: 0, max: 4, now: config.filledBars, text: config.label }}
+    >
       {/* Bar indicator */}
       <View style={{ flexDirection: 'row', gap, width: '100%' }}>
         {[0, 1, 2, 3].map((index) => (
@@ -145,11 +135,9 @@ function PasswordStrengthBar({
             style={{
               flex: 1,
               height: barHeight,
-              borderRadius: 999, // Fully rounded
+              borderRadius: borderRadius.max,
               backgroundColor:
-                index < config.filledBars
-                  ? config.color
-                  : colors.bg.light.muted,
+                index < config.filledBars ? config.color : colors.bg[theme].emphasis,
             }}
           />
         ))}
@@ -163,7 +151,7 @@ function PasswordStrengthBar({
           textStyle,
         ]}
       >
-        {config.label}
+        <Text style={{ color: strength ? config.color : config.labelColor }}>{config.label}</Text>
       </Text>
     </View>
   )
@@ -187,12 +175,15 @@ function PasswordStrengthChecklist({
   textStyle,
   width,
 }: PasswordStrengthChecklistProps) {
-  const iconSize = 16
+  const { theme } = useThemeContext()
+  const iconSize = 14
+  const met = colors.fg[theme].success
+  const unmet = colors.text[theme].tertiary
 
   return (
-    <View style={[{ width, gap: spacing[8] }, style]}>
+    <View style={[{ width, gap: spacing[6] }, style]}>
       {/* Label */}
-      <Text style={[styles.label, { color: colors.text.light.secondary }, textStyle]}>
+      <Text style={[styles.label, { color: colors.text[theme].secondary }, textStyle]}>
         {label}
       </Text>
 
@@ -200,19 +191,20 @@ function PasswordStrengthChecklist({
       <View style={{ gap: spacing[4] }}>
         {requirements.map((req, index) => (
           <View
-            key={index}
+            key={`${req.label}-${index}`}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               gap: spacing[6],
             }}
+            accessibilityLabel={`${req.label}: ${req.met ? 'met' : 'not met'}`}
           >
             {/* Icon */}
             <View style={{ width: iconSize, height: iconSize }}>
               {req.met ? (
-                <CheckIcon size={iconSize} color={colors.success[600]} />
+                <CircleCheck size={iconSize} color={met} strokeWidth={2.25} />
               ) : (
-                <CancelIcon size={iconSize} color={colors.text.light.tertiary} />
+                <Circle size={iconSize} color={colors.border[theme].emphasis} strokeWidth={2} />
               )}
             </View>
 
@@ -221,9 +213,7 @@ function PasswordStrengthChecklist({
               style={[
                 styles.requirementText,
                 {
-                  color: req.met
-                    ? colors.success[600]
-                    : colors.text.light.tertiary,
+                  color: req.met ? colors.text[theme].secondary : unmet,
                 },
               ]}
             >
@@ -238,16 +228,16 @@ function PasswordStrengthChecklist({
 
 const styles = StyleSheet.create({
   label: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.caption.fontSize,
-    fontWeight: typography.body.fontWeight,
-    lineHeight: typography.caption.lineHeight,
+    fontFamily: typography.small.fontFamily,
+    fontSize: typography.small.fontSize,
+    fontWeight: typography.smallMedium.fontWeight,
+    lineHeight: typography.small.lineHeight,
   },
   requirementText: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.caption.fontSize,
-    fontWeight: typography.body.fontWeight,
-    lineHeight: typography.caption.lineHeight,
+    fontFamily: typography.small.fontFamily,
+    fontSize: typography.small.fontSize,
+    fontWeight: typography.small.fontWeight,
+    lineHeight: typography.small.lineHeight,
   },
 })
 
