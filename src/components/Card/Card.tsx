@@ -4,8 +4,8 @@
  */
 
 import type React from 'react'
-import { useCallback, useState } from 'react'
-import { View, Pressable, Image } from 'react-native'
+import { useCallback, useMemo, useState } from 'react'
+import { View, Pressable, Image, Platform, type ViewStyle } from 'react-native'
 import { H4, Text } from '../Typography'
 import { Row } from '../Layout'
 import type {
@@ -24,6 +24,7 @@ import {
 } from './Card.styles'
 import { useStyles } from '../../hooks'
 import { useThemeContext } from '../../theme'
+import { getStateTransition, isFocusVisible } from './surface'
 
 // ============================================================================
 // Card Component
@@ -85,6 +86,8 @@ export function Card({
   glassMaterial,
 }: CardProps): React.ReactElement {
   const [isPressed, setIsPressed] = useState(false)
+  const [isHovered, setIsHovered] = useState(false)
+  const [focusVisible, setFocusVisible] = useState(false)
   const { theme } = useThemeContext()
 
   // Map deprecated props to variant
@@ -102,13 +105,20 @@ export function Card({
   }, [onPressOut])
 
   // Get styles from factory function
-  const styles = useStyles(getCardStyles, [variant, padding, radius, elevation, isPressed, disabled, theme, glassMaterial] as const)
+  const interactive = pressable && !!onPress
+  const interaction = useMemo(
+    () => ({ hovered: interactive && isHovered, focusVisible: interactive && focusVisible }),
+    [interactive, isHovered, focusVisible],
+  )
+  const styles = useStyles(getCardStyles, [variant, padding, radius, elevation, isPressed, disabled, theme, glassMaterial, interaction] as const)
   const deprecatedStyle = [
     backgroundColor !== undefined && { backgroundColor },
     borderColor !== undefined && { borderColor },
     borderWidth !== undefined && { borderWidth },
   ].filter(Boolean)
   const combinedStyle = [
+    interactive && getStateTransition(),
+    interactive && !disabled && Platform.OS === 'web' && ({ cursor: 'pointer' } as ViewStyle),
     styles.container,
     styles.pressed,
     styles.disabled,
@@ -123,6 +133,10 @@ export function Card({
         onPress={disabled ? undefined : onPress}
         onPressIn={disabled ? undefined : handlePressIn}
         onPressOut={disabled ? undefined : handlePressOut}
+        onHoverIn={() => setIsHovered(true)}
+        onHoverOut={() => setIsHovered(false)}
+        onFocus={() => setFocusVisible(isFocusVisible())}
+        onBlur={() => setFocusVisible(false)}
         disabled={disabled}
         testID={testID}
         accessibilityLabel={accessibilityLabel}
@@ -202,7 +216,7 @@ export function CardHeader({
  */
 export function CardContent({
   children,
-  padding = 'md',
+  padding = 'lg',
   style,
 }: CardContentProps): React.ReactElement {
   const styles = useStyles(getCardContentStyles, [padding] as const)

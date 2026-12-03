@@ -11,6 +11,9 @@ import { Stack, Row } from '../../../components/Layout'
 import { H4, Paragraph, Text, Caption } from '../../../components/Typography'
 import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
+import { useThemeContext } from '../../../theme'
+import { SelectableCard } from '../../../components/Card/SelectableCard'
+import { Copy, Grid, Page, Section } from './SurfaceStoryKit'
 
 const meta: Meta = {
   title: 'Components/Card',
@@ -185,7 +188,7 @@ export const CardWithHeaderAction: StoryObj = {
           title="Settings"
           subtitle="Manage your preferences"
           action={
-            <Button size="sm" variant="ghost">
+            <Button size="sm" variant="text">
               Edit
             </Button>
           }
@@ -208,7 +211,7 @@ export const CardWithFooter: StoryObj = {
           <Paragraph>Are you sure you want to proceed with this action?</Paragraph>
         </CardContent>
         <CardFooter>
-          <Button variant="ghost" size="sm">
+          <Button variant="text" size="sm">
             Cancel
           </Button>
           <Button size="sm">Confirm</Button>
@@ -228,7 +231,7 @@ export const CardFooterAlignments: StoryObj = {
         </CardContent>
         <CardFooter align="left">
           <Button size="sm">Action 1</Button>
-          <Button size="sm" variant="ghost">
+          <Button size="sm" variant="text">
             Action 2
           </Button>
         </CardFooter>
@@ -240,7 +243,7 @@ export const CardFooterAlignments: StoryObj = {
         </CardContent>
         <CardFooter align="center">
           <Button size="sm">Action 1</Button>
-          <Button size="sm" variant="ghost">
+          <Button size="sm" variant="text">
             Action 2
           </Button>
         </CardFooter>
@@ -251,7 +254,7 @@ export const CardFooterAlignments: StoryObj = {
           <Text size="sm">align="right" (default)</Text>
         </CardContent>
         <CardFooter align="right">
-          <Button size="sm" variant="ghost">
+          <Button size="sm" variant="text">
             Cancel
           </Button>
           <Button size="sm">Save</Button>
@@ -263,11 +266,11 @@ export const CardFooterAlignments: StoryObj = {
           <Text size="sm">align="space-between"</Text>
         </CardContent>
         <CardFooter align="space-between">
-          <Button size="sm" variant="ghost">
+          <Button size="sm" variant="text">
             Delete
           </Button>
           <Row gap={8}>
-            <Button size="sm" variant="ghost">
+            <Button size="sm" variant="text">
               Cancel
             </Button>
             <Button size="sm">Save</Button>
@@ -382,7 +385,7 @@ export const ProfileCard: StoryObj = {
           title="John Doe"
           subtitle="Software Engineer"
           action={
-            <Button size="sm" variant="outlined">
+            <Button size="sm" variant="outline">
               Follow
             </Button>
           }
@@ -392,7 +395,7 @@ export const ProfileCard: StoryObj = {
             Passionate about building great user experiences. Currently working on design systems
             and component libraries.
           </Paragraph>
-          <Row gap={16} style={styles.statsRow}>
+          <Row gap={16} style={{ ...styles.statsRow, borderTopColor: colors.border[useThemeContext().theme].subtle }}>
             <View>
               <Text weight="bold">128</Text>
               <Caption>Posts</Caption>
@@ -419,7 +422,7 @@ export const NotificationCard: StoryObj = {
       <Card variant="filled" pressable onPress={() => {}}>
         <CardContent padding="sm">
           <Row gap={12}>
-            <View style={styles.notificationIcon}>
+            <View style={[styles.notificationIcon, { backgroundColor: colors.bg[useThemeContext().theme].emphasis }]}>
               <Text>🔔</Text>
             </View>
             <View style={styles.notificationContent}>
@@ -436,7 +439,7 @@ export const NotificationCard: StoryObj = {
       <Card variant="filled" pressable onPress={() => {}}>
         <CardContent padding="sm">
           <Row gap={12}>
-            <View style={styles.notificationIcon}>
+            <View style={[styles.notificationIcon, { backgroundColor: colors.bg[useThemeContext().theme].emphasis }]}>
               <Text>✅</Text>
             </View>
             <View style={styles.notificationContent}>
@@ -484,13 +487,11 @@ const styles = StyleSheet.create({
     marginTop: spacing[16],
     paddingTop: spacing[16],
     borderTopWidth: 1,
-    borderTopColor: colors.border.light.subtle,
   },
   notificationIcon: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.bg.light.emphasis,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -498,3 +499,108 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 })
+
+// ============================================================================
+// Showcase (Scaffald/SaaS#1483)
+// ============================================================================
+
+const CARD_VARIANTS = ['outlined', 'elevated', 'filled', 'glass'] as const
+
+/**
+ * Every variant, the padding scale, the radius scale (#1006: `sm` is the 4px
+ * step, every other name the 7px card corner) and the interactive states. Hover
+ * and keyboard focus are live: point at, or Tab to, the pressable cards.
+ */
+export const Showcase: StoryObj = {
+  name: 'Showcase - variants, padding, states',
+  render: () => (
+    <Page>
+      <Section title="Variants">
+        <Grid min={200}>
+          {CARD_VARIANTS.map((variant) => (
+            <Card key={variant} variant={variant}>
+              <CardHeader title={variant} subtitle={variant === 'outlined' ? 'Default' : undefined} />
+              <CardContent>
+                <Copy muted>Grouped content on the shared surface: one fill, one hairline, one corner.</Copy>
+              </CardContent>
+            </Card>
+          ))}
+        </Grid>
+      </Section>
+
+      <Section title="Header, content, footer share one 16px inset">
+        <Grid min={280}>
+          <Card>
+            <CardHeader
+              title="Site walk"
+              subtitle="Thursday, 9:00 AM"
+              action={
+                <Button size="sm" variant="outline" color="gray">
+                  Edit
+                </Button>
+              }
+            />
+            <CardContent>
+              <Copy muted>Meet the foreman at the north gate. Bring the revised drawings.</Copy>
+            </CardContent>
+            <CardFooter>
+              <Button size="sm" variant="text" color="gray">
+                Decline
+              </Button>
+              <Button size="sm" variant="filled" color="primary">
+                Accept
+              </Button>
+            </CardFooter>
+          </Card>
+          <Card variant="elevated" elevation="md">
+            <CardHeader title="Elevated, md" subtitle="Hairline plus the small shadow" />
+            <CardContent>
+              <Copy muted>In dark the lift comes from the fill, one step above the page.</Copy>
+            </CardContent>
+          </Card>
+        </Grid>
+      </Section>
+
+      <Section title="Padding scale (none, sm 8, md 12, lg 16, xl 24, 2xl 32)">
+        <Row gap={12} style={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
+          {(['none', 'sm', 'md', 'lg', 'xl', '2xl'] as const).map((padding) => (
+            <Card key={padding} padding={padding}>
+              <Copy>{padding}</Copy>
+            </Card>
+          ))}
+        </Row>
+      </Section>
+
+      <Section title="Radius (sm = 4, every other name = 7)">
+        <Row gap={12} style={{ flexWrap: 'wrap' }}>
+          {(['sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const).map((radius) => (
+            <Card key={radius} radius={radius} padding="lg">
+              <Copy>{radius}</Copy>
+            </Card>
+          ))}
+        </Row>
+      </Section>
+
+      <Section title="Interactive states (hover and Tab are live)">
+        <Grid min={200}>
+          <Card pressable onPress={() => {}} padding="lg" accessibilityLabel="Pressable card">
+            <Copy strong>Pressable</Copy>
+            <Copy muted>Hover darkens the fill a step.</Copy>
+          </Card>
+          <Card pressable onPress={() => {}} padding="lg" variant="elevated">
+            <Copy strong>Pressable, elevated</Copy>
+            <Copy muted>The ring keeps the shadow under it.</Copy>
+          </Card>
+          <SelectableCard id="selected" isSelected selection={{ enabled: true }} onPress={() => {}} padding="lg">
+            <Copy strong>Selected</Copy>
+            <Copy muted>The interactive teal, edge and wash.</Copy>
+          </SelectableCard>
+          <Card pressable onPress={() => {}} padding="lg" disabled>
+            <Copy strong>Disabled</Copy>
+            <Copy muted>Half opacity, no hover.</Copy>
+          </Card>
+        </Grid>
+      </Section>
+    </Page>
+  ),
+}

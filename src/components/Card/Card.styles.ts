@@ -4,11 +4,19 @@
  */
 
 import type { ImageStyle, ViewStyle } from "react-native";
-import { Platform } from "react-native";
 import { colors } from "../../tokens/colors";
 import { spacing } from "../../tokens/spacing";
-import { borderRadius } from "../../tokens/borders";
-import { boxShadows, shadows } from "../../tokens/shadows";
+import { borderRadius, borderWidth } from "../../tokens/borders";
+import { boxShadows } from "../../tokens/shadows";
+import {
+  getFocusRingStyle,
+  getShadowStyle,
+  getSurfaceDivider,
+  getSurfaceFill,
+  getSurfaceHairline,
+  getSurfaceHoverFill,
+  getSurfacePressedFill,
+} from "./surface";
 import type {
   CardElevation,
   CardPadding,
@@ -21,15 +29,6 @@ import type { GlassMaterial } from "../../tokens/glass";
 // ============================================================================
 // Types
 // ============================================================================
-
-/** Shadow style properties for React Native */
-interface ShadowStyle {
-  shadowColor: string;
-  shadowOffset: { width: number; height: number };
-  shadowOpacity: number;
-  shadowRadius: number;
-  elevation: number;
-}
 
 export interface CardStyleConfig {
   container: ViewStyle;
@@ -70,40 +69,58 @@ const PADDING_MAP: Record<CardPadding, number> = {
   '2xl': spacing[32],
 };
 
-// The SCF prototype keeps corners nearly square (2 / 4 / 7) and separates with
-// hairlines rather than rounded, floating panels. Every card radius above `sm`
-// resolves to the 7px interface step; the old 20/24/32 bubbles are gone.
+// Card radius (Scaffald/SaaS#1006). The interface scale has three steps, 2 / 4 /
+// 7, and a card uses the top two: `sm` is the 4px step for a dense card inside
+// another surface, and every other name is the 7px card corner. `md` through
+// `3xl` are kept for the callers that pass them and all resolve to 7; there is
+// no rounder card, on purpose. The iOS sheet radii in `borders.ts` are not for
+// cards.
 const RADIUS_MAP: Record<CardRadius, number> = {
-  sm: borderRadius.m,      // 4
-  md: borderRadius.l,      // 7
-  lg: borderRadius.l,      // 7
-  xl: borderRadius.l,      // 7
-  '2xl': borderRadius.l,   // 7
-  '3xl': borderRadius.l,   // 7
+  sm: borderRadius.m, // 4
+  md: borderRadius.l, // 7
+  lg: borderRadius.l, // 7
+  xl: borderRadius.l, // 7
+  '2xl': borderRadius.l, // 7
+  '3xl': borderRadius.l, // 7
 };
 
-const SHADOW_MAP: Record<CardElevation, ShadowStyle> = {
-  sm: shadows.xs as ShadowStyle,
-  md: shadows.s as ShadowStyle,
-  lg: shadows.m as ShadowStyle,
-  soft: shadows.soft as ShadowStyle,
-  glass: shadows.glass as ShadowStyle,
-};
+/** The radius a card radius name resolves to. */
+export function getCardRadius(radius: CardRadius): number {
+  return RADIUS_MAP[radius];
+}
 
-const BOX_SHADOW_MAP: Record<CardElevation, string> = {
-  sm: boxShadows.xs,
-  md: boxShadows.s,
-  lg: boxShadows.m,
-  soft: boxShadows.soft,
-  glass: boxShadows.glass,
+// Elevation names onto the shadow scale. `soft` and `glass` are kept for their
+// callers and land on the nearest step, so every elevated card shares one
+// shadow language with the overlays (surface.ts).
+const SHADOW_KEY: Record<CardElevation, "xs" | "s" | "m"> = {
+  sm: "xs",
+  md: "s",
+  lg: "m",
+  soft: "s",
+  glass: "xs",
 };
 
 // ============================================================================
 // Style Factory Functions
 // ============================================================================
 
+/** Interaction state for a pressable card. All optional. */
+export interface CardInteractionState {
+  hovered?: boolean;
+  focusVisible?: boolean;
+}
+
 /**
- * Get card styles based on variant, padding, radius, elevation, and state
+ * Get card styles based on variant, padding, radius, elevation, and state.
+ *
+ * Every variant shares the surface language in `surface.ts`: the same fill,
+ * the same hairline, the same radius. They differ only in how they separate
+ * from the page:
+ *
+ * - `outlined` (default): the hairline alone.
+ * - `elevated` / `surface`: a quieter hairline plus a shadow from `elevation`.
+ * - `filled`: a tinted fill and no edge, for a group inside another surface.
+ * - `glass`: the outlined card on a translucent fill, for content over imagery.
  */
 export function getCardStyles(
   variant: CardVariant,
@@ -114,39 +131,36 @@ export function getCardStyles(
   disabled: boolean,
   theme: ResolvedThemeMode = 'light',
   glassMaterial?: GlassMaterial,
+  interaction: CardInteractionState = {},
 ): CardStyleConfig {
-  // Light: white card surface. Dark: bg.dark.muted (#2f2820) so inputs (bg.dark.subtle)
-  // sit one shade darker — creating the inset effect the design requires.
-  const baseBg = theme === 'dark' ? colors.bg.dark.muted : colors.bg.light.default
+  void glassMaterial;
   const baseStyle: ViewStyle = {
-    backgroundColor: baseBg,
+    backgroundColor: getSurfaceFill(theme),
     borderRadius: RADIUS_MAP[radius],
     padding: PADDING_MAP[padding],
     overflow: "hidden",
   };
 
-  // Variant-specific styles (surface = elevated for form/auth use)
   let container: ViewStyle;
+  let baseShadow = "none";
   switch (variant) {
     case "surface":
     case "elevated": {
+      const key = SHADOW_KEY[elevation];
+      baseShadow = boxShadows[key];
       container = {
         ...baseStyle,
-        // On web use boxShadow only to avoid "shadow* deprecated" console error
-        ...(Platform.OS === "web"
-          ? { boxShadow: BOX_SHADOW_MAP[elevation] }
-          : SHADOW_MAP[elevation]),
+        borderWidth: borderWidth.thin,
+        borderColor: colors.border[theme].subtle,
+        ...getShadowStyle(key),
       };
       break;
     }
     case "outlined":
-      // The default card: a bordered, unfilled surface with no shadow. The
-      // border is the visible hairline (border.default), not the near-white
-      // `subtle` step, which disappears against a white card.
       container = {
         ...baseStyle,
-        borderWidth: 1,
-        borderColor: colors.border[theme].default,
+        borderWidth: borderWidth.thin,
+        borderColor: getSurfaceHairline(theme),
       };
       break;
     case "filled":
@@ -158,15 +172,13 @@ export function getCardStyles(
     case "glass": {
       // Quiet by design. `glass` used to be a blurred, shadowed Liquid Glass
       // panel; the redesign keeps the name (110 callers) but renders it as the
-      // same hairline-bordered surface as `outlined`, with a translucent fill
-      // so it still reads over a map or a photograph. Callers that need the
-      // blurred material should use GlassSurface directly.
-      void glassMaterial;
+      // outlined card on a translucent fill, so it still reads over a map or a
+      // photograph. Callers that need the blurred material use GlassSurface.
       container = {
         ...baseStyle,
-        backgroundColor: theme === 'dark' ? 'rgba(47, 40, 32, 0.92)' : 'rgba(255, 255, 255, 0.92)',
-        borderWidth: 1,
-        borderColor: colors.border[theme].default,
+        backgroundColor: theme === "dark" ? colors.bg.dark.glassFallback : colors.bg.light.glassThick,
+        borderWidth: borderWidth.thin,
+        borderColor: getSurfaceHairline(theme),
       };
       break;
     }
@@ -174,18 +186,28 @@ export function getCardStyles(
       container = baseStyle;
   }
 
-  // Pressed state
-  const pressed: ViewStyle | undefined = isPressed && !disabled
+  // Interaction: a hovered card darkens its fill a step and firms its edge; a
+  // pressed one goes a step further. No scale, no bounce: the colour carries it.
+  const interactive = !disabled;
+  if (interactive && interaction.hovered && !isPressed) {
+    container.backgroundColor =
+      variant === "filled" ? colors.bg[theme].muted : getSurfaceHoverFill(theme);
+    if (container.borderWidth) container.borderColor = colors.border[theme].emphasis;
+  }
+
+  const pressed: ViewStyle | undefined = isPressed && interactive
     ? {
-      opacity: 0.9,
-      transform: [{ scale: 0.98 }],
+      backgroundColor: getSurfacePressedFill(theme),
+      ...(container.borderWidth ? { borderColor: colors.border[theme].emphasis } : null),
     }
     : undefined;
 
-  // Disabled state
+  const focus = getFocusRingStyle(theme, !!interaction.focusVisible && interactive, baseShadow);
+  if (interaction.focusVisible && interactive) Object.assign(container, focus);
+
   const disabledStyle: ViewStyle | undefined = disabled
     ? {
-      opacity: 0.6,
+      opacity: 0.5,
     }
     : undefined;
 
@@ -201,9 +223,12 @@ export function getCardStyles(
  */
 export function getCardHeaderStyles(): CardHeaderStyleConfig {
   return {
+    // Header, content and footer share a 16px inset so their left edges line
+    // up; the header gives up most of its bottom inset to the content below.
     header: {
-      padding: spacing[16],
-      paddingBottom: spacing[8],
+      paddingHorizontal: spacing[16],
+      paddingTop: spacing[16],
+      paddingBottom: spacing[4],
     },
     headerText: {
       flex: 1,
@@ -246,10 +271,10 @@ export function getCardFooterStyles(
 
   return {
     footer: {
-      padding: spacing[16],
-      paddingTop: spacing[8],
-      borderTopWidth: 1,
-      borderTopColor: colors.border[theme].subtle,
+      paddingHorizontal: spacing[16],
+      paddingVertical: spacing[12],
+      borderTopWidth: borderWidth.thin,
+      borderTopColor: getSurfaceDivider(theme),
     },
     footerInner: {
       flexDirection: "row",

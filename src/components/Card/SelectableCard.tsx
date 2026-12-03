@@ -63,7 +63,7 @@ export const SelectableCard = forwardRef<
     // Build selection styles
     const selectionStyles = isSelected && selection?.enabled
       ? {
-          borderColor: selection.selectedBorderColor || colors.border[theme].default,
+          borderColor: selection.selectedBorderColor || colors.border[theme].selected,
           backgroundColor: selection.selectedBgColor || colors.bg[theme].selected,
         }
       : {}
