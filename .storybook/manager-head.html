@@ -1,0 +1,22 @@
+<!-- Brand fonts for the Storybook chrome (Scaffald/SaaS#1483). The display face
+     is the app's own 'Scaffald Display' (Cormorant Garamond, OFL), served from
+     ./public so the build works under any base path. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" />
+<link rel="icon" type="image/svg+xml" href="./scaffald-logo.svg" />
+<style>
+  @font-face {
+    font-family: 'Scaffald Display';
+    src: url('./fonts/CormorantGaramond-Variable.woff2') format('woff2');
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Scaffald Display Fallback';
+    src: local('Georgia'), local('Times New Roman');
+    font-weight: 300 700;
+    size-adjust: 92%;
+  }
+</style>
