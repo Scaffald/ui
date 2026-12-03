@@ -64,6 +64,7 @@ export function useAccordionItem({
         disabled,
       },
       ...(Platform.OS === 'web' && {
+        'aria-expanded': isExpanded,
         onMouseEnter: () => setIsHovered(true),
         onMouseLeave: () => setIsHovered(false),
       }),

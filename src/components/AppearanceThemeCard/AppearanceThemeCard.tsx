@@ -14,7 +14,9 @@
  * ```
  */
 
-import { View, Text, Pressable } from 'react-native'
+import { useState } from 'react'
+import { View, Text, Pressable, Platform } from 'react-native'
+import { getFocusRingStyle, getSurfaceHoverFill, isFocusVisible } from '../Card/surface'
 import type { AppearanceThemeCardProps } from './AppearanceThemeCard.types'
 import { getAppearanceThemeCardStyles } from './AppearanceThemeCard.styles'
 import { useThemeContext } from '../../theme'
@@ -31,7 +33,8 @@ export function AppearanceThemeCard({
   ...pressableProps
 }: AppearanceThemeCardProps) {
   const { theme } = useThemeContext()
-  const { isHovered, interactiveProps } = useInteractiveState(disabled ?? false)
+  const { isHovered, isFocused, interactiveProps } = useInteractiveState(disabled ?? false)
+  const [focusVisible, setFocusVisible] = useState(false)
   const styles = getAppearanceThemeCardStyles(theme, variant, selected)
 
   const renderPreview = () => {
@@ -270,13 +273,22 @@ export function AppearanceThemeCard({
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      accessibilityRole="button"
-      accessibilityState={{ selected, disabled: disabled ?? false }}
+      // One of three choices: a radio, so the choice is announced as checked.
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected, selected, disabled: disabled ?? false }}
+      accessibilityLabel={`${getLabel()} theme`}
+      {...(Platform.OS === 'web' ? ({ 'aria-checked': selected } as Record<string, unknown>) : null)}
       {...interactiveProps}
+      onFocus={() => {
+        setFocusVisible(isFocusVisible())
+        interactiveProps.onFocus?.()
+      }}
       style={({ pressed }) => [
         styles.container,
-        isHovered && !disabled && { opacity: 0.9 },
-        pressed && !disabled && { opacity: 0.8 },
+        !selected && isHovered && !disabled && { borderColor: colors.border[theme].emphasis },
+        !selected && pressed && !disabled && { borderColor: colors.border[theme].emphasis, backgroundColor: getSurfaceHoverFill(theme) },
+        focusVisible && isFocused && !disabled && getFocusRingStyle(theme, true),
+        disabled && { opacity: 0.5 },
         style,
       ]}
       {...pressableProps}

@@ -37,7 +37,7 @@
  */
 
 import { useState, useMemo } from 'react'
-import { View, Pressable, Text, StyleSheet, type ViewStyle } from 'react-native'
+import { View, Pressable, Text, StyleSheet, Platform, type ViewStyle } from 'react-native'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
@@ -50,6 +50,14 @@ import type { RadioColor } from '../Radio'
 import { Toggle } from '../Toggle'
 import { useThemeContext } from '../../theme'
 import { useInteractiveState } from '../../hooks/useInteractiveState'
+import {
+  getFocusRingStyle,
+  getStateTransition,
+  getSurfaceFill,
+  getSurfaceHairline,
+  getSurfaceHoverFill,
+  isFocusVisible,
+} from '../Card/surface'
 
 export function SelectionCard({
   type = 'checkbox',
@@ -77,7 +85,11 @@ export function SelectionCard({
   const { theme } = useThemeContext()
   const { isHovered, isFocused, interactiveProps } = useInteractiveState(disabled)
 
-  const isLight = theme === 'light'
+  // The leading disc: a hairline circle one step off the card fill.
+  const featuredIconTheme: ViewStyle = {
+    backgroundColor: colors.bg[theme].subtle,
+    borderColor: getSurfaceHairline(theme),
+  }
 
   const handlePress = () => {
     if (disabled) return
@@ -92,60 +104,40 @@ export function SelectionCard({
     onChange?.(newValue)
   }
 
-  // Determine card state for styling (memoized for performance)
+  // One surface language with Card (Card/surface.ts): the card fill and
+  // hairline at rest, a step darker under the pointer, and the interactive
+  // teal when selected (#983): a teal edge on the selected-teal wash. Focus
+  // from the keyboard draws the shared ring.
+  const [focusVisible, setFocusVisible] = useState(false)
   const cardStyles = useMemo(() => {
-    const baseStyles: ViewStyle[] = [styles.card]
+    const baseStyles: ViewStyle[] = [styles.card, getStateTransition()]
+    const interactive = !disabled
 
-    // Background color
-    if (isLight) {
-      if (isHovered && !disabled) {
-        baseStyles.push({ backgroundColor: colors.bg.light.subtle })
-      } else {
-        baseStyles.push({ backgroundColor: colors.bg.light.default })
-      }
-    } else {
-      if (isHovered && !disabled) {
-        baseStyles.push({ backgroundColor: colors.bg.dark.subtle })
-      } else {
-        baseStyles.push({ backgroundColor: colors.bg.dark.default })
-      }
+    let backgroundColor = getSurfaceFill(theme)
+    let borderColor = getSurfaceHairline(theme)
+    if (selected && interactive) {
+      backgroundColor = colors.bg[theme].selected
+      borderColor = colors.border[theme].selected
+    } else if (isHovered && interactive) {
+      backgroundColor = getSurfaceHoverFill(theme)
+      borderColor = colors.border[theme].emphasis
+    }
+    baseStyles.push({ backgroundColor, borderColor, borderWidth: 1 })
+
+    if (focusVisible && isFocused && interactive) {
+      baseStyles.push(getFocusRingStyle(theme, true))
     }
 
-    // Border color
-    if (isFocused && !disabled) {
-      baseStyles.push({
-        borderColor: isLight ? colors.gray[900] : colors.gray[100],
-        borderWidth: 1,
-      })
-      // Focus ring
-      baseStyles.push(styles.focusRing)
-    } else if (selected && !disabled) {
-      baseStyles.push({
-        borderColor: isLight ? colors.gray[700] : colors.gray[300],
-        borderWidth: 1,
-      })
-    } else if (isHovered && !disabled) {
-      baseStyles.push({
-        borderColor: isLight ? colors.border.light.subtle : colors.border.dark.subtle,
-        borderWidth: 1,
-      })
-    } else {
-      baseStyles.push({
-        borderColor: isLight ? colors.border.light.default : colors.border.dark.default,
-        borderWidth: 1,
-      })
-    }
-
-    // Disabled state
     if (disabled) {
-      baseStyles.push({
-        opacity: 0.4,
-        borderColor: isLight ? colors.border.light.subtle : colors.border.dark.subtle,
-      })
+      baseStyles.push({ opacity: 0.5 })
+    }
+
+    if (Platform.OS === 'web') {
+      baseStyles.push({ cursor: disabled ? 'not-allowed' : 'pointer' } as ViewStyle)
     }
 
     return baseStyles
-  }, [isLight, isHovered, disabled, isFocused, selected])
+  }, [theme, isHovered, disabled, isFocused, focusVisible, selected])
 
   // Render leading content based on type or custom content
   const renderLeadingContent = () => {
@@ -156,16 +148,16 @@ export function SelectionCard({
     // Default featured icon with delivery truck placeholder
     if (leadingType === 'featured-icon' && Icon) {
       return (
-        <View style={styles.featuredIcon}>
-          <Icon size={20} color={isLight ? colors.icon.light.default : colors.icon.dark.default} />
+        <View style={[styles.featuredIcon, featuredIconTheme]}>
+          <Icon size={20} color={selected && !disabled ? colors.icon[theme].selected : colors.icon[theme].default} />
         </View>
       )
     }
 
     // Placeholder for other types
     return (
-      <View style={styles.featuredIcon}>
-        <View style={styles.iconPlaceholder} />
+      <View style={[styles.featuredIcon, featuredIconTheme]}>
+        <View style={[styles.iconPlaceholder, { backgroundColor: colors.fg[theme].muted }]} />
       </View>
     )
   }
@@ -218,6 +210,12 @@ export function SelectionCard({
       <Pressable
         onPress={handlePress}
         disabled={disabled}
+        accessibilityRole={type === 'toggle' ? 'switch' : type}
+        accessibilityState={{ checked: selected, disabled }}
+        accessibilityLabel={title}
+        {...(Platform.OS === 'web'
+          ? ({ 'aria-checked': selected, 'aria-disabled': disabled || undefined } as Record<string, unknown>)
+          : null)}
         style={[
           ...cardStyles,
           ...(showExpanded
@@ -227,6 +225,10 @@ export function SelectionCard({
             : []),
         ]}
         {...interactiveProps}
+        onFocus={() => {
+          setFocusVisible(isFocusVisible())
+          interactiveProps.onFocus?.()
+        }}
       >
         <View style={styles.content}>
           {/* Leading content */}
@@ -237,7 +239,7 @@ export function SelectionCard({
             <Text
               style={[
                 styles.title,
-                { color: isLight ? colors.text.light.primary : colors.text.dark.primary },
+                { color: colors.text[theme].primary },
                 titleStyle,
               ]}
             >
@@ -247,7 +249,7 @@ export function SelectionCard({
               <Text
                 style={[
                   styles.description,
-                  { color: isLight ? colors.text.light.secondary : colors.text.dark.secondary },
+                  { color: colors.text[theme].secondary },
                   descriptionStyle,
                 ]}
               >
@@ -267,8 +269,8 @@ export function SelectionCard({
           style={[
             styles.expandedContent,
             {
-              backgroundColor: isLight ? colors.bg.light.default : colors.bg.dark.default,
-              borderColor: isLight ? colors.border.light.default : colors.border.dark.default,
+              backgroundColor: getSurfaceFill(theme),
+              borderColor: selected && !disabled ? colors.border[theme].selected : getSurfaceHairline(theme),
             },
           ]}
         >
@@ -285,9 +287,11 @@ const styles = StyleSheet.create({
   },
   card: {
     borderRadius: borderRadius.l,
-    padding: spacing[16],
+    paddingVertical: spacing[12],
+    paddingHorizontal: spacing[16],
     borderWidth: 1,
-    minHeight: 78,
+    minHeight: 64,
+    justifyContent: 'center',
   },
   expandedContent: {
     borderWidth: 1,
@@ -296,17 +300,10 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: borderRadius.l,
     padding: spacing[16],
   },
-  focusRing: {
-    shadowColor: colors.gray[300],
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 4,
-  },
   content: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[10],
+    gap: spacing[12],
   },
   leadingContent: {
     flexShrink: 0,
@@ -315,19 +312,13 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: borderRadius.max,
-    backgroundColor: colors.bg.light.subtle,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.gray[100],
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 3,
   },
   iconPlaceholder: {
-    width: 20,
-    height: 20,
-    backgroundColor: colors.gray[400],
+    width: 16,
+    height: 16,
     borderRadius: borderRadius.xs,
   },
   textContent: {

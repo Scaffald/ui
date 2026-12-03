@@ -6,6 +6,8 @@ import type { Meta, StoryObj } from '@storybook/react'
 import { AppearanceThemeCard } from '../../../components/AppearanceThemeCard'
 import { Stack } from '../../../components/Layout'
 import { useState } from 'react'
+import { View } from 'react-native'
+import { Page, Section } from '../Card/SurfaceStoryKit'
 
 const meta: Meta<typeof AppearanceThemeCard> = {
   title: 'Components/AppearanceThemeCard',
@@ -74,4 +76,37 @@ export const Disabled: Story = {
       <AppearanceThemeCard variant="system" selected={false} disabled />
     </Stack>
   ),
+}
+
+// ============================================================================
+// Showcase (Scaffald/SaaS#1483)
+// ============================================================================
+
+/**
+ * The three choices as a radio group: the selected card takes the interactive
+ * teal (edge, ring and label), the others firm their edge on hover. Disabled
+ * at half opacity. The previews are deliberately fixed light / dark.
+ */
+export const Showcase: Story = {
+  name: 'Showcase - selection',
+  render: function Render() {
+    const [value, setValue] = useState<'light' | 'dark' | 'system'>('dark')
+    return (
+      <Page>
+        <Section title="Pick one (live)">
+          <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap' }} accessibilityRole="radiogroup">
+            {(['light', 'dark', 'system'] as const).map((v) => (
+              <AppearanceThemeCard key={v} variant={v} selected={value === v} onPress={() => setValue(v)} />
+            ))}
+          </View>
+        </Section>
+        <Section title="Disabled">
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <AppearanceThemeCard variant="light" disabled />
+            <AppearanceThemeCard variant="dark" selected disabled />
+          </View>
+        </Section>
+      </Page>
+    )
+  },
 }

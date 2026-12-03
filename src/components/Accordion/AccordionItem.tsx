@@ -8,10 +8,10 @@ import { View, StyleSheet, Platform } from 'react-native'
 import type { AccordionItemProps, AccordionItemContextValue } from './Accordion.types'
 import { useAccordionContext } from './Accordion'
 import { useAccordionItem } from './useAccordionItem'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { boxShadows } from '../../tokens/shadows'
+import { getFocusRingStyle, getSurfaceFill, getSurfaceHairline, isFocusVisible } from '../Card/surface'
 import { useThemeContext } from '../../theme'
 
 // AccordionItem context
@@ -40,13 +40,13 @@ export function AccordionItem({
     context: accordionContext,
   })
 
-  // Focus ring style (web only) - applied to entire item, not just trigger
-  const focusRing =
-    itemContext.isFocused && !itemContext.disabled
-      ? Platform.OS === 'web'
-        ? { boxShadow: `${boxShadows.focusBase}, ${boxShadows.button}` }
-        : {}
-      : {}
+  // Focus ring (web only, keyboard focus only) - drawn round the whole item,
+  // in the shared ring so it matches every other surface.
+  const focusRing = getFocusRingStyle(
+    theme,
+    itemContext.isFocused && !itemContext.disabled && isFocusVisible(),
+    Platform.OS === 'web' ? boxShadows.button : 'none',
+  )
 
   return (
     <AccordionItemContext.Provider value={itemContext}>
@@ -55,9 +55,8 @@ export function AccordionItem({
         style={[
           styles.container,
           {
-            backgroundColor: colors.bg[theme].default,
-            borderColor: colors.border[theme].default,
-            ...(Platform.OS === 'web' ? { boxShadow: boxShadows.button } : {}),
+            backgroundColor: getSurfaceFill(theme),
+            borderColor: getSurfaceHairline(theme),
             ...focusRing,
           },
           accordionContext.width === 'constrained' && styles.constrained,
@@ -74,7 +73,7 @@ export function AccordionItem({
 const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
-    borderRadius: borderRadius.m,
+    borderRadius: borderRadius.l,
     paddingHorizontal: spacing[16],
     paddingVertical: spacing[10],
   },

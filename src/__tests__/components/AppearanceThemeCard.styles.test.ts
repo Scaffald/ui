@@ -16,7 +16,11 @@ describe('getAppearanceThemeCardStyles (Scaffald/SaaS#1090)', () => {
   })
 
   it('keeps the selected border', () => {
-    expect(getAppearanceThemeCardStyles('light', 'light', true).container.borderWidth).toBe(2)
+    // On web the selected edge is a 1px border doubled by a 1px ring, so the
+    // width never changes and nothing shifts on selection (Scaffald/SaaS#1483).
+    const selected = getAppearanceThemeCardStyles('light', 'light', true).container
+    expect(selected.borderWidth).toBe(1)
+    expect((selected as { boxShadow?: string }).boxShadow).toMatch(/^0 0 0 1px /)
     expect(styles.container.borderWidth).toBe(1)
   })
 })

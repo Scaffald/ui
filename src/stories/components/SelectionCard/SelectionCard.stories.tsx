@@ -8,8 +8,11 @@ import { View, Text, StyleSheet } from 'react-native'
 import { SelectionCard } from '../../../components/SelectionCard'
 import { ThemeComparison } from '../../../playground'
 import { colors } from '../../../tokens/colors'
+import { useThemeContext } from '../../../theme'
 import { spacing } from '../../../tokens/spacing'
 import { typography } from '../../../tokens/typography'
+import { Grid, Page, Section } from '../Card/SurfaceStoryKit'
+import { Truck } from 'lucide-react-native'
 
 const meta = {
   title: 'Components/SelectionCard',
@@ -60,7 +63,7 @@ export const Controlled: Story = {
           onChange={setSelected}
           icon={TruckIcon}
         />
-        <Text style={styles.status}>Selected: {selected ? 'Yes' : 'No'}</Text>
+        <Text style={[styles.status, { color: colors.text[useThemeContext().theme].secondary }]}>Selected: {selected ? 'Yes' : 'No'}</Text>
       </View>
     )
   },
@@ -70,7 +73,7 @@ export const Controlled: Story = {
 export const Uncontrolled: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Click to toggle (no state management needed)</Text>
+      <Text style={[styles.sectionTitle, { color: colors.text[useThemeContext().theme].primary }]}>Click to toggle (no state management needed)</Text>
       <SelectionCard
         type="checkbox"
         title="Express Shipping"
@@ -97,7 +100,7 @@ export const Uncontrolled: Story = {
 export const CheckboxStates: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Checkbox Card States</Text>
+      <Text style={[styles.sectionTitle, { color: colors.text[useThemeContext().theme].primary }]}>Checkbox Card States</Text>
 
       <SelectionCard
         type="checkbox"
@@ -138,7 +141,7 @@ export const CheckboxStates: Story = {
 export const RadioStates: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Radio Card States</Text>
+      <Text style={[styles.sectionTitle, { color: colors.text[useThemeContext().theme].primary }]}>Radio Card States</Text>
 
       <SelectionCard
         type="radio"
@@ -179,7 +182,7 @@ export const RadioStates: Story = {
 export const ToggleStates: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Toggle Card States</Text>
+      <Text style={[styles.sectionTitle, { color: colors.text[useThemeContext().theme].primary }]}>Toggle Card States</Text>
 
       <SelectionCard
         type="toggle"
@@ -220,7 +223,7 @@ export const ToggleStates: Story = {
 export const AllTypes: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Selection Types Comparison</Text>
+      <Text style={[styles.sectionTitle, { color: colors.text[useThemeContext().theme].primary }]}>Selection Types Comparison</Text>
 
       <SelectionCard
         type="checkbox"
@@ -250,7 +253,7 @@ export const AllTypes: Story = {
 export const WithoutDescription: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Cards Without Description</Text>
+      <Text style={[styles.sectionTitle, { color: colors.text[useThemeContext().theme].primary }]}>Cards Without Description</Text>
 
       <SelectionCard
         type="checkbox"
@@ -283,7 +286,7 @@ export const ShippingOptions: Story = {
 
     return (
       <View style={styles.variantsContainer}>
-        <Text style={styles.sectionTitle}>Select Shipping Method</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text[useThemeContext().theme].primary }]}>Select Shipping Method</Text>
 
         <SelectionCard
           type="radio"
@@ -312,7 +315,7 @@ export const ShippingOptions: Story = {
           icon={TruckIcon}
         />
 
-        <Text style={styles.status}>Selected: {selectedShipping}</Text>
+        <Text style={[styles.status, { color: colors.text[useThemeContext().theme].secondary }]}>Selected: {selectedShipping}</Text>
       </View>
     )
   },
@@ -362,7 +365,7 @@ export const ThemeVariants: Story = {
 export const SizeVariants: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Size Variants</Text>
+      <Text style={[styles.sectionTitle, { color: colors.text[useThemeContext().theme].primary }]}>Size Variants</Text>
 
       <SelectionCard
         type="checkbox"
@@ -387,7 +390,7 @@ export const SizeVariants: Story = {
 export const ColorVariants: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Color Variants</Text>
+      <Text style={[styles.sectionTitle, { color: colors.text[useThemeContext().theme].primary }]}>Color Variants</Text>
 
       <SelectionCard
         type="checkbox"
@@ -435,7 +438,6 @@ const styles = StyleSheet.create({
     fontSize: typography.h6.fontSize,
     fontWeight: typography.h6.fontWeight,
     lineHeight: typography.h6.lineHeight,
-    color: colors.text.light.primary,
     marginBottom: spacing[8],
   },
   status: {
@@ -443,7 +445,33 @@ const styles = StyleSheet.create({
     fontSize: typography.caption.fontSize,
     fontWeight: typography.caption.fontWeight,
     lineHeight: typography.caption.lineHeight,
-    color: colors.text.light.secondary,
     marginTop: spacing[8],
   },
 })
+
+// ============================================================================
+// Showcase (Scaffald/SaaS#1483)
+// ============================================================================
+
+/**
+ * Every control type at rest, selected and disabled. Selected is the
+ * interactive teal (#983): a teal edge on the selected wash. The card carries
+ * the checkbox / radio / switch role and its checked state to the DOM.
+ */
+export const Showcase: Story = {
+  name: 'Showcase - types x states',
+  args: { title: 'Showcase' },
+  render: () => (
+    <Page>
+      {(['checkbox', 'radio', 'toggle'] as const).map((type) => (
+        <Section key={type} title={`type="${type}"`}>
+          <Grid min={260}>
+            <SelectionCard type={type} title="Standard delivery" description="5 to 7 business days" icon={Truck} selected={false} />
+            <SelectionCard type={type} title="Express delivery" description="Next business day" icon={Truck} selected />
+            <SelectionCard type={type} title="Freight" description="Not available for this order" icon={Truck} disabled />
+          </Grid>
+        </Section>
+      ))}
+    </Page>
+  ),
+}
