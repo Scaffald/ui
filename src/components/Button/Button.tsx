@@ -19,8 +19,11 @@
  *   With Icon
  * </Button>
  *
- * // Loading state (use the prop, not a Spinner in children)
- * <Button loading>Saving</Button>
+ * // Loading state (use the prop, not a Spinner in children): the button
+ * // keeps its colours and label and shows a spinner in the label's colour
+ * <Button variant="filled" loading={isSaving} loadingText="Saving…">
+ *   Save changes
+ * </Button>
  *
  * // Icon-only button
  * <Button iconStart={MyIcon} iconOnly />
@@ -32,11 +35,19 @@
  */
 
 import { forwardRef, useMemo } from 'react'
-import { Pressable, Text, View, ActivityIndicator, Platform } from 'react-native'
+import { Pressable, Text, View, ActivityIndicator, Platform, type ViewStyle } from 'react-native'
 import type { ButtonProps } from './Button.types'
-import { getButtonStyles, getButtonIconSize } from './Button.styles'
+import { getButtonStyles, getButtonIconSize, getButtonPadding } from './Button.styles'
 import { useThemeContext } from '../../theme'
-import { useInteractiveState } from '../../hooks/useInteractiveState'
+import { a11yState } from '../../accessibility/a11yState'
+import { webStyle } from '../../utils/webStyles'
+import { controlWebBase, focusRingStyle, useControlInteraction } from './interaction'
+
+const isWeb = Platform.OS === 'web'
+
+function isIOSVariant(variant: string): boolean {
+  return variant === 'bordered-prominent' || variant === 'bordered' || variant === 'borderless'
+}
 
 export const Button = forwardRef<View, ButtonProps>(function Button(
   {
@@ -53,6 +64,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
     iconEnd: IconEnd,
     iconOnly = false,
     loading = false,
+    loadingText,
     destructive = false,
     style,
     textStyle,
@@ -70,18 +82,21 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   // filled button that forgot `color` rendered near-black (#1105, #1166).
   // Outline and text buttons keep the neutral default.
   const color = colorProp ?? (variant === 'filled' ? 'primary' : 'gray')
-  const { isHovered, interactiveProps } = useInteractiveState(isDisabled)
+  const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(isDisabled)
 
-  // Get styles based on current props and theme
+  // A loading button keeps its own colours: it is busy, not unavailable, and
+  // a filled CTA that greys out mid-save reads as an error (#471). Only an
+  // explicit `disabled` paints the disabled treatment.
   const styles = useMemo(
-    () => getButtonStyles(color, variant, size, isDisabled, iconOnly, theme, destructive),
-    [color, variant, size, isDisabled, iconOnly, theme, destructive]
+    () => getButtonStyles(color, variant, size, disabled, iconOnly, theme, destructive),
+    [color, variant, size, disabled, iconOnly, theme, destructive]
   )
 
-  // Calculate icon/loading size based on button size
   const iconSize = getButtonIconSize(size)
-  const _loadingSize = iconSize
   const resolvedIconColor = iconColorOverride ?? styles.iconColor
+  const ios = isIOSVariant(variant)
+  const padding =
+    iconOnly || ios ? null : getButtonPadding(size, !!IconStart || loading, !!IconEnd && !loading)
 
   // Derive an accessible name from string children so web/AT tooling always
   // sees a label (explicit accessibilityLabel in pressableProps wins via
@@ -96,6 +111,16 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
             .trim() || undefined
         : undefined
 
+  const label = loading && loadingText ? loadingText : children
+  const showLabel = !iconOnly && label !== undefined && label !== null && label !== false
+
+  const iconBox: ViewStyle = {
+    width: iconSize,
+    height: iconSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+  }
+
   return (
     <Pressable
       ref={ref}
@@ -103,54 +128,47 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={derivedLabel}
-      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      {...a11yState({ disabled: isDisabled, busy: loading || undefined })}
       {...interactiveProps}
       style={({ pressed }) => [
         styles.container,
-        fullWidth && { width: '100%' },
-        // Hover state (web only) - darken background instead of reducing opacity
-        isHovered && !isDisabled && Platform.OS === 'web' && styles.hover,
-        // Pressed state - darken background more instead of reducing opacity
+        padding,
+        controlWebBase(isDisabled),
+        loading && webStyle({ cursor: 'progress' }),
+        fullWidth && { width: '100%', alignSelf: 'stretch' },
+        // Hover (web) and pressed shift the ground, never the opacity.
+        isHovered && !isDisabled && styles.hover,
         pressed && !isDisabled && styles.pressed,
+        isFocusVisible && focusRingStyle(theme),
         style,
       ]}
       {...pressableProps}
     >
       {loading ? (
-        <View
-          style={{
-            width: iconSize,
-            height: iconSize,
-            alignItems: 'center',
-            justifyContent: 'center',
-            overflow: 'hidden',
-          }}
-        >
-          <ActivityIndicator size="small" color={resolvedIconColor} />
+        <View style={iconBox}>
+          <ActivityIndicator
+            size={isWeb ? iconSize - 2 : 'small'}
+            color={resolvedIconColor}
+          />
         </View>
       ) : (
-        <>
-          {/* Icon Start */}
-          {IconStart && (
-            <View style={{ width: iconSize, height: iconSize }}>
-              <IconStart size={iconSize} color={resolvedIconColor} />
-            </View>
-          )}
+        IconStart && (
+          <View style={iconBox}>
+            <IconStart size={iconSize} color={resolvedIconColor} />
+          </View>
+        )
+      )}
 
-          {/* Button Text */}
-          {!iconOnly && children && (
-            <Text style={[styles.text, textStyle]}>
-              {typeof children === 'string' ? children : children}
-            </Text>
-          )}
+      {showLabel && (
+        <Text style={[styles.text, textStyle]} numberOfLines={1}>
+          {label}
+        </Text>
+      )}
 
-          {/* Icon End */}
-          {IconEnd && !iconOnly && (
-            <View style={{ width: iconSize, height: iconSize }}>
-              <IconEnd size={iconSize} color={resolvedIconColor} />
-            </View>
-          )}
-        </>
+      {IconEnd && !iconOnly && !loading && (
+        <View style={iconBox}>
+          <IconEnd size={iconSize} color={resolvedIconColor} />
+        </View>
       )}
     </Pressable>
   )
