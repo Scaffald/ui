@@ -33,17 +33,23 @@
  */
 
 import { useState } from 'react'
-import { View, Pressable, Text, Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { typography } from '../../tokens/typography'
-import { boxShadows } from '../../tokens/shadows'
+import { View, Pressable } from 'react-native'
 import type { RadioProps } from './Radio.types'
 import { RadioIcon } from './RadioIcon'
 import { useThemeContext } from '../../theme'
-import { HelperText } from '../HelperText'
-import { useInteractiveState } from '../../hooks/useInteractiveState'
-import { useStyles } from '../../hooks'
-import { getRadioColorConfig, getRadioSizeConfig, staticStyles as styles } from './Radio.styles'
+import { a11yState } from '../../accessibility/a11yState'
+import {
+  controlWebBase,
+  focusRingStyle,
+  selectionColors,
+  useControlInteraction,
+} from '../Button/interaction'
+import { getRadioSizeConfig, staticStyles as styles } from './Radio.styles'
+import {
+  SelectionLabel,
+  selectionGap,
+  selectionLabelLineHeight,
+} from '../Checkbox/SelectionLabel'
 
 export function Radio({
   checked: checkedProp,
@@ -71,7 +77,7 @@ export function Radio({
   const checked = isControlled ? checkedProp : internalChecked
 
   const { theme } = useThemeContext()
-  const { isHovered, isFocused, interactiveProps } = useInteractiveState(disabled)
+  const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled)
 
   // Resolve error display
   const shouldShowError = showError && error
@@ -80,22 +86,12 @@ export function Radio({
   const handlePress = () => {
     if (disabled) return
     const newValue = !checked
-
-    // Update internal state if uncontrolled
-    if (!isControlled) {
-      setInternalChecked(newValue)
-    }
-
-    // Always call onChange if provided
+    if (!isControlled) setInternalChecked(newValue)
     onChange?.(newValue)
   }
 
   const sizeConfig = getRadioSizeConfig(size)
-  const colorConfig = useStyles(getRadioColorConfig, [error, checked, color, disabled, theme] as const)
-
-  // Focus ring style (web only)
-  const focusRing =
-    isFocused && !disabled ? (Platform.OS === 'web' ? { boxShadow: boxShadows.focusBase } : {}) : {}
+  const circleOffset = Math.max(0, (selectionLabelLineHeight[size] - sizeConfig.size) / 2)
 
   return (
     <View style={[styles.container, style]}>
@@ -103,101 +99,56 @@ export function Radio({
         onPress={handlePress}
         disabled={disabled}
         accessibilityRole="radio"
-        accessibilityState={{ checked, disabled }}
+        accessibilityLabel={typeof label === 'string' ? label : undefined}
+        {...a11yState({ checked, disabled })}
         {...interactiveProps}
-        style={({ pressed }) => [
-          styles.pressable,
-          // Apply hover effect
-          isHovered && !disabled && { opacity: 0.9 },
-          // Apply pressed effect
-          pressed && !disabled && { opacity: 0.8 },
-        ]}
+        style={[styles.pressable, { gap: selectionGap[size] }, controlWebBase(disabled)]}
       >
-        <View style={styles.radioWrapper}>
-          <View
-            style={[
-              styles.radioCircle,
-              {
-                width: sizeConfig.size,
-                height: sizeConfig.size,
-                borderColor: colorConfig.border,
-                backgroundColor:
-                  isHovered && !disabled ? colorConfig.backgroundHover : colorConfig.background,
-              },
-              focusRing,
-              disabled && styles.disabled,
-              contentStyle,
-            ]}
-          >
-            {checked && <RadioIcon size={sizeConfig.iconSize} color={colorConfig.iconColor} />}
-          </View>
-        </View>
-
-        {(label || labelElement || displayMessage) && (
-          <View style={styles.textContainer}>
-            {/* Label with optional indicator */}
-            {(label || labelElement) && (
-              <View style={styles.labelRow}>
-                {labelElement ? (
-                  labelElement
-                ) : (
-                  <>
-                    <Text
-                      style={[
-                        styles.label,
-                        {
-                          fontSize:
-                            size === 'sm' ? typography.small.fontSize : typography.body.fontSize,
-                          lineHeight:
-                            size === 'sm'
-                              ? typography.small.lineHeight
-                              : typography.body.lineHeight,
-                          color: disabled
-                            ? colors.text[theme].disabled
-                            : colors.text[theme].primary,
-                        },
-                        labelStyle,
-                      ]}
-                    >
-                      {label}
-                    </Text>
-                    {optional && (
-                      <Text
-                        style={[
-                          styles.optionalText,
-                          {
-                            fontSize:
-                              size === 'sm' ? typography.small.fontSize : typography.body.fontSize,
-                            lineHeight:
-                              size === 'sm'
-                                ? typography.small.lineHeight
-                                : typography.body.lineHeight,
-                            color: disabled
-                              ? colors.text[theme].disabled
-                              : colors.text[theme].tertiary,
-                          },
-                        ]}
-                      >
-                        {' '}
-                        (optional)
-                      </Text>
-                    )}
-                  </>
-                )}
+        {({ pressed }) => {
+          const palette = selectionColors(theme, {
+            on: checked,
+            tone: color === 'gray' ? 'gray' : 'primary',
+            error,
+            disabled,
+            hovered: isHovered,
+            pressed: pressed && !disabled,
+          })
+          return (
+            <>
+              <View style={{ paddingTop: label || labelElement ? circleOffset : 0 }}>
+                <View
+                  style={[
+                    styles.radioCircle,
+                    controlWebBase(disabled),
+                    {
+                      width: sizeConfig.size,
+                      height: sizeConfig.size,
+                      borderColor: palette.border,
+                      backgroundColor: palette.fill,
+                    },
+                    isFocusVisible && focusRingStyle(theme),
+                    contentStyle,
+                  ]}
+                >
+                  {checked && <RadioIcon size={sizeConfig.iconSize} color={palette.ink} />}
+                </View>
               </View>
-            )}
 
-            {/* Helper text */}
-            {displayMessage && (
-              <HelperText
-                type={disabled ? 'disabled' : shouldShowError ? 'error' : 'default'}
-                textStyle={helperTextStyle}
-              >
-                {displayMessage}
-              </HelperText>
-            )}
-          </View>
-        )}
+              <SelectionLabel
+                theme={theme}
+                size={size}
+                disabled={disabled}
+                label={label}
+                labelElement={labelElement}
+                optional={optional}
+                message={displayMessage}
+                messageType={disabled ? 'disabled' : shouldShowError ? 'error' : 'default'}
+                labelStyle={labelStyle}
+                helperTextStyle={helperTextStyle}
+              />
+            </>
+          )
+        }}
       </Pressable>
     </View>
   )

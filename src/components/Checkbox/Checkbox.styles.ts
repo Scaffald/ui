@@ -54,13 +54,13 @@ export const staticStyles = StyleSheet.create({
 const sizeConfigs = {
   sm: {
     size: 16,
-    iconSize: 10,
-    borderRadius: borderRadius.s - 2, // Slightly smaller radius
+    iconSize: 12,
+    borderRadius: borderRadius.xxs,
   },
   md: {
     size: 20,
-    iconSize: 12,
-    borderRadius: borderRadius.s,
+    iconSize: 14,
+    borderRadius: borderRadius.xs,
   },
 }
 
@@ -68,6 +68,11 @@ export function getCheckboxSizeConfig(size: CheckboxSize) {
   return sizeConfigs[size]
 }
 
+/**
+ * @deprecated Checkbox now takes its colours from the controls family's
+ * `selectionColors` (Button/interaction.ts), which reads the theme for every
+ * state. Kept for any caller that imported it directly.
+ */
 export function getCheckboxColorConfig(
   error: boolean,
   isCheckedOrIndeterminate: boolean,
