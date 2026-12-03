@@ -3,7 +3,7 @@
  */
 
 import type { ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
+import { getSurfaceDivider, getSurfaceFill } from '../Card/surface'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderWidth } from '../../tokens/borders'
@@ -19,18 +19,15 @@ export function getModalActionsStyles(
   orientation: ModalActionsOrientation = 'center',
   theme: ResolvedThemeMode = 'light'
 ): ModalActionsStyleConfig {
-  const _isLight = theme === 'light'
-
   // Base container styles
   const baseContainer: ViewStyle = {
     flexDirection: 'column',
     alignItems: orientation === 'center' ? 'center' : 'flex-end',
-    paddingHorizontal: spacing[20],
-    paddingTop: spacing[28],
-    paddingBottom: spacing[20],
+    paddingHorizontal: spacing[24],
+    paddingVertical: spacing[16],
     borderTopWidth: borderWidth.thin,
-    borderTopColor: colors.border[theme].default,
-    backgroundColor: colors.bg[theme].default,
+    borderTopColor: getSurfaceDivider(theme),
+    backgroundColor: getSurfaceFill(theme),
     gap: spacing[12],
   }
 

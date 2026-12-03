@@ -3,11 +3,11 @@
  * Style factory functions for Sheet and sub-components
  */
 
-import { Platform, StyleSheet } from 'react-native'
+import { StyleSheet } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
 import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
-import { shadows, boxShadows } from '../../tokens/shadows'
+import { borderRadius, borderWidth } from '../../tokens/borders'
+import { getScrimColor, getSurfaceDivider, getSurfaceStyle } from '../Card/surface'
 import { spacing } from '../../tokens/spacing'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
@@ -52,8 +52,6 @@ export function getSheetStyles(
   sheetHeight: number,
   isAutoHeight: boolean
 ): SheetStyleConfig {
-  const shadow = shadows.l
-
   return {
     overlay: {
       flex: 1,
@@ -61,25 +59,20 @@ export function getSheetStyles(
     },
     backdrop: {
       ...StyleSheet.absoluteFill,
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      // The one scrim every dialog, sheet and alert shares.
+      backgroundColor: getScrimColor(theme),
     },
     container: {
       height: isAutoHeight ? undefined : sheetHeight,
       maxHeight: isAutoHeight ? sheetHeight : undefined,
-      backgroundColor: colors.bg[theme].default,
-      borderTopLeftRadius: borderRadius.xl,
-      borderTopRightRadius: borderRadius.xl,
-      ...(Platform.OS === 'web'
-        ? {
-            boxShadow: boxShadows.l,
-          }
-        : {
-            shadowColor: shadow.shadowColor,
-            shadowOffset: shadow.shadowOffset,
-            shadowOpacity: shadow.shadowOpacity,
-            shadowRadius: shadow.shadowRadius,
-            elevation: shadow.elevation,
-          }),
+      // The modal level of the shared surface language, rounded on the edge
+      // that faces the content only.
+      ...getSurfaceStyle(theme, 'modal'),
+      borderRadius: 0,
+      borderTopLeftRadius: borderRadius.l,
+      borderTopRightRadius: borderRadius.l,
+      borderBottomWidth: 0,
+      overflow: 'hidden',
     },
     handleContainer: {
       alignItems: 'center',
@@ -89,8 +82,8 @@ export function getSheetStyles(
     handle: {
       width: 36,
       height: 4,
-      borderRadius: 2,
-      backgroundColor: colors.border[theme].default,
+      borderRadius: borderRadius.max,
+      backgroundColor: colors.border[theme].muted,
     },
   }
 }
@@ -103,8 +96,8 @@ export function getSheetHeaderStyles(theme: ResolvedThemeMode): SheetHeaderStyle
     header: {
       paddingHorizontal: spacing[16],
       paddingVertical: spacing[12],
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border[theme].subtle,
+      borderBottomWidth: borderWidth.thin,
+      borderBottomColor: getSurfaceDivider(theme),
     },
     headerContent: {
       flexDirection: 'row',
@@ -140,7 +133,7 @@ export function getSheetHeaderStyles(theme: ResolvedThemeMode): SheetHeaderStyle
     navBarCircleButton: {
       width: 30,
       height: 30,
-      borderRadius: 15,
+      borderRadius: borderRadius.max,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -152,7 +145,7 @@ export function getSheetHeaderStyles(theme: ResolvedThemeMode): SheetHeaderStyle
     navBarActionIcon: {
       fontSize: 16,
       fontWeight: '700',
-      color: '#ffffff',
+      color: colors.white,
     },
     navBarTitle: {
       fontSize: 17,
@@ -202,8 +195,8 @@ export function getSheetFooterStyles(
       gap: spacing[12],
       paddingHorizontal: spacing[16],
       paddingVertical: spacing[12],
-      borderTopWidth: 1,
-      borderTopColor: colors.border[theme].subtle,
+      borderTopWidth: borderWidth.thin,
+      borderTopColor: getSurfaceDivider(theme),
     },
   }
 }

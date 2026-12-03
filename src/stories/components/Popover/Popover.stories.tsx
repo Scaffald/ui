@@ -19,6 +19,8 @@ import { Text, H4, } from '../../../components/Typography'
 import { Input } from '../../../components/Input'
 import { spacing } from '../../../tokens/spacing'
 import { colors } from '../../../tokens/colors'
+import { useThemeContext } from '../../../theme'
+import { Copy } from '../Card/SurfaceStoryKit'
 
 const meta: Meta = {
   title: 'Components/Popover',
@@ -197,7 +199,7 @@ function PopoverMenuDemo() {
           <MenuItem label="View Profile" />
           <MenuItem label="Settings" />
           <MenuItem label="Help" />
-          <View style={styles.menuDivider} />
+          <View style={[styles.menuDivider, { backgroundColor: colors.border[useThemeContext().theme].subtle }]} />
           <MenuItem label="Sign Out" danger />
         </Stack>
       }
@@ -334,7 +336,48 @@ const styles = StyleSheet.create({
   },
   menuDivider: {
     height: 1,
-    backgroundColor: colors.border.light.subtle,
     marginVertical: spacing[4],
   },
 })
+
+// ============================================================================
+// Showcase (Scaffald/SaaS#1483)
+// ============================================================================
+
+/**
+ * Open on load: the overlay surface (fill, hairline, 7px corner, large
+ * shadow), and the arrow drawn as hairline plus fill so the edge runs
+ * unbroken round its point.
+ */
+export const Showcase: StoryObj = {
+  name: 'Showcase - open popover',
+  render: () => (
+    <View style={{ paddingTop: 24, paddingBottom: 260, minWidth: 560, alignItems: 'flex-start' }}>
+      <Popover
+        defaultOpen
+        placement="bottom-start"
+        width={280}
+        content={
+          <>
+            <PopoverHeader title="Share job" showCloseButton />
+            <PopoverContent>
+              <Copy muted>Anyone with the link can view this job and apply.</Copy>
+            </PopoverContent>
+            <PopoverFooter align="right">
+              <Button size="sm" variant="text" color="gray">
+                Cancel
+              </Button>
+              <Button size="sm" variant="filled" color="primary">
+                Copy link
+              </Button>
+            </PopoverFooter>
+          </>
+        }
+      >
+        <Button variant="outline" color="gray">
+          Share
+        </Button>
+      </Popover>
+    </View>
+  ),
+}

@@ -13,6 +13,8 @@ import { Text, H4, Paragraph } from '../../../components/Typography'
 import { Input } from '../../../components/Input'
 import { spacing } from '../../../tokens/spacing'
 import { colors } from '../../../tokens/colors'
+import { useThemeContext } from '../../../theme'
+import { Copy } from '../Card/SurfaceStoryKit'
 
 const meta: Meta = {
   title: 'Components/Sheet',
@@ -210,7 +212,7 @@ function SheetWithScrollableContentDemo() {
         <SheetContent>
           <Stack gap={16}>
             {Array.from({ length: 20 }).map((_, i) => (
-              <View key={i} style={styles.listItem}>
+              <View key={i} style={[styles.listItem, { backgroundColor: colors.bg[useThemeContext().theme].subtle }]}>
                 <Text weight="medium">Item {i + 1}</Text>
                 <Text size="sm" color="secondary">
                   This is a description for item {i + 1}
@@ -306,8 +308,36 @@ const styles = StyleSheet.create({
   },
   listItem: {
     padding: spacing[12],
-    backgroundColor: colors.bg.light.subtle,
-    borderRadius: 8,
+    borderRadius: 7,
     gap: spacing[4],
   },
 })
+
+// ============================================================================
+// Showcase (Scaffald/SaaS#1483)
+// ============================================================================
+
+/**
+ * Open on load: the shared scrim, the modal surface rounded on its top edge
+ * only, the handle, and header and footer rules in the quieter divider.
+ */
+export const Showcase: StoryObj = {
+  name: 'Showcase - open sheet',
+  render: () => (
+    <Sheet defaultVisible height="auto">
+      <SheetHeader title="Filter jobs" subtitle="12 match" showCloseButton />
+      <SheetContent>
+        <Stack gap={12}>
+          <Copy muted>Show jobs within 25 miles that start this month.</Copy>
+          <Input placeholder="Trade, e.g. electrician" />
+        </Stack>
+      </SheetContent>
+      <SheetFooter align="right">
+        <Button variant="text" color="gray">
+          Reset
+        </Button>
+        <Button color="primary">Show 12 jobs</Button>
+      </SheetFooter>
+    </Sheet>
+  ),
+}

@@ -43,7 +43,7 @@ import {
   Dimensions,
   StyleSheet,
 } from 'react-native'
-import type { LayoutChangeEvent } from 'react-native'
+import type { LayoutChangeEvent, ViewStyle } from 'react-native'
 import type {
   PopoverProps,
   PopoverHeaderProps,
@@ -53,7 +53,7 @@ import type {
   TriggerLayout,
 } from './Popover.types'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
+import { getSurfaceFill, getSurfaceHairline } from '../Card/surface'
 import { H4 } from '../Typography'
 import { Button } from '../Button'
 import {
@@ -243,6 +243,23 @@ function getArrowStyleWithColor(placement: PopoverPlacement, position: Position,
   }
 }
 
+/**
+ * Move an arrow out by the panel's 1px border (`inset` 0), or keep it 1px
+ * further in (`inset` 1) so it covers the border under its base.
+ */
+function nudgeArrow(
+  style: ReturnType<typeof getArrowStyleWithColor>,
+  placement: PopoverPlacement,
+  inset: 0 | 1,
+): ViewStyle {
+  const shift = inset === 1 ? 0 : -1
+  const s = style as ViewStyle & Record<string, unknown>
+  const side = placement.split('-')[0]
+  const key = side === 'top' ? 'bottom' : side === 'bottom' ? 'top' : side === 'left' ? 'right' : 'left'
+  const current = typeof s[key] === 'number' ? (s[key] as number) : 0
+  return { ...s, [key]: current + shift } as ViewStyle
+}
+
 // ============================================================================
 // Popover Component
 // ============================================================================
@@ -368,8 +385,13 @@ export function Popover({
     : children
 
   const styles = getPopoverStyles(theme, maxWidth, width, triggerLayout?.width, variant)
+  // The arrow is two triangles: the hairline, then the fill 1px inside it, so
+  // the panel's edge runs unbroken round the point.
   const arrowStyle = showArrow
-    ? getArrowStyleWithColor(placement, position, colors.bg[theme].default)
+    ? nudgeArrow(getArrowStyleWithColor(placement, position, getSurfaceFill(theme)), placement, 1)
+    : null
+  const arrowEdgeStyle = showArrow
+    ? nudgeArrow(getArrowStyleWithColor(placement, position, getSurfaceHairline(theme)), placement, 0)
     : null
 
   return (
@@ -408,6 +430,7 @@ export function Popover({
             } as object)}
           >
             {/* Arrow */}
+            {showArrow && arrowEdgeStyle && <View style={arrowEdgeStyle} />}
             {showArrow && arrowStyle && <View style={arrowStyle} />}
 
             {/* Content */}

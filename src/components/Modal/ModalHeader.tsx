@@ -31,6 +31,7 @@ import type { ModalHeaderProps } from './ModalHeader.types'
 import { getModalHeaderStyles } from './ModalHeader.styles'
 import { useThemeContext } from '../../theme'
 import { useModalContext } from './ModalContext'
+import { getStateTransition, getSurfaceHoverFill } from '../Card/surface'
 
 export function ModalHeader({
   title,
@@ -62,7 +63,15 @@ export function ModalHeader({
       {/* Text Content */}
       {(title || description) && (
         <View style={styles.textContainer}>
-          {title && <Text style={[styles.title, titleStyle]}>{title}</Text>}
+          {title && (
+            <Text
+              style={[styles.title, titleStyle]}
+              nativeID={modal?.titleId}
+              accessibilityRole="header"
+            >
+              {title}
+            </Text>
+          )}
           {description && (
             <Text style={[styles.description, descriptionStyle]}>
               {description}
@@ -74,12 +83,21 @@ export function ModalHeader({
       {/* Close Button */}
       {showCloseButton && (
         <Pressable
-          style={[styles.closeButton, closeButtonStyle]}
+          style={(state) => {
+            const { pressed, hovered } = state as typeof state & { hovered?: boolean }
+            return [
+              styles.closeButton,
+              getStateTransition(),
+              (hovered || pressed) && { backgroundColor: getSurfaceHoverFill(theme) },
+              closeButtonStyle,
+            ]
+          }}
           onPress={handleClose}
+          hitSlop={4}
           accessibilityRole="button"
           accessibilityLabel="Close modal"
         >
-          <X size={24} color={styles.closeIconColor} />
+          <X size={18} color={styles.closeIconColor} strokeWidth={2} />
         </Pressable>
       )}
     </View>

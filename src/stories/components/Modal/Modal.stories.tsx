@@ -20,17 +20,19 @@ import { Checkbox } from '../../../components/Checkbox'
 import { ThemeProvider } from '../../../theme'
 import { CheckCircle } from 'lucide-react-native'
 import { spacing } from '../../../tokens/spacing'
+import { colors } from '../../../tokens/colors'
+import { Copy } from '../Card/SurfaceStoryKit'
 
 const meta = {
   title: 'Components/Modal',
   component: Modal,
+  // No ThemeProvider here: the preview's provider follows the toolbar, and an
+  // uncontrolled one in this decorator pinned every Modal story to light.
   decorators: [
     (Story) => (
-      <ThemeProvider>
-        <View style={{ padding: 24, minHeight: 400 }}>
-          <Story />
-        </View>
-      </ThemeProvider>
+      <View style={{ padding: 24, minHeight: 400 }}>
+        <Story />
+      </View>
     ),
   ],
   parameters: {
@@ -503,8 +505,8 @@ export const LongContent: Story = {
 export const DarkTheme: Story = {
   decorators: [
     (Story) => (
-      <ThemeProvider defaultTheme="dark">
-        <View style={{ padding: 24, minHeight: 400, backgroundColor: '#0a0e14' }}>
+      <ThemeProvider theme="dark" onThemeChange={() => {}}>
+        <View style={{ padding: 24, minHeight: 400, backgroundColor: colors.bg.dark.default }}>
           <Story />
         </View>
       </ThemeProvider>
@@ -580,4 +582,37 @@ export const LoadingActions: Story = {
       </View>
     )
   },
+}
+
+// ============================================================================
+// Showcase (Scaffald/SaaS#1483)
+// ============================================================================
+
+/**
+ * Open on load: the shared scrim, the modal surface (a hairline in dark, where
+ * the shadow cannot be seen), and one 24px inset down header, content and
+ * actions. The close button has a hover wash; the title labels the dialog.
+ */
+export const Showcase: Story = {
+  name: 'Showcase - open dialog',
+  args: { children: null },
+  render: () => (
+    <Modal defaultVisible width={480}>
+      <ModalHeader
+        title="Invite to crew"
+        description="They get an email with a link to join North Yard."
+        icon={<CheckCircle size={20} color={colors.primary[400]} />}
+      />
+      <ModalContent>
+        <Copy muted>
+          Invited people can see the crew schedule and message the foreman. You can remove them at any time.
+        </Copy>
+      </ModalContent>
+      <ModalActions
+        orientation="right"
+        primaryAction={{ label: 'Send invite', onPress: () => {} }}
+        secondaryAction={{ label: 'Cancel', onPress: () => {} }}
+      />
+    </Modal>
+  ),
 }

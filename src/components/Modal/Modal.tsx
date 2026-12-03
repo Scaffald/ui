@@ -22,7 +22,7 @@
  * ```
  */
 
-import { useState, useEffect, useCallback, forwardRef, useRef, useMemo } from 'react'
+import { useState, useEffect, useCallback, forwardRef, useRef, useMemo, useId } from 'react'
 import { View, Modal as RNModal, Platform, } from 'react-native'
 import type { ModalProps } from './Modal.types'
 import { getModalStyles } from './Modal.styles'
@@ -106,7 +106,8 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
   )
 
   // Animation state - using regular React state for compatibility
-  const [modalScale, setModalScale] = useState(0.95)
+  const titleId = useId()
+  const [modalScale, setModalScale] = useState(0.98)
   const [modalOpacity, setModalOpacity] = useState(0)
 
   // Animate modal when visibility changes
@@ -118,7 +119,7 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
       openedAtRef.current = Date.now()
     } else {
       // Reset for next open
-      setModalScale(0.95)
+      setModalScale(0.98)
       setModalOpacity(0)
       openedAtRef.current = null
     }
@@ -228,7 +229,7 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
     // Intentionally do nothing - we handle closing via Escape key and backdrop click
   }, [])
 
-  const contextValue = useMemo(() => ({ close: handleClose }), [handleClose])
+  const contextValue = useMemo(() => ({ close: handleClose, titleId }), [handleClose, titleId])
 
   if (!isVisible) {
     return null
@@ -268,7 +269,7 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
             },
             role: 'dialog',
             'aria-modal': 'true',
-            'aria-labelledby': testID ? `${testID}-title` : undefined,
+            'aria-labelledby': titleId,
           } as Record<string, unknown>)}
           accessible={true}
           accessibilityRole="none"

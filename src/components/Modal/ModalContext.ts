@@ -9,6 +9,8 @@ import { createContext, useContext } from 'react'
 export interface ModalContextValue {
   /** Closes the enclosing Modal (runs its `onClose`, or hides it when uncontrolled). */
   close: () => void
+  /** The id the dialog is labelled by; ModalHeader puts it on its title. */
+  titleId?: string
 }
 
 export const ModalContext = createContext<ModalContextValue | null>(null)

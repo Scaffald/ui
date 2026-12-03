@@ -6,6 +6,7 @@
 import { View, Text, Pressable } from 'react-native'
 import type { TooltipContentProps } from './Tooltip.types'
 import { getTooltipStyles, getDefaultTooltipTextStyle } from './Tooltip.styles'
+import { useThemeContext } from '../../theme'
 
 /**
  * Tooltip Content component
@@ -20,7 +21,8 @@ export function TooltipContent({
   showActions,
   style,
 }: TooltipContentProps) {
-  const styles = getTooltipStyles(type, color)
+  const { theme } = useThemeContext()
+  const styles = getTooltipStyles(type, color, theme)
   const isRich = type === 'rich'
 
   // Limit actions to max 2 (matching Alert component pattern)
@@ -50,6 +52,7 @@ export function TooltipContent({
             {limitedActions.map((action, index) => (
               <Pressable
                 key={index}
+                accessibilityRole="button"
                 style={({ pressed }) => [
                   styles.actionButton,
                   pressed && { opacity: 0.7 },
@@ -69,7 +72,7 @@ export function TooltipContent({
   if (typeof content === 'string') {
     return (
       <View style={[styles.content, styles.defaultContent, style]}>
-        <Text style={[getDefaultTooltipTextStyle(color), { flex: 1 }]} numberOfLines={undefined}>
+        <Text style={[getDefaultTooltipTextStyle(color, theme), { flex: 1 }]} numberOfLines={undefined}>
           {content}
         </Text>
       </View>

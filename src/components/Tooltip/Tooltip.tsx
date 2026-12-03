@@ -432,6 +432,7 @@ export function Tooltip({
                 e.stopPropagation()
               }}
               {...(Platform.OS === 'web' && {
+                role: 'tooltip',
                 onMouseEnter: handleTooltipMouseEnter,
                 onMouseLeave: handleTooltipMouseLeave,
               } as object)}
