@@ -141,11 +141,22 @@ describe('Button', () => {
   })
 
   describe('Loading State', () => {
-    it('should show loading indicator', () => {
-      const { container, queryByText } = render(<Button loading>Loading</Button>)
-      // ActivityIndicator is rendered, text is not
-      expect(queryByText('Loading')).toBeNull()
-      expect(container).toBeTruthy()
+    // #471: a loading button keeps its label and colours, shows a spinner in
+    // the label's colour, and reports busy — so callers stop hand-rolling it.
+    it('keeps its label and reports aria-busy', () => {
+      const { getByText, getByRole } = render(<Button loading>Saving</Button>)
+      expect(getByText('Saving')).toBeTruthy()
+      expect(getByRole('button').getAttribute('aria-busy')).toBe('true')
+    })
+
+    it('shows loadingText in place of the children', () => {
+      const { getByText, queryByText } = render(
+        <Button loading loadingText="Saving…">
+          Save
+        </Button>,
+      )
+      expect(getByText('Saving…')).toBeTruthy()
+      expect(queryByText('Save')).toBeNull()
     })
 
     it('should not show icons when loading', () => {
