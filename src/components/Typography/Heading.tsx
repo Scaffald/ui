@@ -2,7 +2,6 @@
  * Heading component
  *
  * Semantic heading component (H1-H6) with design system typography tokens.
- * Semantic headings H1–H6 with design system tokens.
  */
 
 import { useMemo } from 'react'
@@ -32,7 +31,7 @@ import { getFontFamily, resolveTypographyColor } from './Typography.styles'
  */
 const getHeadingStyle = (
   level: HeadingLevel,
-  weight: TextWeight = 'bold',
+  weight?: TextWeight,
   serif?: boolean
 ): TextStyle => {
   const sizes: Record<HeadingLevel, number> = {
@@ -53,17 +52,19 @@ const getHeadingStyle = (
     6: lineHeight.h6,
   }
 
-  // Per-heading letter spacing from Apple iOS HIG
+  // Optical tracking: tighter as the size grows (see tokens/typography.ts)
   const letterSpacings: Record<HeadingLevel, number> = {
-    1: letterSpacing.largeTitle, // 0.4
-    2: letterSpacing.title1, // 0.38
-    3: letterSpacing.title2, // -0.26
-    4: letterSpacing.title3, // -0.45
-    5: letterSpacing.headline, // -0.43
-    6: letterSpacing.subheadline, // -0.23
+    1: letterSpacing.largeTitle, // -0.8 at 42
+    2: letterSpacing.title1, // -0.45 at 30
+    3: letterSpacing.title2, // -0.2 at 22
+    4: letterSpacing.title3, // -0.1 at 17
+    5: letterSpacing.headline, // 0 at 14
+    6: letterSpacing.subheadline, // +0.2 at 11
   }
 
-  // Default weights per level (can be overridden)
+  // Default weights per level (can be overridden). These were dead code: the
+  // `weight` parameter defaulted to 'bold', so every level — h6 included —
+  // rendered bold, and an h6 under an h5 had nothing to tell them apart.
   const defaultWeights: Record<HeadingLevel, TextWeight> = {
     1: 'bold',
     2: 'bold',

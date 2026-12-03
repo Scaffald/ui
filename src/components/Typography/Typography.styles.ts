@@ -19,12 +19,12 @@ import type { ResolvedThemeMode } from '../../tokens/colors'
  * the old copies did, made 'inherit' a lie.
  *
  * `fallback` is the semantic name to use when no color is given: Caption reads
- * as muted by default, everything else as primary.
+ * as muted (tertiary) by default, everything else as primary.
  */
 export function resolveTypographyColor(
   color: string | undefined,
   theme: ResolvedThemeMode,
-  fallback: 'primary' | 'secondary' = 'primary',
+  fallback: 'primary' | 'secondary' | 'tertiary' = 'primary',
 ): string | undefined {
   if (color === 'inherit') return undefined
   if (!color) return colors.text[theme][fallback]
@@ -32,9 +32,17 @@ export function resolveTypographyColor(
   if (color === 'secondary') return colors.text[theme].secondary
   if (color === 'tertiary') return colors.text[theme].tertiary
   if (color === 'disabled') return colors.text[theme].disabled
-  if (color === 'error') return colors.error[500]
-  if (color === 'success') return colors.success[500]
-  if (color === 'warning') return colors.warning[500]
+  // Status colours follow the theme too. They used to be fixed ramp steps
+  // (error[500], success[500], warning[500]) in both themes: on the dark page
+  // those sat at 2.9–3.8:1, and warning[500] was 2.92:1 even on white — an
+  // amber that could not be read as text in either theme.
+  if (color === 'error') return colors.fg[theme].error // error[500] / error[300]
+  if (color === 'success') return colors.fg[theme].success // success[500] / success[300]
+  if (color === 'warning') return colors.text[theme].attention // warning[700] / warning[400]
+  if (color === 'info') return colors.fg[theme].info // info[500] / info[300]
+  if (color === 'emphasis') return colors.text[theme].emphasis // teal: primary[600] / primary[300]
+  if (color === 'attention') return colors.text[theme].attention // amber: warning[700] / warning[400]
+  if (color === 'inverse') return colors.text[theme].quaternary
   return color // Custom color string
 }
 

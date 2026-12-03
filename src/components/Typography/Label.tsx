@@ -14,7 +14,6 @@ import {
   letterSpacing,
   fontWeight as fontWeightTokens,
 } from '../../tokens/typography'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { getFontFamily, resolveTypographyColor } from './Typography.styles'
 
@@ -82,6 +81,13 @@ export function Label({
     }
   }, [size, weight, color, disabled, align, theme])
 
+  // The asterisk follows the theme (it was a fixed error[500], 3.77:1 on the
+  // dark page) and is hidden from assistive tech: "star" is noise. The field
+  // itself should carry aria-required.
+  const requiredColor = disabled
+    ? resolveTypographyColor('disabled', theme)
+    : resolveTypographyColor('error', theme)
+
   // On web, we add nativeID to associate with form elements
   const webProps =
     Platform.OS === 'web'
@@ -96,7 +102,9 @@ export function Label({
     <Text style={[computedStyle, style]} {...webProps} {...textProps}>
       {children}
       {required && (
-        <Text style={{ color: colors.error[500] }}> *</Text>
+        <Text style={{ color: requiredColor }} aria-hidden>
+          {' *'}
+        </Text>
       )}
     </Text>
   )

@@ -52,9 +52,15 @@ describe('resolveTypographyColor', () => {
       expect(resolveTypographyColor(undefined, 'dark')).toBe(colors.text.dark.primary)
     })
 
-    it('honours a secondary fallback, which is what Caption asks for', () => {
+    it('honours a secondary fallback', () => {
       expect(resolveTypographyColor(undefined, 'dark', 'secondary')).toBe(
         colors.text.dark.secondary,
+      )
+    })
+
+    it('honours a tertiary fallback, which is what Caption asks for', () => {
+      expect(resolveTypographyColor(undefined, 'dark', 'tertiary')).toBe(
+        colors.text.dark.tertiary,
       )
     })
 
@@ -76,14 +82,20 @@ describe('resolveTypographyColor', () => {
     })
   })
 
-  describe('non-theme colors', () => {
+  describe('status and accent colors follow the theme', () => {
     it.each([
-      ['error', colors.error[500]],
-      ['success', colors.success[500]],
-      ['warning', colors.warning[500]],
-    ] as const)('passes %s through unchanged in both themes', (name, expected) => {
-      expect(resolveTypographyColor(name, 'light')).toBe(expected)
-      expect(resolveTypographyColor(name, 'dark')).toBe(expected)
+      ['error', colors.fg.light.error, colors.fg.dark.error],
+      ['success', colors.fg.light.success, colors.fg.dark.success],
+      ['info', colors.fg.light.info, colors.fg.dark.info],
+      // Amber as text is the attention step: warning[500] was 2.92:1 on white.
+      ['warning', colors.text.light.attention, colors.text.dark.attention],
+      ['attention', colors.text.light.attention, colors.text.dark.attention],
+      ['emphasis', colors.text.light.emphasis, colors.text.dark.emphasis],
+      ['inverse', colors.text.light.quaternary, colors.text.dark.quaternary],
+    ] as const)('resolves %s per theme', (name, light, dark) => {
+      expect(resolveTypographyColor(name, 'light')).toBe(light)
+      expect(resolveTypographyColor(name, 'dark')).toBe(dark)
+      expect(light).not.toBe(dark)
     })
 
     it('passes a custom color string through', () => {
