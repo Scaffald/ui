@@ -13,8 +13,17 @@ const meta: Meta<typeof SaaSSectionHeader> = {
   title: 'Components/SaaSSectionHeader',
   component: SaaSSectionHeader,
   tags: ['autodocs'],
+  // Full width up to a content column: centred, the header shrank to its
+  // content and the search variant overlapped its own title.
+  decorators: [
+    (Story) => (
+      <View style={{ width: '100%', maxWidth: 960 }}>
+        <Story />
+      </View>
+    ),
+  ],
   parameters: {
-    layout: 'centered',
+    layout: 'padded',
     docs: {
       description: {
         component: 'Section header for page content areas with optional tabs, actions, and search.',
@@ -24,7 +33,7 @@ const meta: Meta<typeof SaaSSectionHeader> = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'ctas', 'search', 'time-period', 'tabs', 'sub-header'],
+      options: ['default', 'ctas', 'search', 'time-period', 'sub-header'],
       description: 'Header variant',
     },
     tabsBelow: {
@@ -131,6 +140,7 @@ export const AllVariants: Story = {
       <SaaSSectionHeader
         variant="ctas"
         title="Analytics"
+        description="Exports run nightly at 02:00"
         featuredIcon={BarChart}
         actions={[
           { label: 'Export', variant: 'secondary', onPress: () => {} },
@@ -139,11 +149,32 @@ export const AllVariants: Story = {
       />
       <SaaSSectionHeader
         variant="search"
-        title="Search"
+        title="Crew"
+        description="Everyone assigned to this project"
         featuredIcon={Search}
         searchValue=""
-        searchPlaceholder="Search..."
+        searchPlaceholder="Search crew…"
         onSearchChange={() => {}}
+      />
+      <SaaSSectionHeader
+        variant="default"
+        title="Reports"
+        description="Weekly roll-ups"
+        featuredIcon={Calendar}
+        tabsBelow
+        tabs={
+          <Tabs defaultValue="overview">
+            <Tabs.Item value="overview">
+              <Tabs.Trigger>Overview</Tabs.Trigger>
+            </Tabs.Item>
+            <Tabs.Item value="labor">
+              <Tabs.Trigger>Labor</Tabs.Trigger>
+            </Tabs.Item>
+            <Tabs.Item value="materials">
+              <Tabs.Trigger>Materials</Tabs.Trigger>
+            </Tabs.Item>
+          </Tabs>
+        }
       />
       <SaaSSectionHeader variant="sub-header" title="Sub Header" />
     </View>
@@ -154,8 +185,6 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'column',
     gap: spacing[24],
-    padding: spacing[16],
     width: '100%',
-    maxWidth: 800,
   },
 })

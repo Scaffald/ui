@@ -31,8 +31,10 @@ import { useResponsive } from '../../hooks/useResponsive'
 import { colors } from '../../tokens/colors'
 import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
+import { radius } from '../../tokens/borders'
 import { Text } from '../Typography/Text'
 import { H2 } from '../Typography/Heading'
+import { navA11yState, navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
 import type { ScreenHeaderProps } from './ScreenHeader.types'
 
 export function ScreenHeader({
@@ -57,6 +59,13 @@ export function ScreenHeader({
   // profile…" (#1161). Below the phone breakpoint they follow the tip
   // instead, which is where the prototype's phone layout puts its controls.
   const actionsBelow = width > 0 && width < 640
+  // The same breakpoint steps the tip down from 17 to body size: at 17px a
+  // two-sentence tip ran five lines on a 390 screen and pushed the page's
+  // content below the fold.
+  const phone = actionsBelow
+  const caret = useNavInteraction()
+  const pagerState = useNavInteraction()
+  const backState = useNavInteraction()
 
   // Kicker → title → tip: the part a `leading` element sits beside.
   const text = (
@@ -84,15 +93,22 @@ export function ScreenHeader({
           {onToggleCollapsed && tip != null ? (
             <Pressable
               onPress={onToggleCollapsed}
+              {...caret.interactiveProps}
               accessibilityRole="button"
               accessibilityLabel={collapsed ? 'Show description' : 'Hide description'}
-              accessibilityState={{ expanded: !collapsed }}
+              {...navA11yState({ expanded: !collapsed })}
               hitSlop={8}
-              style={styles.caret}
+              style={({ pressed }) => [
+                styles.caret,
+                navWebBase(),
+                (caret.isHovered || pressed) && { backgroundColor: colors.bg[theme].muted },
+                navFocusRing(theme, caret.isFocusVisible),
+              ]}
             >
               <ChevronUp
                 size={18}
-                color={colors.text[theme].tertiary}
+                strokeWidth={2}
+                color={caret.isHovered ? colors.icon[theme].default : colors.icon[theme].muted}
                 style={{ transform: [{ rotate: collapsed ? '180deg' : '0deg' }] }}
               />
             </Pressable>
@@ -102,13 +118,13 @@ export function ScreenHeader({
       </View>
 
       {showTip ? (
-        <View style={styles.tipRow}>
+        <View style={[styles.tipRow, phone && styles.tipRowStacked]}>
           <View style={styles.tipText}>
             {typeof tip === 'string' ? (
               <Text
                 style={{
-                  fontSize: fontSize.lg,
-                  lineHeight: lineHeight.lg,
+                  fontSize: phone ? fontSize.md : fontSize.lg,
+                  lineHeight: phone ? lineHeight.md : lineHeight.lg,
                   color: colors.text[theme].secondary,
                 }}
               >
@@ -122,15 +138,24 @@ export function ScreenHeader({
           {pager && pager.total > 1 ? (
             <Pressable
               onPress={pager.onNext}
+              {...pagerState.interactiveProps}
               accessibilityRole="button"
               accessibilityLabel={pager.accessibilityLabel ?? 'Next tip'}
               hitSlop={8}
-              style={styles.pager}
+              style={({ pressed }) => [
+                styles.pager,
+                navWebBase(),
+                (pagerState.isHovered || pressed) && { backgroundColor: colors.bg[theme].muted },
+                navFocusRing(theme, pagerState.isFocusVisible),
+              ]}
             >
               <Text
                 style={{
                   fontSize: fontSize.sm,
-                  color: colors.text[theme].tertiary,
+                  lineHeight: lineHeight.sm,
+                  color: pagerState.isHovered
+                    ? colors.text[theme].secondary
+                    : colors.text[theme].tertiary,
                   fontVariant: ['tabular-nums'],
                 }}
               >
@@ -140,7 +165,7 @@ export function ScreenHeader({
                   The prototype's audit found it doing double duty as decoration
                   on link labels, which made it impossible to tell which arrows
                   were live — so it never appears in a label here. */}
-              <ArrowRight size={16} color={colors.text[theme].attention} />
+              <ArrowRight size={16} strokeWidth={2} color={colors.text[theme].attention} />
             </Pressable>
           ) : null}
         </View>
@@ -153,17 +178,29 @@ export function ScreenHeader({
       {back ? (
         <Pressable
           onPress={back.onPress}
+          {...backState.interactiveProps}
           accessibilityRole="link"
+          role="link"
           accessibilityLabel={`Back to ${back.label}`}
           hitSlop={8}
-          style={styles.back}
+          style={({ pressed }) => [
+            styles.back,
+            navWebBase(),
+            pressed && { opacity: 0.72 },
+            navFocusRing(theme, backState.isFocusVisible),
+          ]}
         >
-          <ArrowLeft size={14} color={colors.text[theme].secondary} />
+          <ArrowLeft
+            size={14}
+            strokeWidth={2}
+            color={backState.isHovered ? colors.icon[theme].default : colors.icon[theme].muted}
+          />
           <Text
             style={{
               fontSize: fontSize.sm,
               lineHeight: lineHeight.sm,
-              color: colors.text[theme].secondary,
+              fontWeight: fontWeight.medium,
+              color: backState.isHovered ? colors.text[theme].primary : colors.text[theme].secondary,
             }}
           >
             {back.label}
@@ -216,9 +253,11 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: spacing[4],
     marginBottom: spacing[4],
+    borderRadius: radius.xs,
   },
   caret: {
-    padding: spacing[2],
+    padding: spacing[4],
+    borderRadius: radius.xs,
   },
   actions: {
     flexDirection: 'row',
@@ -241,6 +280,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing[16],
   },
+  // Phone: the pager follows the tip instead of squeezing it into a column.
+  tipRowStacked: {
+    flexDirection: 'column',
+    gap: spacing[8],
+  },
   tipText: {
     flexShrink: 1,
     maxWidth: 620,
@@ -248,8 +292,11 @@ const styles = StyleSheet.create({
   pager: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: spacing[8],
-    paddingTop: spacing[2],
+    paddingVertical: spacing[2],
+    paddingHorizontal: spacing[6],
+    borderRadius: radius.xs,
   },
   leadingRow: {
     flexDirection: 'row',

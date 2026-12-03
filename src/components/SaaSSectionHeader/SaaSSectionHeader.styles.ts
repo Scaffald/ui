@@ -4,7 +4,6 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { Platform } from 'react-native'
 import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
@@ -32,9 +31,14 @@ export function getHeaderRowStyles(): ViewStyle {
   return {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[10],
+    // The right-hand control wraps under the title on a narrow screen
+    // instead of squeezing the title to nothing.
+    flexWrap: 'wrap',
+    columnGap: spacing[16],
+    rowGap: spacing[12],
     width: '100%',
     minHeight: 72, // Height from Figma
+    paddingVertical: spacing[12],
   }
 }
 
@@ -43,42 +47,34 @@ export function getHeaderRowStyles(): ViewStyle {
  */
 export function getLeftSectionStyles(): ViewStyle {
   return {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 220,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[10],
+    gap: spacing[12],
     minWidth: 0, // Allows flex shrinking
   }
 }
 
 /**
  * Get featured icon container styles
- * Matches Figma: gradient from bg-50 to bg-100 with double border effect
+ *
+ * A quiet tile: the theme's subtle surface with a hairline, at the interface
+ * radius. (It was a white tile with a white double ring and a light-only
+ * gradient, which in dark mode was a white square on a near-black page.)
  */
-export function getFeaturedIconStyles(_theme: ResolvedThemeMode = 'light'): ViewStyle {
-  const base: ViewStyle = {
-    width: 32,
-    height: 32,
-    borderRadius: borderRadius.s,
-    backgroundColor: colors.gray[50], // Fallback
-    borderWidth: 2,
-    borderColor: colors.white,
+export function getFeaturedIconStyles(theme: ResolvedThemeMode = 'light'): ViewStyle {
+  return {
+    width: 36,
+    height: 36,
+    flexShrink: 0,
+    borderRadius: borderRadius.l,
+    backgroundColor: colors.bg[theme].subtle,
+    borderWidth: 1,
+    borderColor: colors.border[theme].default,
     alignItems: 'center',
     justifyContent: 'center',
-  }
-  if (Platform.OS === 'web') {
-    return {
-      ...base,
-      boxShadow: '0 0 0 3px rgba(242, 244, 247, 1), 0 0 0 2px rgba(255, 255, 255, 1)',
-    }
-  }
-  return {
-    ...base,
-    shadowColor: colors.gray[100],
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: 0,
   }
 }
 
@@ -89,7 +85,7 @@ export function getTextContainerStyles(): ViewStyle {
   return {
     flex: 1,
     flexDirection: 'column',
-    gap: spacing[4],
+    gap: spacing[2],
     minWidth: 0, // Allows flex shrinking
   }
 }
@@ -111,7 +107,7 @@ export function getTitleStyles(theme: ResolvedThemeMode = 'light'): TextStyle {
 export function getDescriptionStyles(theme: ResolvedThemeMode = 'light'): TextStyle {
   return {
     ...typography.paragraphSRegular,
-    color: colors.text[theme].secondary,
+    color: colors.text[theme].tertiary,
     lineHeight: lineHeight.sm,
   }
 }
@@ -122,7 +118,8 @@ export function getDescriptionStyles(theme: ResolvedThemeMode = 'light'): TextSt
 export function getActionsContainerStyles(): ViewStyle {
   return {
     flexDirection: 'row',
-    gap: spacing[12],
+    flexWrap: 'wrap',
+    gap: spacing[8],
     alignItems: 'center',
   }
 }
@@ -132,8 +129,10 @@ export function getActionsContainerStyles(): ViewStyle {
  */
 export function getSearchContainerStyles(): ViewStyle {
   return {
-    width: '100%',
-    maxWidth: 300,
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 220,
+    maxWidth: 320,
   }
 }
 
