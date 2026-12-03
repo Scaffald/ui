@@ -9,6 +9,7 @@ import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
 import { shadows } from '../../tokens/shadows'
+import { getSurfaceHairline } from '../Card/surface'
 
 export function getEditMenuStyles(theme: ResolvedThemeMode) {
   const container: ViewStyle = {
@@ -20,19 +21,10 @@ export function getEditMenuStyles(theme: ResolvedThemeMode) {
     paddingRight: 4,
     ...shadows.iosSheet,
     // Glass background
-    ...(Platform.OS === 'web'
-      ? {
-          backgroundColor:
-            theme === 'light'
-              ? 'rgba(245, 245, 245, 0.6)'
-              : 'rgba(44, 44, 46, 0.7)',
-        }
-      : {
-          backgroundColor:
-            theme === 'light'
-              ? 'rgba(245, 245, 245, 0.88)'
-              : 'rgba(44, 44, 46, 0.92)',
-        }),
+    // Glass background: translucent where the blur reads through it (web),
+    // near-opaque where it cannot. A hairline edges it in dark.
+    backgroundColor: Platform.OS === 'web' ? colors.bg[theme].glassRegular : colors.bg[theme].glassThick,
+    ...(theme === 'dark' ? { borderWidth: 1, borderColor: getSurfaceHairline(theme) } : null),
   }
 
   // Apply backdrop-filter on web

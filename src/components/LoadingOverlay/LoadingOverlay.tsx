@@ -3,22 +3,32 @@
  * Use for blocking loading states (e.g. page load, submit).
  */
 
-import { View, StyleSheet } from 'react-native'
+import { View, StyleSheet, Platform } from 'react-native'
+import { useThemeContext } from '../../theme'
+import { colors } from '../../tokens/colors'
 import { Spinner } from '../Spinner'
 import type { LoadingOverlayProps } from './LoadingOverlay.types'
 
 export function LoadingOverlay({
   dimmed = true,
-  dimOpacity = 0.4,
+  dimOpacity,
   spinnerSize = 'md',
   spinnerColor = 'primary',
   style,
+  accessibilityLabel = 'Loading',
 }: LoadingOverlayProps) {
+  const { theme } = useThemeContext()
+  const wash =
+    dimOpacity !== undefined ? `rgba(0,0,0,${dimOpacity})` : colors.bg[theme].glass
   return (
     <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ busy: true }}
+      {...(Platform.OS === 'web' ? ({ 'aria-busy': true } as Record<string, unknown>) : null)}
       style={[
         styles.overlay,
-        dimmed && { backgroundColor: `rgba(0,0,0,${dimOpacity})` },
+        dimmed && { backgroundColor: wash },
         { pointerEvents: 'box-none' },
         style,
       ]}
