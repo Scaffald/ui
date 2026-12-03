@@ -27,7 +27,9 @@ const SIZE_DIMENSIONS = {
 
 // Status colors
 const STATUS_COLORS = {
-  online: colors.green[500],
+  // The kit's moss, not a stray Tailwind green; status keeps the same hue
+  // family as every other success signal.
+  online: colors.success[400],
   offline: colors.gray[400],
   busy: colors.error[500],
   away: colors.warning[500],
@@ -43,9 +45,9 @@ export function getAvatarColors(color: AvatarColor, t: 'light' | 'dark') {
     color === 'primary'
       ? colors.primary
       : color === 'info'
-        ? colors.blue
+        ? colors.info
         : color === 'success'
-          ? colors.green
+          ? colors.success
           : color === 'warning'
             ? colors.warning
             : color === 'error'

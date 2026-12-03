@@ -436,6 +436,7 @@ export {
 // } from "./components/Skeleton";
 
 export { EmptyState, ErrorState, LoadingState } from "./components/States";
+export type { StateSize } from "./components/States";
 // [SC-27 hidden 2026-06-23 — dead export, see UI-KIT-INVENTORY.md]
 // export type {
 //   EmptyStateProps,
@@ -830,6 +831,8 @@ export { EditMenu } from "./components/EditMenu";
 //   NavigationListToolbarAction,
 
 export { StatusIndicator } from "./components/StatusIndicator";
+export { getStatusTone } from "./components/StatusIndicator";
+export type { StatusTone, StatusToneColors } from "./components/StatusIndicator";
 // [SC-27 hidden 2026-06-23 — dead export, see UI-KIT-INVENTORY.md]
 // export type {
 //   StatusIndicatorIconType,

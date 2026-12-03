@@ -1,52 +1,72 @@
 /**
  * NotificationTag – small badge/tag for notification counts or labels.
+ *
+ * Reads the theme: the wash and text come from the shared status palette, so
+ * the tag is a quiet grey chip in light and a quiet dark chip in dark — it was
+ * a fixed `gray[100]` box with `text.dark.secondary` on it, a near-white box
+ * with near-white text in dark mode (Scaffald/SaaS#1137).
  */
 
 import { Row } from '../Layout'
 import { Text } from '../Typography'
-import { colors } from '../../tokens/colors'
-import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
+import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { useThemeContext } from '../../theme'
+import { getStatusTone } from '../StatusIndicator/statusTone'
 import type { NotificationTagProps } from './NotificationTag.types'
 
 const sizeStyles = {
   sm: {
-    paddingHorizontal: spacing[2],
-    paddingVertical: spacing[2],
-    fontSize: 12 as const,
+    paddingHorizontal: spacing[6],
+    minHeight: 20,
+    fontSize: fontSize.xxs,
+    lineHeight: lineHeight.xxs,
+    letterSpacing: 0.4,
   },
   md: {
-    paddingHorizontal: spacing[4],
-    paddingVertical: spacing[2],
-    fontSize: 14 as const,
+    paddingHorizontal: spacing[8],
+    minHeight: 24,
+    fontSize: fontSize.sm,
+    lineHeight: lineHeight.sm,
+    letterSpacing: 0,
   },
 }
 
 export function NotificationTag({
   size = 'sm',
+  tone = 'neutral',
   children,
   style,
+  accessibilityLabel,
+  testID,
 }: NotificationTagProps) {
-  const { theme: __theme } = useThemeContext()
-  const t = __theme === 'dark' ? 'dark' : 'light'
+  const { theme } = useThemeContext()
+  const c = getStatusTone(tone, theme)
   const s = sizeStyles[size]
   return (
     <Row
       align="center"
+      testID={testID}
+      accessibilityLabel={accessibilityLabel}
       style={{
-        backgroundColor: colors.gray[100],
-        borderRadius: borderRadius.m,
+        alignSelf: 'flex-start',
+        backgroundColor: c.softBg,
+        borderRadius: borderRadius.xs,
         paddingHorizontal: s.paddingHorizontal,
-        paddingVertical: s.paddingVertical,
+        minHeight: s.minHeight,
         ...style,
       }}
     >
       <Text
+        numberOfLines={1}
         style={{
           fontSize: s.fontSize,
-          fontWeight: '600',
-          color: colors.text[t].secondary,
+          lineHeight: s.lineHeight,
+          letterSpacing: s.letterSpacing,
+          fontWeight: fontWeight.semibold,
+          fontVariant: ['tabular-nums'],
+          color: c.softFg,
         }}
       >
         {children}

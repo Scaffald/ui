@@ -32,9 +32,22 @@ import {
 import type { StatusIndicatorProps } from './StatusIndicator.types'
 import { useThemeContext } from '../../theme'
 import { getStatusColors } from './StatusIndicator.utils'
+import { colors as tokens } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { borderWidth } from '../../tokens/borders'
+import { borderRadius, borderWidth } from '../../tokens/borders'
+import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+
+const ICONS = {
+  caution: AlertTriangle,
+  success: CheckCircle,
+  error: XCircle,
+  'in-progress': AlertCircle,
+  help: HelpCircle,
+  undefined: CircleDot,
+} as const
+
+/** 14px glyph on a 12.5px label: the icon's optical centre sits on the x-height. */
+const ICON_SIZE = 14
 
 export function StatusIndicator({
   type = 'success',
@@ -46,53 +59,49 @@ export function StatusIndicator({
 }: StatusIndicatorProps) {
   const { theme } = useThemeContext()
   const colors = getStatusColors(type, variant, theme)
+  // What the glyph is knocked out of when the icon is filled: the chip's own
+  // surface, or the page ground for a transparent chip.
+  const surface = colors.bg === 'transparent' ? tokens.bg[theme].default : colors.bg
 
-  // Icon size
-  const iconSize = 16
-
-  // Render icon based on type and iconType
   const renderIcon = () => {
-    // Dot icon - just a colored circle
     if (iconType === 'dot') {
-      return <CircleDot size={iconSize} color={colors.icon} fill={colors.icon} />
+      return <View style={[styles.dot, { backgroundColor: colors.icon }]} />
     }
-
-    // Filled or Linear icons - stroke based
-    const strokeWidth = iconType === 'linear' ? 2 : 0
-    const fill = iconType === 'filled' ? colors.icon : 'none'
-
-    switch (type) {
-      case 'caution':
-        return <AlertTriangle size={iconSize} color={colors.icon} fill={fill} strokeWidth={strokeWidth} />
-      case 'success':
-        return <CheckCircle size={iconSize} color={colors.icon} fill={fill} strokeWidth={strokeWidth} />
-      case 'error':
-        return <XCircle size={iconSize} color={colors.icon} fill={fill} strokeWidth={strokeWidth} />
-      case 'in-progress':
-        return <AlertCircle size={iconSize} color={colors.icon} fill={fill} strokeWidth={strokeWidth} />
-      case 'help':
-        return <HelpCircle size={iconSize} color={colors.icon} fill={fill} strokeWidth={strokeWidth} />
-      case 'undefined':
-        return <AlertCircle size={iconSize} color={colors.icon} fill={fill} strokeWidth={strokeWidth} />
-      default:
-        return <CheckCircle size={iconSize} color={colors.icon} fill={fill} strokeWidth={strokeWidth} />
+    const Icon = ICONS[type] ?? CheckCircle
+    if (iconType === 'linear') {
+      return <Icon size={ICON_SIZE} color={colors.icon} strokeWidth={2} />
     }
+    // Filled: a solid disc in the tone with the glyph cut out of it. A
+    // zero-width stroke (the old rendering) erased the check / cross itself,
+    // leaving every "filled" status as an anonymous dot.
+    return <Icon size={ICON_SIZE} color={surface} fill={colors.icon} strokeWidth={2} />
   }
+
+  const isBlank = variant === 'blank'
 
   return (
     <View
+      accessibilityRole="text"
+      accessibilityLabel={label}
       style={[
         styles.container,
+        isBlank && styles.containerBlank,
         {
           backgroundColor: colors.bg,
           borderColor: colors.border,
           borderWidth: variant === 'outline' ? borderWidth.thin : 0,
         },
+        // An outline chip draws its edge inside the same box a filled one does.
+        variant === 'outline' && styles.containerOutline,
         style,
       ]}
     >
-      <View style={styles.iconContainer}>{renderIcon()}</View>
-      <Text style={[styles.label, { color: colors.text }, labelStyle]}>{label}</Text>
+      <View style={styles.iconContainer} aria-hidden>
+        {renderIcon()}
+      </View>
+      <Text style={[styles.label, { color: colors.text }, labelStyle]} numberOfLines={1}>
+        {label}
+      </Text>
     </View>
   )
 }
@@ -101,22 +110,36 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[4],
+    gap: spacing[6],
     paddingHorizontal: spacing[8],
-    paddingVertical: spacing[4],
-    borderRadius: borderRadius.s,
+    paddingVertical: spacing[2],
+    minHeight: 24,
+    borderRadius: borderRadius.xs,
     alignSelf: 'flex-start',
   },
+  // A bare status sits on the text column it labels: no inset.
+  containerBlank: {
+    paddingHorizontal: 0,
+  },
+  containerOutline: {
+    paddingHorizontal: spacing[8] - borderWidth.thin,
+    paddingVertical: spacing[2] - borderWidth.thin,
+  },
   iconContainer: {
-    width: 16,
-    height: 16,
+    width: ICON_SIZE,
+    height: ICON_SIZE,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: borderRadius.max,
+  },
   label: {
-    fontFamily: 'Roboto',
-    fontSize: 14,
-    fontWeight: '500',
-    lineHeight: 20,
+    fontFamily: fontFamily.body,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    lineHeight: lineHeight.sm,
   },
 })
