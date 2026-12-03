@@ -31,14 +31,13 @@
  * ```
  */
 
-import { View, Text, type GestureResponderEvent } from 'react-native'
-import { AnimatedPressable } from '../../animation'
-import { colors } from '../../tokens/colors'
+import { Pressable, View, Text, type GestureResponderEvent } from 'react-native'
+import { X } from 'lucide-react-native'
 import type { ChipProps } from './Chip.types'
 import { useThemeContext } from '../../theme'
-import { useInteractiveState } from '../../hooks/useInteractiveState'
-import { useStyles } from '../../hooks'
-import { getChipStyles, getChipTextStyles, getChipSizeConfig, staticStyles as styles } from './Chip.styles'
+import { a11yState } from '../../accessibility/a11yState'
+import { controlWebBase, neutralStates, useControlInteraction } from '../Button/interaction'
+import { getChipStyles, getChipTextStyles, getChipSizeConfig, getChipPalette, staticStyles as styles } from './Chip.styles'
 
 export function Chip({
   children,
@@ -60,10 +59,11 @@ export function Chip({
   ...pressableProps
 }: ChipProps) {
   const { theme } = useThemeContext()
-  const { isHovered, isFocused, interactiveProps } = useInteractiveState(disabled)
-
-  const isLight = theme === 'light'
+  const interactive = !!onPress
+  const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled || !interactive)
   const sizeConfig = getChipSizeConfig(size)
+  const ink = getChipPalette(theme, selected, tone).ink
+  const textStyles = getChipTextStyles(size, theme, selected, disabled, tone)
 
   const handlePress = () => {
     if (disabled) return
@@ -76,114 +76,70 @@ export function Chip({
     onClose?.()
   }
 
-  // Get chip container styles
-  const chipStyles = useStyles(getChipStyles, [size, theme, selected, isHovered, isFocused, disabled, tone] as const)
-
-  // Get text styles
-  const textStyles = useStyles(getChipTextStyles, [size, theme, selected, disabled, tone] as const)
+  const box = { width: sizeConfig.iconSize, height: sizeConfig.iconSize, alignItems: 'center', justifyContent: 'center' } as const
 
   // Render leading content based on type
   const renderLeadingContent = () => {
     if (type === 'icon' && Icon) {
+      // The icon takes the chip's own ink, so it stays visible on the
+      // selected (tinted) ground — it used to turn white there.
       return (
-        <Icon
-          size={sizeConfig.iconSize}
-          color={
-            selected ? colors.white : isLight ? colors.icon.light.default : colors.icon.dark.default
-          }
-        />
+        <View style={box}>
+          <Icon size={sizeConfig.iconSize} color={ink} />
+        </View>
       )
     }
-
-    if (type === 'avatar' && avatar) {
-      return (
-        <View style={{ width: sizeConfig.iconSize, height: sizeConfig.iconSize }}>{avatar}</View>
-      )
-    }
-
-    if (type === 'flag' && flag) {
-      return <View style={{ width: sizeConfig.iconSize, height: sizeConfig.iconSize }}>{flag}</View>
-    }
-
-    if (type === 'brand-icon' && brandIcon) {
-      return (
-        <View style={{ width: sizeConfig.iconSize, height: sizeConfig.iconSize }}>{brandIcon}</View>
-      )
-    }
-
-    if (type === 'crypto' && crypto) {
-      return (
-        <View style={{ width: sizeConfig.iconSize, height: sizeConfig.iconSize }}>{crypto}</View>
-      )
-    }
-
-    return null
+    const slot = type === 'avatar' ? avatar : type === 'flag' ? flag : type === 'brand-icon' ? brandIcon : type === 'crypto' ? crypto : null
+    return slot ? <View style={box}>{slot}</View> : null
   }
 
-  // Render close icon (X shape)
   const renderCloseIcon = () => {
     if (!closeIcon) return null
-
-    const iconColor = selected
-      ? colors.white
-      : isLight
-        ? colors.icon.light.default
-        : colors.icon.dark.default
-
+    const hit = sizeConfig.iconSize + 4
     return (
-      <AnimatedPressable
+      <Pressable
         onPress={handleClose}
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityLabel={
-          typeof children === 'string' ? `Remove ${children}` : 'Remove'
-        }
-        style={[
+        accessibilityLabel={typeof children === 'string' ? `Remove ${children}` : 'Remove'}
+        hitSlop={6}
+        style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
           styles.closeButton,
-          {
-            width: sizeConfig.iconSize,
-            height: sizeConfig.iconSize,
-          },
+          controlWebBase(disabled),
+          { width: hit, height: hit },
+          (hovered || pressed) && !disabled && { backgroundColor: neutralStates(theme).pressed },
         ]}
-        hitSlop={4}
       >
-        <View style={styles.closeIconContainer}>
-          {/* X icon - two crossing lines */}
-          <View
-            style={[
-              styles.closeIconLine,
-              styles.closeIconLine1,
-              {
-                backgroundColor: iconColor,
-              },
-            ]}
-          />
-          <View
-            style={[
-              styles.closeIconLine,
-              styles.closeIconLine2,
-              {
-                backgroundColor: iconColor,
-              },
-            ]}
-          />
-        </View>
-      </AnimatedPressable>
+        <X size={sizeConfig.iconSize} color={ink} strokeWidth={2} />
+      </Pressable>
     )
   }
 
   // Expose a real role + name so chips are not anonymous generics for AT.
+  // A chip with an onPress is a toggle button: its selection reaches the DOM
+  // as aria-pressed (#638). A chip without one is a static tag and is not
+  // focusable.
   const derivedLabel = typeof children === 'string' ? children : undefined
+  const state = a11yState({ disabled, pressed: interactive ? selected : undefined })
+  state.accessibilityState.selected = selected
 
   return (
-    <AnimatedPressable
-      onPress={handlePress}
-      disabled={disabled}
-      accessibilityRole="button"
+    <Pressable
+      onPress={interactive ? handlePress : undefined}
+      disabled={disabled || !interactive}
+      focusable={interactive && !disabled}
+      accessibilityRole={interactive ? 'button' : undefined}
       accessibilityLabel={derivedLabel}
-      accessibilityState={{ selected, disabled }}
-      style={style ? [...chipStyles, style] : chipStyles}
+      {...state}
       {...interactiveProps}
+      style={({ pressed }) => {
+        const base = getChipStyles(size, theme, selected, isHovered, isFocusVisible, disabled, tone, pressed && interactive && !disabled)
+        return [
+          ...base,
+          interactive ? controlWebBase(disabled) : {},
+          ...(style ? [style] : []),
+        ]
+      }}
       {...pressableProps}
     >
       {renderLeadingContent()}
@@ -197,6 +153,6 @@ export function Chip({
       )}
 
       {renderCloseIcon()}
-    </AnimatedPressable>
+    </Pressable>
   )
 }

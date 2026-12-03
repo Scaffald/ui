@@ -17,12 +17,16 @@
  */
 
 import type React from 'react'
-import { Pressable, View } from 'react-native'
+import { useRef, useState } from 'react'
+import { Platform, Pressable, View } from 'react-native'
 import { Text } from '../Typography'
 import type { SegmentedControlProps } from './SegmentedControl.types'
 import { getSegmentedControlStyles } from './SegmentedControl.styles'
 import { useStyles } from '../../hooks'
 import { useThemeContext } from '../../theme'
+import { a11yState } from '../../accessibility/a11yState'
+import { controlWebBase } from '../Button/interaction'
+import { useFocusVisible } from '../../platform/web/useFocusVisible'
 
 export function SegmentedControl({
   segments,
@@ -34,6 +38,23 @@ export function SegmentedControl({
 }: SegmentedControlProps): React.ReactElement {
   const { theme } = useThemeContext()
   const styles = useStyles(getSegmentedControlStyles, [theme] as const)
+  const refs = useRef<Array<View | null>>([])
+  const { isFocusVisible, focusVisibleProps } = useFocusVisible()
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
+
+  // Tablist keyboard pattern (web): one tab stop, the arrows move the choice.
+  const handleKeyDown = (index: number) => (e: { key: string; preventDefault: () => void }) => {
+    if (disabled || segments.length === 0) return
+    let next: number | null = null
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (index + 1) % segments.length
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (index - 1 + segments.length) % segments.length
+    if (e.key === 'Home') next = 0
+    if (e.key === 'End') next = segments.length - 1
+    if (next === null) return
+    e.preventDefault()
+    onSelectionChange(next)
+    ;(refs.current[next] as unknown as { focus?: () => void } | null)?.focus?.()
+  }
 
   return (
     <View
@@ -43,20 +64,41 @@ export function SegmentedControl({
     >
       {segments.map((label, index) => {
         const isSelected = index === selectedIndex
+        const webProps =
+          Platform.OS === 'web'
+            ? {
+                onKeyDown: handleKeyDown(index),
+                tabIndex: (isSelected || (selectedIndex < 0 && index === 0) ? 0 : -1) as 0 | -1,
+                onFocus: () => {
+                  focusVisibleProps.onFocus?.()
+                  setFocusedIndex(index)
+                },
+                onBlur: () => {
+                  focusVisibleProps.onBlur?.()
+                  setFocusedIndex(null)
+                },
+              }
+            : {}
         return (
           <Pressable
             key={`${label}-${index}`}
-            style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [
+            ref={(node) => {
+              refs.current[index] = node
+            }}
+            style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
               styles.segment,
+              controlWebBase(disabled),
               index > 0 && styles.segmentDivider,
               hovered && !isSelected && !disabled && styles.segmentHovered,
+              pressed && !isSelected && !disabled && styles.segmentPressed,
+              isFocusVisible && focusedIndex === index && !disabled && styles.segmentFocused,
             ]}
             onPress={() => !disabled && onSelectionChange(index)}
             disabled={disabled}
             accessibilityRole="tab"
-            accessibilityState={{ selected: isSelected, disabled }}
-            aria-selected={isSelected}
+            {...a11yState({ selected: isSelected, disabled })}
             accessibilityLabel={label}
+            {...webProps}
           >
             {isSelected ? <View pointerEvents="none" style={styles.ring} /> : null}
             <Text style={isSelected ? styles.selectedLabel : styles.label} numberOfLines={1}>
