@@ -31,12 +31,11 @@
 
 import { View, StyleSheet } from 'react-native'
 import type { BreadcrumbProps } from './Breadcrumb.types'
-import { BreadcrumbItem } from './BreadcrumbItem'
+import { BreadcrumbItem, getBreadcrumbTextColor } from './BreadcrumbItem'
 import { BreadcrumbSeparator } from './BreadcrumbSeparator'
 import { HomeIcon } from './BreadcrumbIcons'
 import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 
 /**
@@ -60,8 +59,7 @@ export function Breadcrumb({
 }: BreadcrumbProps) {
   const { theme } = useThemeContext()
   const { width: viewportWidth } = useResponsive()
-  const isLight = theme === 'light'
-
+  
   // Handle item press
   const handleItemPress = (index: number) => {
     const item = items[index]
@@ -81,14 +79,13 @@ export function Breadcrumb({
     }
   }
 
-  // Get home icon color based on theme and active state
-  const getHomeIconColor = () => {
-    if (currentIndex === 0) {
-      // First item is active
-      return isLight ? colors.gray[600] : colors.gray[400]
-    }
-    return isLight ? colors.icon.light.default : colors.icon.dark.default
-  }
+  // The home glyph takes its crumb's text colour and the label's cap height
+  // (16px against 12.5px text), so it reads as part of the word, not a badge.
+  const homeIconColor = getBreadcrumbTextColor(theme, {
+    active: currentIndex === 0,
+    hovered: false,
+    disabled: false,
+  })
 
   // How many crumbs fit.
   //
@@ -100,14 +97,23 @@ export function Breadcrumb({
     maxItems ??
     (collapseBelow > 0 && viewportWidth > 0 && viewportWidth < collapseBelow ? 3 : undefined)
 
-  const visibleItems =
+  // Each visible crumb keeps its index in `items`, so `currentIndex` and the
+  // press handler still point at the right crumb once the middle collapses.
+  // (They used to read the visible position: on a collapsed four-level trail
+  // the current page lost its "active" weight and a tap on it navigated.)
+  const visibleItems: Array<{ item: (typeof items)[number] | null; sourceIndex: number }> =
     effectiveMaxItems && items.length > effectiveMaxItems
       ? [
-          items[0], // First item
-          { id: 'ellipsis', label: '...', disabled: true }, // Ellipsis
-          ...items.slice(-(effectiveMaxItems - 2)), // Last items
+          { item: items[0], sourceIndex: 0 },
+          { item: null, sourceIndex: -1 }, // the collapsed middle
+          ...items
+            .slice(-(effectiveMaxItems - 2))
+            .map((item, i) => ({
+              item,
+              sourceIndex: items.length - (effectiveMaxItems - 2) + i,
+            })),
         ]
-      : items
+      : items.map((item, i) => ({ item, sourceIndex: i }))
 
   return (
     <View
@@ -117,53 +123,48 @@ export function Breadcrumb({
       accessibilityRole="none"
       accessibilityLabel={ariaLabel}
     >
-      {visibleItems.map((item, index) => {
-        // Handle ellipsis item (for maxItems feature)
-        if (item.id === 'ellipsis') {
+      {visibleItems.map(({ item, sourceIndex }, index) => {
+        const separatorEl =
+          showSeparator && index < visibleItems.length - 1 ? (
+            <BreadcrumbSeparator separator={separator} style={separatorStyle} />
+          ) : null
+
+        // The collapsed middle of a long trail.
+        if (item == null) {
           return (
             <View key="ellipsis" style={styles.itemWrapper}>
-              <View style={itemStyle}>
-                <BreadcrumbItem
-                  label="..."
-                  state="default"
-                  interactive={false}
-                  disabled
-                  style={itemStyle}
-                />
-              </View>
-              {showSeparator && index < visibleItems.length - 1 && (
-                <BreadcrumbSeparator separator={separator} style={separatorStyle} />
-              )}
+              <BreadcrumbItem
+                label="…"
+                state="default"
+                interactive={false}
+                style={itemStyle}
+              />
+              {separatorEl}
             </View>
           )
         }
 
-        // Determine if this item is active
-        const isActive = index === currentIndex
+        const isActive = sourceIndex === currentIndex
         const itemState = isActive ? 'active' : 'default'
 
         // Get icon for first item
         const itemIcon =
-          index === 0 && showHomeIcon
-            ? homeIcon || <HomeIcon size={24} color={getHomeIconColor()} />
+          sourceIndex === 0 && showHomeIcon
+            ? homeIcon || <HomeIcon size={16} strokeWidth={2} color={homeIconColor} />
             : item.icon
 
         return (
-          <View key={item.id || index} style={styles.itemWrapper}>
+          <View key={item.id || sourceIndex} style={styles.itemWrapper}>
             <BreadcrumbItem
               label={item.label}
               icon={itemIcon}
               state={itemState}
               interactive={interactive && !item.disabled}
               disabled={item.disabled}
-              onPress={() => handleItemPress(index)}
+              onPress={() => handleItemPress(sourceIndex)}
               style={itemStyle}
             />
-
-            {/* Separator (except after last item) */}
-            {showSeparator && index < visibleItems.length - 1 && (
-              <BreadcrumbSeparator separator={separator} style={separatorStyle} />
-            )}
+            {separatorEl}
           </View>
         )
       })}
@@ -176,11 +177,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: spacing[12], // 12px between breadcrumb groups (item + separator)
+    // 6px either side of the chevron: the trail reads as one phrase rather
+    // than a row of spaced-out buttons.
+    columnGap: spacing[6],
+    rowGap: spacing[4],
   },
   itemWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[12], // 12px between item and separator
+    gap: spacing[6],
+    flexShrink: 1,
+    minWidth: 0,
   },
 })

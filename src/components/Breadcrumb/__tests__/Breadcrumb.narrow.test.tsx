@@ -40,13 +40,13 @@ describe('breadcrumb on a narrow screen', () => {
     for (const label of ['Home', 'Office', 'ATS', 'Review Background Checks']) {
       expect(screen.getByText(label)).toBeTruthy()
     }
-    expect(screen.queryByText('...')).toBeNull()
+    expect(screen.queryByText('…')).toBeNull()
   })
 
   it('collapses to Home > ... > Current when there is not', () => {
     renderAt(390)
     expect(screen.getByText('Home')).toBeTruthy()
-    expect(screen.getByText('...')).toBeTruthy()
+    expect(screen.getByText('…')).toBeTruthy()
     // The crumb that names where you are is the one that must survive.
     expect(screen.getByText('Review Background Checks')).toBeTruthy()
     expect(screen.queryByText('Office')).toBeNull()
@@ -55,19 +55,19 @@ describe('breadcrumb on a narrow screen', () => {
   it('lets an explicit maxItems win over the automatic collapse', () => {
     renderAt(390, { maxItems: 4 })
     expect(screen.getByText('Office')).toBeTruthy()
-    expect(screen.queryByText('...')).toBeNull()
+    expect(screen.queryByText('…')).toBeNull()
   })
 
   it('honours collapseBelow=0 as "never collapse"', () => {
     renderAt(390, { collapseBelow: 0 })
     expect(screen.getByText('Office')).toBeTruthy()
-    expect(screen.queryByText('...')).toBeNull()
+    expect(screen.queryByText('…')).toBeNull()
   })
 
   it('does not collapse a trail that already fits the limit', () => {
     mockWidth.value = 390
     render(<Breadcrumb items={TRAIL.slice(0, 3)} currentIndex={2} />)
-    expect(screen.queryByText('...')).toBeNull()
+    expect(screen.queryByText('…')).toBeNull()
   })
 })
 

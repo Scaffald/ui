@@ -22,14 +22,16 @@ import { colors } from '../../tokens/colors'
  */
 export function BreadcrumbSeparator({ separator, style }: BreadcrumbSeparatorProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
-
-  // Get separator color based on theme
-const separatorColor = isLight ? colors.gray[300] : colors.border.dark.default
+  // A quiet glyph: the trail's words carry it, the chevron only spaces them.
+  const separatorColor = colors.icon[theme].emphasis
 
   // If custom separator provided, render it
   if (separator) {
-    return <View style={[styles.container, style]}>{separator}</View>
+    return (
+      <View style={[styles.container, style]} aria-hidden={true}>
+        {separator}
+      </View>
+    )
   }
 
   // Default: chevron icon
@@ -38,8 +40,9 @@ const separatorColor = isLight ? colors.gray[300] : colors.border.dark.default
       style={[styles.container, style]}
       accessibilityRole="none"
       aria-hidden={true}
+      importantForAccessibility="no-hide-descendants"
     >
-      <ChevronIcon size={18} color={separatorColor} />
+      <ChevronIcon size={14} strokeWidth={2} color={separatorColor} />
     </View>
   )
 }

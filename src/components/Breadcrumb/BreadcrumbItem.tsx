@@ -16,13 +16,34 @@
  * ```
  */
 
-import { useState } from 'react'
-import { View, Text, Pressable, StyleSheet, Platform } from 'react-native'
+import { View, Text, Pressable, StyleSheet } from 'react-native'
 import type { BreadcrumbItemProps } from './Breadcrumb.types'
 import { useThemeContext } from '../../theme'
 import { colors } from '../../tokens/colors'
+import { radius } from '../../tokens/borders'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
+import { fontWeight, typography } from '../../tokens/typography'
+import {
+  navA11yState,
+  navFocusRing,
+  navWebBase,
+  useNavInteraction,
+} from '../Tabs/navInteraction'
+
+/**
+ * Text colour for a crumb. Ancestors sit at `secondary` (tertiary at 12.5px
+ * read as disabled on the warm ground), hover lifts them to `primary`, and the
+ * current page is `primary` at semibold — weight, not colour, says "you are
+ * here".
+ */
+export function getBreadcrumbTextColor(
+  theme: 'light' | 'dark',
+  state: { active: boolean; hovered: boolean; disabled: boolean }
+): string {
+  if (state.disabled) return colors.text[theme].tertiary
+  if (state.active || state.hovered) return colors.text[theme].primary
+  return colors.text[theme].secondary
+}
 
 /**
  * BreadcrumbItem component
@@ -37,50 +58,29 @@ export function BreadcrumbItem({
   style,
   labelStyle,
 }: BreadcrumbItemProps) {
-  const [isHovered, setIsHovered] = useState(false)
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
-  // Determine if item is active
   const isActive = state === 'active'
+  // Determine if item should be interactive
+  const shouldBeInteractive = interactive && !disabled && !isActive
+  const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction(!shouldBeInteractive)
 
-  // Get text color based on state
-  const getTextColor = () => {
-    if (disabled) {
-      return isLight ? colors.text.light.disabled : colors.text.dark.disabled
-    }
-    if (isActive) {
-      return isLight ? colors.text.light.primary : colors.text.dark.primary
-    }
-    if (isHovered) {
-      return isLight ? colors.text.light.secondary : colors.text.dark.secondary
-    }
-    return isLight ? colors.text.light.tertiary : colors.text.dark.tertiary
-  }
-
-  // Get font weight based on state
-  const getFontWeight = () => {
-    return isActive ? typography.smallBold.fontWeight : typography.small.fontWeight
-  }
-
-  // Get icon color (same as text color)
-  const _iconColor = getTextColor()
+  const textColor = getBreadcrumbTextColor(theme, {
+    active: isActive,
+    hovered: isHovered,
+    disabled,
+  })
 
   // Handle press
   const handlePress = () => {
-    if (disabled || !interactive || isActive) return
+    if (!shouldBeInteractive) return
     onPress?.()
   }
 
-  // Determine if item should be interactive
-  const shouldBeInteractive = interactive && !disabled && !isActive
-
   const content = (
     <View style={[styles.container, style]}>
-      {/* Icon */}
       {icon && <View style={styles.iconContainer}>{icon}</View>}
 
-      {/* Label */}
       <Text
         // A long final crumb — "Review Background Checks" — is wider than a
         // 390px screen on its own, so the trail's `flexWrap` had nothing to
@@ -92,8 +92,8 @@ export function BreadcrumbItem({
           styles.label,
           { flexShrink: 1 },
           {
-            color: getTextColor(),
-            fontWeight: getFontWeight(),
+            color: textColor,
+            fontWeight: isActive ? fontWeight.semibold : fontWeight.regular,
           },
           labelStyle,
         ]}
@@ -103,18 +103,14 @@ export function BreadcrumbItem({
     </View>
   )
 
-  // If not interactive, render as plain View
+  // Not a link: the current page, a disabled crumb, or a static trail.
   if (!shouldBeInteractive) {
     return (
       <View
         style={styles.wrapper}
-        role="link"
         aria-current={isActive ? 'page' : undefined}
-        accessibilityRole="link"
         accessibilityLabel={label}
-        accessibilityState={{
-          disabled: true,
-        }}
+        {...(disabled ? navA11yState({ disabled: true }) : {})}
       >
         {content}
       </View>
@@ -125,24 +121,17 @@ export function BreadcrumbItem({
   return (
     <Pressable
       onPress={handlePress}
-      disabled={disabled || !interactive || isActive}
-      style={({ pressed }) => [styles.wrapper, pressed && shouldBeInteractive && { opacity: 0.8 }]}
-      {...(Platform.OS === 'web' && {
-        onMouseEnter: () => setIsHovered(true),
-        onMouseLeave: () => setIsHovered(false),
-        style: ({ pressed }: { pressed: boolean }) => [
-          styles.wrapper,
-          pressed && shouldBeInteractive && { opacity: 0.8 },
-          shouldBeInteractive && { cursor: 'pointer' },
-        ],
-      })}
+      {...interactiveProps}
+      style={({ pressed }) => [
+        styles.wrapper,
+        styles.link,
+        navWebBase(),
+        pressed && { opacity: 0.72 },
+        navFocusRing(theme, isFocusVisible),
+      ]}
       role="link"
-      aria-current={isActive ? 'page' : undefined}
       accessibilityRole="link"
       accessibilityLabel={label}
-      accessibilityState={{
-        disabled: !shouldBeInteractive,
-      }}
     >
       {content}
     </Pressable>
@@ -155,6 +144,10 @@ const styles = StyleSheet.create({
     // child of the trail row, so it is the one the row asks to give way first.
     flexShrink: 1,
     minWidth: 0,
+  },
+  link: {
+    // Room for the focus ring to clear the label.
+    borderRadius: radius.xs,
   },
   container: {
     flexDirection: 'row',
