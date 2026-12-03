@@ -7,7 +7,7 @@ import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { shadows } from '../../tokens/shadows'
-import { typography } from '../../tokens/typography'
+import { fontSize, lineHeight, typography } from '../../tokens/typography'
 import type { SettingsToggleCardStyleConfig } from './SettingsToggleCard.types'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
@@ -25,17 +25,16 @@ export function getSettingsToggleCardStyles(
     padding: spacing[16],
     borderRadius: borderRadius.l,
     backgroundColor: isLight ? colors.bg.light.default : colors.bg.dark.default,
-    borderWidth: enabled && !disabled ? 1 : 1,
+    gap: spacing[16],
+    borderWidth: 1,
+    // On: the edge steps up one tone. The switch carries the state; the card
+    // only acknowledges it (a near-black ring on light read as "selected").
     borderColor: enabled && !disabled
-      ? isLight
-        ? colors.gray[700]
-        : colors.gray[300]
-      : isLight
-        ? colors.border.light.default
-        : colors.border.dark.default,
-    ...shadows.button,
+      ? colors.border[theme].emphasis
+      : colors.border[theme].default,
+    ...(isLight && shadows.xs),
     ...(disabled && {
-      opacity: 0.5,
+      opacity: 0.55,
     }),
   }
 
@@ -43,17 +42,19 @@ export function getSettingsToggleCardStyles(
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[10],
+    gap: spacing[12],
   }
 
   const iconContainer: ViewStyle = {
-    width: 40,
-    height: 40,
-    borderRadius: borderRadius.max,
-    backgroundColor: isLight ? colors.gray[50] : colors.gray[800],
+    width: 36,
+    height: 36,
+    flexShrink: 0,
+    borderRadius: borderRadius.l,
+    backgroundColor: colors.bg[theme].subtle,
+    borderWidth: 1,
+    borderColor: colors.border[theme].default,
     justifyContent: 'center',
     alignItems: 'center',
-    ...shadows.xs,
   }
 
   const textContainer: ViewStyle = {
@@ -63,18 +64,18 @@ export function getSettingsToggleCardStyles(
 
   const title: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: 16,
+    fontSize: fontSize.md,
     fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: 24,
+    lineHeight: lineHeight.sm,
     color: isLight ? colors.text.light.primary : colors.text.dark.primary,
   }
 
   const description: TextStyle = {
     fontFamily: typography.body.fontFamily,
-    fontSize: 14,
+    fontSize: fontSize.sm,
     fontWeight: typography.body.fontWeight,
-    lineHeight: 20,
-    color: isLight ? colors.text.light.secondary : colors.text.dark.secondary,
+    lineHeight: lineHeight.sm,
+    color: colors.text[theme].tertiary,
   }
 
   return {

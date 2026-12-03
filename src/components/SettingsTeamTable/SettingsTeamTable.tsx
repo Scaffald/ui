@@ -21,20 +21,51 @@
  * ```
  */
 
-import { View, Text, ScrollView, Pressable } from 'react-native'
-import type { SettingsTeamTableProps } from './SettingsTeamTable.types'
+import { View, Text, Pressable } from 'react-native'
+import type { SettingsTeamTableProps, TeamMember } from './SettingsTeamTable.types'
 import type { IconComponent } from '../types'
 import { useThemeContext } from '../../theme'
+import { useResponsive } from '../../hooks/useResponsive'
 import { Checkbox } from '../Checkbox'
 import { Avatar } from '../Avatar'
 import { Edit2, Trash2 } from 'lucide-react-native'
 import { colors } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
-import { shadows } from '../../tokens/shadows'
-import { useInteractiveState } from '../../hooks/useInteractiveState'
+import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
 
+/** Column widths on a wide screen; the name column takes the rest. */
+const COL = { select: 44, date: 140, role: 128, actions: 84 } as const
+
+/**
+ * A role tag. Tonal, not solid: an owner is not an error, so the red fill
+ * it used to wear said the wrong thing. Admins and owners take the teal
+ * selection tint (they hold the keys); everyone else is neutral.
+ */
+function roleTone(role: string, theme: ResolvedThemeMode) {
+  const r = role.toLowerCase()
+  if (r.includes('admin') || r.includes('owner')) {
+    return { bg: colors.bg[theme].selected, fg: colors.text[theme].emphasis }
+  }
+  return { bg: colors.bg[theme].muted, fg: colors.text[theme].secondary }
+}
+
+const getInitials = (name: string) => {
+  const parts = name.trim().split(/\s+/)
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+  }
+  return name.substring(0, 2).toUpperCase()
+}
+
+/**
+ * A bordered, full-width member table. Below the phone breakpoint the date
+ * and role columns fold into the name cell (the fixed 300/200/150px columns
+ * used to scroll everything but the name off a 390 screen), and the row
+ * keeps its select box and actions.
+ */
 export function SettingsTeamTable({
   members,
   onSelectionChange,
@@ -43,7 +74,8 @@ export function SettingsTeamTable({
   style,
 }: SettingsTeamTableProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
+  const { width } = useResponsive()
+  const compact = width > 0 && width < 640
 
   const selectedIds = members.filter((m) => m.selected).map((m) => m.id)
   const allSelected = members.length > 0 && selectedIds.length === members.length
@@ -65,400 +97,282 @@ export function SettingsTeamTable({
     }
   }
 
-  const headerBg = isLight ? colors.gray[50] : colors.gray[800]
-  const cellBg = isLight ? colors.bg.light.default : colors.bg.dark.default
-const borderColor = isLight ? colors.border.light.default : colors.border.dark.default
-  const textPrimary = isLight ? colors.text.light.primary : colors.text.dark.primary
-  const textSecondary = isLight ? colors.text.light.secondary : colors.text.dark.secondary
-  const iconColor = isLight ? colors.gray[600] : colors.gray[300]
+  const borderColor = colors.border[theme].default
+  const headerText = {
+    fontFamily: typography.bodyMedium.fontFamily,
+    fontSize: fontSize.sm,
+    fontWeight: fontWeight.medium,
+    lineHeight: lineHeight.sm,
+    color: colors.text[theme].tertiary,
+  } as const
+  const hasActions = onEdit != null || onDelete != null
 
-  const getInitials = (name: string) => {
-    const parts = name.split(' ')
-    if (parts.length >= 2) {
-      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
-    }
-    return name.substring(0, 2).toUpperCase()
-  }
-
-  const getRoleBadgeColor = (role: string) => {
-    // Map roles to colors - adjust as needed
-    if (role.toLowerCase().includes('admin') || role.toLowerCase().includes('owner')) {
-      return isLight ? colors.error[500] : colors.error[400]
-    }
-    if (role.toLowerCase().includes('member')) {
-      return isLight ? colors.primary[500] : colors.primary[400]
-    }
-    return isLight ? colors.gray[600] : colors.gray[400]
+  const roleTag = (member: TeamMember) => {
+    const tone = roleTone(member.role, theme)
+    return (
+      <View
+        style={{
+          alignSelf: 'flex-start',
+          paddingHorizontal: spacing[8],
+          paddingVertical: spacing[2],
+          borderRadius: borderRadius.xs,
+          backgroundColor: tone.bg,
+        }}
+      >
+        <Text
+          numberOfLines={1}
+          style={{
+            fontFamily: typography.bodyMedium.fontFamily,
+            fontSize: fontSize.xs,
+            fontWeight: fontWeight.medium,
+            lineHeight: lineHeight.xs,
+            color: tone.fg,
+          }}
+        >
+          {member.role}
+        </Text>
+      </View>
+    )
   }
 
   return (
     <View
       style={[
         {
+          width: '100%',
           borderRadius: borderRadius.l,
+          borderWidth: 1,
+          borderColor,
+          backgroundColor: colors.bg[theme].default,
           overflow: 'hidden',
-          ...shadows.button,
         },
         style,
       ]}
     >
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <View>
-          {/* Header Row */}
-          <View style={{ flexDirection: 'row' }}>
-            {/* Checkbox Column */}
-            <View style={{ width: 60 }}>
-              <View
-                style={{
-                  backgroundColor: headerBg,
-                  paddingHorizontal: spacing[20],
-                  paddingVertical: spacing[10],
-                  height: 44,
-                  justifyContent: 'center',
-                  borderBottomWidth: 1,
-                  borderBottomColor: borderColor,
-                  borderTopLeftRadius: borderRadius.m,
-                }}
-              >
-                <Checkbox
-                  checked={allSelected}
-                  indeterminate={someSelected}
-                  onChange={handleSelectAll}
-                  size="sm"
-                  color="primary"
-                />
-              </View>
+      {/* Header row */}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          minHeight: 40,
+          paddingHorizontal: spacing[12],
+          backgroundColor: colors.bg[theme].subtle,
+          borderBottomWidth: members.length > 0 ? 1 : 0,
+          borderBottomColor: borderColor,
+        }}
+      >
+        <View style={{ width: COL.select }}>
+          <Checkbox
+            checked={allSelected}
+            indeterminate={someSelected}
+            onChange={handleSelectAll}
+            size="sm"
+            color="primary"
+            accessibilityLabel="Select all members"
+          />
+        </View>
+        <Text style={[headerText, { flex: 1 }]}>Name</Text>
+        {!compact ? (
+          <>
+            <Text style={[headerText, { width: COL.date }]}>Date added</Text>
+            <Text style={[headerText, { width: COL.role }]}>Role</Text>
+          </>
+        ) : null}
+        {hasActions ? (
+          <Text style={[headerText, { width: COL.actions, textAlign: 'right' }]}>
+            {compact ? '' : 'Actions'}
+          </Text>
+        ) : null}
+      </View>
+
+      {members.map((member, index) => {
+        const isLastRow = index === members.length - 1
+        return (
+          <View
+            key={member.id}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              minHeight: 64,
+              paddingHorizontal: spacing[12],
+              paddingVertical: spacing[10],
+              backgroundColor: member.selected ? colors.bg[theme].subtle : 'transparent',
+              borderBottomWidth: isLastRow ? 0 : 1,
+              borderBottomColor: colors.border[theme].subtle,
+            }}
+          >
+            <View style={{ width: COL.select }}>
+              <Checkbox
+                checked={member.selected || false}
+                onChange={(checked) => handleSelectMember(member.id, checked)}
+                size="sm"
+                color="primary"
+                accessibilityLabel={`Select ${member.name}`}
+              />
             </View>
 
-            {/* Name Column */}
-            <View style={{ width: 300 }}>
-              <View
-                style={{
-                  backgroundColor: headerBg,
-                  paddingHorizontal: spacing[20],
-                  paddingVertical: spacing[10],
-                  height: 44,
-                  justifyContent: 'center',
-                  borderBottomWidth: 1,
-                  borderBottomColor: borderColor,
-                }}
-              >
+            <View
+              style={{
+                flex: 1,
+                minWidth: 0,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: spacing[12],
+              }}
+            >
+              <Avatar
+                size={36}
+                src={member.avatar}
+                initials={getInitials(member.name)}
+                alt={member.name}
+              />
+              <View style={{ flex: 1, minWidth: 0, gap: spacing[2] }}>
                 <Text
+                  numberOfLines={1}
                   style={{
                     fontFamily: typography.bodyMedium.fontFamily,
-                    fontSize: 14,
-                    fontWeight: typography.bodyMedium.fontWeight,
-                    lineHeight: 20,
-                    color: textSecondary,
+                    fontSize: fontSize.md,
+                    fontWeight: fontWeight.medium,
+                    lineHeight: lineHeight.sm,
+                    color: colors.text[theme].primary,
                   }}
                 >
-                  Name
+                  {member.name}
                 </Text>
-              </View>
-            </View>
-
-            {/* Date Added Column */}
-            <View style={{ width: 200 }}>
-              <View
-                style={{
-                  backgroundColor: headerBg,
-                  paddingHorizontal: spacing[20],
-                  paddingVertical: spacing[10],
-                  height: 44,
-                  justifyContent: 'center',
-                  borderBottomWidth: 1,
-                  borderBottomColor: borderColor,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: typography.bodyMedium.fontFamily,
-                    fontSize: 14,
-                    fontWeight: typography.bodyMedium.fontWeight,
-                    lineHeight: 20,
-                    color: textSecondary,
-                  }}
-                >
-                  Date Added
-                </Text>
-              </View>
-            </View>
-
-            {/* Role Column */}
-            <View style={{ width: 150 }}>
-              <View
-                style={{
-                  backgroundColor: headerBg,
-                  paddingHorizontal: spacing[20],
-                  paddingVertical: spacing[10],
-                  height: 44,
-                  justifyContent: 'center',
-                  borderBottomWidth: 1,
-                  borderBottomColor: borderColor,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: typography.bodyMedium.fontFamily,
-                    fontSize: 14,
-                    fontWeight: typography.bodyMedium.fontWeight,
-                    lineHeight: 20,
-                    color: textSecondary,
-                  }}
-                >
-                  Role
-                </Text>
-              </View>
-            </View>
-
-            {/* Actions Column */}
-            <View style={{ width: 120 }}>
-              <View
-                style={{
-                  backgroundColor: headerBg,
-                  paddingHorizontal: spacing[20],
-                  paddingVertical: spacing[10],
-                  height: 44,
-                  justifyContent: 'center',
-                  borderBottomWidth: 1,
-                  borderBottomColor: borderColor,
-                  borderTopRightRadius: borderRadius.m,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: typography.bodyMedium.fontFamily,
-                    fontSize: 14,
-                    fontWeight: typography.bodyMedium.fontWeight,
-                    lineHeight: 20,
-                    color: textSecondary,
-                  }}
-                >
-                  Actions
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Data Rows */}
-          {members.map((member, index) => {
-            const isLastRow = index === members.length - 1
-
-            return (
-              <View key={member.id} style={{ flexDirection: 'row' }}>
-                {/* Checkbox Cell */}
-                <View style={{ width: 60 }}>
-                  <View
+                {member.email ? (
+                  <Text
+                    numberOfLines={1}
                     style={{
-                      backgroundColor: cellBg,
-                      paddingHorizontal: spacing[20],
-                      paddingVertical: spacing[16],
-                      height: 72,
-                      justifyContent: 'center',
-                      borderBottomWidth: isLastRow ? 0 : 1,
-                      borderBottomColor: borderColor,
-                      ...(isLastRow && {
-                        borderBottomLeftRadius: borderRadius.m,
-                      }),
+                      fontFamily: typography.body.fontFamily,
+                      fontSize: fontSize.sm,
+                      lineHeight: lineHeight.sm,
+                      color: colors.text[theme].tertiary,
                     }}
                   >
-                    <Checkbox
-                      checked={member.selected || false}
-                      onChange={(checked) => handleSelectMember(member.id, checked)}
-                      size="sm"
-                      color="primary"
-                    />
-                  </View>
-                </View>
-
-                {/* Name Cell */}
-                <View style={{ width: 300 }}>
+                    {member.email}
+                  </Text>
+                ) : null}
+                {compact ? (
                   <View
                     style={{
-                      backgroundColor: cellBg,
-                      paddingHorizontal: spacing[20],
-                      paddingVertical: spacing[16],
-                      height: 72,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: spacing[10],
-                      borderBottomWidth: isLastRow ? 0 : 1,
-                      borderBottomColor: borderColor,
-                    }}
-                  >
-                    <Avatar
-                      size={40}
-                      src={member.avatar}
-                      initials={getInitials(member.name)}
-                      alt={member.name}
-                    />
-                    <View style={{ flex: 1 }}>
-                      <Text
-                        style={{
-                          fontFamily: typography.bodyMedium.fontFamily,
-                          fontSize: 14,
-                          fontWeight: typography.bodyMedium.fontWeight,
-                          lineHeight: 20,
-                          color: textPrimary,
-                        }}
-                      >
-                        {member.name}
-                      </Text>
-                      {member.email && (
-                        <Text
-                          style={{
-                            fontFamily: typography.body.fontFamily,
-                            fontSize: 12,
-                            fontWeight: typography.body.fontWeight,
-                            lineHeight: 16,
-                            color: textSecondary,
-                            marginTop: spacing[2],
-                          }}
-                        >
-                          {member.email}
-                        </Text>
-                      )}
-                    </View>
-                  </View>
-                </View>
-
-                {/* Date Added Cell */}
-                <View style={{ width: 200 }}>
-                  <View
-                    style={{
-                      backgroundColor: cellBg,
-                      paddingHorizontal: spacing[20],
-                      paddingVertical: spacing[16],
-                      height: 72,
-                      justifyContent: 'center',
-                      borderBottomWidth: isLastRow ? 0 : 1,
-                      borderBottomColor: borderColor,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontFamily: typography.body.fontFamily,
-                        fontSize: 14,
-                        fontWeight: typography.body.fontWeight,
-                        lineHeight: 20,
-                        color: textPrimary,
-                      }}
-                    >
-                      {member.dateAdded}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Role Cell */}
-                <View style={{ width: 150 }}>
-                  <View
-                    style={{
-                      backgroundColor: cellBg,
-                      paddingHorizontal: spacing[20],
-                      paddingVertical: spacing[16],
-                      height: 72,
-                      justifyContent: 'center',
-                      borderBottomWidth: isLastRow ? 0 : 1,
-                      borderBottomColor: borderColor,
-                    }}
-                  >
-                    <View
-                      style={{
-                        alignSelf: 'flex-start',
-                        paddingHorizontal: spacing[8],
-                        paddingVertical: spacing[4],
-                        borderRadius: borderRadius.max,
-                        backgroundColor: getRoleBadgeColor(member.role),
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontFamily: typography.bodyMedium.fontFamily,
-                          fontSize: 12,
-                          fontWeight: typography.bodyMedium.fontWeight,
-                          lineHeight: 16,
-                          color: colors.white,
-                        }}
-                      >
-                        {member.role}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
-
-                {/* Actions Cell */}
-                <View style={{ width: 120 }}>
-                  <View
-                    style={{
-                      backgroundColor: cellBg,
-                      paddingHorizontal: spacing[20],
-                      paddingVertical: spacing[16],
-                      height: 72,
                       flexDirection: 'row',
                       alignItems: 'center',
                       gap: spacing[8],
-                      borderBottomWidth: isLastRow ? 0 : 1,
-                      borderBottomColor: borderColor,
-                      ...(isLastRow && {
-                        borderBottomRightRadius: borderRadius.m,
-                      }),
+                      marginTop: spacing[4],
                     }}
                   >
-                    {onEdit && (
-                      <ActionButton
-                        icon={Edit2}
-                        color={iconColor}
-                        onPress={() => onEdit(member.id)}
-                        label="Edit"
-                      />
-                    )}
-                    {onDelete && (
-                      <ActionButton
-                        icon={Trash2}
-                        color={iconColor}
-                        onPress={() => onDelete(member.id)}
-                        label="Delete"
-                      />
-                    )}
+                    {roleTag(member)}
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontSize: fontSize.xs,
+                        lineHeight: lineHeight.xs,
+                        color: colors.text[theme].tertiary,
+                        fontVariant: ['tabular-nums'],
+                      }}
+                    >
+                      Added {member.dateAdded}
+                    </Text>
                   </View>
-                </View>
+                ) : null}
               </View>
-            )
-          })}
-        </View>
-      </ScrollView>
+            </View>
+
+            {!compact ? (
+              <>
+                <Text
+                  style={{
+                    width: COL.date,
+                    fontFamily: typography.body.fontFamily,
+                    fontSize: fontSize.md,
+                    lineHeight: lineHeight.sm,
+                    color: colors.text[theme].secondary,
+                    fontVariant: ['tabular-nums'],
+                  }}
+                >
+                  {member.dateAdded}
+                </Text>
+                <View style={{ width: COL.role }}>{roleTag(member)}</View>
+              </>
+            ) : null}
+
+            {hasActions ? (
+              <View
+                style={{
+                  width: COL.actions,
+                  flexDirection: 'row',
+                  justifyContent: 'flex-end',
+                  gap: spacing[4],
+                }}
+              >
+                {onEdit && (
+                  <ActionButton
+                    icon={Edit2}
+                    onPress={() => onEdit(member.id)}
+                    label={`Edit ${member.name}`}
+                  />
+                )}
+                {onDelete && (
+                  <ActionButton
+                    icon={Trash2}
+                    destructive
+                    onPress={() => onDelete(member.id)}
+                    label={`Remove ${member.name}`}
+                  />
+                )}
+              </View>
+            ) : null}
+          </View>
+        )
+      })}
     </View>
   )
 }
 
 function ActionButton({
   icon: Icon,
-  color,
   onPress,
   label,
+  destructive = false,
 }: {
   icon: IconComponent
-  color: string
   onPress: () => void
   label: string
+  destructive?: boolean
 }) {
-  const { isHovered, interactiveProps } = useInteractiveState(false)
+  const { theme } = useThemeContext()
+  const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction()
+  const color = isHovered
+    ? destructive
+      ? colors.icon[theme].error
+      : colors.icon[theme].default
+    : colors.icon[theme].muted
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
+      hitSlop={6}
       {...interactiveProps}
       style={({ pressed }) => [
         {
-          padding: spacing[4],
-          borderRadius: borderRadius.s,
-          opacity: pressed ? 0.7 : isHovered ? 0.8 : 1,
+          width: 32,
+          height: 32,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: borderRadius.l,
+          backgroundColor: pressed
+            ? colors.bg[theme].emphasis
+            : isHovered
+              ? colors.bg[theme].muted
+              : 'transparent',
         },
+        navWebBase(),
+        navFocusRing(theme, isFocusVisible),
       ]}
     >
-      <Icon size={18} color={color} />
+      <Icon size={16} strokeWidth={2} color={color} />
     </Pressable>
   )
 }

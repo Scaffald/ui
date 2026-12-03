@@ -6,29 +6,29 @@ import type { ViewStyle, TextStyle } from 'react-native'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
-import { typography } from '../../tokens/typography'
+import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
 import type { SettingsSectionHeaderStyleConfig } from './SettingsSectionHeader.types'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
 export function getSettingsSectionHeaderStyles(theme: ResolvedThemeMode): SettingsSectionHeaderStyleConfig {
-  const isLight = theme === 'light'
-
   const container: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[10],
+    gap: spacing[12],
     paddingVertical: spacing[12],
   }
 
   const iconContainer: ViewStyle = {
-    width: 32,
-    height: 32,
-    borderRadius: borderRadius.s,
-    backgroundColor: isLight ? colors.gray[50] : colors.gray[800],
+    // Same tile as SaaSSectionHeader and SettingsToggleCard.
+    width: 36,
+    height: 36,
+    flexShrink: 0,
+    borderRadius: borderRadius.l,
+    backgroundColor: colors.bg[theme].subtle,
+    borderWidth: 1,
+    borderColor: colors.border[theme].default,
     justifyContent: 'center',
     alignItems: 'center',
-    ...shadows.xs,
   }
 
   const textContainer: ViewStyle = {
@@ -38,18 +38,18 @@ export function getSettingsSectionHeaderStyles(theme: ResolvedThemeMode): Settin
 
   const title: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: 16,
-    fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: 24,
-    color: isLight ? colors.text.light.primary : colors.text.dark.primary,
+    fontSize: fontSize.lg,
+    fontWeight: fontWeight.semibold,
+    lineHeight: lineHeight.lg,
+    color: colors.text[theme].primary,
   }
 
   const description: TextStyle = {
     fontFamily: typography.body.fontFamily,
-    fontSize: 14,
+    fontSize: fontSize.md,
     fontWeight: typography.body.fontWeight,
-    lineHeight: 20,
-    color: isLight ? colors.text.light.tertiary : colors.text.dark.tertiary,
+    lineHeight: lineHeight.sm,
+    color: colors.text[theme].tertiary,
   }
 
   return {

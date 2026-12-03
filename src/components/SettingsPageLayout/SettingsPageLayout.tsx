@@ -22,74 +22,82 @@
 import { View, Text, ScrollView, Pressable } from 'react-native'
 import type { SettingsPageLayoutProps, SettingsTab } from './SettingsPageLayout.types'
 import { useThemeContext } from '../../theme'
-import { useInteractiveState } from '../../hooks/useInteractiveState'
+import { useResponsive } from '../../hooks/useResponsive'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
+import { radius } from '../../tokens/borders'
+import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import {
+  navA11yState,
+  navFocusRing,
+  navWebBase,
+  useNavInteraction,
+} from '../Tabs/navInteraction'
 
 interface SettingsTabItemProps {
   tab: SettingsTab
   isActive: boolean
   onPress: () => void
-  isLight: boolean
-  activeTabBg: string
-  textPrimary: string
-  textSecondary: string
-  iconColor: string
 }
 
-function SettingsTabItem({
-  tab,
-  isActive,
-  onPress,
-  isLight,
-  activeTabBg,
-  textPrimary,
-  textSecondary,
-  iconColor,
-}: SettingsTabItemProps) {
-  const { isHovered, interactiveProps } = useInteractiveState(tab.disabled ?? false)
+/**
+ * One settings tab. Drawn exactly like a `Tabs` underline tab at size lg:
+ * medium label (no weight change, so selecting does not reflow the strip),
+ * secondary → primary on hover, a 2px primary-text indicator laid over the
+ * strip's hairline when selected.
+ */
+function SettingsTabItem({ tab, isActive, onPress }: SettingsTabItemProps) {
+  const { theme } = useThemeContext()
+  const disabled = tab.disabled ?? false
+  const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction(disabled)
+  const color = disabled
+    ? colors.text[theme].disabled
+    : isActive || isHovered
+      ? colors.text[theme].primary
+      : colors.text[theme].secondary
   return (
     <Pressable
       onPress={onPress}
-      disabled={tab.disabled}
+      disabled={disabled}
       accessibilityRole="tab"
-      accessibilityState={{ selected: isActive, disabled: tab.disabled }}
+      role="tab"
+      {...navA11yState({ selected: isActive, disabled })}
       {...interactiveProps}
       style={({ pressed }) => [
         {
-          paddingHorizontal: spacing[16],
-          paddingVertical: spacing[12],
-          borderBottomWidth: isActive ? 2 : 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing[8],
+          minHeight: 44,
+          paddingHorizontal: spacing[12],
+          borderBottomWidth: 2,
           borderBottomColor: isActive
-            ? isLight
-              ? colors.gray[900]
-              : colors.gray[100]
-            : 'transparent',
-          backgroundColor: isActive ? activeTabBg : 'transparent',
-          opacity: tab.disabled ? 0.5 : pressed ? 0.8 : isHovered ? 0.9 : 1,
+            ? colors.text[theme].primary
+            : isHovered
+              ? colors.border[theme].default
+              : 'transparent',
+          borderTopLeftRadius: radius.xs,
+          borderTopRightRadius: radius.xs,
+          backgroundColor: isHovered && !isActive ? colors.bg[theme].subtle : 'transparent',
+          opacity: pressed && !isActive ? 0.72 : 1,
         },
+        navWebBase(disabled),
+        navFocusRing(theme, isFocusVisible, { inset: true }),
       ]}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[8] }}>
-        {tab.icon && (
-          <tab.icon
-            size={18}
-            color={isActive ? (isLight ? colors.gray[900] : colors.gray[100]) : iconColor}
-          />
-        )}
-        <Text
-          style={{
-            fontFamily: typography.bodyMedium.fontFamily,
-            fontSize: 14,
-            fontWeight: isActive ? typography.bodyMedium.fontWeight : typography.body.fontWeight,
-            lineHeight: 20,
-            color: isActive ? textPrimary : textSecondary,
-          }}
-        >
-          {tab.label}
-        </Text>
-      </View>
+      {tab.icon && <tab.icon size={16} strokeWidth={2} color={color} />}
+      <Text
+        numberOfLines={1}
+        style={{
+          fontFamily: typography.bodyMedium.fontFamily,
+          fontSize: fontSize.md,
+          fontWeight: fontWeight.medium,
+          lineHeight: lineHeight.sm,
+          color,
+        }}
+      >
+        {tab.label}
+      </Text>
     </Pressable>
   )
 }
@@ -103,42 +111,36 @@ export function SettingsPageLayout({
   contentStyle,
 }: SettingsPageLayoutProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
-
-  const _activeTab = tabs.find((tab) => tab.id === activeTabId)
-  const _activeIndex = tabs.findIndex((tab) => tab.id === activeTabId)
-
-  const tabBg = isLight ? colors.gray[50] : colors.gray[800]
-  const activeTabBg = isLight ? colors.bg.light.default : colors.bg.dark.default
-  const textPrimary = isLight ? colors.text.light.primary : colors.text.dark.primary
-  const textSecondary = isLight ? colors.text.light.secondary : colors.text.dark.secondary
-  const borderColor = isLight ? colors.border.light.default : colors.border.dark.default
-  const iconColor = isLight ? colors.gray[600] : colors.gray[300]
+  const { isMobile } = useResponsive()
+  const ground = colors.bg[theme].default
+  const borderColor = colors.border[theme].default
 
   return (
     <View style={[{ flex: 1 }, style]}>
       {/* Tabs Navigation */}
       <View
         style={{
-          backgroundColor: tabBg,
+          backgroundColor: ground,
           borderBottomWidth: 1,
           borderBottomColor: borderColor,
-          paddingHorizontal: spacing[20],
         }}
       >
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={{ flexDirection: 'row', gap: spacing[4] }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: spacing[12] }}
+        >
+          <View
+            accessibilityRole="tablist"
+            role="tablist"
+            style={{ flexDirection: 'row', gap: spacing[4] }}
+          >
             {tabs.map((tab) => (
               <SettingsTabItem
                 key={tab.id}
                 tab={tab}
                 isActive={tab.id === activeTabId}
                 onPress={() => !tab.disabled && onTabChange?.(tab.id)}
-                isLight={isLight}
-                activeTabBg={activeTabBg}
-                textPrimary={textPrimary}
-                textSecondary={textSecondary}
-                iconColor={iconColor}
               />
             ))}
           </View>
@@ -150,12 +152,14 @@ export function SettingsPageLayout({
         style={[
           {
             flex: 1,
-            backgroundColor: activeTabBg,
+            backgroundColor: ground,
           },
           contentStyle,
         ]}
         contentContainerStyle={{
-          padding: spacing[24],
+          // 16 on a phone: 24 a side left 342px of a 390 screen for settings
+          // rows that carry a label, a description and a control.
+          padding: isMobile ? spacing[16] : spacing[24],
         }}
       >
         {children}

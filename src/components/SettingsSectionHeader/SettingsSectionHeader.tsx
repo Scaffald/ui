@@ -31,18 +31,19 @@ export function SettingsSectionHeader({
 }: SettingsSectionHeaderProps) {
   const { theme } = useThemeContext()
   const styles = getSettingsSectionHeaderStyles(theme)
-  const isLight = theme === 'light'
-  const iconColor = isLight ? colors.gray[800] : colors.gray[100]
+  const iconColor = colors.icon[theme].subtle
 
   return (
     <View style={[styles.container, style]}>
       {Icon && (
         <View style={styles.iconContainer}>
-          <Icon size={20} color={iconColor} />
+          <Icon size={18} strokeWidth={2} color={iconColor} />
         </View>
       )}
       <View style={styles.textContainer}>
-        <Text style={[styles.title, titleStyle]}>{title}</Text>
+        <Text role="heading" aria-level={2} style={[styles.title, titleStyle]}>
+          {title}
+        </Text>
         {description && <Text style={[styles.description, descriptionStyle]}>{description}</Text>}
       </View>
     </View>

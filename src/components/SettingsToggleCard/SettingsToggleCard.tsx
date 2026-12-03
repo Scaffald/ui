@@ -21,7 +21,7 @@ import { View, Text, Pressable } from 'react-native'
 import type { SettingsToggleCardProps } from './SettingsToggleCard.types'
 import { getSettingsToggleCardStyles } from './SettingsToggleCard.styles'
 import { useThemeContext } from '../../theme'
-import { useInteractiveState } from '../../hooks/useInteractiveState'
+import { navWebBase, useNavInteraction } from '../Tabs/navInteraction'
 import { Toggle } from '../Toggle'
 import { colors } from '../../tokens/colors'
 
@@ -37,10 +37,9 @@ export function SettingsToggleCard({
   ...pressableProps
 }: SettingsToggleCardProps) {
   const { theme } = useThemeContext()
-  const { isHovered, interactiveProps } = useInteractiveState(disabled)
+  const { isHovered, interactiveProps } = useNavInteraction(disabled)
   const styles = getSettingsToggleCardStyles(theme, enabled, disabled)
-  const isLight = theme === 'light'
-  const iconColor = isLight ? colors.gray[800] : colors.gray[100]
+  const iconColor = colors.icon[theme].subtle
 
   const handlePress = () => {
     if (disabled) return
@@ -52,13 +51,21 @@ export function SettingsToggleCard({
     <Pressable
       onPress={handlePress}
       disabled={disabled}
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      // The card is a <label>-style hit area: a click anywhere flips the
+      // switch, but the Toggle is the one control assistive tech and the
+      // keyboard meet ("Two-factor authentication, switch, on"), so the card
+      // itself is neither focusable nor announced.
+      accessible={false}
+      focusable={false}
       {...interactiveProps}
       style={({ pressed }) => [
         styles.container,
-        isHovered && !disabled && { opacity: 0.9 },
-        pressed && !disabled && { opacity: 0.8 },
+        navWebBase(disabled),
+        isHovered && {
+          borderColor: colors.border[theme].emphasis,
+          backgroundColor: colors.bg[theme].subtle,
+        },
+        pressed && !disabled && { backgroundColor: colors.bg[theme].muted },
         style,
       ]}
       {...pressableProps}
@@ -66,7 +73,7 @@ export function SettingsToggleCard({
       <View style={styles.content}>
         {Icon && (
           <View style={styles.iconContainer}>
-            <Icon size={20} color={iconColor} />
+            <Icon size={18} strokeWidth={2} color={iconColor} />
           </View>
         )}
         <View style={styles.textContainer}>
@@ -80,6 +87,7 @@ export function SettingsToggleCard({
         size="sm"
         color="primary"
         disabled={disabled}
+        accessibilityLabel={pressableProps.accessibilityLabel ?? title}
         style={{ marginTop: 2 }}
       />
     </Pressable>
