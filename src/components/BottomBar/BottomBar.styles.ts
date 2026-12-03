@@ -5,7 +5,9 @@
 import type { ViewStyle } from 'react-native'
 import { Platform } from 'react-native'
 import { quietStrip } from '../../tokens/surfaces'
+import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { spacing } from '../../tokens/spacing'
 import type { BottomBarLevel } from './BottomBar.types'
 
 const Z_INDEX: Record<BottomBarLevel, number> = {
@@ -32,6 +34,9 @@ export function getBottomBarStyles(
     zIndex: Z_INDEX[level],
     alignItems: 'stretch',
     paddingBottom: bottomInset,
+    // The home-indicator inset below the strip is part of the bar: left
+    // transparent, page content showed through under the hairline.
+    ...(bottomInset > 0 && { backgroundColor: colors.bg[theme].default }),
   }
 
   // The prototype pins its toolbars to the edge as a strip — full width, a
@@ -41,8 +46,8 @@ export function getBottomBarStyles(
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: spacing[12],
+    paddingVertical: spacing[6],
     ...quietStrip(theme, 'bottom'),
   }
 

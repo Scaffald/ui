@@ -6,6 +6,7 @@
 import type { ViewStyle } from 'react-native'
 import { quietStrip } from '../../tokens/surfaces'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { spacing } from '../../tokens/spacing'
 
 export interface BottomToolbarStyleConfig {
   /** Outer wrapper with safe-area padding */
@@ -40,24 +41,27 @@ export function getBottomToolbarStyles(
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: spacing[12],
+    paddingVertical: spacing[6],
     ...quietStrip(theme, 'bottom'),
   }
 
+  // Buttons share the strip evenly, like a tab bar: bunched in the middle
+  // they left most of a 390 screen's width as dead space either side.
   const contentRow: ViewStyle = {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 0,
+    justifyContent: 'space-around',
+    gap: spacing[4],
   }
 
   const searchRow: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    paddingHorizontal: 4,
-    gap: 4,
+    paddingHorizontal: spacing[4],
+    gap: spacing[4],
   }
 
   const pageControlRow: ViewStyle = {

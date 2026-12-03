@@ -6,10 +6,12 @@
 import { memo } from 'react'
 import { Pressable, View } from 'react-native'
 import type { MapPinProps } from './Maps.types'
+import { colors } from '../../tokens/colors'
 
 const PIN_SIZE = 40
 const TAIL_HEIGHT = 8
-const DEFAULT_COLOR = '#3b82f6'
+// Teal, the interactive accent (#983); it was a stray Tailwind blue.
+const DEFAULT_COLOR = colors.primary[500]
 
 function MapPinComponent({
   id,
@@ -28,7 +30,10 @@ function MapPinComponent({
           borderRadius: PIN_SIZE / 2,
           backgroundColor: color,
           borderWidth: selected ? 3 : 2,
-          borderColor: '#fff',
+          // White on map imagery in both themes: the pin sits on the map,
+          // not on the page ground.
+          borderColor: colors.white,
+          transform: [{ scale: selected ? 1.1 : 1 }],
           alignItems: 'center',
           justifyContent: 'center',
         }}
@@ -57,6 +62,8 @@ function MapPinComponent({
         onPress={() => onPress(id)}
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityState={{ selected }}
+        aria-selected={selected}
         style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
       >
         {content}
