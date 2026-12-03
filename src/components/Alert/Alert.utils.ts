@@ -1,11 +1,14 @@
 /**
  * Alert component utility functions
- * Color configuration and style helpers
+ * Colour resolution for the inline alert, drawn from the shared status tones
+ * (tone.ts) so Alert and Toast speak one palette in both themes.
  */
 
 import { colors } from '../../tokens/colors'
 import type { AlertType, AlertVariant } from './Alert.types'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { getStatusTone, type StatusToneColors } from './tone'
+import { getSurfaceFill, getSurfaceHairline } from '../Card/surface'
 
 interface AlertColors {
   icon: string
@@ -15,54 +18,22 @@ interface AlertColors {
 }
 
 /**
- * Get color configuration for each alert type
+ * Get color configuration for each alert type.
+ * `theme` defaults to light for the callers that predate dark mode.
  */
-export const getAlertColors = (type: AlertType): AlertColors => {
-  switch (type) {
-    case 'info':
-      return {
-        icon: colors.primary[500],
-        border: colors.primary[500],
-        bgLight: colors.primary[50],
-        bgFilled: colors.primary[500],
-      }
-    case 'success':
-      return {
-        icon: colors.success[500],
-        border: colors.success[500],
-        bgLight: colors.success[50],
-        bgFilled: colors.success[500],
-      }
-    case 'warning':
-      return {
-        icon: colors.warning[600],
-        border: colors.warning[600],
-        bgLight: colors.warning[50],
-        bgFilled: colors.warning[600],
-      }
-    case 'error':
-      return {
-        icon: colors.error[600],
-        border: colors.error[600],
-        bgLight: colors.error[50],
-        bgFilled: colors.error[600],
-      }
-    case 'ai':
-      return {
-        icon: colors.purple[600],
-        border: colors.purple[600],
-        bgLight: colors.purple[50],
-        bgFilled: colors.purple[600],
-      }
-    default:
-      return {
-        icon: colors.primary[500],
-        border: colors.primary[500],
-        bgLight: colors.primary[50],
-        bgFilled: colors.primary[500],
-      }
+export const getAlertColors = (type: AlertType, theme: ResolvedThemeMode = 'light'): AlertColors => {
+  const tone = getStatusTone(theme, type)
+  return {
+    icon: tone.accent,
+    border: tone.accent,
+    bgLight: tone.surface,
+    bgFilled: tone.solid,
   }
 }
+
+/** The full tone for an alert type. */
+export const getAlertTone = (type: AlertType, theme: ResolvedThemeMode): StatusToneColors =>
+  getStatusTone(theme, type)
 
 /**
  * Get background color based on variant and type
@@ -72,18 +43,26 @@ export const getBackgroundColor = (
   type: AlertType,
   theme: ResolvedThemeMode
 ): string => {
-  const alertColors = getAlertColors(type)
-
+  const tone = getStatusTone(theme, type)
   switch (variant) {
-    case 'linear':
-      return theme === 'light' ? colors.white : colors.bg.dark.default
     case 'light':
-      return alertColors.bgLight
+      return tone.surface
     case 'filled':
-      return alertColors.bgFilled
+      return tone.solid
     default:
-      return theme === 'light' ? colors.white : colors.bg.dark.default
+      return getSurfaceFill(theme)
   }
+}
+
+/** The hairline around the alert: the tone's edge on a tinted alert, the card hairline otherwise. */
+export const getBorderColor = (
+  variant: AlertVariant,
+  type: AlertType,
+  theme: ResolvedThemeMode
+): string => {
+  if (variant === 'filled') return getStatusTone(theme, type).solid
+  if (variant === 'light') return getStatusTone(theme, type).border
+  return getSurfaceHairline(theme)
 }
 
 /**
@@ -97,24 +76,21 @@ export const getTextColor = (
   if (variant === 'filled') {
     return colors.white
   }
-
-  if (type === 'title') {
-    return theme === 'light' ? colors.text.light.primary : colors.text.dark.primary
-  }
-
-  return theme === 'light' ? colors.text.light.secondary : colors.text.dark.secondary
+  return type === 'title' ? colors.text[theme].primary : colors.text[theme].secondary
 }
 
 /**
  * Get icon color based on variant
  */
-export const getIconColor = (variant: AlertVariant, type: AlertType): string => {
+export const getIconColor = (
+  variant: AlertVariant,
+  type: AlertType,
+  theme: ResolvedThemeMode = 'light'
+): string => {
   if (variant === 'filled') {
     return colors.white
   }
-
-  const alertColors = getAlertColors(type)
-  return alertColors.icon
+  return getStatusTone(theme, type).accent
 }
 
 /**
@@ -124,8 +100,7 @@ export const getCloseIconColor = (variant: AlertVariant, theme: ResolvedThemeMod
   if (variant === 'filled') {
     return colors.white
   }
-
-  return theme === 'light' ? colors.icon.light.muted : colors.icon.dark.muted
+  return colors.icon[theme].muted
 }
 
 /**
@@ -134,13 +109,10 @@ export const getCloseIconColor = (variant: AlertVariant, theme: ResolvedThemeMod
 export const getActionTextColor = (
   variant: AlertVariant,
   type: AlertType,
-  _theme: ResolvedThemeMode
+  theme: ResolvedThemeMode
 ): string => {
   if (variant === 'filled') {
     return colors.white
   }
-
-  // For linear and light variants, use the alert type color
-  const alertColors = getAlertColors(type)
-  return alertColors.icon
+  return getStatusTone(theme, type).text
 }
