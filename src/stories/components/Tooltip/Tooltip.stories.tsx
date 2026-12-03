@@ -8,6 +8,10 @@ import { View, Text, StyleSheet } from 'react-native'
 import { Tooltip } from '../../../components/Tooltip'
 import { Button } from '../../../components/Button'
 import { spacing } from '../../../tokens/spacing'
+import { colors } from '../../../tokens/colors'
+import { TooltipContent } from '../../../components/Tooltip/TooltipContent'
+import { TooltipArrow } from '../../../components/Tooltip/TooltipArrow'
+import { Page, Section } from '../Card/SurfaceStoryKit'
 
 const meta = {
   title: 'Components/Tooltip',
@@ -380,12 +384,12 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginBottom: spacing[8],
-    color: '#344051',
+    color: colors.gray[500], // mid-grey: legible on both themes
     textAlign: 'center',
   },
   status: {
     fontSize: 14,
-    color: '#637083',
+    color: colors.gray[500],
     marginTop: spacing[8],
   },
   buttonRow: {
@@ -396,9 +400,48 @@ const styles = StyleSheet.create({
   button: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#fb612a',
+    color: colors.primary[400],
     textDecorationLine: 'underline',
     padding: spacing[8],
   },
 })
 
+
+// ============================================================================
+// Showcase (Scaffald/SaaS#1483)
+// ============================================================================
+
+/**
+ * The tooltip chips rendered in place (no hover needed), in both colours and
+ * both types. `gray` is the inverse chip in light and a raised warm grey with a
+ * hairline in dark; `primary` is the teal tint.
+ */
+export const Showcase: Story = {
+  name: 'Showcase - colours and types',
+  args: { children: null },
+  render: () => (
+    <Page maxWidth={720}>
+      {(['gray', 'primary'] as const).map((color) => (
+        <Section key={color} title={`color="${color}"`}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 32, alignItems: 'flex-start' }}>
+            <View style={{ alignItems: 'center' }}>
+              <TooltipArrow position="down-center" color={color} />
+              <TooltipContent type="default" color={color} content="Copy link" showActions={false} />
+            </View>
+            <TooltipContent type="default" color={color} content="Last edited 3 minutes ago by Dana" showActions={false} />
+            <View style={{ width: 280 }}>
+              <TooltipContent
+                type="rich"
+                color={color}
+                title="Crew rate"
+                description="The hourly rate the crew sees. It excludes the platform fee."
+                actions={[{ label: 'Learn more', onPress: () => {} }, { label: 'Dismiss', onPress: () => {} }]}
+                showActions
+              />
+            </View>
+          </View>
+        </Section>
+      ))}
+    </Page>
+  ),
+}

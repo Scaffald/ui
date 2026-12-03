@@ -6,29 +6,77 @@
 import type { TooltipStyleConfig, TooltipColor, TooltipType } from './Tooltip.types'
 import { colors } from '../../tokens/colors'
 import { spacing, padding } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
+import { borderRadius, borderWidth } from '../../tokens/borders'
+import type { ResolvedThemeMode } from '../../tokens/colors'
+import { getShadowStyle } from '../Card/surface'
 import { typographyVariants } from '../../tokens/typography'
 import type { ViewStyle, TextStyle } from 'react-native'
 
 /**
  * Get tooltip style configuration based on type and color
  */
+/**
+ * Tooltip colours per theme.
+ *
+ * `gray` (the default) is the inverse chip: near-black with white text in
+ * light, so it reads over any content; in dark a raised warm grey with a
+ * hairline, since a white chip on a dark page shouts. `primary` is the teal
+ * tint in light and the selected-teal wash in dark.
+ */
+export function getTooltipColors(
+  color: TooltipColor,
+  theme: ResolvedThemeMode = 'light'
+): { background: string; text: string; secondaryText: string; action: string; border?: string } {
+  if (color === 'primary') {
+    return theme === 'dark'
+      ? {
+          background: colors.bg.dark.selected,
+          text: colors.primary[50],
+          secondaryText: colors.primary[100],
+          action: colors.primary[200],
+          border: colors.primary[700],
+        }
+      : {
+          background: colors.primary[50],
+          text: colors.primary[900],
+          secondaryText: colors.primary[800],
+          action: colors.text.light.emphasis,
+          border: colors.primary[100],
+        }
+  }
+  return theme === 'dark'
+    ? {
+        background: colors.bg.dark.emphasis,
+        text: colors.text.dark.primary,
+        secondaryText: colors.text.dark.secondary,
+        action: colors.text.dark.emphasis,
+        border: colors.border.dark.muted,
+      }
+    : {
+        background: colors.gray[900],
+        text: colors.white,
+        secondaryText: colors.gray[200],
+        action: colors.primary[200],
+      }
+}
+
 export function getTooltipStyles(
   type: TooltipType,
-  color: TooltipColor
+  color: TooltipColor,
+  theme: ResolvedThemeMode = 'light'
 ): TooltipStyleConfig {
-  const isPrimary = color === 'primary'
   const isRich = type === 'rich'
+  const tone = getTooltipColors(color, theme)
 
   // Color tokens
-  const backgroundColor = isPrimary ? colors.primary[50] : colors.gray[100]
-  const textColor = isPrimary ? colors.primary[900] : colors.gray[900]
-  const arrowColor = isPrimary ? colors.primary[50] : colors.gray[100]
-  const actionButtonTextColor = isPrimary ? colors.primary[600] : colors.gray[600]
+  const backgroundColor = tone.background
+  const textColor = tone.text
+  const arrowColor = tone.background
+  const actionButtonTextColor = tone.action
 
-  // Padding based on type
-  const horizontalPadding = isRich ? padding[16] : padding[10]
-  const verticalPadding = isRich ? padding[12] : padding[8]
+  // Padding based on type: a compact chip, or a 12px card for rich content
+  const horizontalPadding = isRich ? padding[12] : padding[8]
+  const verticalPadding = isRich ? padding[12] : padding[4]
 
   // Container styles
   const container: ViewStyle = {
@@ -41,8 +89,10 @@ export function getTooltipStyles(
   // Content container styles
   const content: ViewStyle = {
     backgroundColor,
-    borderRadius: borderRadius.s, // 8px
+    borderRadius: isRich ? borderRadius.l : borderRadius.m,
     overflow: 'hidden',
+    ...(tone.border ? { borderWidth: borderWidth.thin, borderColor: tone.border } : null),
+    ...getShadowStyle(isRich ? 'l' : 's'),
   }
 
   // Default content styles (single text content)
@@ -75,8 +125,8 @@ export function getTooltipStyles(
 
   // Rich description text style
   const richDescription: TextStyle = {
-    ...typographyVariants.captionRegular, // 12px, 16px line-height, regular weight
-    color: textColor,
+    ...typographyVariants.captionRegular,
+    color: tone.secondaryText,
   }
 
   // Actions container style
@@ -84,8 +134,8 @@ export function getTooltipStyles(
     flexDirection: 'row',
     gap: spacing[12], // 12px gap between buttons
     alignItems: 'center',
-    paddingTop: 0,
-    paddingBottom: spacing[6], // 6px bottom padding
+    paddingTop: spacing[4],
+    paddingBottom: 0,
     paddingHorizontal: 0,
   }
 
@@ -94,7 +144,7 @@ export function getTooltipStyles(
     padding: 0,
     minHeight: 0,
     backgroundColor: 'transparent',
-    borderRadius: borderRadius.s, // 8px
+    borderRadius: borderRadius.s,
   }
 
   // Action button text style
@@ -131,8 +181,11 @@ export function getTooltipStyles(
 /**
  * Get text style for default tooltip content
  */
-export function getDefaultTooltipTextStyle(color: TooltipColor): TextStyle {
-  const textColor = color === 'primary' ? colors.primary[900] : colors.gray[900]
+export function getDefaultTooltipTextStyle(
+  color: TooltipColor,
+  theme: ResolvedThemeMode = 'light'
+): TextStyle {
+  const textColor = getTooltipColors(color, theme).text
 
   return {
     ...typographyVariants.captionRegular, // 12px, 16px line-height, regular weight

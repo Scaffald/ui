@@ -5,15 +5,17 @@
 
 import type React from 'react'
 import { useEffect, useRef, useMemo, useCallback } from 'react'
-import { View, Pressable, Animated, StyleSheet, Platform, type ViewStyle } from 'react-native'
+import { View, Pressable, Animated, Easing, StyleSheet, Platform, type ViewStyle } from 'react-native'
+import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react-native'
 import { colors, type ResolvedThemeMode } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
+import { borderRadius, borderWidth } from '../../tokens/borders'
+import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { getStatusTone } from '../Alert/tone'
+import { getShadowStyle, getStateTransition, surfaceMotion } from '../Card/surface'
 import { Text } from '../Typography'
 import { Row } from '../Layout'
-import { Button } from '../Button'
 import type { ToastProps, ToastVariant } from './Toast.types'
 
 // ============================================================================
@@ -23,36 +25,23 @@ import type { ToastProps, ToastVariant } from './Toast.types'
 type VariantColors = { bg: string; border: string; icon: string }
 
 /**
- * Status tints per theme. Title and message use the theme-aware `Text`, which
- * is light in dark mode, so the surface must go dark with it: the 900 step of
- * each ramp (`warning[900]` is `bg.dark.attention`). White text on these is
- * 14:1 or better, and even `text.dark.tertiary` clears 4.9:1 (Scaffald/SaaS#1466).
+ * Status tints per theme, from the shared status tones (Alert/tone.ts) so a
+ * success toast and a success alert are the same green. Title and message use
+ * the theme-aware `Text`, which is light in dark mode, so the surface goes dark
+ * with it: the 900 step of each ramp in dark, the 50 step in light
+ * (Scaffald/SaaS#1466). `icon` is the outline glyph's colour, drawn on the
+ * surface: 3:1 or better in both themes.
  */
-const VARIANT_COLORS: Record<ResolvedThemeMode, Record<ToastVariant, VariantColors>> = {
-  light: {
-    info: { bg: colors.info[50], border: colors.info[200], icon: colors.info[600] },
-    success: { bg: colors.success[50], border: colors.success[200], icon: colors.success[600] },
-    warning: { bg: colors.warning[50], border: colors.warning[200], icon: colors.warning[700] },
-    error: { bg: colors.error[50], border: colors.error[200], icon: colors.error[600] },
-  },
-  dark: {
-    info: { bg: colors.info[900], border: colors.info[700], icon: colors.info[600] },
-    success: { bg: colors.success[900], border: colors.success[700], icon: colors.success[600] },
-    warning: { bg: colors.warning[900], border: colors.warning[700], icon: colors.warning[700] },
-    error: { bg: colors.error[900], border: colors.error[700], icon: colors.error[600] },
-  },
-}
-
-/** The surface, border and icon disc for a toast variant in a theme. */
 export function getToastColors(theme: ResolvedThemeMode, variant: ToastVariant): VariantColors {
-  return VARIANT_COLORS[theme][variant]
+  const tone = getStatusTone(theme, variant)
+  return { bg: tone.surface, border: tone.border, icon: tone.accent }
 }
 
-const DEFAULT_ICONS: Record<ToastVariant, string> = {
-  info: 'ℹ️',
-  success: '✓',
-  warning: '⚠',
-  error: '✕',
+const DEFAULT_ICONS: Record<ToastVariant, typeof Info> = {
+  info: Info,
+  success: CheckCircle2,
+  warning: AlertTriangle,
+  error: XCircle,
 }
 
 /** On web, native driver is not supported; use JS driver to avoid console warning. */
@@ -88,19 +77,21 @@ export function Toast({
   testID,
 }: ToastProps): React.ReactElement {
   const fadeAnim = useRef(new Animated.Value(0)).current
-  const translateAnim = useRef(new Animated.Value(-20)).current
+  const translateAnim = useRef(new Animated.Value(-surfaceMotion.travel * 2)).current
 
   // Animate in on mount
   useEffect(() => {
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 200,
+        duration: surfaceMotion.enter,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(translateAnim, {
         toValue: 0,
-        duration: 200,
+        duration: surfaceMotion.enter,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start()
@@ -110,12 +101,12 @@ export function Toast({
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 0,
-        duration: 150,
+        duration: surfaceMotion.exit,
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(translateAnim, {
-        toValue: -20,
-        duration: 150,
+        toValue: -surfaceMotion.travel * 2,
+        duration: surfaceMotion.exit,
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start(() => {
@@ -140,37 +131,30 @@ export function Toast({
     () => ({
       backgroundColor: variantColors.bg,
       borderColor: variantColors.border,
-      borderWidth: 1,
-      borderRadius: borderRadius.m,
-      padding: spacing[12],
-      ...shadows.m,
-    }),
-    [variantColors]
-  )
-
-  const iconStyle = useMemo<ViewStyle>(
-    () => ({
-      width: 24,
-      height: 24,
-      borderRadius: 12,
-      backgroundColor: variantColors.icon,
-      alignItems: 'center',
-      justifyContent: 'center',
+      borderWidth: borderWidth.thin,
+      borderRadius: borderRadius.l,
+      paddingVertical: spacing[12],
+      paddingLeft: spacing[12],
+      paddingRight: spacing[8],
+      ...getShadowStyle('l'),
     }),
     [variantColors]
   )
 
   const renderIcon = () => {
     if (icon) {
-      return <View style={iconStyle}>{icon}</View>
+      return <View style={styles.icon}>{icon}</View>
     }
-
+    const Glyph = DEFAULT_ICONS[variant]
     return (
-      <View style={iconStyle}>
-        <Text style={{ color: colors.white, fontSize: 12 }}>{DEFAULT_ICONS[variant]}</Text>
+      <View style={styles.icon}>
+        <Glyph size={18} color={variantColors.icon} strokeWidth={2} />
       </View>
     )
   }
+
+  // Errors and warnings interrupt; the rest wait their turn.
+  const urgent = variant === 'error' || variant === 'warning'
 
   return (
     <Animated.View
@@ -183,20 +167,21 @@ export function Toast({
         style,
       ]}
       testID={testID}
-      accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
+      accessibilityRole={urgent ? 'alert' : undefined}
+      accessibilityLiveRegion={urgent ? 'assertive' : 'polite'}
+      {...(Platform.OS === 'web' ? ({ role: urgent ? 'alert' : 'status' } as Record<string, unknown>) : null)}
     >
-      <Row gap={12} align="flex-start">
+      <Row gap={10} align="flex-start">
         {renderIcon()}
 
         <View style={styles.content}>
           {title && (
-            <Text weight="semibold" style={styles.title}>
+            <Text weight="semibold" size="md" style={styles.title}>
               {title}
             </Text>
           )}
           {typeof message === 'string' ? (
-            <Text size="sm" color="secondary">
+            <Text size="sm" color="secondary" style={styles.message}>
               {message}
             </Text>
           ) : (
@@ -205,9 +190,28 @@ export function Toast({
 
           {action && (
             <View style={styles.actionContainer}>
-              <Button size="sm" variant="text" onPress={action.onPress}>
-                {action.label}
-              </Button>
+              <Pressable
+                onPress={action.onPress}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={action.label}
+                style={({ pressed }) => [styles.actionButton, pressed && styles.actionPressed]}
+              >
+                {(state) => {
+                  const { hovered } = state as typeof state & { hovered?: boolean }
+                  return (
+                    <Text
+                      style={{
+                        ...styles.actionText,
+                        color: getStatusTone(theme, variant).text,
+                        textDecorationLine: hovered ? 'underline' : 'none',
+                      }}
+                    >
+                      {action.label}
+                    </Text>
+                  )
+                }}
+              </Pressable>
             </View>
           )}
         </View>
@@ -215,11 +219,19 @@ export function Toast({
         {dismissible && (
           <Pressable
             onPress={handleDismiss}
-            style={styles.dismissButton}
+            hitSlop={8}
+            style={(state) => {
+              const { pressed, hovered } = state as typeof state & { hovered?: boolean }
+              return [
+                styles.dismissButton,
+                getStateTransition(),
+                (hovered || pressed) && { backgroundColor: colors.fills[theme].tertiary },
+              ]
+            }}
             accessibilityLabel="Dismiss notification"
             accessibilityRole="button"
           >
-            <Text color="secondary">✕</Text>
+            <X size={16} color={colors.icon[theme].muted} strokeWidth={2} />
           </Pressable>
         )}
       </Row>
@@ -232,19 +244,45 @@ export function Toast({
 // ============================================================================
 
 const styles = StyleSheet.create({
+  icon: {
+    // 18px glyph centred on the title's 22px first line.
+    width: 22,
+    height: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   content: {
     flex: 1,
+    gap: spacing[2],
+    paddingTop: 1,
   },
   title: {
-    marginBottom: spacing[4],
+    lineHeight: lineHeight.md,
+  },
+  message: {
+    lineHeight: lineHeight.sm,
   },
   actionContainer: {
-    marginTop: spacing[8],
+    marginTop: spacing[6],
+    alignItems: 'flex-start',
+  },
+  actionButton: {
+    borderRadius: borderRadius.s,
+  },
+  actionPressed: {
+    opacity: 0.7,
+  },
+  actionText: {
+    fontFamily: fontFamily.body,
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.semibold,
+    lineHeight: lineHeight.md,
   },
   dismissButton: {
-    padding: spacing[4],
-    marginLeft: spacing[8],
-    marginTop: -spacing[4],
-    marginRight: -spacing[4],
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: borderRadius.m,
   },
 })

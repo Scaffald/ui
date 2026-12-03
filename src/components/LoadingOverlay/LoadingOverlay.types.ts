@@ -14,9 +14,18 @@ export interface LoadingOverlayProps {
 
   /**
    * Opacity of the dimmed overlay (0–1) when dimmed is true
-   * @default 0.4
+   * When set, the overlay is black at this opacity, as it always was. Left
+   * unset, the overlay is a translucent wash of the theme's surface (white in
+   * light, warm near-black in dark), which reads as "busy" without blacking
+   * out a card.
    */
   dimOpacity?: number
+
+  /**
+   * Accessible label announced while the overlay is up.
+   * @default 'Loading'
+   */
+  accessibilityLabel?: string
 
   /**
    * Spinner size

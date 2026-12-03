@@ -6,21 +6,21 @@
 
 import { View, } from 'react-native'
 import type { TooltipArrowProps } from './Tooltip.types'
-import { getTooltipStyles } from './Tooltip.styles'
-import { colors } from '../../tokens/colors'
+import { getTooltipColors } from './Tooltip.styles'
+import { useThemeContext } from '../../theme'
 
 /**
  * Tooltip Arrow component
  * Creates arrow using View borders similar to Dropdown caret
  */
 export function TooltipArrow({ position, color }: TooltipArrowProps) {
+  const { theme } = useThemeContext()
   // If no arrow, don't render anything
   if (position === 'none') {
     return null
   }
 
-  const _styles = getTooltipStyles('default', color)
-  const arrowColor = color === 'primary' ? colors.primary[50] : colors.gray[100]
+  const arrowColor = getTooltipColors(color, theme).background
 
   // Arrow dimensions from design: 6px height, 13px width
   const arrowWidth = 13

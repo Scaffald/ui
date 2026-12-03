@@ -10,6 +10,7 @@ import { Button } from '../../../components/Button'
 import { Stack, Row } from '../../../components/Layout'
 import { Text, H4 } from '../../../components/Typography'
 import { spacing } from '../../../tokens/spacing'
+import { Grid, Page, Section } from '../Card/SurfaceStoryKit'
 
 const meta: Meta = {
   title: 'Components/Toast',
@@ -310,3 +311,56 @@ const styles = StyleSheet.create({
     maxWidth: 400,
   },
 })
+
+// ============================================================================
+// Showcase (Scaffald/SaaS#1483)
+// ============================================================================
+
+const TOAST_COPY = {
+  info: ['Syncing', 'Your timesheets are uploading in the background.'],
+  success: ['Invoice sent', 'Harbor Builders will get it by email.'],
+  warning: ['Offline', 'Changes are saved on this device until you reconnect.'],
+  error: ['Could not save', 'Check your connection and try again.'],
+} as const
+
+/**
+ * Every tone, with and without a title and an action. Same tones as Alert
+ * (Alert/tone.ts); outline glyphs in the tone colour; the overlay shadow.
+ */
+export const Showcase: StoryObj = {
+  name: 'Showcase - tones and content',
+  render: () => (
+    <Page maxWidth={900}>
+      <Section title="Tones">
+        <Grid min={320}>
+          {(Object.keys(TOAST_COPY) as (keyof typeof TOAST_COPY)[]).map((variant) => (
+            <Toast
+              key={variant}
+              id={variant}
+              variant={variant}
+              title={TOAST_COPY[variant][0]}
+              message={TOAST_COPY[variant][1]}
+              duration={0}
+              onDismiss={() => {}}
+            />
+          ))}
+        </Grid>
+      </Section>
+      <Section title="Message only, with an action, not dismissible">
+        <Grid min={320}>
+          <Toast id="m" variant="success" message="Copied to clipboard" duration={0} onDismiss={() => {}} />
+          <Toast
+            id="a"
+            variant="info"
+            title="Job archived"
+            message="It no longer shows in search."
+            action={{ label: 'Undo', onPress: () => {} }}
+            duration={0}
+            onDismiss={() => {}}
+          />
+          <Toast id="n" variant="warning" message="Session expires in 2 minutes" dismissible={false} duration={0} onDismiss={() => {}} />
+        </Grid>
+      </Section>
+    </Page>
+  ),
+}

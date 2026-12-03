@@ -6,6 +6,8 @@
 import { forwardRef } from 'react'
 import { View } from 'react-native'
 import { Card } from '../Card'
+import { useThemeContext } from '../../theme'
+import { colors } from '../../tokens/colors'
 import { Stack } from '../Layout'
 import type { GapValue } from '../Layout'
 
@@ -38,8 +40,20 @@ export const DiscoverCard = forwardRef<React.ComponentRef<typeof View>, Discover
     },
     ref
   ) => {
+    const { theme } = useThemeContext()
     const cardVariant = isSelected ? 'elevated' : 'surface'
     const isPressable = interactive && !!onPress
+    // Tone edges from the theme, not web-only CSS variables (which did nothing
+    // on native): info is the info slate, warning is the amber attention rule
+    // (#983), and a selected card takes the interactive teal.
+    const toneBorder =
+      isSelected
+        ? colors.border[theme].selected
+        : variant === 'info'
+          ? colors.border[theme].info
+          : variant === 'warning'
+            ? colors.border[theme].attention
+            : undefined
     return (
       <View ref={ref} style={{ gap: 0 }}>
         <Card
@@ -47,11 +61,7 @@ export const DiscoverCard = forwardRef<React.ComponentRef<typeof View>, Discover
           onPress={onPress}
           padding={padding}
           variant={cardVariant}
-          style={[
-            style,
-            variant === 'info' && { borderColor: 'var(--color-blue-9, #3b82f6)' },
-            variant === 'warning' && { borderColor: 'var(--color-amber-9, #d97706)' },
-          ]}
+          style={[style, toneBorder ? { borderColor: toneBorder } : null]}
           testID={testID}
         >
           <Stack gap={typeof gap === 'number' ? gap : 12}>{children}</Stack>

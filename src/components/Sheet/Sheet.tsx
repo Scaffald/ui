@@ -23,6 +23,7 @@ import {
   Pressable,
   Platform,
   Animated,
+  Easing,
   PanResponder,
   Dimensions,
   ScrollView,
@@ -139,6 +140,7 @@ export function Sheet({
         Animated.timing(translateY, {
           toValue: 0,
           duration: animationDuration,
+          easing: Easing.out(Easing.cubic),
           useNativeDriver: USE_NATIVE_DRIVER,
         }),
         Animated.timing(backdropOpacity, {
@@ -246,7 +248,6 @@ export function Sheet({
             'aria-modal': 'true',
           } as object)}
           accessible={true}
-          accessibilityRole="alert"
           accessibilityViewIsModal={true}
         >
           {/* Drag handle */}

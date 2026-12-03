@@ -55,27 +55,29 @@ import {
   Modal,
   TextInput,
   StyleSheet,
+  Platform,
 } from 'react-native'
 import type { AlertProps, AlertAction } from './Alert.types'
 import { useThemeContext } from '../../theme'
 import { getAlertStyles } from './Alert.styles'
 import {
   getBackgroundColor,
+  getBorderColor,
   getTextColor,
   getIconColor,
   getCloseIconColor,
   getActionTextColor,
-  getAlertColors,
 } from './Alert.utils'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
+import { borderRadius, borderWidth } from '../../tokens/borders'
 import { colors } from '../../tokens/colors'
-import { borderWidth } from '../../tokens/borders'
+import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { getStateTransition } from '../Card/surface'
 
 // Import Lucide icons
 import {
-  AlertCircle,
   CheckCircle,
+  Info,
   AlertTriangle,
   XCircle,
   Sparkles,
@@ -274,7 +276,6 @@ function AlertInline({
   const isVisible = isControlled ? visible : internalVisible
 
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   // Don't render if not visible
   if (!isVisible) {
@@ -299,61 +300,55 @@ function AlertInline({
     onClose?.()
   }
 
-  // Get icon component based on type
+  // Outline icons at 20px: the glyph reads at a glance, and it sits on the
+  // title's first line (lineHeight 22) with a 1px optical nudge.
   const renderIcon = () => {
-    const iconColor = getIconColor(variant, type)
-    const iconSize = 24
+    const iconColor = getIconColor(variant, type, theme)
+    const props = { size: 20, color: iconColor, strokeWidth: 2 }
 
     switch (type) {
-      case 'info':
-        return <AlertCircle size={iconSize} color={iconColor} fill={iconColor} />
       case 'success':
-        return <CheckCircle size={iconSize} color={iconColor} fill={iconColor} />
+        return <CheckCircle {...props} />
       case 'warning':
-        return (
-          <AlertTriangle size={iconSize} color={iconColor} fill={iconColor} />
-        )
+        return <AlertTriangle {...props} />
       case 'error':
-        return <XCircle size={iconSize} color={iconColor} fill={iconColor} />
+        return <XCircle {...props} />
       case 'ai':
-        return <Sparkles size={iconSize} color={iconColor} fill={iconColor} />
+        return <Sparkles {...props} />
       default:
-        return <AlertCircle size={iconSize} color={iconColor} fill={iconColor} />
+        return <Info {...props} />
     }
   }
 
   // Get colors for current variant
   const backgroundColor = getBackgroundColor(variant, type, theme)
+  const borderColor = getBorderColor(variant, type, theme)
   const titleColor = getTextColor(variant, theme, 'title')
   const descriptionColor = getTextColor(variant, theme, 'description')
   const closeColor = getCloseIconColor(variant, theme)
   const actionColor = getActionTextColor(variant, type, theme)
-  const alertColors = getAlertColors(type)
+  const accent = getIconColor(variant, type, theme)
+  const hoverWash = variant === 'filled' ? 'rgba(255, 255, 255, 0.16)' : colors.bg[theme].muted
+  // Errors and warnings interrupt; the rest wait their turn.
+  const urgent = type === 'error' || type === 'warning'
 
   return (
     <View
+      accessibilityRole={urgent ? 'alert' : undefined}
+      accessibilityLiveRegion={urgent ? 'assertive' : 'polite'}
+      {...(Platform.OS === 'web' ? ({ role: urgent ? 'alert' : 'status' } as Record<string, unknown>) : null)}
       style={[
         inlineStyles.container,
         {
           backgroundColor,
+          borderColor,
+          borderWidth: borderWidth.thin,
           borderRadius: borderRadius.l,
         },
-        // Add border styles for linear variant
+        // Linear: a 3px rule in the tone down the leading edge.
         variant === 'linear' && {
-          borderLeftWidth: 4,
-          borderLeftColor: alertColors.border,
-          borderTopWidth: borderWidth.thin,
-          borderRightWidth: borderWidth.thin,
-          borderBottomWidth: borderWidth.thin,
-          borderTopColor: isLight
-            ? colors.border.light.default
-            : colors.border.dark.default,
-          borderRightColor: isLight
-            ? colors.border.light.default
-            : colors.border.dark.default,
-          borderBottomColor: isLight
-            ? colors.border.light.default
-            : colors.border.dark.default,
+          borderLeftWidth: borderWidth.thick,
+          borderLeftColor: accent,
         },
         style,
       ]}
@@ -413,13 +408,17 @@ function AlertInline({
             onPress={handleClose}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel="Close alert"
-            style={({ pressed }) => [
-              inlineStyles.closeButton,
-              pressed && inlineStyles.closeButtonPressed,
-            ]}
+            accessibilityLabel="Dismiss"
+            style={(state) => {
+              const { pressed, hovered } = state as typeof state & { hovered?: boolean }
+              return [
+                inlineStyles.closeButton,
+                getStateTransition(),
+                (hovered || pressed) && { backgroundColor: hoverWash },
+              ]
+            }}
           >
-            <X size={24} color={closeColor} />
+            <X size={16} color={closeColor} strokeWidth={2} />
           </Pressable>
         )}
       </View>
@@ -442,9 +441,20 @@ function AlertInline({
           pressed && inlineStyles.actionButtonPressed,
         ]}
       >
-        <Text style={[inlineStyles.actionText, { color }, action.style]}>
-          {action.label}
-        </Text>
+        {(state) => {
+          const { hovered } = state as typeof state & { hovered?: boolean }
+          return (
+            <Text
+              style={[
+                inlineStyles.actionText,
+                { color, textDecorationLine: hovered ? 'underline' : 'none' },
+                action.style,
+              ]}
+            >
+              {action.label}
+            </Text>
+          )
+        }}
       </Pressable>
     ))
   }
@@ -452,7 +462,9 @@ function AlertInline({
 
 const inlineStyles = StyleSheet.create({
   container: {
-    padding: spacing[16],
+    paddingVertical: spacing[12],
+    paddingLeft: spacing[16],
+    paddingRight: spacing[12],
   },
   header: {
     flexDirection: 'row',
@@ -460,11 +472,12 @@ const inlineStyles = StyleSheet.create({
     gap: spacing[12],
   },
   iconContainer: {
-    paddingTop: 2, // Align with title baseline
+    // 20px icon on a 22px first line.
+    paddingTop: 1,
   },
   contentArea: {
     flex: 1,
-    gap: spacing[12],
+    gap: spacing[8],
   },
   contentAreaWithRightActions: {
     flexDirection: 'row',
@@ -472,25 +485,24 @@ const inlineStyles = StyleSheet.create({
   },
   textContainer: {
     flex: 1,
-    gap: spacing[4],
+    gap: spacing[2],
   },
   title: {
-    fontFamily: 'Roboto',
-    fontSize: 20,
-    fontWeight: '500',
-    lineHeight: 28,
+    fontFamily: fontFamily.body,
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.semibold,
+    lineHeight: lineHeight.md,
   },
   description: {
-    fontFamily: 'Roboto',
-    fontSize: 16,
-    fontWeight: '400',
-    lineHeight: 24,
+    fontFamily: fontFamily.body,
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.regular,
+    lineHeight: lineHeight.md,
   },
   actionsBottom: {
     flexDirection: 'row',
-    gap: spacing[20],
+    gap: spacing[16],
     alignItems: 'center',
-    paddingBottom: spacing[6],
   },
   actionsRight: {
     flexDirection: 'column',
@@ -505,17 +517,18 @@ const inlineStyles = StyleSheet.create({
     opacity: 0.7,
   },
   actionText: {
-    fontFamily: 'Roboto',
-    fontSize: 16,
-    fontWeight: '500',
-    lineHeight: 24,
-    textDecorationLine: 'underline',
+    fontFamily: fontFamily.body,
+    fontSize: fontSize.md,
+    fontWeight: fontWeight.semibold,
+    lineHeight: lineHeight.md,
   },
   closeButton: {
-    alignSelf: 'flex-start',
-    padding: 0,
-  },
-  closeButtonPressed: {
-    opacity: 0.7,
+    width: 24,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: borderRadius.m,
+    // Sit the 24px target on the 22px first line.
+    marginTop: -1,
   },
 })

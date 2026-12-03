@@ -90,7 +90,8 @@ export function getActionSheetStyles(theme: ResolvedThemeMode) {
 
   const destructiveText: TextStyle = {
     ...actionText,
-    color: colors.accents[theme].red,
+    // The error foreground: legible on the dark fill, unlike the system red.
+    color: colors.fg[theme].error,
   }
 
   const disabledText: TextStyle = {
@@ -107,7 +108,8 @@ export function getActionSheetStyles(theme: ResolvedThemeMode) {
   const cancelText: TextStyle = {
     ...actionText,
     fontWeight: '600',
-    color: colors.accents[theme].blue,
+    // Teal, the interactive accent (#983), not the iOS system blue.
+    color: colors.fg[theme].active,
   }
 
   return {

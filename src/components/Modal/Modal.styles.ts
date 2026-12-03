@@ -4,10 +4,9 @@
 
 import type { ViewStyle, DimensionValue } from 'react-native'
 import { Platform, StyleSheet } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
-import { borderRadius, borderWidth } from '../../tokens/borders'
-import { shadows, boxShadows } from '../../tokens/shadows'
+import { spacing } from '../../tokens/spacing'
+import { getScrimColor, getSurfaceStyle, surfaceMotion } from '../Card/surface'
 
 export interface ModalStyleConfig {
   overlay: ViewStyle
@@ -19,45 +18,35 @@ export function getModalStyles(
   theme: ResolvedThemeMode = 'light',
   width: number | string = 520
 ): ModalStyleConfig {
-  // Modal uses shadow-m (medium shadow)
-  const modalShadow = shadows.m
+  const scrim = getScrimColor(theme)
 
   return {
     overlay: {
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
-      // Use semi-transparent backdrop for the overlay - increased from 0.5 to 0.7 for better visibility
-      backgroundColor: 'rgba(0, 0, 0, 0.7)',
+      // A phone keeps a 16px gutter round the dialog.
+      padding: spacing[16],
+      backgroundColor: scrim,
     },
     backdrop: {
       ...StyleSheet.absoluteFill,
-      backgroundColor: 'rgba(0, 0, 0, 0.7)',
+      backgroundColor: scrim,
     },
     container: {
       width: width as DimensionValue,
-      // Never wider or taller than the screen: a fixed `width` (600 on Create
-      // API Key) spilled off a phone on both sides, and a tall card spilled off
-      // the top and bottom with its close and action buttons out of reach.
-      // Capping the height is what gives `ModalContent` (a ScrollView that
-      // shrinks) a height to scroll inside.
       maxWidth: '100%',
       maxHeight: '85%',
-      backgroundColor: colors.bg[theme].default,
-      borderRadius: borderRadius.xl, // 16px
-      borderWidth: borderWidth.none,
-      // Use modal shadow (shadow-m) - elevation.modal maps to shadows.m
+      overflow: 'hidden',
+      // The modal level of the shared surface language: card fill, 7px
+      // corners, the deepest shadow; a hairline in dark, where the shadow
+      // cannot be seen.
+      ...getSurfaceStyle(theme, 'modal'),
       ...(Platform.OS === 'web'
-        ? {
-            boxShadow: boxShadows.m,
-          }
-        : {
-            shadowColor: modalShadow.shadowColor,
-            shadowOffset: modalShadow.shadowOffset,
-            shadowOpacity: modalShadow.shadowOpacity,
-            shadowRadius: modalShadow.shadowRadius,
-            elevation: modalShadow.elevation,
-          }),
+        ? ({
+            transition: `opacity ${surfaceMotion.enter}ms ${surfaceMotion.easing}, transform ${surfaceMotion.enter}ms ${surfaceMotion.easing}`,
+          } as unknown as ViewStyle)
+        : null),
     },
   }
 }

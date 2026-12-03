@@ -9,6 +9,7 @@ import { StyleSheet, Platform } from 'react-native'
 import { colors } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
 import { shadows } from '../../tokens/shadows'
+import { getScrimColor, getSurfaceHairline } from '../Card/surface'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
 export function getAlertStyles(theme: ResolvedThemeMode) {
@@ -20,16 +21,19 @@ export function getAlertStyles(theme: ResolvedThemeMode) {
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
-      backgroundColor: isLight ? 'rgba(0, 0, 0, 0.3)' : 'rgba(0, 0, 0, 0.5)',
+      // The one scrim every dialog, sheet and alert shares.
+      backgroundColor: getScrimColor(theme),
     },
 
     // ── Glass card container ───────────────────────────────────────
     container: {
       width: 270,
       borderRadius: borderRadius.sheet,
-      backgroundColor: isLight
-        ? 'rgba(245, 245, 245, 0.6)'
-        : 'rgba(44, 44, 46, 0.7)',
+      // Translucent where the blur can read through it (web), near-opaque
+      // where it cannot.
+      backgroundColor: Platform.OS === 'web' ? colors.bg[theme].glassRegular : colors.bg[theme].glassThick,
+      borderWidth: theme === 'dark' ? 1 : 0,
+      borderColor: getSurfaceHairline(theme),
       padding: 14,
       gap: 10,
       ...shadows.iosSheet,
@@ -109,16 +113,16 @@ export function getAlertStyles(theme: ResolvedThemeMode) {
       opacity: 0.7,
     },
 
-    // ── Primary button (accent blue) ───────────────────────────────
+    // ── Primary button (the interactive teal, #983) ────────────────
     buttonPrimary: {
-      backgroundColor: colors.accents[theme].blue,
+      backgroundColor: isLight ? colors.primary[500] : colors.primary[400],
     },
     buttonPrimaryText: {
       fontSize: 17,
       fontWeight: '600',
       lineHeight: 22,
       letterSpacing: -0.43,
-      color: '#ffffff',
+      color: colors.white,
     },
 
     // ── Destructive button (red text on secondary fill) ────────────
@@ -130,7 +134,7 @@ export function getAlertStyles(theme: ResolvedThemeMode) {
       fontWeight: '600',
       lineHeight: 22,
       letterSpacing: -0.43,
-      color: colors.accents[theme].red,
+      color: colors.fg[theme].error,
     },
 
     // ── Secondary button (primary text on secondary fill) ──────────

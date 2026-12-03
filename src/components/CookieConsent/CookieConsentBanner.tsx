@@ -8,8 +8,8 @@ import { useCookieConsent } from './CookieConsentProvider'
 import { useBottomBarContext } from '../BottomBar/BottomBarProvider'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
+import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { getSurfaceStyle } from '../Card/surface'
 import { useThemeContext } from '../../theme'
 
 export interface CookieConsentBannerProps {
@@ -50,11 +50,9 @@ export function CookieConsentBanner({
   const isWeb = Platform.OS === 'web'
   const maxWidth = styleProp?.maxWidth ?? 500
 
-  const cardBg = colors.bg[theme].default
-  const cardBorder = colors.border[theme].default
   const titleColor = colors.text[theme].primary
   const bodyColor = colors.text[theme].secondary
-  const linkColor = theme === 'light' ? colors.primary[600] : colors.primary[400]
+  const linkColor = colors.text[theme].emphasis
 
   // Hidden means gone: `display: none` plus `aria-hidden`, not `opacity: 0`.
   // An opacity-0 card is still in the accessibility tree and the tab order —
@@ -86,12 +84,9 @@ export function CookieConsentBanner({
         style={{
           width: '100%',
           maxWidth,
-          backgroundColor: cardBg,
-          borderRadius: borderRadius.xl,
+          // The overlay level of the shared surface language.
+          ...getSurfaceStyle(theme, 'overlay'),
           padding: spacing[16],
-          borderWidth: 1,
-          borderColor: cardBorder,
-          ...shadows.soft,
         }}
       >
         <Stack gap={spacing[12]}>
@@ -101,7 +96,7 @@ export function CookieConsentBanner({
                 #774), and a consent card is a labelled region, not a section
                 of the document. */}
             <Text
-              style={{ color: titleColor, fontSize: 15, fontWeight: '600' }}
+              style={{ color: titleColor, fontSize: fontSize.md, lineHeight: lineHeight.md, fontWeight: fontWeight.semibold }}
               accessibilityRole="text"
             >
               This site uses cookies
@@ -123,13 +118,17 @@ export function CookieConsentBanner({
             </Paragraph>
           </Stack>
           <Row gap={spacing[8]} justify="space-between" align="center" style={{ flexWrap: 'wrap' }}>
-            <Button variant="outline" color="gray" size="md" onPress={openPreferences}>
+            {/* Accept and Reject sit side by side with identical weight:
+                refusing consent must be as easy and as prominent as giving it,
+                so neither is the filled call to action. No traffic-light
+                green or "danger" red either: declining is not an error. */}
+            <Button variant="text" color="gray" size="md" onPress={openPreferences}>
               Manage
             </Button>
             <Row gap={spacing[8]}>
               <Button
-                color="success"
-                variant="filled"
+                color="gray"
+                variant="outline"
                 size="md"
                 onPress={async () => {
                   setPendingAction('accept')
@@ -144,8 +143,8 @@ export function CookieConsentBanner({
                 Accept
               </Button>
               <Button
-                color="error"
-                variant="filled"
+                color="gray"
+                variant="outline"
                 size="md"
                 onPress={async () => {
                   setPendingAction('reject')

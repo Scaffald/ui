@@ -12,7 +12,7 @@ import type { CookieConsentCategory, CookieConsentSelections } from './CookieCon
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
+import { getSurfaceDivider, getSurfaceStyle } from '../Card/surface'
 import { useThemeContext } from '../../theme'
 
 const REQUIRED_COPY = 'Always on — required for the site to work properly.'
@@ -25,7 +25,7 @@ function RequiredCategoryRow({ category }: { category: CookieConsentCategory }) 
       style={{
         padding: spacing[12],
         backgroundColor: colors.bg[theme].subtle,
-        borderRadius: borderRadius.xl,
+        borderRadius: borderRadius.l,
         gap: spacing[8],
       }}
     >
@@ -52,11 +52,7 @@ function OptionalCategoryRow({
   onChange: (next: boolean) => void
 }) {
   const { theme } = useThemeContext()
-  const rowBg = value
-    ? theme === 'light'
-      ? colors.primary[50]
-      : colors.primary[900]
-    : colors.bg[theme].subtle
+  const rowBg = value ? colors.bg[theme].selected : colors.bg[theme].subtle
 
   return (
     <Pressable onPress={() => onChange(!value)}>
@@ -64,7 +60,7 @@ function OptionalCategoryRow({
         style={{
           padding: spacing[12],
           backgroundColor: rowBg,
-          borderRadius: borderRadius.xl,
+          borderRadius: borderRadius.l,
           gap: spacing[8],
         }}
       >
@@ -128,7 +124,7 @@ export function CookiePreferencesDialog() {
 
   if (!isPreferencesOpen) return null
 
-  const borderColor = colors.border[theme].default
+  const borderColor = getSurfaceDivider(theme)
 
   return (
     <Modal
@@ -154,13 +150,10 @@ export function CookiePreferencesDialog() {
         >
           <View
             style={{
-              backgroundColor: colors.bg[theme].default,
-              borderRadius: borderRadius.xl,
+              // The modal level of the shared surface language.
+              ...getSurfaceStyle(theme, 'modal'),
               padding: spacing[16],
               maxHeight: 600,
-              borderWidth: 1,
-              borderColor,
-              ...shadows.m,
             }}
           >
             <Row

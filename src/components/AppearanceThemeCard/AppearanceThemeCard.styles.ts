@@ -5,7 +5,15 @@
 import type { ViewStyle, TextStyle } from 'react-native'
 import { colors } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { fontSize, lineHeight, typography } from '../../tokens/typography'
+import { spacing } from '../../tokens/spacing'
+import { Platform } from 'react-native'
+import {
+  getStateTransition,
+  getSurfaceDivider,
+  getSurfaceFill,
+  getSurfaceHairline,
+} from '../Card/surface'
 import type {
   AppearanceThemeCardStyleConfig,
   AppearanceThemeCardVariant,
@@ -17,31 +25,30 @@ export function getAppearanceThemeCardStyles(
   _variant: AppearanceThemeCardVariant,
   selected: boolean
 ): AppearanceThemeCardStyleConfig {
-  const isLight = theme === 'light'
-
-  // Height follows the content (preview + padded label) and the preview fills
-  // the card's width, so a caller can narrow the card — three across on a
-  // phone — without the preview overflowing it (Scaffald/SaaS#1090).
+  // The card corner and hairline of every other surface. Selected is the
+  // interactive teal (#983): a teal edge, doubled by a 1px ring on web so the
+  // border width never changes and nothing shifts. Native has no ring, so it
+  // takes the 2px border instead.
   const container: ViewStyle = {
     width: 160,
-    borderRadius: borderRadius.m,
+    borderRadius: borderRadius.l,
     overflow: 'hidden',
-    backgroundColor: isLight ? colors.bg.light.default : colors.bg.dark.default,
-    borderWidth: selected ? 2 : 1,
-    borderColor: selected
-      ? isLight
-        ? colors.gray[900]
-        : colors.gray[100]
-      : isLight
-        ? colors.border.light.default
-        : colors.border.dark.default,
+    backgroundColor: getSurfaceFill(theme),
+    borderWidth: selected && Platform.OS !== 'web' ? 2 : 1,
+    borderColor: selected ? colors.border[theme].selected : getSurfaceHairline(theme),
+    ...(selected && Platform.OS === 'web'
+      ? ({ boxShadow: `0 0 0 1px ${colors.border[theme].selected}` } as ViewStyle)
+      : null),
+    ...getStateTransition(),
   }
 
+  // The preview fills the card's top edge; the card's corner clips it.
   const preview: ViewStyle = {
     width: '100%',
     height: 100,
-    borderRadius: borderRadius.m,
     overflow: 'hidden',
+    borderBottomWidth: 1,
+    borderBottomColor: getSurfaceDivider(theme),
   }
 
   const previewLight: ViewStyle = {
@@ -59,13 +66,13 @@ export function getAppearanceThemeCardStyles(
 
   const label: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: 14,
+    fontSize: fontSize.md,
     fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: 20,
+    lineHeight: lineHeight.md,
     // The label sat flush against the card's left and bottom edges (#1090).
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    color: isLight ? colors.text.light.primary : colors.text.dark.primary,
+    paddingHorizontal: spacing[12],
+    paddingVertical: spacing[8],
+    color: selected ? colors.text[theme].emphasis : colors.text[theme].primary,
   }
 
   return {

@@ -8,6 +8,8 @@ import type { AccordionTriggerProps } from './Accordion.types'
 import { useAccordionItemContext } from './AccordionItem'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { borderRadius } from '../../tokens/borders'
+import { getStateTransition, getSurfaceHoverFill, getSurfacePressedFill } from '../Card/surface'
 import { typography } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 import { ChevronIcon } from './ChevronIcon'
@@ -30,12 +32,15 @@ export function AccordionTrigger({
       {...itemContext.getTriggerProps()}
       style={({ pressed }) => [
         styles.trigger,
+        getStateTransition(),
         {
           backgroundColor:
-            itemContext.isHovered && !itemContext.disabled ? colors.bg[theme].subtle : 'transparent',
+            pressed && !itemContext.disabled
+              ? getSurfacePressedFill(theme)
+              : itemContext.isHovered && !itemContext.disabled
+                ? getSurfaceHoverFill(theme)
+                : 'transparent',
         },
-        // Apply pressed effect
-        pressed && !itemContext.disabled && { opacity: 0.8 },
         containerStyle,
       ]}
     >
@@ -99,7 +104,7 @@ const styles = StyleSheet.create({
     marginVertical: -spacing[10],
     paddingHorizontal: spacing[16],
     paddingVertical: spacing[10],
-    borderRadius: 10,
+    borderRadius: borderRadius.l,
   },
   leftContainer: {
     flexDirection: 'row',

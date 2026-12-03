@@ -8,6 +8,8 @@ import { View, Text, StyleSheet } from 'react-native'
 import { Alert } from '../../../components/Alert'
 import { ThemeComparison } from '../../../playground'
 import { spacing } from '../../../tokens/spacing'
+import { colors } from '../../../tokens/colors'
+import { Grid, Page, Section } from '../Card/SurfaceStoryKit'
 
 const meta = {
   title: 'Components/Alert',
@@ -404,11 +406,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginBottom: spacing[8],
-    color: '#344051',
+    color: colors.gray[500], // mid-grey: legible on both themes
   },
   status: {
     fontSize: 14,
-    color: '#637083',
+    color: colors.gray[500],
     marginBottom: spacing[8],
   },
   buttonRow: {
@@ -418,7 +420,7 @@ const styles = StyleSheet.create({
   button: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#fb612a',
+    color: colors.primary[400],
     textDecorationLine: 'underline',
     padding: spacing[8],
   },
@@ -426,3 +428,67 @@ const styles = StyleSheet.create({
     gap: spacing[16],
   },
 })
+
+// ============================================================================
+// Showcase (Scaffald/SaaS#1483)
+// ============================================================================
+
+const ALERT_TYPES = ['info', 'success', 'warning', 'error', 'ai'] as const
+const ALERT_COPY: Record<(typeof ALERT_TYPES)[number], [string, string]> = {
+  info: ['Inspection booked', 'The city inspector will visit on Thursday morning.'],
+  success: ['Changes saved', 'Your crew schedule is up to date.'],
+  warning: ['Certificate expiring', 'Two crew certificates lapse within 30 days.'],
+  error: ['Upload failed', 'The drawing set is larger than 20 MB.'],
+  ai: ['Suggested crew', 'Three people match the skills on this job.'],
+}
+
+/**
+ * The tone matrix: every type in every variant, from the shared status tones
+ * (Alert/tone.ts) that Toast uses too. Info is the info slate, not the teal.
+ */
+export const Showcase: Story = {
+  name: 'Showcase - tones x variants',
+  args: { title: 'Showcase' },
+  render: () => (
+    <Page maxWidth={1100}>
+      {(['linear', 'light', 'filled'] as const).map((variant) => (
+        <Section key={variant} title={`variant="${variant}"`}>
+          <Grid min={300}>
+            {ALERT_TYPES.map((type) => (
+              <Alert
+                key={type}
+                type={type}
+                variant={variant}
+                title={ALERT_COPY[type][0]}
+                description={ALERT_COPY[type][1]}
+                actions={type === 'error' ? [{ label: 'Try again', onPress: () => {} }, { label: 'Details', onPress: () => {} }] : undefined}
+              />
+            ))}
+          </Grid>
+        </Section>
+      ))}
+      <Section title="Title only, not dismissible">
+        <Grid min={300}>
+          <Alert type="info" title="Read-only while the job is archived" dismissible={false} />
+          <Alert type="warning" variant="light" title="Unsaved changes" dismissible={false} />
+        </Grid>
+      </Section>
+    </Page>
+  ),
+}
+
+/** The modal alert, open: the shared scrim, the teal primary, the error-tone destructive. */
+export const ShowcaseModal: Story = {
+  name: 'Showcase - modal alert',
+  args: { title: 'Delete this job?' },
+  render: () => (
+    <Alert
+      defaultVisible
+      title="Delete this job?"
+      description="Its applicants and messages are deleted with it."
+      primaryAction={{ label: 'Archive instead', onPress: () => {} }}
+      destructiveAction={{ label: 'Delete', onPress: () => {} }}
+      secondaryAction={{ label: 'Cancel', onPress: () => {} }}
+    />
+  ),
+}

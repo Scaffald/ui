@@ -3,7 +3,7 @@
  */
 
 import type { ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
+import { getSurfaceFill } from '../Card/surface'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import type { ModalContentVariant } from './ModalContent.types'
@@ -21,7 +21,7 @@ export function getModalContentStyles(
   const baseContainer: ViewStyle = {
     paddingHorizontal: spacing[24],
     paddingVertical: spacing[20],
-    backgroundColor: colors.bg[theme].default,
+    backgroundColor: getSurfaceFill(theme),
     // Shrink inside a Modal capped at maxHeight, so the content scrolls and
     // the header and actions stay on screen (native Yoga defaults to 0).
     flexShrink: 1,

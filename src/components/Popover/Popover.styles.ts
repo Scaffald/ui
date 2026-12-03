@@ -3,11 +3,9 @@
  * Style factory functions for Popover and sub-components
  */
 
-import { Platform } from 'react-native'
 import type { ViewStyle, } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
-import { shadows, boxShadows } from '../../tokens/shadows'
+import { borderRadius, borderWidth } from '../../tokens/borders'
+import { getSurfaceDivider, getSurfaceStyle } from '../Card/surface'
 import { spacing } from '../../tokens/spacing'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
@@ -39,7 +37,6 @@ export function getPopoverStyles(
   triggerWidth?: number,
   variant: 'default' | 'glass' = 'default',
 ): PopoverStyleConfig {
-  const shadow = shadows.m
 
   let popoverWidth: number | 'auto' | undefined
   if (width === 'trigger' && triggerWidth) {
@@ -55,29 +52,18 @@ export function getPopoverStyles(
   // renders the same panel.
   void variant
 
-  // Default variant
+  // The overlay level of the shared surface language: card fill, hairline,
+  // 7px corners, the large shadow.
   return {
     container: {
       position: 'absolute',
       width: popoverWidth,
       maxWidth,
-      backgroundColor: colors.bg[theme].default,
-      borderRadius: borderRadius.l,
-      ...(Platform.OS === 'web'
-        ? {
-            boxShadow: boxShadows.m,
-          }
-        : {
-            shadowColor: shadow.shadowColor,
-            shadowOffset: shadow.shadowOffset,
-            shadowOpacity: shadow.shadowOpacity,
-            shadowRadius: shadow.shadowRadius,
-            elevation: shadow.elevation,
-          }),
+      ...getSurfaceStyle(theme, 'overlay'),
     },
     content: {
       overflow: 'hidden',
-      borderRadius: borderRadius.l,
+      borderRadius: borderRadius.l - 1,
     },
   }
 }
@@ -90,8 +76,8 @@ export function getPopoverHeaderStyles(theme: ResolvedThemeMode): PopoverHeaderS
     header: {
       paddingHorizontal: spacing[12],
       paddingVertical: spacing[8],
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border[theme].subtle,
+      borderBottomWidth: borderWidth.thin,
+      borderBottomColor: getSurfaceDivider(theme),
     },
     headerContent: {
       flexDirection: 'row',
@@ -134,8 +120,8 @@ export function getPopoverFooterStyles(
       gap: spacing[8],
       paddingHorizontal: spacing[12],
       paddingVertical: spacing[8],
-      borderTopWidth: 1,
-      borderTopColor: colors.border[theme].subtle,
+      borderTopWidth: borderWidth.thin,
+      borderTopColor: getSurfaceDivider(theme),
     },
   }
 }

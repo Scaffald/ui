@@ -8,8 +8,10 @@ import { View, Text, StyleSheet } from 'react-native'
 import Svg, { Rect, Path, Circle } from 'react-native-svg'
 import { Accordion } from '../../../components/Accordion'
 import { colors } from '../../../tokens/colors'
+import { useThemeContext } from '../../../theme'
 import { spacing } from '../../../tokens/spacing'
 import { typography } from '../../../tokens/typography'
+import { Page, Section } from '../Card/SurfaceStoryKit'
 
 const meta = {
   title: 'Components/Accordion',
@@ -146,7 +148,7 @@ export const SingleModeControlled: Story = {
           </Accordion.Item>
         </Accordion>
 
-        <Text style={styles.debug}>Current value: {value || 'none'}</Text>
+        <Text style={[styles.debug, { color: colors.text[useThemeContext().theme].tertiary }]}>Current value: {value || 'none'}</Text>
       </View>
     )
   },
@@ -192,7 +194,7 @@ export const MultipleMode: Story = {
           </Accordion.Item>
         </Accordion>
 
-        <Text style={styles.debug}>Open items: {value.join(', ') || 'none'}</Text>
+        <Text style={[styles.debug, { color: colors.text[useThemeContext().theme].tertiary }]}>Open items: {value.join(', ') || 'none'}</Text>
       </View>
     )
   },
@@ -207,14 +209,14 @@ export const CustomContent: Story = {
           <Accordion.Trigger>User Profile</Accordion.Trigger>
           <Accordion.Content>
             <View style={styles.profileContent}>
-              <Text style={styles.profileLabel}>Name:</Text>
-              <Text style={styles.profileValue}>John Doe</Text>
+              <Text style={[styles.profileLabel, { color: colors.text[useThemeContext().theme].secondary }]}>Name:</Text>
+              <Text style={[styles.profileValue, { color: colors.text[useThemeContext().theme].primary }]}>John Doe</Text>
 
-              <Text style={styles.profileLabel}>Email:</Text>
-              <Text style={styles.profileValue}>john@example.com</Text>
+              <Text style={[styles.profileLabel, { color: colors.text[useThemeContext().theme].secondary }]}>Email:</Text>
+              <Text style={[styles.profileValue, { color: colors.text[useThemeContext().theme].primary }]}>john@example.com</Text>
 
-              <Text style={styles.profileLabel}>Role:</Text>
-              <Text style={styles.profileValue}>Administrator</Text>
+              <Text style={[styles.profileLabel, { color: colors.text[useThemeContext().theme].secondary }]}>Role:</Text>
+              <Text style={[styles.profileValue, { color: colors.text[useThemeContext().theme].primary }]}>Administrator</Text>
             </View>
           </Accordion.Content>
         </Accordion.Item>
@@ -223,9 +225,9 @@ export const CustomContent: Story = {
           <Accordion.Trigger>Settings</Accordion.Trigger>
           <Accordion.Content>
             <View style={styles.settingsContent}>
-              <Text style={styles.settingItem}>✓ Email notifications</Text>
-              <Text style={styles.settingItem}>✓ Push notifications</Text>
-              <Text style={styles.settingItem}>✗ SMS notifications</Text>
+              <Text style={[styles.settingItem, { color: colors.text[useThemeContext().theme].secondary }]}>✓ Email notifications</Text>
+              <Text style={[styles.settingItem, { color: colors.text[useThemeContext().theme].secondary }]}>✓ Push notifications</Text>
+              <Text style={[styles.settingItem, { color: colors.text[useThemeContext().theme].secondary }]}>✗ SMS notifications</Text>
             </View>
           </Accordion.Content>
         </Accordion.Item>
@@ -238,8 +240,8 @@ export const CustomContent: Story = {
 export const WidthVariants: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.variantTitle}>Constrained (default)</Text>
-      <Text style={styles.variantDescription}>
+      <Text style={[styles.variantTitle, { color: colors.text[useThemeContext().theme].primary }]}>Constrained (default)</Text>
+      <Text style={[styles.variantDescription, { color: colors.text[useThemeContext().theme].secondary }]}>
         Maintains consistent width when expanded. Best for forms and structured layouts.
       </Text>
       <Accordion mode="single" width="constrained" defaultValue="item1">
@@ -258,8 +260,8 @@ export const WidthVariants: Story = {
 
       <View style={{ marginTop: spacing[32] }} />
 
-      <Text style={styles.variantTitle}>Fluid</Text>
-      <Text style={styles.variantDescription}>
+      <Text style={[styles.variantTitle, { color: colors.text[useThemeContext().theme].primary }]}>Fluid</Text>
+      <Text style={[styles.variantDescription, { color: colors.text[useThemeContext().theme].secondary }]}>
         Adapts to content width. Best for dynamic or variable content.
       </Text>
       <Accordion mode="single" width="fluid" defaultValue="item1">
@@ -440,7 +442,6 @@ const styles = StyleSheet.create({
   debug: {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.small.fontSize,
-    color: colors.text.light.tertiary,
     marginTop: spacing[16],
   },
   profileContent: {
@@ -450,12 +451,10 @@ const styles = StyleSheet.create({
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: typography.small.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
-    color: colors.text.light.secondary,
   },
   profileValue: {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.small.fontSize,
-    color: colors.text.light.primary,
     marginBottom: spacing[8],
   },
   settingsContent: {
@@ -464,7 +463,6 @@ const styles = StyleSheet.create({
   settingItem: {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.small.fontSize,
-    color: colors.text.light.secondary,
   },
   playgroundContainer: {
     flexDirection: 'row',
@@ -494,13 +492,45 @@ const styles = StyleSheet.create({
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: typography.body.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
-    color: colors.text.light.primary,
     marginBottom: spacing[8],
   },
   variantDescription: {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.small.fontSize,
-    color: colors.text.light.secondary,
     marginBottom: spacing[16],
   },
 })
+
+// ============================================================================
+// Showcase (Scaffald/SaaS#1483)
+// ============================================================================
+
+/**
+ * Items on the shared surface (fill, hairline, 7px corner): one open, one with
+ * an icon and a hint, one disabled. Hover washes the trigger; Tab draws the
+ * shared focus ring round the item; aria-expanded reaches the DOM.
+ */
+export const Showcase: Story = {
+  name: 'Showcase - states',
+  args: { children: null },
+  render: () => (
+    <Page maxWidth={560}>
+      <Section title="Single mode">
+        <Accordion mode="single" defaultValue="scope">
+          <Accordion.Item value="scope">
+            <Accordion.Trigger>Scope of work</Accordion.Trigger>
+            <Accordion.Content>Frame the north wing, then sheath and wrap before the inspection.</Accordion.Content>
+          </Accordion.Item>
+          <Accordion.Item value="pay">
+            <Accordion.Trigger hintMessage="Paid weekly, on Fridays">Pay</Accordion.Trigger>
+            <Accordion.Content>Weekly direct deposit. Overtime after 40 hours.</Accordion.Content>
+          </Accordion.Item>
+          <Accordion.Item value="locked" disabled>
+            <Accordion.Trigger>Contract (available after offer)</Accordion.Trigger>
+            <Accordion.Content>Hidden</Accordion.Content>
+          </Accordion.Item>
+        </Accordion>
+      </Section>
+    </Page>
+  ),
+}

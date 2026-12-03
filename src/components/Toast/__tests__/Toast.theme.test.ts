@@ -47,10 +47,13 @@ describe('getToastColors', () => {
     }
   })
 
-  it('the white glyph on the icon disc meets AA', () => {
+  // The icon is an outline glyph drawn straight on the tinted surface (#1483),
+  // so it needs the 3:1 WCAG asks of meaningful graphics against that surface.
+  it('the status glyph meets 3:1 on its surface', () => {
     for (const theme of THEMES) {
       for (const variant of VARIANTS) {
-        expect(contrast(colors.white, getToastColors(theme, variant).icon)).toBeGreaterThanOrEqual(4.5)
+        const { icon, bg } = getToastColors(theme, variant)
+        expect(contrast(icon, bg)).toBeGreaterThanOrEqual(3)
       }
     }
   })
