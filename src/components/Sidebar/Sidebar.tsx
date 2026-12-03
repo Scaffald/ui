@@ -24,13 +24,18 @@
  */
 
 import { useState, createContext, useContext, useEffect, useCallback } from 'react'
-import { View, ScrollView, Platform, Pressable } from 'react-native'
+import { View, ScrollView, Platform, Pressable, type ViewStyle } from 'react-native'
 import { Menu as MenuIcon } from 'lucide-react-native'
 import type { SidebarProps, SidebarContextValue, SidebarMode } from './Sidebar.types'
 import { useThemeContext } from '../../theme'
 import { getSidebarStyles } from './Sidebar.styles'
 import { useResponsive } from '../../hooks/useResponsive'
 import { webStyle } from '../../utils/webStyles'
+import { colors } from '../../tokens/colors'
+import { spacing } from '../../tokens/spacing'
+import { radius } from '../../tokens/borders'
+import { boxShadows } from '../../tokens/shadows'
+import { navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
 
 // Sidebar context
 const SidebarContext = createContext<SidebarContextValue | null>(null)
@@ -164,30 +169,20 @@ export function Sidebar({
     }
 
     return (
-      <Pressable
+      <HamburgerButton
         onPress={toggleCollapsed}
+        label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        floating
         style={{
           position: 'absolute',
-          top: 16,
-          left: effectiveCollapsed ? 16 : expandedWidth + 16,
+          top: spacing[16],
+          left: effectiveCollapsed ? spacing[16] : expandedWidth + spacing[16],
           zIndex: 1001,
-          width: 40,
-          height: 40,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: theme === 'light' ? '#fff' : '#1f2937',
-          borderRadius: 8,
           ...webStyle({
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
             transition: `left ${animationDuration}ms cubic-bezier(0.4, 0, 0.2, 1)`,
-            cursor: 'pointer',
           }),
         }}
-        accessibilityRole="button"
-        accessibilityLabel={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-      >
-        <MenuIcon size={20} color={theme === 'light' ? '#374151' : '#d1d5db'} />
-      </Pressable>
+      />
     )
   }
 
@@ -204,7 +199,7 @@ export function Sidebar({
                 left: 0,
                 right: 0,
                 bottom: 0,
-                backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                backgroundColor: colors.bg[theme].overlay,
                 zIndex: 999,
               },
               webStyle({
@@ -225,7 +220,6 @@ export function Sidebar({
             ({
               role: 'navigation',
               'aria-label': 'Main navigation',
-              'aria-expanded': !effectiveCollapsed,
             } as object))}
           {...({ accessibilityRole: 'navigation' } as object)}
           accessibilityLabel="Main navigation sidebar"
@@ -235,29 +229,11 @@ export function Sidebar({
             <View style={{ position: 'relative' }}>
               {header}
               {showHamburger && hamburgerPosition === 'header' && (
-                <Pressable
+                <HamburgerButton
                   onPress={toggleCollapsed}
-                  style={{
-                    position: 'absolute',
-                    right: 16,
-                    top: 16,
-                    width: 32,
-                    height: 32,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: 6,
-                    ...webStyle({
-                      cursor: 'pointer',
-                      ':hover': {
-                        backgroundColor: theme === 'light' ? '#f3f4f6' : '#374151',
-                      },
-                    }),
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                >
-                  <MenuIcon size={20} color={theme === 'light' ? '#374151' : '#d1d5db'} />
-                </Pressable>
+                  label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                  style={{ position: 'absolute', right: spacing[16], top: spacing[16] }}
+                />
               )}
             </View>
           ) : null}
@@ -279,5 +255,64 @@ export function Sidebar({
       {/* Hamburger button (outside mode) */}
       {renderHamburgerButton()}
     </>
+  )
+}
+
+/**
+ * The sidebar's toggle. In the header it is a quiet 32px icon button; outside
+ * the sidebar (`floating`) it is a 40px surface with a hairline and a soft
+ * shadow so it holds its own over page content. Both read the theme.
+ */
+function HamburgerButton({
+  onPress,
+  label,
+  floating = false,
+  style,
+}: {
+  onPress: () => void
+  label: string
+  floating?: boolean
+  style?: ViewStyle
+}) {
+  const { theme } = useThemeContext()
+  const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction()
+  const size = floating ? 40 : 32
+  return (
+    <Pressable
+      onPress={onPress}
+      {...interactiveProps}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        {
+          width: size,
+          height: size,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: radius.lg,
+          backgroundColor: pressed
+            ? colors.bg[theme].emphasis
+            : isHovered
+              ? colors.bg[theme].muted
+              : floating
+                ? colors.bg[theme].default
+                : 'transparent',
+          ...(floating && {
+            borderWidth: 1,
+            borderColor: colors.border[theme].default,
+          }),
+        },
+        floating && webStyle({ boxShadow: boxShadows.s }),
+        navWebBase(),
+        navFocusRing(theme, isFocusVisible),
+        style,
+      ]}
+    >
+      <MenuIcon
+        size={18}
+        strokeWidth={2}
+        color={isHovered ? colors.icon[theme].default : colors.icon[theme].subtle}
+      />
+    </Pressable>
   )
 }

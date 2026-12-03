@@ -36,7 +36,7 @@ export function getSidebarWidgetStyles(
     height: 4,
     marginHorizontal: spacing[12],
     marginVertical: spacing[4],
-    backgroundColor: colors.bg.light.muted,
+    backgroundColor: colors.bg[theme].muted,
     borderRadius: borderRadius.max,
     overflow: 'hidden',
   }

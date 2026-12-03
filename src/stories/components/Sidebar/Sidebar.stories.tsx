@@ -8,6 +8,7 @@ import { Sidebar, SidebarMenuItem, SidebarHeader, SidebarFooter, SidebarWidget, 
 import { View, StyleSheet } from 'react-native'
 import { spacing } from '../../../tokens/spacing'
 import { Avatar } from '../../../components/Avatar'
+import { Tabs } from '../../../components/Tabs'
 import { 
   LayoutDashboard, 
   Users, 
@@ -328,23 +329,21 @@ export const AllVariants: Story = {
           <SidebarMenuItem icon={Users} label="Clients" onPress={() => {}} />
           <SidebarMenuItem icon={FileText} label="Documents" onPress={() => {}} />
         </Sidebar>
-        <View style={[styles.content, { gap: spacing[16] }]}>
-          <View style={{ flexDirection: 'row', gap: spacing[8] }}>
+        {/* The sidebar is position: fixed on web, so the page starts after it. */}
+        <View style={[styles.content, { gap: spacing[16], marginLeft: collapsed ? 80 : 272 }]}>
+          {/* A themed segmented switcher (it was a pair of hard-coded greys). */}
+          <Tabs
+            type="shadow"
+            size="sm"
+            value={variant}
+            onValueChange={(v) => setVariant(v as typeof variant)}
+          >
             {(['main', 'finance', 'management', 'banking', 'crypto'] as const).map((v) => (
-              <View
-                key={v}
-                onTouchEnd={() => setVariant(v)}
-                style={{
-                  padding: spacing[8],
-                  backgroundColor: variant === v ? '#e0e0e0' : '#f5f5f5',
-                  borderRadius: 4,
-                }}
-              >
-                  {/* @ts-expect-error - web-specific */}
-                  <span style={{ textTransform: 'capitalize' }}>{v}</span>
-              </View>
+              <Tabs.Item key={v} value={v}>
+                <Tabs.Trigger>{v}</Tabs.Trigger>
+              </Tabs.Item>
             ))}
-          </View>
+          </Tabs>
         </View>
       </View>
     )

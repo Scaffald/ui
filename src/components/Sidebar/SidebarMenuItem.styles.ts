@@ -9,7 +9,8 @@ import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { NAV_TRANSITION } from '../Tabs/navInteraction'
 import type { SidebarItemType, SidebarItemState } from './Sidebar.types'
 
 export interface SidebarMenuItemStyleConfig {
@@ -38,41 +39,45 @@ export function getSidebarMenuItemStyles(
   state: SidebarItemState,
   theme: ResolvedThemeMode,
   collapsed: boolean,
-  activeColor: string
+  activeColor: string,
+  /**
+   * 'tint' (the main variant): the active row is a teal wash with teal text,
+   * the way Linear and Radix mark the current page — a solid fill on every
+   * screen's nav is louder than the page it sits beside. 'solid': the
+   * legacy themed variants keep their brand-coloured fill.
+   */
+  activeTone: 'tint' | 'solid' = 'solid'
 ): SidebarMenuItemStyleConfig {
   const isLight = theme === 'light'
+  const tint = activeTone === 'tint'
 
   // Base item styles with improved aesthetics
   const item: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[12],
-    minHeight: 44,
-    paddingHorizontal: spacing[12],
-    paddingVertical: spacing[10],
-    marginHorizontal: spacing[12],
-    marginVertical: spacing[2],
-    borderRadius: borderRadius.m,
+    gap: spacing[10],
+    // 36 on a pointer screen (Linear/Radix density), 44 where it is tapped.
+    minHeight: Platform.OS === 'web' ? 36 : 44,
+    paddingHorizontal: spacing[10],
+    paddingVertical: spacing[6],
+    marginHorizontal: spacing[8],
+    borderRadius: borderRadius.l,
+    ...(collapsed && { justifyContent: 'center' as const }),
     ...(Platform.OS === 'web' && ({
-      transition: 'all 150ms cubic-bezier(0.4, 0, 0.2, 1)',
-      cursor: 'pointer',
+      transition: NAV_TRANSITION,
+      cursor: state === 'disabled' ? 'not-allowed' : 'pointer',
     } as ViewStyle)),
   }
 
-  // Add background color based on state with improved colors
   if (state === 'active') {
-    item.backgroundColor = activeColor
-    // Add subtle shadow for active state
-    if (Platform.OS === 'web') {
-      Object.assign(item, { boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)' })
-    }
+    item.backgroundColor = tint ? colors.bg[theme].selected : activeColor
   } else if (state === 'hover') {
-    item.backgroundColor = isLight ? colors.bg.light.subtle : colors.bg.dark.subtle
+    item.backgroundColor = colors.bg[theme].muted
   }
 
   // Child type indentation
   if (type === 'child') {
-    item.marginLeft = collapsed ? spacing[16] : spacing[24] + spacing[16]
+    item.marginLeft = collapsed ? spacing[8] : spacing[24] + spacing[12]
   }
 
   // Double type spacing (user profile) with improved spacing
@@ -84,19 +89,20 @@ export function getSidebarMenuItemStyles(
 
   // Heading container styles
   const headingContainer: ViewStyle = {
-    paddingVertical: spacing[8],
-    paddingHorizontal: collapsed ? spacing[12] : spacing[12],
+    paddingTop: spacing[16],
+    paddingBottom: spacing[4],
+    paddingHorizontal: spacing[16] + spacing[2],
   }
 
   // Heading text styles
   const headingText: TextStyle = {
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
-    fontWeight: typography.body.fontWeight,
+    fontWeight: fontWeight.medium,
     lineHeight: typography.caption.lineHeight,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    color: isLight ? colors.text.light.secondary : colors.text.dark.secondary,
+    letterSpacing: 0.6,
+    color: colors.text[theme].tertiary,
   }
 
   // Divider container styles
@@ -121,17 +127,19 @@ export function getSidebarMenuItemStyles(
       return isLight ? colors.text.light.disabled : colors.text.dark.disabled
     }
     if (state === 'active') {
-      return colors.white
+      return tint ? colors.text[theme].emphasis : colors.white
     }
-    return isLight ? colors.text.light.primary : colors.text.dark.primary
+    if (state === 'hover') return colors.text[theme].primary
+    return colors.text[theme].secondary
   }
 
   // Label styles
   const label: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
-    lineHeight: typography.body.lineHeight,
+    // Medium for every row, so the active one does not reflow.
+    fontWeight: fontWeight.medium,
+    lineHeight: lineHeight.sm,
     color: getTextColor(),
   }
 
@@ -147,11 +155,7 @@ export function getSidebarMenuItemStyles(
     fontWeight: typography.body.fontWeight,
     lineHeight: typography.small.lineHeight,
     color:
-      state === 'active'
-        ? colors.white
-        : isLight
-          ? colors.text.light.secondary
-          : colors.text.dark.secondary,
+      state === 'active' && !tint ? colors.white : colors.text[theme].tertiary,
   }
 
   // Trailing styles
@@ -163,8 +167,8 @@ export function getSidebarMenuItemStyles(
 
   // Badge styles
   const badge: ViewStyle = {
-    height: 16,
-    paddingHorizontal: 4,
+    height: 18,
+    paddingHorizontal: spacing[6],
     borderRadius: borderRadius.max,
     alignItems: 'center',
     justifyContent: 'center',
@@ -177,7 +181,8 @@ export function getSidebarMenuItemStyles(
     fontSize: typography.caption.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
     color: colors.white,
-    lineHeight: 16,
+    lineHeight: 18,
+    fontVariant: ['tabular-nums'],
   }
 
   // Count text styles
@@ -186,7 +191,13 @@ export function getSidebarMenuItemStyles(
     fontSize: typography.small.fontSize,
     fontWeight: typography.body.fontWeight,
     lineHeight: typography.small.lineHeight,
-    color: getTextColor(),
+    fontVariant: ['tabular-nums'],
+    color:
+      state === 'active'
+        ? tint
+          ? colors.text[theme].emphasis
+          : colors.white
+        : colors.text[theme].tertiary,
   }
 
   // CTA button styles
@@ -194,7 +205,7 @@ export function getSidebarMenuItemStyles(
     paddingHorizontal: spacing[8],
     paddingVertical: spacing[4],
     borderRadius: borderRadius.s,
-    backgroundColor: colors.primary[500],
+    backgroundColor: theme === 'dark' ? colors.primary[500] : colors.primary[600],
   }
 
   // CTA button text styles
@@ -207,7 +218,11 @@ export function getSidebarMenuItemStyles(
 
   // Submenu styles
   const submenu: ViewStyle = {
-    marginLeft: spacing[24],
+    marginLeft: spacing[16],
+    paddingLeft: spacing[2],
+    borderLeftWidth: 1,
+    borderLeftColor: colors.border[theme].default,
+    marginHorizontal: spacing[8],
     gap: spacing[2],
   }
 
@@ -233,14 +248,17 @@ export function getSidebarMenuItemStyles(
 /**
  * Get icon color based on state and theme
  */
-export function getIconColor(state: SidebarItemState, theme: ResolvedThemeMode): string {
-  const isLight = theme === 'light'
-
+export function getIconColor(
+  state: SidebarItemState,
+  theme: ResolvedThemeMode,
+  activeTone: 'tint' | 'solid' = 'solid'
+): string {
   if (state === 'disabled') {
-    return isLight ? colors.text.light.disabled : colors.text.dark.disabled
+    return colors.text[theme].disabled
   }
   if (state === 'active') {
-    return colors.white
+    return activeTone === 'tint' ? colors.icon[theme].selected : colors.white
   }
-  return isLight ? colors.icon.light.default : colors.icon.dark.default
+  if (state === 'hover') return colors.icon[theme].default
+  return colors.icon[theme].muted
 }

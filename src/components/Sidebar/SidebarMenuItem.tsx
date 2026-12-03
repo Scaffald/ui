@@ -31,6 +31,7 @@ import { useSidebarContext } from './Sidebar'
 import { getSidebarMenuItemStyles, getIconColor } from './SidebarMenuItem.styles'
 import { Toggle } from '../Toggle'
 import { ChevronRight } from 'lucide-react-native'
+import { navA11yState, navFocusRing, useNavInteraction } from '../Tabs/navInteraction'
 
 /**
  * SidebarMenuItem component
@@ -59,11 +60,14 @@ export function SidebarMenuItem({
   id,
   value,
 }: SidebarMenuItemProps) {
-  const { collapsed, theme, activeColor } = useSidebarContext()
-  const [isHovered, setIsHovered] = useState(false)
+  const { collapsed, theme, activeColor, variant } = useSidebarContext()
+  const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction(disabled)
+  const [isPressed, setIsPressed] = useState(false)
+  const activeTone = variant === 'main' ? 'tint' : 'solid'
 
   // Determine actual state
-  const actualState = disabled ? 'disabled' : stateProp || (isHovered ? 'hover' : 'default')
+  const actualState =
+    disabled ? 'disabled' : stateProp || (isHovered || isPressed ? 'hover' : 'default')
 
   // Use variant-specific active color if available
   const activeBackgroundColor = activeColor || '#000000'
@@ -74,7 +78,8 @@ export function SidebarMenuItem({
     actualState,
     theme,
     collapsed,
-    activeBackgroundColor
+    activeBackgroundColor,
+    activeTone
   )
 
   // Handle item types that don't need interactive rendering
@@ -90,7 +95,7 @@ export function SidebarMenuItem({
     return <View style={[styles.dividerContainer, style]} />
   }
 
-  const iconSize = 20
+  const iconSize = 18
 
   // Render leading content (icon or avatar)
   const renderLeading = () => {
@@ -102,10 +107,10 @@ export function SidebarMenuItem({
       return <View style={{ width: iconSize, height: iconSize }}>{avatar}</View>
     }
     if (IconComponent) {
-      const iconColor = getIconColor(actualState, theme)
+      const iconColor = getIconColor(actualState, theme, activeTone)
       return (
         <View style={{ width: iconSize, height: iconSize }}>
-          <IconComponent size={iconSize} color={iconColor} />
+          <IconComponent size={iconSize} strokeWidth={2} color={iconColor} />
         </View>
       )
     }
@@ -149,7 +154,7 @@ export function SidebarMenuItem({
     }
 
     if (showExpandIcon && !collapsed) {
-      const iconColor = getIconColor(actualState, theme)
+      const iconColor = getIconColor(actualState, theme, activeTone)
       trailingItems.push(
         <View
           key="expand"
@@ -176,7 +181,7 @@ export function SidebarMenuItem({
   }
 
   const itemContent = (
-    <View style={[styles.item, style]}>
+    <View style={[styles.item, navFocusRing(theme, isFocusVisible), style]}>
       {/* Leading content */}
       {renderLeading()}
 
@@ -233,35 +238,31 @@ export function SidebarMenuItem({
   const accessibilityLabel =
     label || ((type as SidebarItemType) === 'heading' ? 'Heading' : 'Menu item')
   const accessibilityRole = (type as SidebarItemType) === 'heading' ? 'text' : 'button'
-  const accessibilityState = {
-    disabled,
-    selected: actualState === 'active',
-    expanded: expanded && showExpandIcon,
-  }
+  const isActive = actualState === 'active'
 
   return (
     <Pressable
       onPress={handlePress}
       disabled={disabled}
-      onPressIn={() => !disabled && setIsHovered(true)}
-      onPressOut={() => setIsHovered(false)}
+      onPressIn={() => !disabled && setIsPressed(true)}
+      onPressOut={() => setIsPressed(false)}
+      {...interactiveProps}
       {...(Platform.OS === 'web' &&
         ({
-          onMouseEnter: () => !disabled && setIsHovered(true),
-          onMouseLeave: () => setIsHovered(false),
           id: id,
           'data-value': value,
         } as object))}
-      style={({ pressed }) => [
-        pressed &&
-          !disabled &&
-          actualState !== 'active' && {
-            opacity: 0.8,
-          },
-      ]}
+      // The ring is drawn on the row itself (above), not this full-bleed
+      // wrapper, so it hugs the rounded highlight.
+      style={Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : undefined}
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={accessibilityState}
+      {...navA11yState({
+        disabled,
+        selected: isActive,
+        ...(showExpandIcon && { expanded }),
+      })}
+      aria-current={isActive ? 'page' : undefined}
       accessibilityHint={
         showExpandIcon ? (expanded ? 'Collapse submenu' : 'Expand submenu') : undefined
       }
