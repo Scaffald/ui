@@ -35,7 +35,7 @@
  */
 
 import { forwardRef, useMemo } from 'react'
-import { Pressable, Text, View, ActivityIndicator, Platform, type ViewStyle } from 'react-native'
+import { Pressable, Text, View, ActivityIndicator, Platform, StyleSheet, type ViewStyle } from 'react-native'
 import type { ButtonProps } from './Button.types'
 import { getButtonStyles, getButtonIconSize, getButtonPadding } from './Button.styles'
 import { useThemeContext } from '../../theme'
@@ -95,8 +95,25 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   const iconSize = getButtonIconSize(size)
   const resolvedIconColor = iconColorOverride ?? styles.iconColor
   const ios = isIOSVariant(variant)
+  // The icon-side trim is written as paddingLeft/paddingRight, which beat a
+  // caller's `padding` / `paddingHorizontal` whatever the order. A caller that
+  // sets any horizontal padding owns it, as it did before the trim existed.
+  const callerPadsX = useMemo(() => {
+    const flat = StyleSheet.flatten(style) as ViewStyle | undefined
+    if (!flat) return false
+    return (
+      flat.padding !== undefined ||
+      flat.paddingHorizontal !== undefined ||
+      flat.paddingLeft !== undefined ||
+      flat.paddingRight !== undefined ||
+      flat.paddingStart !== undefined ||
+      flat.paddingEnd !== undefined
+    )
+  }, [style])
   const padding =
-    iconOnly || ios ? null : getButtonPadding(size, !!IconStart || loading, !!IconEnd && !loading)
+    iconOnly || ios || callerPadsX
+      ? null
+      : getButtonPadding(size, !!IconStart || loading, !!IconEnd && !loading)
 
   // Derive an accessible name from string children so web/AT tooling always
   // sees a label (explicit accessibilityLabel in pressableProps wins via
@@ -112,7 +129,10 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
         : undefined
 
   const label = loading && loadingText ? loadingText : children
-  const showLabel = !iconOnly && label !== undefined && label !== null && label !== false
+  // An empty string is "no label" (icon buttons written as `{''}`): rendering
+  // it would add an empty Text and a stray gap beside the icon.
+  const showLabel =
+    !iconOnly && label !== undefined && label !== null && label !== false && label !== ''
 
   const iconBox: ViewStyle = {
     width: iconSize,

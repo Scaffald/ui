@@ -186,6 +186,29 @@ describe('Button', () => {
       expect(container).toBeTruthy()
     })
 
+    it('lets a caller-set horizontal padding win over the icon-side trim', () => {
+      const { getByRole } = render(
+        <Button iconStart={MockIcon} style={{ paddingHorizontal: 6 }} accessibilityLabel="Remove">
+          Remove
+        </Button>
+      )
+      const el = getByRole('button') as unknown as HTMLElement
+      const cs = window.getComputedStyle(el)
+      expect(cs.paddingLeft).toBe('6px')
+      expect(cs.paddingRight).toBe('6px')
+    })
+
+    it('renders no label for an empty-string child', () => {
+      const { getByRole } = render(
+        <Button iconStart={MockIcon} accessibilityLabel="Delete">
+          {''}
+        </Button>
+      )
+      const el = getByRole('button') as unknown as HTMLElement
+      expect(el.querySelectorAll('[dir="auto"]').length).toBe(0)
+      expect(el.textContent).toBe('')
+    })
+
     it('should apply custom text style', () => {
       const customTextStyle = { fontSize: 20 }
       const { getByText, container } = render(<Button textStyle={customTextStyle}>Styled Text</Button>)
