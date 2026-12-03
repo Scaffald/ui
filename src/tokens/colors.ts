@@ -1,5 +1,15 @@
 /**
- * Color tokens mapped from Figma Forsured Design System
+ * Color tokens — warm-stone neutrals, a teal interactive accent, and the
+ * moss / amber / terracotta / slate semantic ramps.
+ *
+ * Accent rule (#983): teal (`primary`) is the interactive accent — links,
+ * selection, focus. Amber (`warning`, `attention`) is priority and context.
+ * Never a third accent.
+ *
+ * Dark mode inverts the ramps rather than reusing light steps: a step that
+ * carries on white (500/600) sinks into the warm near-black ground, so dark
+ * aliases reach for 300/400. Every alias states its ramp step so the comment
+ * cannot drift from the value.
  *
  * This file provides two complementary approaches to color tokens:
  *
@@ -45,7 +55,7 @@
  * const simpleBg = colors.bg.primary                 // Same as colors.bg.light.default
  * ```
  *
- * Values extracted from Figma variable definitions.
+ * Hexes are literal so this file has no imports; the ramp step is in each comment.
  */
 
 export const colors = {
@@ -534,7 +544,10 @@ export const colors = {
       primary: '#16110d', // gray[900] warm - Reserved for title text
       secondary: '#3c352c', // gray[700] warm - Reserved for body paragraphs
       tertiary: '#6e6760', // gray[500] warm - Reserved for secondary text
-      disabled: '#cdc8c0', // gray[300] warm - Context for operational disabilities
+      // gray[400]: 2.88:1 on white. Was gray[300] at 1.66:1, which read as a
+      // rendering glitch rather than "unavailable". Disabled text is exempt from
+      // WCAG contrast, but it still has to be legible.
+      disabled: '#9e9790', // gray[400] warm
       quaternary: '#ffffff', // Base/0 White - Contrast for optimal readability (inverse text)
       /** Emphasis text — links, active nav, the figure in a metric block */
       emphasis: '#176476', // primary[600] teal — 6.34:1 on gray[50]
@@ -553,7 +566,8 @@ export const colors = {
       primary: '#ffffff', // Base/0 White - Reserved for title text
       secondary: '#e3dfd9', // gray[200] warm - Reserved for body paragraphs
       tertiary: '#9e9790', // gray[400] warm - Reserved for secondary text
-      disabled: '#504940', // gray[600] warm - Context for operational disabilities
+      // gray[500]: 3.37:1 on gray[900]. Was gray[600] at 2.11:1 — see light.
+      disabled: '#6e6760', // gray[500] warm
       quaternary: '#16110d', // gray[900] warm - Contrast for optimal readability (inverse text)
       /** Emphasis text — links, active nav, the figure in a metric block */
       emphasis: '#3fb5c7', // primary[300] teal — 7.72:1 on gray[900]
@@ -572,7 +586,7 @@ export const colors = {
     primary: '#16110d', // Alias for text.light.primary
     secondary: '#3c352c', // Alias for text.light.secondary
     tertiary: '#6e6760', // Alias for text.light.tertiary
-    disabled: '#9e9790', // Alias for text.light.disabled (note: uses gray[400] warm for backward compat)
+    disabled: '#9e9790', // Alias for text.light.disabled (gray[400] warm)
     inverse: '#ffffff', // Alias for text.light.quaternary
     emphasis: '#176476', // Alias for text.light.emphasis
     attention: '#7d5411', // Alias for text.light.attention
@@ -703,10 +717,11 @@ export const colors = {
       default: '#16110d', // gray[900] warm - Primary foreground color for all general UI elements
       subtle: '#3c352c', // gray[700] warm - Used for subtle foreground elements
       muted: '#6e6760', // gray[500] warm - Used for muted foreground elements
-      emphasis: '#9e9790', // gray[400] warm - Used for foreground elements requiring more visual emphasis
+      /** @deprecated Misnamed: gray[400] is LIGHTER than `muted`. Use `muted` or `default`. */
+      emphasis: '#9e9790', // gray[400] warm
       active: '#176476', // primary[600] teal - Used for foreground elements currently active or hovered over
       selected: '#176476', // primary[600] teal - Used for foreground elements currently selected
-      disabled: '#cdc8c0', // gray[300] warm - Used for foreground elements currently disabled
+      disabled: '#9e9790', // gray[400] warm — 2.88:1 on white (was gray[300], 1.66:1)
       error: '#b84f3b', // error[500] terracotta - Used for foreground elements indicating an error state
       warning: '#a06f24', // warning[600] amber - Used for foreground elements indicating a warning state
       /** "Act on this": overdue, over-SLA, stale in stage. Never for errors. */
@@ -718,13 +733,14 @@ export const colors = {
       default: '#ffffff', // Base/0 White - Primary foreground color for all general UI elements
       subtle: '#e3dfd9', // gray[200] warm - Used for subtle foreground elements
       muted: '#9e9790', // gray[400] warm - Used for muted foreground elements
-      emphasis: '#6e6760', // gray[500] warm - Used for foreground elements requiring more visual emphasis
+      /** @deprecated Misnamed. Use `muted` or `default`. */
+      emphasis: '#6e6760', // gray[500] warm
       // Was primary[500] `#1d7282` on both — only 3.38:1 against bg.dark.default,
       // so active/selected state failed AA in dark mode. The teal ramp has to
       // invert for dark: light steps carry, dark steps disappear into the ground.
       active: '#3fb5c7', // primary[300] teal — 7.72:1 on gray[900]
       selected: '#3fb5c7', // primary[300] teal — 7.72:1 on gray[900]
-      disabled: '#504940', // gray[600] warm - Used for foreground elements currently disabled
+      disabled: '#6e6760', // gray[500] warm — 3.37:1 on gray[900] (was gray[600], 2.11:1)
       error: '#e58e80', // error[300] terracotta — inverted for dark (#951); was error[500] #b84f3b, 2.92:1 on bg.dark.muted
       warning: '#c28d41', // warning[500] amber - Used for foreground elements indicating a warning state
       /** "Act on this": overdue, over-SLA, stale in stage. Never for errors. */
@@ -741,12 +757,15 @@ export const colors = {
       default: '#16110d', // gray[900] warm - Primary icon color for all general UI elements
       subtle: '#3c352c', // gray[700] warm - Used for subtle icons
       muted: '#6e6760', // gray[500] warm - Used for muted icons
-      emphasis: '#9e9790', // gray[400] warm - Used for icons requiring more visual emphasis
-      active: '#1d7282', // primary[500] teal - Used for icons currently active or hovered over
-      selected: '#1d7282', // primary[500] teal - Used for icons currently selected
-      disabled: '#cdc8c0', // gray[300] warm - Used for icons currently disabled
+      /** @deprecated Misnamed: gray[400] is LIGHTER than `muted`. Use `muted` or `default`. */
+      emphasis: '#9e9790', // gray[400] warm
+      // active/selected/warning/disabled now match `fg.light.*` step for step
+      // (#1005): icons and the text beside them are one mark and must not differ.
+      active: '#176476', // primary[600] teal — 6.73:1 on white (was primary[500])
+      selected: '#176476', // primary[600] teal
+      disabled: '#9e9790', // gray[400] warm (was gray[300], 1.66:1)
       error: '#b84f3b', // error[500] terracotta - Used for icons indicating an error state
-      warning: '#9a6614', // warning[500] ochre - Used for icons indicating a warning state
+      warning: '#a06f24', // warning[600] amber — was #9a6614, an orphan ochre on no ramp
       success: '#3a7d4c', // success[500] moss - Used for icons indicating a success state
       info: '#2e72a0', // info[500] slate - Used for icons indicating an informational state
     },
@@ -754,10 +773,11 @@ export const colors = {
       default: '#ffffff', // Base/0 White - Primary icon color for all general UI elements
       subtle: '#e3dfd9', // gray[200] warm - Used for subtle icons
       muted: '#9e9790', // gray[400] warm - Used for muted icons
-      emphasis: '#6e6760', // gray[500] warm - Used for icons requiring more visual emphasis
-      active: '#3fb5c7', // primary[300] teal — inverted for dark (#951); was primary[500] #1d7282, 2.62:1 on bg.dark.muted
-      selected: '#3fb5c7', // primary[300] teal — inverted for dark (#951); was primary[500] #1d7282, 2.62:1 on bg.dark.muted
-      disabled: '#504940', // gray[600] warm - Used for icons currently disabled
+      /** @deprecated Misnamed. Use `muted` or `default`. */
+      emphasis: '#6e6760', // gray[500] warm
+      active: '#3fb5c7', // primary[300] teal — 7.72:1 on gray[900], matches fg.dark.active
+      selected: '#3fb5c7', // primary[300] teal — matches fg.dark.selected
+      disabled: '#6e6760', // gray[500] warm — matches fg.dark.disabled
       error: '#e58e80', // error[300] terracotta — inverted for dark (#951); was error[500] #b84f3b, 2.92:1 on bg.dark.muted
       warning: '#c28d41', // warning[500] amber — matches fg.dark.warning (#951); was #9a6614, 2.96:1 on bg.dark.muted
       success: '#74b480', // success[300] moss — inverted for dark (#951); was success[500] #3a7d4c, 2.92:1 on bg.dark.muted

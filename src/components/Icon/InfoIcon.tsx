@@ -1,18 +1,25 @@
 /**
  * InfoIcon component
- * Circle with "i" icon for information tooltips
- * Based on Figma design specification (18px default, uses muted gray)
+ * Circle with an "i", for information tooltips and help indicators.
+ *
+ * Drawn as SVG on a 16-unit grid so the dot and stem sit on the optical centre
+ * at every size. The old version set a bold "i" glyph in a bordered View,
+ * which rode high or low depending on the font's metrics.
  *
  * @example
  * ```tsx
  * import { InfoIcon } from '@scaffald/ui'
  *
- * <InfoIcon size={18} color="#637083" />
+ * <InfoIcon />            // 18px, theme icon.muted
+ * <InfoIcon size={14} color={colors.fg[theme].info} />
  * ```
  */
 
-import { View, Text, } from 'react-native'
-import type { ViewStyle, } from 'react-native'
+import { View } from 'react-native'
+import type { ViewStyle } from 'react-native'
+import Svg, { Circle, Path } from 'react-native-svg'
+import { useThemeContext } from '../../theme'
+import { colors } from '../../tokens/colors'
 
 export interface InfoIconProps {
   /**
@@ -22,8 +29,8 @@ export interface InfoIconProps {
   size?: number
 
   /**
-   * Icon color (border and text)
-   * @default '#637083' (gray-500)
+   * Icon color (ring and glyph)
+   * @default theme `icon.muted` (gray[500] light / gray[400] dark)
    */
   color?: string
 
@@ -34,41 +41,19 @@ export interface InfoIconProps {
 }
 
 /**
- * Info icon - circle with "i" letter
- * Used for information tooltips and help indicators
+ * Info icon - circle with "i"
  */
-export function InfoIcon({ size = 18, color = '#637083', style }: InfoIconProps) {
-  const borderWidth = 1.5
-  const borderRadius = size / 2
-  const fontSize = size * 0.56 // Approximately 10px for 18px icon
-  const textLineHeight = fontSize
+export function InfoIcon({ size = 18, color, style }: InfoIconProps) {
+  const { theme } = useThemeContext()
+  const iconColor = color ?? colors.icon[theme].muted
 
   return (
-    <View
-      style={[
-        {
-          width: size,
-          height: size,
-          borderRadius,
-          borderWidth,
-          borderColor: color,
-          alignItems: 'center',
-          justifyContent: 'center',
-        },
-        style,
-      ]}
-    >
-      <Text
-        style={{
-          fontSize,
-          fontWeight: '700',
-          color,
-          lineHeight: textLineHeight,
-        }}
-      >
-        i
-      </Text>
+    <View style={[{ width: size, height: size }, style]}>
+      <Svg width={size} height={size} viewBox="0 0 16 16" fill="none">
+        <Circle cx={8} cy={8} r={6.75} stroke={iconColor} strokeWidth={1.5} />
+        <Path d="M8 7.25v4" stroke={iconColor} strokeWidth={1.5} strokeLinecap="round" />
+        <Circle cx={8} cy={4.85} r={0.95} fill={iconColor} />
+      </Svg>
     </View>
   )
 }
-

@@ -38,7 +38,17 @@ export const easing = {
   easeOutCubic: 'cubic-bezier(0.215, 0.61, 0.355, 1)',
   easeInOutCubic: 'cubic-bezier(0.645, 0.045, 0.355, 1)',
 
-  // Spring-like easing
+  /**
+   * Interface default: a quart ease-out. Fast to respond, soft to land — the
+   * curve for state changes (hover, press, open, select). Prefer it over the
+   * bare `easeOut` keyword and over `spring`/`bounce`, which overshoot and
+   * read as toy-like in a work tool.
+   */
+  easeOutQuart: 'cubic-bezier(0.25, 1, 0.5, 1)',
+  /** Entrances that travel (sheets, drawers): starts quick, settles long */
+  easeOutExpo: 'cubic-bezier(0.16, 1, 0.3, 1)',
+
+  // Spring-like easing — overshoots; avoid for interface state
   spring: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)',
   bounce: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)',
 } as const

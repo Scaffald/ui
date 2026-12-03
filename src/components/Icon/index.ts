@@ -3,8 +3,8 @@
  * Reusable icon components and wrapper for consistent icon rendering
  */
 
-export { Icon } from './Icon'
-export type { IconProps } from './Icon'
+export { Icon, iconSizes } from './Icon'
+export type { IconProps, IconSizeName } from './Icon'
 
 export { InfoIcon } from './InfoIcon'
 export type { InfoIconProps } from './InfoIcon'

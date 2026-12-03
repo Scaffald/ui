@@ -1,20 +1,29 @@
 /**
- * Shadow tokens for elevation and depth
+ * Shadow, elevation and focus-ring tokens.
  *
- * Mapped from Figma Forsured Design System Drop Shadow effects.
- * All shadows use gray[900] (#141c25) as the base color with varying opacity.
- * Compatible with both web (boxShadow) and React Native (shadowOffset, shadowOpacity, etc.)
+ * Elevation shadows are tinted with gray[900], the warm near-black, at low
+ * opacity, so a lifted surface reads as resting on the warm ground rather than
+ * floating over a cold grey haze. Compatible with web (`boxShadows`, CSS
+ * strings) and React Native (`shadows`, shadowOffset/shadowOpacity/…).
+ *
+ * Dark mode: a warm-black shadow on a warm-black page is invisible. Surfaces in
+ * dark separate by a lighter fill plus a hairline. `themedBoxShadows.dark`
+ * carries that hairline (a 1px white-at-6% ring) with a deeper black shadow,
+ * so the same elevation name reads in both themes.
+ *
+ * Focus: see `focusRing` at the bottom. Keyboard focus is teal (the interactive
+ * accent, #983) and must clear 3:1 against the page in both themes
+ * (WCAG 2.4.11 / 1.4.11).
  */
 
-/**
- * Shadow color from Figma
- * gray[900] (#16110d) warm near-black with varying opacity
- */
-const shadowColor = '#16110d'
+import { colors } from './colors'
+
+/** gray[900], the warm near-black every elevation shadow is tinted with */
+const shadowColor = colors.gray[900]
 
 /**
- * Shadow definitions mapped from Figma Forsured Design System
- * Each shadow matches the exact specifications from Figma variable definitions
+ * React Native shadow definitions. Each mirrors the `boxShadows` string of the
+ * same name; `elevation` is the Android approximation.
  */
 export const shadows = {
   none: {
@@ -26,90 +35,89 @@ export const shadows = {
   },
 
   // Extra small shadow - shadow-xs
-  // Color: #141c250d (5% opacity), Offset: (0, 1), Radius: 2, Spread: 0
+  // gray[900] @ 5%, Offset: (0, 1), Radius: 2, Spread: 0
   xs: {
     shadowColor,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 13 / 255, // #141c250d = 13/255 ≈ 0.051 (5% opacity)
+    shadowOpacity: 13 / 255, // 13/255 ≈ 0.051
     shadowRadius: 2,
     elevation: 1,
   },
 
   // Small shadow - shadow-s
-  // Color: #141c2514 (8% opacity), Offset: (0, 1), Radius: 3, Spread: 0
+  // gray[900] @ 8%, Offset: (0, 1), Radius: 3, Spread: 0
   s: {
     shadowColor,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 20 / 255, // #141c2514 = 20/255 ≈ 0.078 (8% opacity)
+    shadowOpacity: 20 / 255, // 20/255 ≈ 0.078
     shadowRadius: 3,
     elevation: 2,
   },
 
   // Medium shadow - shadow-m
-  // Color: #141c2514 (8% opacity), Offset: (0, 4), Radius: 6, Spread: -1
+  // gray[900] @ 8%, Offset: (0, 4), Radius: 6, Spread: -1
   m: {
     shadowColor,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 20 / 255, // #141c2514 = 20/255 ≈ 0.078 (8% opacity)
+    shadowOpacity: 20 / 255, // 20/255 ≈ 0.078
     shadowRadius: 6,
     elevation: 4,
   },
 
   // Large shadow - shadow-l
-  // Color: #141c2514 (8% opacity), Offset: (0, 10), Radius: 15, Spread: -3
+  // gray[900] @ 8%, Offset: (0, 10), Radius: 15, Spread: -3
   l: {
     shadowColor,
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 20 / 255, // #141c2514 = 20/255 ≈ 0.078 (8% opacity)
+    shadowOpacity: 20 / 255, // 20/255 ≈ 0.078
     shadowRadius: 15,
     elevation: 8,
   },
 
   // Extra large shadow - shadow-xl
-  // Color: #141c251a (10% opacity), Offset: (0, 20), Radius: 25, Spread: -5
+  // gray[900] @ 10%, Offset: (0, 20), Radius: 25, Spread: -5
   xl: {
     shadowColor,
     shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 26 / 255, // #141c251a = 26/255 ≈ 0.102 (10% opacity)
+    shadowOpacity: 26 / 255, // 26/255 ≈ 0.102
     shadowRadius: 25,
     elevation: 12,
   },
 
   // Extra extra large shadow - shadow-xxl
-  // Color: #141c2540 (25% opacity), Offset: (0, 25), Radius: 50, Spread: -12
+  // gray[900] @ 25%, Offset: (0, 25), Radius: 50, Spread: -12
   xxl: {
     shadowColor,
     shadowOffset: { width: 0, height: 25 },
-    shadowOpacity: 64 / 255, // #141c2540 = 64/255 ≈ 0.251 (25% opacity)
+    shadowOpacity: 64 / 255, // 64/255 ≈ 0.251
     shadowRadius: 50,
     elevation: 16,
   },
 
   // Button shadow - button-shadow
-  // Color: #141c250a (4% opacity), Offset: (0, 1), Radius: 2, Spread: 0
+  // gray[900] @ 4%, Offset: (0, 1), Radius: 2, Spread: 0
   button: {
     shadowColor,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 10 / 255, // #141c250a = 10/255 ≈ 0.039 (4% opacity)
+    shadowOpacity: 10 / 255, // 10/255 ≈ 0.039
     shadowRadius: 2,
     elevation: 1,
   },
 
   // Tabs shadow - tabs-shadow
-  // Color: #141c250d (5% opacity), Offset: (0, 1), Radius: 3, Spread: 0
+  // gray[900] @ 5%, Offset: (0, 1), Radius: 3, Spread: 0
   tabs: {
     shadowColor,
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 13 / 255, // #141c250d = 13/255 ≈ 0.051 (5% opacity)
+    shadowOpacity: 13 / 255, // 13/255 ≈ 0.051
     shadowRadius: 3,
     elevation: 2,
   },
 
-  // Focus state shadows - Base
-  // Double shadow: Outer ring (icon-300 #ced2da, spread: 4) + Inner ring (white, spread: 2)
-  // Offset: (0, 0), Radius: 0 for both (pure outline effect)
+  // Focus ring — native approximation of boxShadows.focusBase. Native has no
+  // spread, so prefer a border-colour focus indicator there (focusRing.*.color).
   focusBase: {
-    shadowColor: '#ced2da', // icon-300 - outer ring
+    shadowColor: colors.primary[400], // teal — clears 3:1 on every page ground
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 0, // Pure spread, no blur
@@ -119,10 +127,9 @@ export const shadows = {
     // For React Native, consider using border-based focus indicators.
   },
 
-  // Focus state shadows - Primary (Brand)
-  // Double shadow: Outer ring (primary[200] teal #91d8e2, spread: 4) + Inner ring (white, spread: 2)
+  // Field focus halo — native approximation of boxShadows.focusPrimary
   focusPrimary: {
-    shadowColor: '#7fd1de', // primary[200] teal - outer ring
+    shadowColor: colors.primary[400], // teal halo
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 0, // Pure spread, no blur
@@ -132,10 +139,9 @@ export const shadows = {
     // For React Native, consider using border-based focus indicators.
   },
 
-  // Focus state shadows - Error
-  // Double shadow: Outer ring (error[300] terracotta #e58e80, spread: 4) + Inner ring (white, spread: 2)
+  // Field error halo — native approximation of boxShadows.focusError
   focusError: {
-    shadowColor: '#e58e80', // error[300] terracotta - outer ring
+    shadowColor: colors.error[400], // terracotta halo
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 1,
     shadowRadius: 0, // Pure spread, no blur
@@ -174,7 +180,7 @@ export const shadows = {
     elevation: 8,
   },
 
-  // iOS 26 sheet/alert/menu shadow — matches Figma exactly: 0px 8px 40px rgba(0,0,0,0.12)
+  // iOS 26 sheet/alert/menu shadow: 0px 8px 40px rgba(0,0,0,0.12)
   iosSheet: {
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 8 },
@@ -217,7 +223,6 @@ export const shadows = {
 /**
  * Web-specific box-shadow CSS strings
  * Use these for web-only components or when React Native Web doesn't support shadow props
- * Values match Figma Forsured Design System shadow specifications exactly
  * Format: offsetX offsetY blurRadius spreadRadius color
  */
 export const boxShadows = {
@@ -257,18 +262,28 @@ export const boxShadows = {
   // Tabs shadow - tabs-shadow
   tabs: '0 1px 3px 0 rgba(22, 17, 13, 0.051)', // #16110d0d
 
-  // Focus state shadows - Base
-  // Double shadow creates an outline ring: Outer gray ring (4px spread) + Inner white ring (2px spread)
-  // Format: "outerShadow, innerShadow"
-  focusBase: '0 0 0 4px rgba(206, 210, 218, 1), 0 0 0 2px rgba(255, 255, 255, 1)', // icon-300 outer, white inner
+  /**
+   * Keyboard focus ring, theme-neutral: a solid 2px primary[400] teal ring.
+   * 3.51:1 on white, 3.06:1 on gray[100], 5.34:1 on gray[900], 4.14:1 on
+   * gray[750] — it clears the 3:1 focus-indicator floor on every page ground in
+   * both themes, which is what a static string has to do.
+   *
+   * It used to be `4px #ced2da, 2px white` — a cool-grey ring at 1.66:1, and
+   * since the first listed shadow paints on top the white "gap" never showed.
+   * When you know the theme, prefer `focusRing[theme].boxShadow`, which adds
+   * the page-coloured gap.
+   */
+  focusBase: '0 0 0 2px rgba(30, 150, 168, 1)', // primary[400]
 
-  // Focus state shadows - Primary (Brand)
-  // Double shadow creates an outline ring: Outer primary ring (4px spread) + Inner white ring (2px spread)
-  focusPrimary: '0 0 0 4px rgba(127, 209, 222, 1), 0 0 0 2px rgba(255, 255, 255, 1)', // primary[200] teal outer, white inner
+  /**
+   * Field focus halo: pair with a `border.*.focus` border, which carries the
+   * contrast — the halo is the soft "this field is live" cue. Reads on both
+   * grounds because it is translucent teal, not white-backed.
+   */
+  focusPrimary: '0 0 0 3px rgba(30, 150, 168, 0.32)', // primary[400] @ 32%
 
-  // Focus state shadows - Error
-  // Double shadow creates an outline ring: Outer error ring (4px spread) + Inner white ring (2px spread)
-  focusError: '0 0 0 4px rgba(229, 142, 128, 1), 0 0 0 2px rgba(255, 255, 255, 1)', // error[300] terracotta outer, white inner
+  /** Field error halo: pair with a `border.*.error` border. */
+  focusError: '0 0 0 3px rgba(208, 107, 89, 0.32)', // error[400] @ 32%
 
   // Soft wide-diffused shadow - wide diffusion for floating card feel
   soft: '0 2px 24px -4px rgba(0, 0, 0, 0.04)',
@@ -289,7 +304,7 @@ export const boxShadows = {
   // Liquid Glass elevated shadow — floating glass panel
   glassElevated: '0 8px 32px -4px rgba(0, 0, 0, 0.12), 0 2px 8px -2px rgba(0, 0, 0, 0.08)',
 
-  // iOS 26 sheet/alert/menu shadow — matches Figma exactly
+  // iOS 26 sheet/alert/menu shadow
   iosSheet: '0 8px 40px 0 rgba(0, 0, 0, 0.12)',
 
   // Legacy aliases for backward compatibility
@@ -317,6 +332,72 @@ export const elevation = {
   md: shadows.m,
   lg: shadows.l,
   '2xl': shadows.xxl,
+} as const
+
+/**
+ * Theme-aware elevation for web. Same names as `boxShadows`, so a surface can
+ * swap `boxShadows.m` for `themedBoxShadows[theme].m` and stay readable in
+ * dark: there a hairline ring does the separating and a deeper pure-black
+ * shadow does the lifting.
+ */
+export const themedBoxShadows = {
+  light: {
+    none: 'none',
+    xs: boxShadows.xs,
+    s: boxShadows.s,
+    m: boxShadows.m,
+    l: boxShadows.l,
+    xl: boxShadows.xl,
+    xxl: boxShadows.xxl,
+  },
+  dark: {
+    none: 'none',
+    xs: '0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px 0 rgba(0, 0, 0, 0.4)',
+    s: '0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px 0 rgba(0, 0, 0, 0.5)',
+    m: '0 0 0 1px rgba(255, 255, 255, 0.07), 0 4px 8px -1px rgba(0, 0, 0, 0.5)',
+    l: '0 0 0 1px rgba(255, 255, 255, 0.07), 0 10px 20px -3px rgba(0, 0, 0, 0.55)',
+    xl: '0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 32px -5px rgba(0, 0, 0, 0.6)',
+    xxl: '0 0 0 1px rgba(255, 255, 255, 0.08), 0 25px 50px -12px rgba(0, 0, 0, 0.7)',
+  },
+} as const
+
+/**
+ * Keyboard focus ring, per theme (Scaffald/SaaS#1004).
+ *
+ * Teal is the interactive accent, so focus is teal; the step inverts with the
+ * ground the way every teal alias does:
+ *
+ *   light  primary[600] — 6.73:1 on white, 6.34:1 on gray[50], 5.86:1 on gray[100]
+ *   dark   primary[300] — 7.72:1 on gray[900], 7.18:1 on gray[800], 5.98:1 on gray[750]
+ *
+ * `boxShadow` is a 2px page-coloured gap then a 2px ring, so the ring also
+ * reads against a filled control of the same hue. `outline` is the equivalent
+ * CSS `outline` shorthand for `:focus-visible` rules (pair with
+ * `outlineOffset`). On web the root ThemeProvider also publishes these as CSS
+ * custom properties — `--scaffald-focus-ring`, `--scaffald-focus-ring-gap` —
+ * so a global stylesheet can follow the theme without a literal.
+ *
+ * Native has no spread: use `color` as a border colour for the focused state.
+ */
+export const focusRing = {
+  light: {
+    color: colors.primary[600],
+    gap: colors.bg.light.default,
+    width: 2,
+    offset: 2,
+    boxShadow: `0 0 0 2px ${colors.bg.light.default}, 0 0 0 4px ${colors.primary[600]}`,
+    outline: `2px solid ${colors.primary[600]}`,
+    outlineOffset: 2,
+  },
+  dark: {
+    color: colors.primary[300],
+    gap: colors.bg.dark.default,
+    width: 2,
+    offset: 2,
+    boxShadow: `0 0 0 2px ${colors.bg.dark.default}, 0 0 0 4px ${colors.primary[300]}`,
+    outline: `2px solid ${colors.primary[300]}`,
+    outlineOffset: 2,
+  },
 } as const
 
 export type ShadowToken = keyof typeof shadows

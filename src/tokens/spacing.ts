@@ -27,6 +27,7 @@ export const spacing = {
   32: 32, // Figma primitive: 32
   40: 40, // Figma primitive: 40
   48: 48, // Figma primitive: 48
+  56: 56, // between 48 and 64 — the .radium valid-index list has always named it
   64: 64, // Figma primitive: 64
   80: 80, // Figma primitive: 80
   96: 96, // Figma primitive: 96

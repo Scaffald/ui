@@ -2,7 +2,6 @@
  * Paragraph component
  *
  * Body text component with size and weight variants.
- * Body text with size and weight variants.
  */
 
 import { useMemo } from 'react'
@@ -42,7 +41,7 @@ const getParagraphStyle = (
     md: lineHeight.md,
     lg: lineHeight.lg,
     xl: lineHeight.xl,
-    '2xl': lineHeight.h3, // Title 2 line height (28)
+    '2xl': lineHeight.h3, // 26 — 22px set as a title, tighter than xl's body leading
   }
 
   const letterSpacings: Record<TextSize, number> = {

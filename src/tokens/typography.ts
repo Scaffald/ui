@@ -110,23 +110,39 @@ export const lineHeight = {
 } as const
 
 /**
- * Letter spacing
- * Per-size values from Apple iOS/iPadOS 26 HIG (exact pixel values)
- * React Native uses numbers (pixels), not em units
+ * Letter spacing, in px (React Native takes numbers, not em).
+ *
+ * Optical tracking: the bigger the type, the tighter it sets; the smaller, the
+ * looser. Display sizes were *positive* (+0.4 at 42px), which made page titles
+ * look loose and unfinished, and body was negative (-0.2 at 14px), which
+ * crowded Roboto at reading size. The names are the old Apple roles and stay —
+ * they are API — but each now maps to a step of `fontScale`:
+ *
+ *   largeTitle  42  -0.8  (~ -0.019em)
+ *   title1      30  -0.45 (~ -0.015em)
+ *   title2      22  -0.2
+ *   title3      17  -0.1
+ *   headline    14   0      (h5, carried by weight)
+ *   callout/body 14/17  0
+ *   subheadline 11  +0.2   (h6 — small, so it opens up)
+ *   footnote    12.5 0
+ *   caption1/2  12.5/11 +0.1 / +0.2
+ *   kicker      11  +0.8   (uppercase eyebrow labels)
  */
 export const letterSpacing = {
-  // Per-size values (loosened from Apple HIG for dashboard readability)
-  largeTitle: 0.4,
-  title1: 0.38,
-  title2: 0,
+  largeTitle: -0.8,
+  title1: -0.45,
+  title2: -0.2,
   title3: -0.1,
-  headline: -0.1,
-  body: -0.2,
-  callout: -0.15,
-  subheadline: -0.1,
+  headline: 0,
+  body: 0,
+  callout: 0,
+  subheadline: 0.2,
   footnote: 0,
   caption1: 0.1,
-  caption2: 0.1,
+  caption2: 0.2,
+  /** Uppercase eyebrow / kicker labels (11px) — caps need air */
+  kicker: 0.8,
 
   // Legacy aliases (backward compat)
   tighter: -0.2,
@@ -156,10 +172,11 @@ export const textTransform = {
 } as const
 
 /**
- * Complete typography variants aligned with Apple iOS/iPadOS 26 HIG
+ * Complete typography variants — every heading level × weight, plus the body
+ * roles, each a step of `fontScale`.
  */
 export const typographyVariants = {
-  // H1 - Large Title (Size: 34 / Line-height: 41 / Letter spacing: 0.4)
+  // H1 — display 42 / 47, tracking largeTitle (page titles only)
   h1Bold: {
     fontFamily: fontFamily.heading,
     fontSize: fontSize.h1,
@@ -196,7 +213,7 @@ export const typographyVariants = {
     letterSpacing: letterSpacing.largeTitle,
   },
 
-  // H2 - Title 1 (Size: 28 / Line-height: 34 / Letter spacing: 0.38)
+  // H2 — 30 / 34, tracking title1
   h2Bold: {
     fontFamily: fontFamily.heading,
     fontSize: fontSize.h2,
@@ -233,7 +250,7 @@ export const typographyVariants = {
     letterSpacing: letterSpacing.title1,
   },
 
-  // H3 - Title 2 (Size: 22 / Line-height: 28 / Letter spacing: -0.26)
+  // H3 — 22 / 26, tracking title2
   h3Bold: {
     fontFamily: fontFamily.heading,
     fontSize: fontSize.h3,
@@ -270,7 +287,7 @@ export const typographyVariants = {
     letterSpacing: letterSpacing.title2,
   },
 
-  // H4 - Title 3 (Size: 20 / Line-height: 25 / Letter spacing: -0.45)
+  // H4 — 17 / 20, tracking title3
   h4Bold: {
     fontFamily: fontFamily.heading,
     fontSize: fontSize.h4,
@@ -307,7 +324,7 @@ export const typographyVariants = {
     letterSpacing: letterSpacing.title3,
   },
 
-  // H5 - Headline (Size: 17 / Line-height: 22 / Letter spacing: -0.43)
+  // H5 — 14 / 18, body size carried by weight
   h5Bold: {
     fontFamily: fontFamily.heading,
     fontSize: fontSize.h5,
@@ -344,7 +361,7 @@ export const typographyVariants = {
     letterSpacing: letterSpacing.headline,
   },
 
-  // H6 - Subheadline (Size: 15 / Line-height: 20 / Letter spacing: -0.23)
+  // H6 — 11 / 16, below body on purpose
   h6Bold: {
     fontFamily: fontFamily.heading,
     fontSize: fontSize.h6,
@@ -381,7 +398,7 @@ export const typographyVariants = {
     letterSpacing: letterSpacing.subheadline,
   },
 
-  // Subtitle - Title 3 size (Size: 20 / Line-height: 25 / Letter spacing: -0.45)
+  // Subtitle — 22 / 34 in the body face
   subtitleBold: {
     fontFamily: fontFamily.body,
     fontSize: fontSize.xl,
@@ -418,7 +435,7 @@ export const typographyVariants = {
     letterSpacing: letterSpacing.title3,
   },
 
-  // Paragraph L - Body (Size: 17 / Line-height: 22 / Letter spacing: -0.43)
+  // Paragraph L — 17 / 26
   paragraphLBold: {
     fontFamily: fontFamily.body,
     fontSize: fontSize.lg,
@@ -455,7 +472,7 @@ export const typographyVariants = {
     letterSpacing: letterSpacing.body,
   },
 
-  // Paragraph M - Callout (Size: 16 / Line-height: 21 / Letter spacing: -0.31)
+  // Paragraph M — 14 / 22, the body base
   paragraphMBold: {
     fontFamily: fontFamily.body,
     fontSize: fontSize.md,
@@ -492,7 +509,7 @@ export const typographyVariants = {
     letterSpacing: letterSpacing.callout,
   },
 
-  // Paragraph S - Footnote (Size: 13 / Line-height: 18 / Letter spacing: -0.08)
+  // Paragraph S — 12.5 / 19
   paragraphSBold: {
     fontFamily: fontFamily.body,
     fontSize: fontSize.sm,
@@ -529,7 +546,7 @@ export const typographyVariants = {
     letterSpacing: letterSpacing.footnote,
   },
 
-  // Caption - Caption 1 (Size: 12 / Line-height: 16 / Letter spacing: 0)
+  // Caption — 12.5 / 19
   captionBold: {
     fontFamily: fontFamily.body,
     fontSize: fontSize.xs,

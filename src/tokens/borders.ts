@@ -16,7 +16,26 @@
  */
 
 /**
- * Border radius scale
+ * The scale itself — three interface steps and the pill. Prefer these when
+ * adding a radius; the named `borderRadius` keys below are aliases onto them
+ * and every alias from `l` up is the same 7px on purpose (Scaffald/SaaS#1006):
+ * a component exposing a "radius" prop should map its names onto these steps,
+ * not onto literals, and should not promise sizes the scale does not have.
+ *
+ *   sm 2   — chips, tags, inline code, focus-ring-tight things
+ *   md 4   — inputs, buttons, menu items, small controls
+ *   lg 7   — cards, panels, sheets-in-page, popovers, modals
+ *   full   — avatars, pills, toggles, status dots
+ */
+export const radiusScale = {
+  sm: 2,
+  md: 4,
+  lg: 7,
+  full: 999,
+} as const
+
+/**
+ * Border radius scale (named aliases — see `radiusScale` for the real steps)
  */
 export const borderRadius = {
   none: 0, // radius-none
@@ -114,6 +133,7 @@ export const borders = {
   },
 } as const
 
+export type RadiusScaleToken = keyof typeof radiusScale
 export type BorderRadiusToken = keyof typeof borderRadius
 export type RadiusToken = keyof typeof radius
 export type BorderWidthToken = keyof typeof borderWidth

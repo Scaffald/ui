@@ -1,12 +1,13 @@
 /**
- * Colors Token Showcase
+ * Colour tokens — ramps, themed semantic aliases, and the accent rule.
  */
 
 import type { Meta, StoryObj } from '@storybook/react'
-import { View, Text, StyleSheet, ScrollView } from 'react-native'
+import { View, StyleSheet } from 'react-native'
 import { colors } from '../../tokens/colors'
-import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
+import { radiusScale } from '../../tokens/borders'
+import { useThemeContext } from '../../theme'
+import { AliasTable, DocPage, DocSection, DocText, RampStrip, ThemePair, Token, contrast } from './TokenDocs'
 
 const meta: Meta = {
   title: 'Tokens/Colors',
@@ -14,7 +15,8 @@ const meta: Meta = {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'Color tokens from the Figma Forsured Design System.',
+        component:
+          'Warm-stone neutrals, the teal interactive accent, the amber priority accent and the moss / terracotta / slate status ramps — then the themed aliases components actually read.',
       },
     },
   },
@@ -23,208 +25,147 @@ const meta: Meta = {
 export default meta
 type Story = StoryObj
 
-const ColorSwatch = ({ name, color, value }: { name: string; color: string; value: string }) => (
-  <View style={styles.swatch}>
-    <View style={[styles.colorBox, { backgroundColor: color }]} />
-    <View style={styles.colorInfo}>
-      <Text style={styles.colorName}>{name}</Text>
-      <Text style={styles.colorValue}>{value}</Text>
-    </View>
-  </View>
-)
+export const Ramps: Story = {
+  render: () => (
+    <DocPage
+      title="Colour ramps"
+      lede="Ten steps per ramp. Light themes lean on 500–700 for marks and text; dark themes invert to 300–400, because a step that carries on white sinks into the warm near-black ground. Components read the semantic aliases, not these."
+    >
+      <DocSection title="Brand and neutral" description="Teal is the interactive accent: links, selection, focus. Gray is warm stone — every surface, border and body text.">
+        <RampStrip name="primary" ramp={colors.primary} note="teal · interactive" />
+        <RampStrip name="gray" ramp={colors.gray} note="warm stone · 750 is an extra dark-surface step" />
+      </DocSection>
+      <DocSection title="Status and priority" description="Amber (warning) doubles as the priority accent: overdue, over-SLA, the kicker. Never a third accent.">
+        <RampStrip name="warning" ramp={colors.warning} note="amber · caution and attention" />
+        <RampStrip name="error" ramp={colors.error} note="terracotta" />
+        <RampStrip name="success" ramp={colors.success} note="moss" />
+        <RampStrip name="info" ramp={colors.info} note="slate" />
+      </DocSection>
+    </DocPage>
+  ),
+}
 
-const ColorScale = ({
-  title,
-  colorScale,
-}: {
-  title: string
-  colorScale: Record<string, string>
-}) => (
-  <View style={styles.section}>
-    <Text style={styles.sectionTitle}>{title}</Text>
-    <View style={styles.swatchGrid}>
-      {Object.entries(colorScale).map(([key, value]) => (
-        <ColorSwatch key={key} name={key} color={value} value={value} />
+const groups = [
+  {
+    group: 'text',
+    title: 'Text',
+    description:
+      'primary for titles, secondary for body, tertiary for metadata. emphasis (teal) and attention (amber) are the two accents as text. Ratios are against bg.default.',
+    keys: ['primary', 'secondary', 'tertiary', 'disabled', 'emphasis', 'attention', 'quaternary'],
+  },
+  {
+    group: 'bg',
+    title: 'Backgrounds',
+    description: 'default is the page; subtle and muted step toward the ink for panels and wells; selected is the teal tint, attention the amber wash.',
+    keys: ['default', 'subtle', 'muted', 'emphasis', 'active', 'selected', 'attention', 'disabled'],
+  },
+  {
+    group: 'border',
+    title: 'Borders',
+    description: 'default outlines inputs and cards; subtle is a hairline between rows. Status borders carry a field state; focus is teal.',
+    keys: ['default', 'subtle', 'muted', 'emphasis', 'focus', 'error', 'warning', 'success', 'info', 'attention'],
+  },
+  {
+    group: 'fg',
+    title: 'Foreground (non-text marks)',
+    description: 'Dots, bars, check marks, chart strokes. A meaningful mark needs 3:1 against the page.',
+    keys: ['default', 'subtle', 'muted', 'active', 'disabled', 'error', 'warning', 'attention', 'success', 'info'],
+  },
+  {
+    group: 'icon',
+    title: 'Icons',
+    description: 'Moves step for step with fg (#1005): an icon and the text beside it are one mark.',
+    keys: ['default', 'subtle', 'muted', 'active', 'selected', 'disabled', 'error', 'warning', 'success', 'info'],
+  },
+] as const
+
+export const SemanticAliases: Story = {
+  render: () => (
+    <DocPage
+      title="Semantic aliases"
+      lede="What components read: colors.{group}[theme].{role}. Each role is shown in both themes regardless of the toolbar, with its ramp step and its contrast on the page."
+    >
+      {groups.map(({ group, title, description, keys }) => (
+        <DocSection key={group} title={title} description={description}>
+          <ThemePair>{(theme) => <AliasTable group={group} theme={theme} keys={[...keys]} />}</ThemePair>
+        </DocSection>
       ))}
+    </DocPage>
+  ),
+}
+
+function AccentDemo() {
+  const { theme } = useThemeContext()
+  const teal = colors.text[theme].emphasis
+  const amber = colors.text[theme].attention
+  const page = colors.bg[theme].default
+  return (
+    <View style={styles.accentRow}>
+      <View style={[styles.accentCard, { borderColor: colors.border[theme].default, backgroundColor: colors.bg[theme].subtle }]}>
+        <DocText weight="semibold" tone="emphasis">
+          Teal · interaction
+        </DocText>
+        <DocText tone="secondary">
+          Links, the selected tab, the active nav item, focus, count tags, the brand.
+        </DocText>
+        <View style={[styles.chip, { backgroundColor: colors.bg[theme].selected }]}>
+          <DocText size="caption" weight="semibold" tone="emphasis">
+            Selected
+          </DocText>
+        </View>
+        <DocText mono size="caption" tone="tertiary">
+          text.emphasis {contrast(teal, page)?.toFixed(2)}:1
+        </DocText>
+      </View>
+      <View style={[styles.accentCard, { borderColor: colors.border[theme].default, backgroundColor: colors.bg[theme].subtle }]}>
+        <DocText weight="semibold" tone="attention">
+          Amber · priority
+        </DocText>
+        <DocText tone="secondary">
+          Overdue, over-SLA, stale in stage, needs work, the screen kicker. Never errors.
+        </DocText>
+        <View style={[styles.chip, { backgroundColor: colors.bg[theme].attention }]}>
+          <DocText size="caption" weight="semibold" tone="attention">
+            Overdue 3d
+          </DocText>
+        </View>
+        <DocText mono size="caption" tone="tertiary">
+          text.attention {contrast(amber, page)?.toFixed(2)}:1
+        </DocText>
+      </View>
     </View>
-  </View>
-)
-
-export const BrandColors: Story = {
-  render: () => (
-    <ScrollView style={styles.container}>
-      <ColorScale title="Primary" colorScale={colors.primary} />
-    </ScrollView>
-  ),
+  )
 }
 
-export const GrayScale: Story = {
+export const Accents: Story = {
   render: () => (
-    <ScrollView style={styles.container}>
-      <ColorScale title="Base/Gray Scale" colorScale={colors.gray} />
-    </ScrollView>
-  ),
-}
-
-export const SemanticColors: Story = {
-  render: () => (
-    <ScrollView style={styles.container}>
-      <ColorScale title="Success" colorScale={colors.success} />
-      <ColorScale title="Warning" colorScale={colors.warning} />
-      <ColorScale title="Error" colorScale={colors.error} />
-      <ColorScale title="Info" colorScale={colors.info} />
-    </ScrollView>
-  ),
-}
-
-export const TextColors: Story = {
-  render: () => (
-    <ScrollView style={styles.container}>
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Light Mode Text Colors</Text>
-        <View style={styles.swatchGrid}>
-          <ColorSwatch
-            name="Primary"
-            color={colors.text.light.primary}
-            value={colors.text.light.primary}
-          />
-          <ColorSwatch
-            name="Secondary"
-            color={colors.text.light.secondary}
-            value={colors.text.light.secondary}
-          />
-          <ColorSwatch
-            name="Tertiary"
-            color={colors.text.light.tertiary}
-            value={colors.text.light.tertiary}
-          />
-          <ColorSwatch
-            name="Disabled"
-            color={colors.text.light.disabled}
-            value={colors.text.light.disabled}
-          />
+    <DocPage
+      title="Two accents, two jobs"
+      lede="Decided on #983: the job decides the colour, never the component. A selected tab is interaction, so teal; an overdue row is priority, so amber."
+    >
+      <DocSection title="In both themes">
+        <ThemePair>{() => <AccentDemo />}</ThemePair>
+      </DocSection>
+      <DocSection title="Tokens">
+        <View style={styles.tokenList}>
+          <Token>text[theme].emphasis · fg[theme].active · border[theme].focus · bg[theme].selected</Token>
+          <Token>text[theme].attention · fg[theme].attention · border[theme].attention · bg[theme].attention</Token>
         </View>
-      </View>
-      <View style={[styles.section, { backgroundColor: colors.bg.dark.default }]}>
-        <Text style={[styles.sectionTitle, { color: colors.text.dark.primary }]}>
-          Dark Mode Text Colors
-        </Text>
-        <View style={styles.swatchGrid}>
-          <ColorSwatch
-            name="Primary"
-            color={colors.text.dark.primary}
-            value={colors.text.dark.primary}
-          />
-          <ColorSwatch
-            name="Secondary"
-            color={colors.text.dark.secondary}
-            value={colors.text.dark.secondary}
-          />
-          <ColorSwatch
-            name="Tertiary"
-            color={colors.text.dark.tertiary}
-            value={colors.text.dark.tertiary}
-          />
-          <ColorSwatch
-            name="Disabled"
-            color={colors.text.dark.disabled}
-            value={colors.text.dark.disabled}
-          />
-        </View>
-      </View>
-    </ScrollView>
-  ),
-}
-
-export const BackgroundColors: Story = {
-  render: () => (
-    <ScrollView style={styles.container}>
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Light Mode Background Colors</Text>
-        <View style={styles.swatchGrid}>
-          <ColorSwatch
-            name="Default"
-            color={colors.bg.light.default}
-            value={colors.bg.light.default}
-          />
-          <ColorSwatch
-            name="Subtle"
-            color={colors.bg.light.subtle}
-            value={colors.bg.light.subtle}
-          />
-          <ColorSwatch name="Muted" color={colors.bg.light.muted} value={colors.bg.light.muted} />
-          <ColorSwatch
-            name="Emphasis"
-            color={colors.bg.light.emphasis}
-            value={colors.bg.light.emphasis}
-          />
-        </View>
-      </View>
-      <View style={[styles.section, { backgroundColor: colors.bg.dark.default }]}>
-        <Text style={[styles.sectionTitle, { color: colors.text.dark.primary }]}>
-          Dark Mode Background Colors
-        </Text>
-        <View style={styles.swatchGrid}>
-          <ColorSwatch
-            name="Default"
-            color={colors.bg.dark.default}
-            value={colors.bg.dark.default}
-          />
-          <ColorSwatch name="Subtle" color={colors.bg.dark.subtle} value={colors.bg.dark.subtle} />
-          <ColorSwatch name="Muted" color={colors.bg.dark.muted} value={colors.bg.dark.muted} />
-          <ColorSwatch
-            name="Emphasis"
-            color={colors.bg.dark.emphasis}
-            value={colors.bg.dark.emphasis}
-          />
-        </View>
-      </View>
-    </ScrollView>
+      </DocSection>
+    </DocPage>
   ),
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: spacing[16],
-    backgroundColor: colors.bg.light.default,
-  },
-  section: {
-    marginBottom: spacing[32],
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '600',
-    marginBottom: spacing[16],
-    color: colors.text.light.primary,
-  },
-  swatchGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing[16],
-  },
-  swatch: {
-    width: 150,
-    gap: spacing[8],
-  },
-  colorBox: {
-    width: '100%',
-    height: 80,
-    borderRadius: borderRadius.s,
+  accentRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  accentCard: {
+    flexGrow: 1,
+    flexBasis: 220,
     borderWidth: 1,
-    borderColor: colors.border.light.default,
+    borderRadius: radiusScale.lg,
+    padding: 16,
+    gap: 8,
   },
-  colorInfo: {
-    gap: spacing[4],
-  },
-  colorName: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: colors.text.light.primary,
-  },
-  colorValue: {
-    fontSize: 12,
-    color: colors.text.light.tertiary,
-    fontFamily: 'monospace',
-  },
+  chip: { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: radiusScale.sm },
+  tokenList: { gap: 8 },
 })

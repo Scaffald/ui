@@ -3,4 +3,4 @@
  */
 
 export { IconCircle } from './IconCircle'
-export type { IconCircleProps } from './IconCircle.types'
+export type { IconCircleProps, IconCircleTone } from './IconCircle.types'

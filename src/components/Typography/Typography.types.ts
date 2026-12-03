@@ -5,7 +5,7 @@
  * for Heading, Paragraph, Label, and Text.
  */
 
-import type { TextProps as RNTextProps, TextStyle } from 'react-native'
+import type { StyleProp, TextProps as RNTextProps, TextStyle } from 'react-native'
 
 /**
  * Heading level type - H1 through H6
@@ -28,6 +28,14 @@ export type TextColor =
   | 'error'
   | 'success'
   | 'warning'
+  /** Slate informational text */
+  | 'info'
+  /** Teal interactive emphasis — links, the figure in a metric (#983) */
+  | 'emphasis'
+  /** Amber "act on this" — overdue, over-SLA. Never for errors (#983) */
+  | 'attention'
+  /** Text on an inverted (dark-on-light / light-on-dark) fill */
+  | 'inverse'
   | 'inherit'
   | string
 
@@ -51,8 +59,8 @@ export interface BaseTextProps extends Omit<RNTextProps, 'style'> {
   align?: TextAlign
   /** Whether text should be selectable */
   selectable?: boolean
-  /** Additional styles */
-  style?: TextStyle
+  /** Additional styles (a style object or an array, as on RN Text) */
+  style?: StyleProp<TextStyle>
   /** Children content */
   children?: React.ReactNode
 }
@@ -70,7 +78,9 @@ export interface BaseTextProps extends Omit<RNTextProps, 'style'> {
 export interface HeadingProps extends BaseTextProps {
   /** Heading level 1-6 (determines semantic element and default size) */
   level: HeadingLevel
-  /** Font weight override */
+  /**
+   * Font weight override. Defaults by level: 1–2 bold, 3–5 semibold, 6 medium.
+   */
   weight?: TextWeight
   /** Use serif font family */
   serif?: boolean
@@ -140,7 +150,7 @@ export interface LabelProps extends BaseTextProps {
  * <Text size="lg" weight="bold">Important</Text>
  */
 export interface TextProps extends BaseTextProps {
-  /** Font size - xxs (11), xs (12), sm (13), md (16), lg (17), xl (20), 2xl (22) */
+  /** Font size - xxs (11), xs/sm (12.5), md (14, body), lg (17), xl/2xl (22) */
   size?: TextSize
   /** Font weight */
   weight?: TextWeight
@@ -159,4 +169,9 @@ export interface TextProps extends BaseTextProps {
 export interface CaptionProps extends BaseTextProps {
   /** Font weight */
   weight?: TextWeight
+  /**
+   * Uppercase, letter-spaced eyebrow label (11px, `letterSpacing.kicker`) —
+   * the small label above a section or a metric.
+   */
+  kicker?: boolean
 }

@@ -1,12 +1,15 @@
 /**
- * Dividers Token Showcase
+ * Divider tokens — rule colours per theme, widths and the label gap.
  */
 
 import type { Meta, StoryObj } from '@storybook/react'
-import { View, Text, StyleSheet, ScrollView } from 'react-native'
-import { dividerStyles } from '../../tokens/dividers'
+import { View, StyleSheet } from 'react-native'
+import { dividerColors, dividerGap, dividerWidth } from '../../tokens/dividers'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { radiusScale } from '../../tokens/borders'
+import { useThemeContext } from '../../theme'
+import { DocPage, DocSection, DocText, ThemePair, Token } from './TokenDocs'
 
 const meta: Meta = {
   title: 'Tokens/Dividers',
@@ -14,7 +17,8 @@ const meta: Meta = {
     layout: 'fullscreen',
     docs: {
       description: {
-        component: 'Divider tokens from the Figma Forsured Design System.',
+        component:
+          'Hairline rules. `dividerColors[theme].default` between sections, `.subtle` between rows inside one surface. `dividerColor` (no theme) is the light value, kept for compatibility.',
       },
     },
   },
@@ -23,115 +27,100 @@ const meta: Meta = {
 export default meta
 type Story = StoryObj
 
+function Rows({ theme }: { theme: 'light' | 'dark' }) {
+  return (
+    <View style={[styles.surface, { backgroundColor: colors.bg[theme].subtle, borderColor: dividerColors[theme].default }]}>
+      {['Foundation inspection', 'Rebar delivery', 'Formwork sign-off'].map((t, i) => (
+        <View
+          key={t}
+          style={[
+            styles.listRow,
+            i > 0 && { borderTopWidth: dividerWidth.thin, borderTopColor: dividerColors[theme].subtle },
+          ]}
+        >
+          <DocText tone="primary">{t}</DocText>
+          <DocText size="caption" tone="tertiary">
+            Tue
+          </DocText>
+        </View>
+      ))}
+    </View>
+  )
+}
+
 export const DividerVariants: Story = {
+  name: 'Rules',
   render: () => (
-    <ScrollView style={styles.container}>
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Divider Variants</Text>
-
-        <View style={styles.example}>
-          <Text style={styles.exampleTitle}>Default Horizontal Divider</Text>
-          <View style={styles.content}>
-            <Text style={styles.text}>Content above</Text>
-            <View style={[styles.divider, dividerStyles.horizontal]} />
-            <Text style={styles.text}>Content below</Text>
-          </View>
-        </View>
-
-        <View style={styles.example}>
-          <Text style={styles.exampleTitle}>Vertical Divider</Text>
-          <View style={styles.horizontalContent}>
-            <Text style={styles.text}>Left content</Text>
-            <View style={[styles.dividerVertical, dividerStyles.vertical]} />
-            <Text style={styles.text}>Right content</Text>
-          </View>
-        </View>
-
-        <View style={styles.example}>
-          <Text style={styles.exampleTitle}>Thick Horizontal Divider</Text>
-          <View style={styles.content}>
-            <Text style={styles.text}>Content above</Text>
-            <View style={[styles.divider, dividerStyles.horizontalThick]} />
-            <Text style={styles.text}>Content below</Text>
-          </View>
-        </View>
-      </View>
-    </ScrollView>
+    <DocPage title="Dividers" lede="A rule separates; it should never be the loudest thing on a surface. In dark the default rule is gray[700], not the gray[500] input border.">
+      <DocSection title="Section and row rules">
+        <ThemePair>
+          {(theme) => (
+            <View style={{ gap: 12 }}>
+              <Token>dividerColors.{theme}.subtle — between rows</Token>
+              <Rows theme={theme} />
+              <Token>dividerColors.{theme}.default — around the surface, between sections</Token>
+            </View>
+          )}
+        </ThemePair>
+      </DocSection>
+      <DocSection title="Widths">
+        <Widths />
+      </DocSection>
+    </DocPage>
   ),
 }
 
-export const DividerWithText: Story = {
-  render: () => (
-    <ScrollView style={styles.container}>
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Divider with Text</Text>
-        <View style={styles.example}>
-          <View style={styles.dividerWithText}>
-            <View style={[styles.divider, { flex: 1, marginRight: spacing[8] }]} />
-            <Text style={styles.dividerText}>OR</Text>
-            <View style={[styles.divider, { flex: 1, marginLeft: spacing[8] }]} />
-          </View>
+function Widths() {
+  const { theme } = useThemeContext()
+  return (
+    <View style={{ gap: 16, maxWidth: 480 }}>
+      {(Object.keys(dividerWidth) as Array<keyof typeof dividerWidth>).map((w) => (
+        <View key={w} style={{ gap: 6 }}>
+          <Token>
+            dividerWidth.{w} · {dividerWidth[w]}px
+          </Token>
+          <View style={{ height: dividerWidth[w], backgroundColor: dividerColors[theme].default }} />
         </View>
-      </View>
-    </ScrollView>
+      ))}
+    </View>
+  )
+}
+
+function Labelled() {
+  const { theme } = useThemeContext()
+  const rule = { flex: 1, height: dividerWidth.thin, backgroundColor: dividerColors[theme].default }
+  return (
+    <View style={styles.labelled}>
+      <View style={rule} />
+      <DocText size="caption" tone="tertiary" style={{ marginHorizontal: dividerGap }}>
+        or continue with email
+      </DocText>
+      <View style={rule} />
+    </View>
+  )
+}
+
+export const DividerWithText: Story = {
+  name: 'With a label',
+  render: () => (
+    <DocPage title="Labelled divider" lede={`dividerGap (${dividerGap}px) separates the label from each rule. The label is sentence case and tertiary.`}>
+      <DocSection title="Example">
+        <View style={{ maxWidth: 420 }}>
+          <Labelled />
+        </View>
+      </DocSection>
+    </DocPage>
   ),
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: spacing[16],
-    backgroundColor: colors.bg.light.default,
-  },
-  section: {
-    marginBottom: spacing[32],
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '600',
-    marginBottom: spacing[16],
-    color: colors.text.light.primary,
-  },
-  example: {
-    marginBottom: spacing[24],
-    paddingBottom: spacing[16],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border.light.default,
-  },
-  exampleTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.text.light.tertiary,
-    marginBottom: spacing[16],
-  },
-  content: {
-    gap: spacing[16],
-  },
-  horizontalContent: {
+  surface: { borderWidth: 1, borderRadius: radiusScale.lg, overflow: 'hidden' },
+  listRow: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: spacing[16],
+    paddingHorizontal: spacing[16],
+    paddingVertical: spacing[12],
   },
-  text: {
-    fontSize: 14,
-    color: colors.text.light.primary,
-  },
-  divider: {
-    height: 1,
-  },
-  dividerVertical: {
-    width: 1,
-    height: 40,
-  },
-  dividerWithText: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '100%',
-  },
-  dividerText: {
-    fontSize: 12,
-    color: colors.text.light.tertiary,
-    paddingHorizontal: spacing[8],
-    backgroundColor: colors.bg.light.default, // Background to make text appear on top of line
-  },
+  labelled: { flexDirection: 'row', alignItems: 'center' },
 })

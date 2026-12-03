@@ -20,7 +20,13 @@ import { getFontFamily, resolveTypographyColor } from './Typography.styles'
  * Caption component
  *
  * @example
- * // Default caption (secondary color)
+ * // Default caption (muted / tertiary color)
+ * <Caption>Last updated 2 hours ago</Caption>
+ *
+ * // Uppercase eyebrow above a section or metric
+ * <Caption kicker>Open roles</Caption>
+ *
+ * // Previous example
  * <Caption>Last updated 2 hours ago</Caption>
  *
  * // Primary color caption
@@ -30,7 +36,8 @@ import { getFontFamily, resolveTypographyColor } from './Typography.styles'
  * <Caption weight="bold">Section label</Caption>
  */
 export function Caption({
-  weight = 'regular',
+  weight,
+  kicker = false,
   color,
   align,
   selectable = false,
@@ -40,16 +47,22 @@ export function Caption({
 }: CaptionProps) {
   const { theme } = useThemeContext()
   const computedStyle = useMemo<TextStyle>(() => {
+    // A kicker is the 11px uppercase eyebrow; a caption is 12.5px sentence case.
+    const resolvedWeight = weight ?? (kicker ? 'semibold' : 'regular')
     return {
-      fontFamily: getFontFamily(weight),
-      fontSize: fontSize.xs, // 12px
-      fontWeight: fontWeightTokens[weight],
-      lineHeight: lineHeight.xs, // 16px
-      letterSpacing: letterSpacing.normal,
-      color: resolveTypographyColor(color, theme, 'secondary'),
+      fontFamily: getFontFamily(resolvedWeight),
+      fontSize: kicker ? fontSize.xxs : fontSize.xs, // 11 / 12.5
+      fontWeight: fontWeightTokens[resolvedWeight],
+      lineHeight: kicker ? lineHeight.h6 : lineHeight.xs, // 16 / 19
+      letterSpacing: kicker ? letterSpacing.kicker : letterSpacing.caption1,
+      ...(kicker ? { textTransform: 'uppercase' as const } : null),
+      // Muted by default: tertiary is gray[500] / gray[400], 5.57:1 / 6.50:1 on
+      // the page. It was `secondary`, which is body-paragraph colour, so a
+      // caption did not read as secondary to the text it annotated.
+      color: resolveTypographyColor(color, theme, 'tertiary'),
       textAlign: align,
     }
-  }, [weight, color, align, theme])
+  }, [weight, kicker, color, align, theme])
 
   return (
     <Text style={[computedStyle, style]} selectable={selectable} {...textProps}>
