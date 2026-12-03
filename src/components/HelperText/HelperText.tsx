@@ -14,7 +14,8 @@
  */
 
 import React from 'react'
-import { View, Text, type ViewStyle, type TextStyle } from 'react-native'
+import { View, Text, Platform, type ViewStyle, type TextStyle } from 'react-native'
+import { AlertCircle, AlertTriangle } from 'lucide-react-native'
 import type { IconComponent } from '../types'
 import { spacing } from '../../tokens/spacing'
 import { colors } from '../../tokens/colors'
@@ -67,6 +68,11 @@ export interface HelperTextProps {
    * Maximum number of lines for text (pass-through to Text component)
    */
   numberOfLines?: number
+
+  /**
+   * Id of the message, so a field can point `aria-describedby` at it
+   */
+  nativeID?: string
 }
 
 /**
@@ -78,87 +84,90 @@ export function HelperText({
   type = 'default',
   showIcon = false,
   icon,
-  iconSize = 16,
+  iconSize = 14,
   style,
   textStyle,
   numberOfLines,
+  nativeID,
 }: HelperTextProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
-  // Get text color based on type
-  const getTextColor = (): string => {
-    if (type === 'disabled') {
-      return isLight ? colors.text.light.disabled : colors.text.dark.disabled
-    }
-    if (type === 'error') {
-      return colors.error[500]
-    }
-    if (type === 'warning') {
-      return isLight ? colors.text.light.tertiary : colors.text.dark.tertiary
-    }
-    return isLight ? colors.text.light.tertiary : colors.text.dark.tertiary
-  }
+  // Every colour reads the theme. Error and warning use the foreground role
+  // colours, which are tuned per theme for contrast (error[500] on white,
+  // error[300] on the dark ground) rather than one ramp step for both.
+  const textColor =
+    type === 'disabled'
+      ? colors.text[theme].disabled
+      : type === 'error'
+        ? colors.fg[theme].error
+        : colors.text[theme].tertiary
 
-  // Get icon color based on type
-  const getIconColor = (): string => {
-    if (type === 'disabled') {
-      return isLight ? colors.text.light.disabled : colors.text.dark.disabled
-    }
-    if (type === 'error') {
-      return colors.error[500]
-    }
-    if (type === 'warning') {
-      return isLight ? colors.text.light.tertiary : colors.text.dark.tertiary
-    }
-    return isLight ? colors.icon.light.muted : colors.icon.dark.muted
-  }
+  const iconColor =
+    type === 'disabled'
+      ? colors.icon[theme].disabled
+      : type === 'error'
+        ? colors.icon[theme].error
+        : type === 'warning'
+          ? colors.icon[theme].warning
+          : colors.icon[theme].muted
 
-  // Render icon
+  const lineHeight = typography.small.lineHeight as number
+
   const renderIcon = () => {
     if (!showIcon) return null
 
-    const iconColor = getIconColor()
+    // Icons sit in a box one line tall so they centre on the first line of
+    // text, not on the whole (possibly wrapped) message.
+    const box: ViewStyle = {
+      height: lineHeight,
+      justifyContent: 'center',
+      flexShrink: 0,
+    }
 
-    // If icon is provided as ReactNode, render it directly
     if (icon && typeof icon !== 'function' && React.isValidElement(icon)) {
-      return <View style={{ width: iconSize, height: iconSize }}>{icon}</View>
+      return <View style={box}>{icon}</View>
     }
 
-    // If icon is provided as component, render it
-    if (icon && typeof icon === 'function') {
-      const IconComp = icon as IconComponent
-      return (
-        <View style={{ width: iconSize, height: iconSize }}>
-          <IconComp size={iconSize} color={iconColor} />
-        </View>
-      )
-    }
+    const Comp: IconComponent =
+      icon && typeof icon === 'function'
+        ? (icon as IconComponent)
+        : type === 'error'
+          ? (AlertCircle as unknown as IconComponent)
+          : type === 'warning'
+            ? (AlertTriangle as unknown as IconComponent)
+            : InfoIcon
 
-    // Default info icon
     return (
-      <View style={{ width: iconSize, height: iconSize }}>
-        <InfoIcon size={iconSize} color={iconColor} />
+      <View style={box}>
+        <Comp size={iconSize} color={iconColor} />
       </View>
     )
   }
 
   const textStyleBase: TextStyle = {
-    fontFamily: typography.body.fontFamily,
+    fontFamily: typography.small.fontFamily,
     fontSize: typography.small.fontSize,
-    fontWeight: typography.body.fontWeight,
-    lineHeight: typography.small.lineHeight,
+    fontWeight: typography.small.fontWeight,
+    lineHeight,
     letterSpacing: 0,
-    color: getTextColor(),
+    color: textColor,
+    flexShrink: 1,
   }
 
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: spacing[4] }, style]}>
+    <View
+      style={[{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[6] }, style]}
+      // Errors are announced when they appear.
+      {...(type === 'error'
+        ? Platform.OS === 'web'
+          ? ({ role: 'alert' } as object)
+          : { accessibilityLiveRegion: 'polite' as const }
+        : null)}
+    >
       {renderIcon()}
-      <Text style={[textStyleBase, textStyle]} numberOfLines={numberOfLines}>
+      <Text style={[textStyleBase, textStyle]} numberOfLines={numberOfLines} nativeID={nativeID}>
         {children}
       </Text>
     </View>
   )
 }
-

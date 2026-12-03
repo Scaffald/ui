@@ -8,6 +8,8 @@ import { View, Image, Text, Platform } from 'react-native'
 import { Modal, ModalHeader, ModalContent, ModalActions } from '../Modal'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { borderRadius } from '../../tokens/borders'
+import { useThemeContext } from '../../theme'
 import type { AvatarCropModalProps } from './ImagePicker.types'
 
 function uriToDataUrl(uri: string): Promise<string> {
@@ -35,6 +37,7 @@ export function AvatarCropModal({
   onCropComplete,
   onError,
 }: AvatarCropModalProps) {
+  const { theme } = useThemeContext()
   const [loadFailed, setLoadFailed] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
 
@@ -73,21 +76,21 @@ export function AvatarCropModal({
         <View
           style={{
             minHeight: 280,
-            backgroundColor: colors.gray[100],
-            borderRadius: 8,
+            backgroundColor: colors.bg[theme].muted,
+            borderRadius: borderRadius.l,
             overflow: 'hidden',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
           {loadFailed ? (
-            <Text style={{ color: colors.text.light.secondary, padding: spacing[4] }}>
+            <Text style={{ color: colors.text[theme].secondary, padding: spacing[4] }}>
               Failed to load image
             </Text>
           ) : (
             <Image
               source={{ uri: imageUri }}
-              style={{ width: 280, height: 280, borderRadius: 8 }}
+              style={{ width: 280, height: 280, borderRadius: borderRadius.l }}
               resizeMode="cover"
               onError={() => setLoadFailed(true)}
             />

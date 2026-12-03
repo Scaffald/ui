@@ -65,7 +65,7 @@ import { useState, forwardRef, useCallback, useId, useRef } from 'react'
 import { Animated, View, TextInput, Platform } from 'react-native'
 import type { TextInputProps as RNTextInputProps, TextInput as TextInputType } from 'react-native'
 import type { InputProps } from './Input.types'
-import { getInputStyles, getFocusBoxShadow, getFocusShadowStyle } from './Input.styles'
+import { getInputStyles } from './Input.styles'
 import { memo } from 'react'
 import { InputLabel } from './InputLabel'
 import { InputHelperText } from './InputHelperText'
@@ -76,10 +76,10 @@ import { KeyboardDoneAccessory, needsDoneAccessory } from './KeyboardDoneAccesso
 // state changes, which causes iOS to drop the TextInput first responder.
 const MemoizedInputLeftSide = memo(InputLeftSide)
 import { PasswordStrength } from '../PasswordStrength/PasswordStrength'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { useThemeContext } from '../../theme'
 import { useStyles } from '../../hooks'
+import { getFieldBorderColor, getFieldPalette } from './field'
 
 export const Input = forwardRef<TextInputType, InputProps>(function Input(
   {
@@ -93,6 +93,9 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
     state: controlledState,
     type = 'classic',
     externalAddon,
+    externalAddonEnd,
+    size = 'md',
+    note,
     iconStart: IconStart,
     iconEnd: IconEnd,
     iconEndOnPress,
@@ -119,6 +122,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
   // causes the native UITextField to resign first responder.
   // Instead, drive visual changes through Animated (no re-render).
   const [internalFocused, setInternalFocused] = useState(false)
+  const [hovered, setHovered] = useState(false)
   const focusAnim = useRef(new Animated.Value(0)).current
   const { theme } = useThemeContext()
 
@@ -137,6 +141,8 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
       actualState = 'error'
     } else if (isFocused) {
       actualState = 'focused'
+    } else if (hovered && !disabled) {
+      actualState = 'hover'
     } else if (isFilled) {
       actualState = 'filled'
     } else {
@@ -145,7 +151,26 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
   }
 
   const hasExternalAddon = !!externalAddon
-  const styles = useStyles(getInputStyles, [actualState || 'default', type, disabled, hasExternalAddon, theme] as const)
+  const hasExternalAddonEnd = !!externalAddonEnd
+  const multiline = !!textInputProps.multiline
+  const styles = useStyles(getInputStyles, [
+    actualState || 'default',
+    type,
+    disabled,
+    hasExternalAddon,
+    theme,
+    size,
+    multiline,
+    hasExternalAddonEnd,
+    isFocused && !disabled,
+    !!isError,
+  ] as const)
+
+  // Ids that tie the label and the helper/error text to the field, so a screen
+  // reader announces them with it and the DOM carries the relationship.
+  const fieldId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const labelId = `input-label-${fieldId}`
+  const helperId = `input-helper-${fieldId}`
 
   const handleFocus = useCallback((e: Parameters<NonNullable<RNTextInputProps['onFocus']>>[0]) => {
     if (!disabled) {
@@ -189,16 +214,10 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
       multiline: textInputProps.multiline,
     })
 
-  // Get focus shadow for web
-  const focusBoxShadow = getFocusBoxShadow(actualState || 'default')
-  const focusShadowStyle = getFocusShadowStyle(actualState || 'default')
-
   // On iOS, derive an animated border colour so focus feedback happens
   // without a React re-render (which drops first responder).
-  const defaultBorderColor = isError
-    ? colors.border[theme].error
-    : colors.border[theme].default
-  const focusBorderColor = colors.primary[600]
+  const defaultBorderColor = getFieldBorderColor(theme, { error: isError, disabled })
+  const focusBorderColor = getFieldBorderColor(theme, { focused: true, error: isError, disabled })
 
   const animatedBorderColor = Platform.OS === 'ios'
     ? focusAnim.interpolate({
@@ -210,12 +229,27 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
   const animatedShadowOpacity = Platform.OS === 'ios'
     ? focusAnim.interpolate({
         inputRange: [0, 1],
-        outputRange: [type === 'classic' && !disabled ? 0.039 : 0, 0],
+        outputRange: [type === 'classic' && !disabled && theme === 'light' ? 0.039 : 0, 0],
       })
     : undefined
 
   // Choose View vs Animated.View for the input container
   const InputContainerView = Platform.OS === 'ios' ? Animated.View : View
+
+  const helperContent =
+    shouldShowError && errorMessage ? errorMessage : helperText || ''
+  const showHelper = !!(helperText || errorMessage) && !showPasswordStrength
+  const describedBy =
+    showHelper || (showPasswordStrength && error && errorMessage) ? helperId : undefined
+
+  // Hover is a web affordance: the border firms up one step under the pointer.
+  const hoverProps =
+    Platform.OS === 'web' && !disabled
+      ? ({
+          onMouseEnter: () => setHovered(true),
+          onMouseLeave: () => setHovered(false),
+        } as object)
+      : {}
 
   return (
     <View
@@ -237,7 +271,9 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
         <InputLabel
           type={shouldShowError ? 'error' : disabled ? 'disabled' : 'default'}
           required={required}
+          note={note}
           labelStyle={labelStyle}
+          nativeID={labelId}
         >
           {label}
         </InputLabel>
@@ -245,22 +281,27 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
 
       {/* Input Container */}
       <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'stretch',
-          width: '100%',
-          minWidth: '100%',
-          maxWidth: '100%',
-          flexShrink: 0,
-        }}
+        style={[
+          {
+            flexDirection: 'row',
+            alignItems: 'stretch',
+            width: '100%',
+            minWidth: '100%',
+            maxWidth: '100%',
+            flexShrink: 0,
+          },
+          styles.addonGroup,
+        ]}
+        {...hoverProps}
       >
         {/* External Addon (Prefix) */}
         {hasExternalAddon && externalAddon && (
           <InputExternalAddon
             type={type}
+            size={size}
             borderColor={
               (styles.input.borderColor as string | undefined) ||
-              colors.border[theme === 'dark' ? 'dark' : 'light'].default
+              getFieldPalette(theme).border
             }
           >
             {externalAddon}
@@ -271,14 +312,14 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
         <InputContainerView
           style={[
             styles.input,
-            !hasExternalAddon && {
-              flex: 1,
-              width: '100%',
-              minWidth: '100%',
-              maxWidth: '100%',
-            },
-            focusBoxShadow && Platform.OS === 'web' && { boxShadow: focusBoxShadow },
-            focusShadowStyle,
+            !hasExternalAddon &&
+              !hasExternalAddonEnd && {
+                flex: 1,
+                width: '100%',
+                minWidth: '100%',
+                maxWidth: '100%',
+              },
+
             // iOS animated overrides — applied on top of static styles
             Platform.OS === 'ios' && animatedBorderColor != null && {
               borderColor: animatedBorderColor as unknown as string,
@@ -289,7 +330,14 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
           ]}
         >
           {/* Left Side - Leading Icon or Text */}
-          {IconStart && <MemoizedInputLeftSide icon={IconStart} color={styles.iconColor} />}
+          {IconStart && (
+            <MemoizedInputLeftSide
+              icon={IconStart}
+              color={styles.iconColor}
+              size={styles.iconSize}
+              style={multiline ? { paddingTop: 3 } : undefined}
+            />
+          )}
 
           {/* Text Input */}
           <TextInput
@@ -300,13 +348,19 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
             }
             value={value}
             editable={!disabled}
+            accessibilityLabel={textInputProps.accessibilityLabel ?? label}
+            aria-labelledby={label && Platform.OS === 'web' ? labelId : undefined}
+            aria-describedby={describedBy}
+            aria-invalid={isError || undefined}
+            aria-required={required || undefined}
+            aria-disabled={disabled || undefined}
             style={[
               styles.inputText,
               // Remove default browser outline on web
               Platform.OS === 'web' && ({ outlineStyle: 'none' } as object),
               contentStyle,
             ]}
-            placeholderTextColor={colors.text[theme].tertiary}
+            placeholderTextColor={getFieldPalette(theme).placeholder}
             onFocus={handleFocus}
             onBlur={handleBlur}
           />
@@ -316,6 +370,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
             <InputRightSide
               icon={IconEnd}
               color={styles.iconColor}
+              size={styles.iconSize}
               onPress={iconEndOnPress}
               accessibilityLabel={
                 iconEndOnPress ? (iconEndAccessibilityLabel ?? 'Toggle visibility') : undefined
@@ -323,20 +378,40 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
             />
           )}
         </InputContainerView>
+
+        {/* External Addon (Suffix) */}
+        {hasExternalAddonEnd && externalAddonEnd && (
+          <InputExternalAddon
+            type={type}
+            size={size}
+            position="end"
+            borderColor={
+              (styles.input.borderColor as string | undefined) ||
+              getFieldPalette(theme).border
+            }
+          >
+            {externalAddonEnd}
+          </InputExternalAddon>
+        )}
       </View>
 
       {showDoneAccessory && <KeyboardDoneAccessory nativeID={doneAccessoryId} />}
 
       {/* Helper Text / Error Message */}
-      {(helperText || errorMessage) && !showPasswordStrength && (
-        <InputHelperText type={shouldShowError ? 'error' : 'default'} textStyle={helperTextStyle}>
-          {shouldShowError && errorMessage ? errorMessage : helperText || ''}
+      {showHelper && (
+        <InputHelperText
+          type={shouldShowError ? 'error' : disabled ? 'disabled' : 'default'}
+          showIcon={!!(shouldShowError && errorMessage)}
+          textStyle={helperTextStyle}
+          nativeID={helperId}
+        >
+          {helperContent}
         </InputHelperText>
       )}
 
       {/* Password Strength Indicator */}
       {showPasswordStrength && !shouldShowError && (
-        <View style={{ marginTop: spacing[8] }}>
+        <View style={{ marginTop: spacing[2] }}>
           {passwordRequirements && passwordRequirements.length > 0 ? (
             <PasswordStrength variant="checklist" requirements={passwordRequirements} />
           ) : (
@@ -347,7 +422,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
 
       {/* Error message when password strength is shown */}
       {showPasswordStrength && error && errorMessage && (
-        <InputHelperText type="error" textStyle={helperTextStyle}>
+        <InputHelperText type="error" showIcon textStyle={helperTextStyle} nativeID={helperId}>
           {errorMessage}
         </InputHelperText>
       )}

@@ -64,6 +64,11 @@ export interface InputHelperTextProps {
    * Custom text style
    */
   textStyle?: TextStyle
+
+  /**
+   * Id of the message, so the field can point `aria-describedby` at it
+   */
+  nativeID?: string
 }
 
 /**
@@ -78,6 +83,7 @@ export function InputHelperText({
   error: errorDeprecated,
   style,
   textStyle,
+  nativeID,
 }: InputHelperTextProps) {
   // Handle deprecated error prop with warning
   const type = typeProp ?? (errorDeprecated ? 'error' : 'default')
@@ -93,9 +99,10 @@ export function InputHelperText({
       type={type}
       showIcon={showIcon}
       icon={IconComponent}
-      iconSize={16}
+      iconSize={14}
       style={style}
       textStyle={textStyle}
+      nativeID={nativeID}
     >
       {children}
     </HelperText>

@@ -22,7 +22,9 @@
  */
 
 import { useState } from 'react'
-import { View, Text, Pressable, StyleSheet, Platform } from 'react-native'
+import { View, Text, Pressable, StyleSheet, Platform, type ViewStyle } from 'react-native'
+import { colors } from '../../tokens/colors'
+import { borderRadius } from '../../tokens/borders'
 import type { DatePickerDayProps, DatePickerDayState } from './DatePickerDay.types'
 import {
   getContainerStyles,
@@ -67,7 +69,14 @@ export function DatePickerDay({
     <View style={[containerStyles, style, { pointerEvents: 'box-none' }]}>
       <Text style={[textStyles, textStyle]}>{displayText}</Text>
       {showIndicator && !disabled && currentState !== 'empty' && (
-        <View style={getIndicatorStyles()} />
+        <View
+          style={getIndicatorStyles(
+            theme,
+            currentState === 'selected' ||
+              currentState === 'selected-left' ||
+              currentState === 'selected-right'
+          )}
+        />
       )}
     </View>
   )
@@ -84,13 +93,30 @@ export function DatePickerDay({
         onMouseEnter: () => setInternalHovered(true),
         onMouseLeave: () => setInternalHovered(false),
       } as Partial<{ onMouseEnter: () => void; onMouseLeave: () => void }>)}
-      style={({ pressed }) => [
-        styles.pressable,
-        pressed && Platform.OS !== 'web' && styles.pressed,
-      ]}
+      style={(state) => {
+        const { pressed, focused } = state as { pressed: boolean; focused?: boolean }
+        return [
+          styles.pressable,
+          pressed && Platform.OS !== 'web' && styles.pressed,
+          Platform.OS === 'web' &&
+            ({
+              outlineStyle: 'none',
+              cursor: 'pointer',
+              borderRadius: borderRadius.l,
+              boxShadow: focused ? `0 0 0 2px ${colors.border[theme].focus}` : 'none',
+            } as unknown as ViewStyle),
+        ]
+      }}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || `Select date ${displayText}`}
-      accessibilityState={{ disabled }}
+      accessibilityState={{
+        disabled,
+        selected:
+          currentState === 'selected' ||
+          currentState === 'selected-left' ||
+          currentState === 'selected-right',
+      }}
+      aria-current={stateProp === 'today' ? 'date' : undefined}
     >
       {dayContent}
     </Pressable>

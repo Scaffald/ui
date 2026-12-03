@@ -77,6 +77,23 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   externalAddon?: string
 
   /**
+   * External addon (suffix) displayed after the input, joined to its right
+   * edge. For example: ".scaffald.com" or "USD"
+   */
+  externalAddonEnd?: string
+
+  /**
+   * Field size. `sm` (36) matches Button `sm`, `lg` (44) matches Button `md`.
+   * @default 'md' (40)
+   */
+  size?: 'sm' | 'md' | 'lg'
+
+  /**
+   * Muted note shown after the label, e.g. "(optional)"
+   */
+  note?: string
+
+  /**
    * Leading icon component
    */
   iconStart?: IconComponent
@@ -163,6 +180,13 @@ export interface InputStyleConfig {
   label: TextStyle
   helperText: TextStyle
   iconColor: string
+  /** Icon size for the field's size */
+  iconSize?: number
   externalAddonContainer?: ViewStyle
   externalAddonText?: TextStyle
+  /**
+   * Web: the row that holds an addon and the field. With an addon the focus
+   * ring and hairline shadow go around the whole group, not the field alone.
+   */
+  addonGroup?: ViewStyle
 }

@@ -9,6 +9,7 @@ import { View, Modal, Pressable, StyleSheet, Platform } from 'react-native'
 import type { DropdownMenuProps } from './Dropdown.types'
 import { getDropdownStyles } from './Dropdown.styles'
 import { spacing } from '../../tokens/spacing'
+import { useThemeContext } from '../../theme'
 
 export function DropdownMenu({
   children,
@@ -17,8 +18,10 @@ export function DropdownMenu({
   triggerLayout,
   onDismiss,
   style,
+  matchTriggerWidth = false,
 }: DropdownMenuProps) {
-  const styles = getDropdownStyles()
+  const { theme } = useThemeContext()
+  const styles = getDropdownStyles(theme)
   const [calculatedLayout, setCalculatedLayout] = useState(triggerLayout)
 
   // Update calculated layout when triggerLayout changes
@@ -31,7 +34,7 @@ export function DropdownMenu({
   // Calculate menu position based on trigger layout and position prop
   const getMenuPosition = () => {
     const menuWidth = 246 // Fixed width from styles
-    const gap = spacing[12] // 13px gap between trigger and menu
+    const gap = spacing[4] // the menu sits just off the trigger, not floating away from it
     const estimatedMenuHeight = 200 // Estimate for top positioning
 
     const positionStyle: Record<string, number | string> = {
@@ -137,6 +140,9 @@ export function DropdownMenu({
   }
 
   const menuPosition = getMenuPosition()
+  const layout = calculatedLayout || triggerLayout
+  const widthStyle =
+    matchTriggerWidth && layout ? { width: Math.max(layout.width, 160) } : undefined
 
   return (
     <Modal
@@ -148,7 +154,8 @@ export function DropdownMenu({
     >
       <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss}>
         <View
-          style={[styles.menu, menuPosition, style]}
+          style={[styles.menu, menuPosition, widthStyle, style]}
+          accessibilityRole="menu"
           onStartShouldSetResponder={() => true}
           onTouchEnd={(e) => {
             // Prevent touch events from bubbling to dismiss handler

@@ -128,7 +128,7 @@ export interface FormFieldProps {
 
   /**
    * Gap between label, field, and helper text
-   * @default 4
+   * @default 6
    */
   gap?: number
 

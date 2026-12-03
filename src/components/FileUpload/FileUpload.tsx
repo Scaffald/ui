@@ -31,6 +31,7 @@ import { FileUploadList } from './FileUploadList'
 import { validateFile, fileToUploadedFile } from './FileUpload.utils'
 import { useThemeContext } from '../../theme'
 import { getFileUploadStyles } from './FileUpload.styles'
+import { FieldError } from '../FieldError'
 
 /**
  * FileUpload component
@@ -171,7 +172,7 @@ export function FileUpload({
       )}
 
       {/* Error message */}
-      {errorMessage && <Text style={styles.error}>{errorMessage}</Text>}
+      {errorMessage && <FieldError message={errorMessage} />}
     </View>
   )
 }

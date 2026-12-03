@@ -13,15 +13,13 @@ import {
   getNationalNumber,
 } from '../../config/countries'
 import type { Country } from '../../config/countries'
-import { Stack } from '../Layout'
-import { Row } from '../Layout'
 import { ResponsiveSelect } from '../ResponsiveSelect'
 import { Input } from '../Input'
-import { Label } from '../Typography'
-import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
+import { InputLabel } from '../Input/InputLabel'
+import { HelperText } from '../HelperText'
+import { FieldError } from '../FieldError'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
+import { fieldStackGap } from '../Input/field'
 import type { PhoneNumberInputProps } from './PhoneNumberInput.types'
 
 export function PhoneNumberInput({
@@ -34,8 +32,10 @@ export function PhoneNumberInput({
   countries: countriesProp,
   label,
   testID,
+  size = 'md',
+  required = false,
+  helperText,
 }: PhoneNumberInputProps) {
-  const { theme } = useThemeContext()
   const countries = countriesProp ?? getDefaultCountries()
   const [selectedCountry, setSelectedCountry] = useState<Country>(() => {
     const fromValue = value ? findCountryByValue(value, countries) : undefined
@@ -92,35 +92,26 @@ export function PhoneNumberInput({
     [selectedCountry.dialCode, onChange]
   )
 
+  // Label, then the country select and the number as one row of two fields
+  // with the standard gap, then one helper or error line for the pair.
   return (
-    <Stack gap={spacing[2]} testID={testID}>
-      {label ? <Label>{label}</Label> : null}
-      <Row gap={spacing[2]} align="stretch">
-        <View style={{ flexShrink: 0 }}>
+    <View style={{ gap: fieldStackGap }} testID={testID}>
+      {label ? (
+        <InputLabel type={disabled ? 'disabled' : 'default'} required={required}>
+          {label}
+        </InputLabel>
+      ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing[8] }}>
+        <View style={{ flexShrink: 0, minWidth: 104 }}>
           <ResponsiveSelect
             value={selectedCountry.code}
             onValueChange={handleCountryChange}
             options={countryOptions}
             disabled={disabled}
+            size={size}
             placeholder={`${selectedCountry.flag} ${selectedCountry.dialCode}`}
             sheetTitle="Select country"
             showIndicator
-            triggerStyle={{
-              backgroundColor: colors.bg[theme].default,
-              borderWidth: 1,
-              borderColor: colors.border[theme].default,
-              borderRadius: borderRadius.m,
-              minHeight: 44,
-              paddingHorizontal: spacing[12],
-              paddingVertical: spacing[8],
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: spacing[8],
-            }}
-            triggerTextStyle={{
-              color: colors.text[theme].primary,
-            }}
           />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -129,12 +120,20 @@ export function PhoneNumberInput({
             value={nationalNumber}
             onChangeText={handleNumberChange}
             error={!!error}
-            errorMessage={error}
             disabled={disabled}
+            size={size}
             keyboardType="phone-pad"
+            textContentType="telephoneNumber"
+            autoComplete="tel"
+            accessibilityLabel={label ?? 'Phone number'}
           />
         </View>
-      </Row>
-    </Stack>
+      </View>
+      {error ? (
+        <FieldError message={error} />
+      ) : helperText ? (
+        <HelperText type={disabled ? 'disabled' : 'default'}>{helperText}</HelperText>
+      ) : null}
+    </View>
   )
 }

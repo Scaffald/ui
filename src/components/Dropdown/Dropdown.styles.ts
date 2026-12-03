@@ -1,208 +1,171 @@
 /**
  * Dropdown component styles
- * All styles mapped from Figma Forsured Design System
+ *
+ * Every colour reads the theme. The menu was pinned to the light palette —
+ * `getDropdownDarkStyles` existed but nothing called it — so in dark mode a
+ * white panel opened over the dark page.
  */
 
-import { colors } from '../../tokens/colors'
+import { Platform, type ViewStyle } from 'react-native'
+import { colors, type ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { typography } from '../../tokens/typography'
-import { shadows } from '../../tokens/shadows'
+import { shadows, boxShadows } from '../../tokens/shadows'
 import type { DropdownStyleConfig } from './Dropdown.types'
 
 /**
- * Get dropdown styles
- * Returns style configuration matching Figma design system
+ * Get dropdown styles for a theme.
+ * @param theme resolved theme; defaults to light for older callers
  */
-export function getDropdownStyles(): DropdownStyleConfig {
+export function getDropdownStyles(theme: ResolvedThemeMode = 'light'): DropdownStyleConfig {
+  const dark = theme === 'dark'
   return {
-    // Trigger button styles
+    // Trigger: the solid menu button ("Actions ▾"). Inverts with the theme so
+    // it stays the strongest neutral on either ground.
     trigger: {
-      backgroundColor: colors.fg.light.default, // foreground-01 (#141c25)
-      paddingHorizontal: spacing[20], // padding-20
-      paddingVertical: spacing[10], // padding-10
-      borderRadius: borderRadius.m, // radius-m (10px)
+      backgroundColor: colors.fg[theme].default,
+      minHeight: 36,
+      paddingHorizontal: spacing[12],
+      paddingVertical: spacing[6],
+      borderRadius: borderRadius.l,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: spacing[8],
-      ...shadows.button,
+      gap: spacing[6],
+      ...(Platform.OS === 'web'
+        ? ({
+            transition: 'background-color 120ms ease-out, box-shadow 120ms ease-out, opacity 120ms ease-out',
+            cursor: 'pointer',
+          } as unknown as ViewStyle)
+        : shadows.button),
     },
     triggerText: {
-      fontFamily: typography.bodyMedium.fontFamily,
-      fontSize: typography.small.fontSize,
-      fontWeight: typography.bodyMedium.fontWeight,
-      lineHeight: typography.small.lineHeight,
-      color: colors.white, // white
+      fontFamily: typography.smallMedium.fontFamily,
+      fontSize: typography.smallMedium.fontSize,
+      fontWeight: typography.smallMedium.fontWeight,
+      lineHeight: typography.smallMedium.lineHeight,
+      color: colors.text[theme].quaternary, // inverse text on the solid fill
       textAlign: 'center',
     },
-    // Menu panel styles
+    // Menu panel: a raised surface one step above the page, hairline border,
+    // 4px inset so the item highlight reads as a rounded pill inside it.
     menu: {
-      backgroundColor: colors.bg.light.default, // bg-0 (white)
+      backgroundColor: dark ? colors.bg.dark.muted : colors.bg.light.default,
       borderWidth: 1,
-      borderColor: colors.border.light.default, // border-200 (#e4e7ec)
-      borderRadius: borderRadius.l, // radius-l (12px)
-      paddingVertical: spacing[8],
-      paddingHorizontal: 0,
-      width: 246, // Fixed width from Figma
-      ...shadows.l,
+      borderColor: dark ? colors.border.dark.subtle : colors.border.light.default,
+      borderRadius: borderRadius.l,
+      padding: spacing[4],
+      width: 246,
+      ...(Platform.OS === 'web'
+        ? ({ boxShadow: boxShadows.l } as unknown as ViewStyle)
+        : shadows.l),
     },
-    // Section container styles
     section: {
       width: '100%',
     },
-    // Section heading styles
     sectionHeading: {
-      fontFamily: typography.body.fontFamily,
-      fontSize: typography.caption.fontSize,
-      fontWeight: typography.body.fontWeight,
-      lineHeight: typography.caption.lineHeight,
-      color: colors.text.light.tertiary, // #637083
-      paddingHorizontal: spacing[10],
-      paddingVertical: spacing[8],
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border.light.subtle, // border-100 (#f2f4f7)
+      fontFamily: typography.captionMedium.fontFamily,
+      fontSize: typography.captionMedium.fontSize,
+      fontWeight: typography.captionMedium.fontWeight,
+      lineHeight: typography.captionMedium.lineHeight,
+      color: colors.text[theme].tertiary,
+      paddingHorizontal: spacing[8],
+      paddingTop: spacing[8],
+      paddingBottom: spacing[4],
     },
-    // Menu item styles
     item: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: spacing[6],
-      paddingHorizontal: spacing[16],
-      paddingVertical: spacing[8],
+      gap: spacing[8],
+      paddingHorizontal: spacing[8],
+      minHeight: 32,
+      paddingVertical: spacing[6],
+      borderRadius: borderRadius.m,
       width: '100%',
+      ...(Platform.OS === 'web'
+        ? ({ transition: 'background-color 80ms ease-out', cursor: 'pointer', outlineStyle: 'none' } as unknown as ViewStyle)
+        : null),
     },
     itemText: {
       fontFamily: typography.body.fontFamily,
-      fontSize: typography.small.fontSize,
+      fontSize: typography.body.fontSize,
       fontWeight: typography.body.fontWeight,
       lineHeight: typography.small.lineHeight,
-      color: colors.text.light.secondary, // #344051
+      color: colors.text[theme].primary,
       flex: 1,
     },
-    // Divider styles
     divider: {
       height: 1,
-      backgroundColor: colors.border.light.subtle, // border-100 (#f2f4f7)
-      width: '100%',
-      marginVertical: 0,
+      backgroundColor: dark ? colors.border.dark.subtle : colors.border.light.subtle,
+      marginHorizontal: -spacing[4],
+      marginVertical: spacing[4],
     },
-    // Checkbox styles
     checkbox: {
-      width: 20,
-      height: 20,
+      width: 16,
+      height: 16,
       borderWidth: 1,
-      borderColor: colors.border.light.default,
+      borderColor: colors.border[theme].emphasis,
       borderRadius: borderRadius.xs,
       alignItems: 'center',
       justifyContent: 'center',
     },
     checkboxChecked: {
-      backgroundColor: colors.primary[500],
-      borderColor: colors.primary[500],
+      backgroundColor: colors.fg[theme].selected,
+      borderColor: colors.fg[theme].selected,
     },
-    // Avatar styles
     avatar: {
       width: 20,
       height: 20,
       borderRadius: borderRadius.max,
-      backgroundColor: colors.gray[300],
+      backgroundColor: colors.bg[theme].emphasis,
+      overflow: 'hidden',
     },
-    // Badge styles
     badge: {
-      paddingHorizontal: spacing[4],
-      paddingVertical: spacing[2],
+      paddingHorizontal: spacing[6],
+      paddingVertical: spacing[0],
       borderRadius: borderRadius.max,
-      backgroundColor: colors.gray[200],
+      backgroundColor: colors.bg[theme].emphasis,
       minWidth: 20,
       alignItems: 'center',
       justifyContent: 'center' as const,
     },
     badgeText: {
-      fontFamily: typography.caption.fontFamily,
-      fontSize: typography.caption.fontSize,
-      fontWeight: typography.captionBold.fontWeight,
-      lineHeight: typography.caption.lineHeight,
-      color: colors.text.light.secondary,
+      fontFamily: typography.captionMedium.fontFamily,
+      fontSize: typography.captionMedium.fontSize,
+      fontWeight: typography.captionMedium.fontWeight,
+      lineHeight: typography.captionMedium.lineHeight,
+      color: colors.text[theme].secondary,
     },
-    // Shortcut text styles
     shortcut: {
       fontFamily: typography.caption.fontFamily,
       fontSize: typography.caption.fontSize,
       fontWeight: typography.caption.fontWeight,
       lineHeight: typography.caption.lineHeight,
-      color: colors.text.light.tertiary,
-      paddingHorizontal: spacing[4],
+      color: colors.text[theme].tertiary,
+      paddingLeft: spacing[8],
     },
-    // Submenu arrow styles
     submenuArrow: {
-      width: 20,
-      height: 20,
+      width: 16,
+      height: 16,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    // Hover state styles
     itemHover: {
-      backgroundColor: colors.bg.light.subtle,
+      backgroundColor: dark ? colors.bg.dark.emphasis : colors.bg.light.muted,
     },
-    // Active state styles
     itemActive: {
-      backgroundColor: colors.bg.light.selected,
+      backgroundColor: colors.bg[theme].selected,
     },
-    // Icon colors
-    iconColor: colors.icon.light.muted, // #637083 for menu item icons
-    caretColor: colors.white, // White for trigger caret
+    iconColor: colors.icon[theme].muted,
+    caretColor: colors.text[theme].quaternary,
   }
 }
 
 /**
  * Get dark mode dropdown styles
+ * @deprecated Use `getDropdownStyles('dark')`.
  */
 export function getDropdownDarkStyles(): DropdownStyleConfig {
-  const baseStyles = getDropdownStyles()
-  return {
-    ...baseStyles,
-    menu: {
-      ...baseStyles.menu,
-      backgroundColor: colors.bg.dark.default,
-      borderColor: colors.border.dark.default,
-    },
-    sectionHeading: {
-      ...baseStyles.sectionHeading,
-      color: colors.text.dark.tertiary,
-      borderBottomColor: colors.border.dark.subtle,
-    },
-    item: {
-      ...baseStyles.item,
-    },
-    itemText: {
-      ...baseStyles.itemText,
-      color: colors.text.dark.secondary,
-    },
-    divider: {
-      ...baseStyles.divider,
-      backgroundColor: colors.border.dark.subtle,
-    },
-    badge: {
-      ...baseStyles.badge,
-      backgroundColor: colors.gray[750],
-    },
-    badgeText: {
-      ...baseStyles.badgeText,
-      color: colors.text.dark.secondary,
-    },
-    shortcut: {
-      ...baseStyles.shortcut,
-      color: colors.text.dark.tertiary,
-    },
-    itemHover: {
-      ...baseStyles.itemHover,
-      backgroundColor: colors.bg.dark.subtle,
-    },
-    itemActive: {
-      ...baseStyles.itemActive,
-      backgroundColor: colors.bg.dark.selected,
-    },
-    iconColor: colors.icon.dark.muted,
-  }
+  return getDropdownStyles('dark')
 }

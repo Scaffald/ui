@@ -22,19 +22,39 @@
  * ```
  */
 
-import { useId, useMemo, useRef } from 'react'
-import { View, TextInput, Pressable, StyleSheet, Text as RNText } from 'react-native'
+import { useId, useMemo, useRef, useState } from 'react'
+import {
+  View,
+  TextInput,
+  Pressable,
+  StyleSheet,
+  Platform,
+  Text as RNText,
+  ActivityIndicator,
+  type ViewStyle,
+} from 'react-native'
+import { Check, ChevronDown, X } from 'lucide-react-native'
 import type { SearchSelectProps, SearchSelectOption } from './SearchSelect.types'
 import { useThemeContext } from '../../theme'
 import { useStyles } from '../../hooks'
 import { useSearchSelect } from './useSearchSelect'
 import { colors } from '../../tokens/colors'
-import { borderRadius, borderWidth } from '../../tokens/borders'
+import { borderRadius } from '../../tokens/borders'
 import { spacing } from '../../tokens/spacing'
-import { Text, Caption } from '../Typography'
-import { Label } from '../Typography'
+import { typography } from '../../tokens/typography'
+import { Text } from '../Typography'
 import { Spinner } from '../Spinner'
 import { webStyle } from '../../utils/webStyles'
+import { InputLabel } from '../Input/InputLabel'
+import { HelperText } from '../HelperText'
+import {
+  fieldSizes,
+  fieldStackGap,
+  getFieldBoxStyle,
+  getFieldPalette,
+  getFieldTextStyle,
+  type FieldSize,
+} from '../Input/field'
 import { AnchoredOverlay, useListboxNavigation } from '../AnchoredOverlay'
 import type { ListboxOptionProps } from '../AnchoredOverlay'
 
@@ -79,7 +99,10 @@ export function SearchSelect({
   })
 
   const hasError = error || !!errorMessage
-  const styles = useStyles(getStyles, [theme, size, disabled, hasError, select.isOpen] as const)
+  const [hovered, setHovered] = useState(false)
+  const styles = useStyles(getStyles, [theme, size, disabled, hasError, select.isOpen, hovered] as const)
+  const palette = getFieldPalette(theme)
+  const iconSize = fieldSizes[size].iconSize
   const triggerRef = useRef<View>(null)
   const listboxId = `search-select-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
@@ -106,11 +129,7 @@ export function SearchSelect({
 
   return (
     <View style={[styles.container, style]} testID={testID}>
-      {label && (
-        <Label disabled={disabled} style={styles.label}>
-          {label}
-        </Label>
-      )}
+      {label && <InputLabel type={disabled ? 'disabled' : 'default'}>{label}</InputLabel>}
 
       {/* Trigger */}
       <Pressable
@@ -119,7 +138,16 @@ export function SearchSelect({
         onPress={select.handleToggle}
         disabled={disabled}
         accessibilityRole="button"
+        accessibilityLabel={label}
         accessibilityState={{ expanded: select.isOpen, disabled }}
+        aria-haspopup="listbox"
+        aria-invalid={hasError || undefined}
+        {...(Platform.OS === 'web' && !disabled
+          ? ({
+              onHoverIn: () => setHovered(true),
+              onHoverOut: () => setHovered(false),
+            } as object)
+          : {})}
       >
         {select.isOpen && searchable ? (
           <TextInput
@@ -128,7 +156,7 @@ export function SearchSelect({
             value={select.searchQuery}
             onChangeText={select.setSearchQuery}
             placeholder={searchPlaceholder}
-            placeholderTextColor={colors.text[theme].tertiary}
+            placeholderTextColor={palette.placeholder}
             autoFocus
             {...nav.inputProps}
           />
@@ -145,11 +173,22 @@ export function SearchSelect({
 
         <View style={styles.icons}>
           {clearable && select.selectedValues.length > 0 && !disabled && (
-            <Pressable onPress={select.handleClear} hitSlop={8}>
-              <Text style={styles.clearIcon}>×</Text>
+            <Pressable
+              onPress={select.handleClear}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Clear selection"
+              style={({ pressed }) => [styles.clearButton, pressed && styles.clearButtonPressed]}
+            >
+              <X size={iconSize - 2} color={palette.icon} />
             </Pressable>
           )}
-          <Text style={styles.chevron}>{select.isOpen ? '▲' : '▼'}</Text>
+          {loading && (
+            <ActivityIndicator size="small" color={palette.icon} accessibilityLabel={loadingText} />
+          )}
+          <View style={[styles.chevron, select.isOpen && styles.chevronOpen]}>
+            <ChevronDown size={iconSize} color={disabled ? palette.iconDisabled : palette.icon} />
+          </View>
         </View>
       </Pressable>
 
@@ -226,9 +265,12 @@ export function SearchSelect({
 
       {/* Helper/Error text */}
       {(errorMessage || helperText) && (
-        <Caption color={hasError ? 'error' : 'secondary'} style={styles.helperText}>
-          {errorMessage || helperText}
-        </Caption>
+        <HelperText
+          type={errorMessage ? 'error' : disabled ? 'disabled' : 'default'}
+          showIcon={!!errorMessage}
+        >
+          {errorMessage || helperText || ''}
+        </HelperText>
       )}
     </View>
   )
@@ -262,11 +304,15 @@ function OptionItem({
 }: OptionItemProps) {
   const styles = useStyles(getOptionStyles, [theme, isSelected, option.disabled] as const)
   const rowStyle = [styles.option, isActive && !isSelected && styles.optionActive]
+  // In a multi-select each option is a toggle: say so to assistive tech.
+  const checkedProps =
+    multiple && Platform.OS === 'web' ? ({ 'aria-checked': isSelected } as object) : null
 
   if (renderOption) {
     return (
       <Pressable
         {...optionProps}
+        {...checkedProps}
         style={rowStyle}
         onPress={() => !option.disabled && onSelect(option.value)}
         disabled={option.disabled}
@@ -279,6 +325,7 @@ function OptionItem({
   return (
     <Pressable
       {...optionProps}
+      {...checkedProps}
       style={rowStyle}
       onPress={() => !option.disabled && onSelect(option.value)}
       disabled={option.disabled}
@@ -286,7 +333,15 @@ function OptionItem({
       <View style={styles.optionContent}>
         {option.icon && <View style={styles.optionIcon}>{option.icon}</View>}
         <View style={styles.optionText}>
-          <Text style={option.disabled ? styles.optionLabelDisabled : undefined}>
+          <Text
+            style={
+              option.disabled
+                ? styles.optionLabelDisabled
+                : isSelected
+                  ? styles.optionLabelSelected
+                  : undefined
+            }
+          >
             {option.label}
           </Text>
           {option.description && (
@@ -296,7 +351,11 @@ function OptionItem({
           )}
         </View>
       </View>
-      {isSelected && <Text style={styles.checkmark}>{multiple ? '☑' : '✓'}</Text>}
+      {isSelected && (
+        <View style={styles.checkmark}>
+          <Check size={16} strokeWidth={2.25} color={colors.fg[theme].selected} />
+        </View>
+      )}
     </Pressable>
   )
 }
@@ -307,69 +366,68 @@ function OptionItem({
 
 function getStyles(
   theme: 'light' | 'dark',
-  size: 'sm' | 'md' | 'lg',
+  size: FieldSize,
   disabled: boolean,
   hasError: boolean,
-  isOpen: boolean
+  isOpen: boolean,
+  hovered: boolean
 ) {
-  const sizeConfig = {
-    sm: { height: 32, paddingHorizontal: 8, fontSize: 14 },
-    md: { height: 40, paddingHorizontal: 12, fontSize: 16 },
-    lg: { height: 48, paddingHorizontal: 16, fontSize: 18 },
-  }
-
-  const config = sizeConfig[size]
+  const palette = getFieldPalette(theme)
+  const text = getFieldTextStyle(theme, size)
 
   return StyleSheet.create({
     container: {
       position: 'relative',
+      gap: fieldStackGap,
     },
-    label: {
-      marginBottom: spacing[4],
-    },
+    label: {},
     trigger: {
-      height: config.height,
-      flexDirection: 'row',
-      alignItems: 'center',
+      ...getFieldBoxStyle(theme, size, {
+        focused: isOpen,
+        hovered,
+        error: hasError,
+        disabled,
+      }),
+      height: fieldSizes[size].height,
       justifyContent: 'space-between',
-      paddingHorizontal: config.paddingHorizontal,
-      backgroundColor: disabled ? colors.bg[theme].muted : colors.bg[theme].default,
-      borderWidth: borderWidth.thin,
-      borderColor: hasError
-        ? colors.error[500]
-        : isOpen
-          ? colors.primary[500]
-          : colors.border[theme].default,
-      borderRadius: borderRadius.s,
-      opacity: disabled ? 0.6 : 1,
-    },
+      ...webStyle({ cursor: disabled ? 'not-allowed' : 'pointer', outlineStyle: 'none' }),
+    } as ViewStyle,
     searchInput: {
+      ...text,
       flex: 1,
-      height: '100%',
-      fontSize: config.fontSize,
-      color: colors.text[theme].primary,
+      alignSelf: 'stretch',
+      padding: 0,
       ...webStyle({ outlineStyle: 'none' }),
     },
     displayText: {
+      ...text,
       flex: 1,
-      fontSize: config.fontSize,
-      color: colors.text[theme].primary,
+      color: disabled ? palette.textDisabled : palette.text,
     },
     placeholder: {
-      color: colors.text[theme].tertiary,
+      color: disabled ? palette.textDisabled : palette.placeholder,
     },
     icons: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: spacing[8],
+      gap: spacing[4],
     },
-    clearIcon: {
-      fontSize: 18,
-      color: colors.text[theme].secondary,
+    clearButton: {
+      width: 20,
+      height: 20,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: borderRadius.m,
     },
+    clearButtonPressed: {
+      backgroundColor: colors.bg[theme].muted,
+    },
+    clearIcon: {},
     chevron: {
-      fontSize: 10,
-      color: colors.text[theme].secondary,
+      ...webStyle({ transition: 'transform 150ms ease-out' }),
+    },
+    chevronOpen: {
+      transform: [{ rotate: '180deg' }],
     },
     loadingContainer: {
       flexDirection: 'row',
@@ -384,12 +442,10 @@ function getStyles(
     },
     groupHeader: {
       paddingHorizontal: spacing[12],
-      paddingVertical: spacing[8],
-      backgroundColor: colors.bg[theme].subtle,
+      paddingTop: spacing[8],
+      paddingBottom: spacing[4],
     },
-    helperText: {
-      marginTop: spacing[4],
-    },
+    helperText: {},
   })
 }
 
@@ -399,10 +455,12 @@ function getOptionStyles(theme: 'light' | 'dark', isSelected: boolean, disabled?
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
+      minHeight: 36,
       paddingHorizontal: spacing[12],
-      paddingVertical: spacing[10],
-      backgroundColor: isSelected ? colors.bg[theme].subtle : colors.bg[theme].default,
+      paddingVertical: spacing[8],
+      backgroundColor: isSelected ? colors.bg[theme].selected : 'transparent',
       opacity: disabled ? 0.5 : 1,
+      ...webStyle({ cursor: disabled ? 'not-allowed' : 'pointer' }),
     },
     optionActive: {
       backgroundColor: colors.bg[theme].muted,
@@ -419,10 +477,13 @@ function getOptionStyles(theme: 'light' | 'dark', isSelected: boolean, disabled?
       flex: 1,
     },
     optionLabelDisabled: {
-      color: colors.text[theme].tertiary,
+      color: colors.text[theme].disabled,
+    },
+    optionLabelSelected: {
+      color: colors.text[theme].emphasis,
+      fontWeight: typography.smallMedium.fontWeight,
     },
     checkmark: {
-      color: colors.primary[500],
       marginLeft: spacing[8],
     },
   })

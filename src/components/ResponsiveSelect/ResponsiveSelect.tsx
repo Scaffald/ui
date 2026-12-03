@@ -2,21 +2,28 @@
  * ResponsiveSelect – select that is dropdown on desktop, sheet on mobile
  */
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { ChevronDown, Check } from 'lucide-react-native'
-import type { TextStyle, ViewStyle } from 'react-native'
-import { Pressable, Text } from 'react-native'
+import type { ViewStyle } from 'react-native'
+import { Platform, Pressable, Text, View } from 'react-native'
 import { useWindowDimensions } from '../../hooks/useWindowDimensions'
 import { useThemeContext } from '../../theme'
 import { breakpoints } from '../../tokens/breakpoints'
-import { Stack } from '../Layout'
-import { Button } from '../Button'
 import { Dropdown, DropdownItem } from '../Dropdown'
-import { Label } from '../Typography'
+import { InputLabel } from '../Input/InputLabel'
+import { HelperText } from '../HelperText'
 import { FieldError } from '../FieldError'
 import { spacing } from '../../tokens/spacing'
 import { colors } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
+import {
+  fieldSizes,
+  fieldStackGap,
+  getFieldBoxStyle,
+  getFieldPalette,
+  getFieldTextStyle,
+} from '../Input/field'
+import { typography } from '../../tokens/typography'
 import { AdaptiveSelectSheet } from './AdaptiveSelectSheet'
 import type { ResponsiveSelectProps, ResponsiveSelectOption } from './ResponsiveSelect.types'
 
@@ -36,44 +43,89 @@ export function ResponsiveSelect({
   triggerStyle,
   triggerTextStyle,
   testID,
+  required = false,
+  helperText,
 }: ResponsiveSelectProps) {
   const { width } = useWindowDimensions()
   const { theme } = useThemeContext()
-  const resolvedTheme = theme === 'dark' ? 'dark' : 'light'
   const isMobile = width < MOBILE_BREAKPOINT
   const [isOpen, setIsOpen] = useState(false)
+  const palette = getFieldPalette(theme)
+  const hasError = !!error
+  const labelId = `select-label-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
   const selectedOption = options.find((opt) => opt.value === value)
   const displayValue = selectedOption?.triggerLabel ?? selectedOption?.label ?? placeholder
+  const isPlaceholder = !selectedOption
 
   const handleSelect = (optionValue: string) => {
     onValueChange(optionValue)
     setIsOpen(false)
   }
 
+  // Label, control, then helper or error — the same anatomy and spacing as
+  // Input, so a select dropped into a form column lines up with the fields.
+  const labelNode = label ? (
+    <InputLabel type={disabled ? 'disabled' : 'default'} required={required} nativeID={labelId}>
+      {label}
+    </InputLabel>
+  ) : null
+  const footer = hasError ? (
+    <FieldError message={error} />
+  ) : helperText ? (
+    <HelperText type={disabled ? 'disabled' : 'default'}>{helperText}</HelperText>
+  ) : null
+
   if (isMobile) {
     return (
-      <Stack gap={spacing[2]}>
-        {label ? <Label>{label}</Label> : null}
-        <Button
+      <View style={{ gap: fieldStackGap }}>
+        {labelNode}
+        <Pressable
           testID={testID}
-          size={size}
           disabled={disabled}
           onPress={() => !disabled && setIsOpen(true)}
-          variant="outline"
-          color="gray"
-          iconEnd={ChevronDown}
-          style={{ justifyContent: 'space-between' }}
+          accessibilityRole="button"
+          accessibilityLabel={label ? `${label}: ${displayValue}` : displayValue}
+          accessibilityState={{ disabled, expanded: isOpen }}
+          aria-haspopup="listbox"
+          aria-invalid={hasError || undefined}
+          style={(state) => {
+            const { pressed, focused } = state as { pressed: boolean; focused?: boolean }
+            return [
+              getFieldBoxStyle(theme, size, {
+                hovered: pressed,
+                focused: focused || isOpen,
+                error: hasError,
+                disabled,
+              }),
+              { justifyContent: 'space-between', width: '100%' },
+              Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as ViewStyle),
+              triggerStyle,
+            ]
+          }}
         >
-          {displayValue}
-        </Button>
+          <Text
+            style={[
+              getFieldTextStyle(theme, size, { disabled, placeholder: isPlaceholder }),
+              { flexShrink: 1 },
+              triggerTextStyle,
+            ]}
+            numberOfLines={1}
+          >
+            {displayValue}
+          </Text>
+          <ChevronDown
+            size={fieldSizes[size].iconSize}
+            color={disabled ? palette.iconDisabled : palette.icon}
+          />
+        </Pressable>
         <AdaptiveSelectSheet
           visible={isOpen}
           onClose={() => setIsOpen(false)}
           title={sheetTitle ?? label ?? placeholder}
           height="half"
         >
-          <Stack gap={spacing[2]} style={{ padding: spacing[4] }}>
+          <View style={{ gap: spacing[2], padding: spacing[4] }} accessibilityRole="list">
             {options.map((opt: ResponsiveSelectOption) => {
               const isSelected = value === opt.value
               return (
@@ -81,27 +133,34 @@ export function ResponsiveSelect({
                   key={opt.value}
                   disabled={opt.disabled}
                   onPress={() => handleSelect(opt.value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected, disabled: opt.disabled }}
                   style={({ pressed }) => [
                     {
                       flexDirection: 'row',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      paddingVertical: spacing[4],
-                      paddingHorizontal: spacing[4],
-                      borderRadius: borderRadius.s,
-                      backgroundColor: isSelected ? colors.primary[50] : 'transparent',
-                      borderWidth: isSelected ? 1 : 0,
-                      borderColor: colors.primary[200],
-                      opacity: opt.disabled ? 0.5 : 1,
+                      gap: spacing[12],
+                      minHeight: 44,
+                      paddingVertical: spacing[10],
+                      paddingHorizontal: spacing[12],
+                      borderRadius: borderRadius.l,
+                      backgroundColor: isSelected ? colors.bg[theme].selected : 'transparent',
                     },
-                    pressed && !opt.disabled && { backgroundColor: colors.bg[resolvedTheme].muted },
+                    pressed && !opt.disabled && !isSelected && { backgroundColor: colors.bg[theme].muted },
                   ]}
                 >
                   <Text
                     style={{
                       flex: 1,
-                      fontSize: 16,
-                      color: opt.disabled ? colors.text[resolvedTheme].disabled : colors.text[resolvedTheme].primary,
+                      fontFamily: typography.body.fontFamily,
+                      fontSize: typography.large.fontSize,
+                      lineHeight: typography.large.lineHeight,
+                      color: opt.disabled
+                        ? colors.text[theme].disabled
+                        : isSelected
+                          ? colors.text[theme].emphasis
+                          : colors.text[theme].primary,
                       fontWeight: isSelected ? '600' : '400',
                     }}
                     numberOfLines={1}
@@ -109,73 +168,52 @@ export function ResponsiveSelect({
                     {opt.label}
                   </Text>
                   {showIndicator && isSelected && (
-                    <Check size={16} color={colors.primary[600]} />
+                    <Check size={18} strokeWidth={2.25} color={colors.fg[theme].selected} />
                   )}
                 </Pressable>
               )
             })}
-          </Stack>
+          </View>
         </AdaptiveSelectSheet>
-        <FieldError message={error} />
-      </Stack>
+        {footer}
+      </View>
     )
   }
 
-  // A select is a field, not a button.
-  //
-  // `Dropdown`'s own trigger is a dark filled pill with centred white text,
-  // which is right for a menu button ("Actions ▾") and wrong for a form
-  // control: on the apply form it rendered as the heaviest element on the
-  // screen, darker than the submit button, sitting in a column of white
-  // inputs. In Office toolbars the same pill outweighed the primary action
-  // beside it. So the select supplies `Input`'s own treatment — same height,
-  // radius, surface, border and left-aligned label — and leaves the pill to
-  // the menus it was drawn for. Callers can still override either.
-  const fieldTriggerStyle: ViewStyle = {
-    minHeight: size === 'sm' ? 32 : 40,
-    paddingHorizontal: spacing[12],
-    paddingVertical: spacing[8],
-    borderRadius: borderRadius.xxl,
-    backgroundColor:
-      resolvedTheme === 'dark' ? colors.bg.dark.subtle : colors.bg.light.default,
-    borderWidth: 1,
-    borderColor: colors.border[resolvedTheme].default,
-    justifyContent: 'space-between',
-    width: '100%',
-  }
-  const fieldTriggerTextStyle: TextStyle = {
-    color: value
-      ? colors.text[resolvedTheme].primary
-      : colors.text[resolvedTheme].tertiary,
-    textAlign: 'left',
-    flexShrink: 1,
-  }
-
+  // A select is a field, not a button: Dropdown's `field` variant draws the
+  // trigger with Input's own box (height, radius, surface, border, focus ring)
+  // and a left-aligned value, and leaves the filled pill to menu buttons.
   return (
-    <Stack gap={spacing[2]}>
-      {label ? <Label>{label}</Label> : null}
+    <View style={{ gap: fieldStackGap }}>
+      {labelNode}
       <Dropdown
         open={isOpen}
         onOpenChange={setIsOpen}
         trigger={displayValue}
         disabled={disabled}
         position="bottom-left"
-        triggerStyle={{ ...fieldTriggerStyle, ...triggerStyle }}
-        triggerTextStyle={{ ...fieldTriggerTextStyle, ...triggerTextStyle }}
-        caretColor={colors.text[resolvedTheme].tertiary}
+        variant="field"
+        size={size}
+        error={hasError}
+        placeholder={isPlaceholder}
+        accessibilityLabel={label ? `${label}: ${displayValue}` : undefined}
+        triggerStyle={triggerStyle}
+        triggerTextStyle={triggerTextStyle}
+        testID={testID}
       >
         {options.map((opt) => (
           <DropdownItem
             key={opt.value}
             onPress={() => handleSelect(opt.value)}
-            selected={value === opt.value}
+            selected={showIndicator ? value === opt.value : false}
             disabled={opt.disabled}
+            testID={testID ? `${testID}-option-${opt.value}` : undefined}
           >
             {opt.label}
           </DropdownItem>
         ))}
       </Dropdown>
-      <FieldError message={error} />
-    </Stack>
+      {footer}
+    </View>
   )
 }

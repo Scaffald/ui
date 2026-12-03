@@ -622,6 +622,19 @@ export { AppStoreButton } from "./components/AppStoreButton";
 //   ButtonGroupSize,
 
 export { Input, PasswordInput, TextArea, KeyboardDoneAccessory, needsDoneAccessory } from "./components/Input";
+export {
+  fieldSizes,
+  fieldRadius,
+  fieldStackGap,
+  getFieldPalette,
+  getFieldFocusRing,
+  getFieldBorderColor,
+  getFieldBoxStyle,
+  getFieldTextStyle,
+  getFieldLabelStyle,
+  getFieldHelperStyle,
+} from "./components/Input";
+export type { FieldSize, FieldSizeConfig, FieldPalette, FieldBoxState } from "./components/Input";
 export { UploadSurface } from "./components/UploadSurface";
 export type { UploadSelection, UploadSurfaceProps } from "./components/UploadSurface";
 // [SC-27 hidden 2026-06-23 — dead export, see UI-KIT-INVENTORY.md]

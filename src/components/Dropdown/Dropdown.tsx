@@ -18,67 +18,37 @@
  * ```
  */
 
-import { Pressable, Text, View } from 'react-native'
+import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
+import { ChevronDown } from 'lucide-react-native'
 import type { DropdownProps } from './Dropdown.types'
 import { getDropdownStyles } from './Dropdown.styles'
 import { DropdownMenu } from './DropdownMenu'
 import { useDropdown } from './useDropdown'
+import { useThemeContext } from '../../theme'
+import {
+  fieldSizes,
+  getFieldBoxStyle,
+  getFieldPalette,
+  getFieldTextStyle,
+  withAlpha,
+} from '../Input/field'
 
 /**
- * Simple caret icon component
+ * Chevron caret. Turns half a turn when the menu is open; the motion is a
+ * 150ms ease on web and instant on native.
  */
-function CaretIcon({ isOpen, color }: { isOpen: boolean; color?: string }) {
-  const styles = getDropdownStyles()
-  const caretColor = color ?? styles.caretColor
-
-  // Simple arrow shape using View borders
+function CaretIcon({ isOpen, color, size = 16 }: { isOpen: boolean; color: string; size?: number }) {
   return (
-    <View style={caretContainerStyle}>
-      {isOpen ? (
-        // Up arrow
-        <View
-          style={[
-            caretArrowBaseStyle,
-            {
-              borderBottomWidth: 8,
-              borderTopWidth: 0,
-              borderBottomColor: caretColor,
-            },
-          ]}
-        />
-      ) : (
-        // Down arrow
-        <View
-          style={[
-            caretArrowBaseStyle,
-            {
-              borderTopWidth: 8,
-              borderBottomWidth: 0,
-              borderTopColor: caretColor,
-            },
-          ]}
-        />
-      )}
+    <View
+      style={[
+        { width: size, height: size, alignItems: 'center', justifyContent: 'center' },
+        { transform: [{ rotate: isOpen ? '180deg' : '0deg' }] },
+        Platform.OS === 'web' && ({ transition: 'transform 150ms ease-out' } as unknown as ViewStyle),
+      ]}
+    >
+      <ChevronDown size={size} color={color} strokeWidth={2} />
     </View>
   )
-}
-
-const caretContainerStyle = {
-  width: 20,
-  height: 20,
-  justifyContent: 'center' as const,
-  alignItems: 'center' as const,
-}
-
-const caretArrowBaseStyle = {
-  width: 0,
-  height: 0,
-  borderLeftWidth: 6,
-  borderRightWidth: 6,
-  borderLeftColor: 'transparent' as const,
-  borderRightColor: 'transparent' as const,
-  borderTopColor: 'transparent' as const,
-  borderBottomColor: 'transparent' as const,
 }
 
 export function Dropdown({
@@ -92,29 +62,97 @@ export function Dropdown({
   triggerTextStyle,
   caretColor,
   menuStyle,
+  variant = 'solid',
+  size = 'md',
+  error = false,
+  placeholder = false,
+  accessibilityLabel,
+  testID,
 }: DropdownProps) {
+  const { theme } = useThemeContext()
   const dropdown = useDropdown({
     open,
     onOpenChange,
     disabled,
   })
 
-  const styles = getDropdownStyles()
+  const styles = getDropdownStyles(theme)
+  const isField = variant === 'field'
+  const palette = getFieldPalette(theme)
+  const isText = typeof trigger === 'string' || typeof trigger === 'number' || trigger == null
+
+  const triggerProps = dropdown.getTriggerProps()
 
   return (
-    <View style={dropdownContainerStyle}>
-      {/* Trigger Button */}
+    <View style={[dropdownContainerStyle, isField && { width: '100%' }]}>
+      {/* Trigger */}
       <Pressable
-        {...dropdown.getTriggerProps()}
-        style={({ pressed }) => [
-          styles.trigger,
-          disabled && { opacity: 0.5 },
-          pressed && !disabled && { opacity: 0.8 },
-          triggerStyle,
-        ]}
+        {...triggerProps}
+        accessibilityLabel={accessibilityLabel}
+        testID={testID}
+        aria-haspopup="menu"
+        aria-expanded={dropdown.isOpen}
+        aria-invalid={isField && error ? true : undefined}
+        style={(state) => {
+          const { pressed, hovered, focused } = state as {
+            pressed: boolean
+            hovered?: boolean
+            focused?: boolean
+          }
+          if (isField) {
+            return [
+              getFieldBoxStyle(theme, size, {
+                hovered: hovered || pressed,
+                focused: focused || dropdown.isOpen,
+                error,
+                disabled,
+              }),
+              { justifyContent: 'space-between', width: '100%' },
+              Platform.OS === 'web' && ({ outlineStyle: 'none', cursor: disabled ? 'not-allowed' : 'pointer' } as unknown as ViewStyle),
+              triggerStyle,
+            ]
+          }
+          return [
+            styles.trigger,
+            hovered && !disabled && { opacity: 0.88 },
+            pressed && !disabled && { opacity: 0.76 },
+            disabled && { opacity: 0.45 },
+            Platform.OS === 'web' &&
+              ({
+                outlineStyle: 'none',
+                cursor: disabled ? 'not-allowed' : 'pointer',
+                boxShadow: focused && !disabled ? `0 0 0 2px ${palette.background}, 0 0 0 4px ${withAlpha(palette.borderFocus, 0.7)}` : 'none',
+              } as unknown as ViewStyle),
+            triggerStyle,
+          ]
+        }}
       >
-        <Text style={[styles.triggerText, triggerTextStyle]}>{trigger || 'Select'}</Text>
-        <CaretIcon isOpen={dropdown.isOpen} color={caretColor} />
+        {isText ? (
+          <Text
+            style={[
+              isField
+                ? [
+                    getFieldTextStyle(theme, size, { disabled, placeholder }),
+                    { flexShrink: 1, textAlign: 'left' as const },
+                  ]
+                : styles.triggerText,
+              triggerTextStyle,
+            ]}
+            numberOfLines={1}
+          >
+            {trigger ?? 'Select'}
+          </Text>
+        ) : (
+          trigger
+        )}
+        <CaretIcon
+          isOpen={dropdown.isOpen}
+          size={isField ? fieldSizes[size].iconSize : 16}
+          color={
+            caretColor ??
+            (isField ? (disabled ? palette.iconDisabled : palette.icon) : styles.caretColor)
+          }
+        />
       </Pressable>
 
       {/* Dropdown Menu */}
@@ -122,6 +160,7 @@ export function Dropdown({
         <DropdownMenu
           position={position}
           style={menuStyle}
+          matchTriggerWidth={isField}
           {...dropdown.getMenuProps()}
         >
           {children}

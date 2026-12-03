@@ -7,18 +7,19 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import { FileUpload } from '../../../components/FileUpload'
 import type { UploadedFile } from '../../../components/FileUpload'
+import { colors } from '../../../tokens/colors'
 import { ThemeProvider } from '../../../theme'
 
 const meta: Meta<typeof FileUpload> = {
   title: 'Components/FileUpload',
   component: FileUpload,
   decorators: [
+    // The global decorator already provides the toolbar theme; a bare
+    // ThemeProvider here pinned every story to light.
     (Story) => (
-      <ThemeProvider>
-        <View style={{ padding: 24, maxWidth: 600 }}>
-          <Story />
-        </View>
-      </ThemeProvider>
+      <View style={{ padding: 24, maxWidth: 600 }}>
+        <Story />
+      </View>
     ),
   ],
   parameters: {
@@ -381,8 +382,8 @@ export const Controlled: Story = {
 export const DarkTheme: Story = {
   decorators: [
     (Story) => (
-      <ThemeProvider defaultTheme="dark">
-        <View style={{ padding: 24, maxWidth: 600, backgroundColor: '#0a0e14' }}>
+      <ThemeProvider theme="dark" onThemeChange={() => {}}>
+        <View style={{ padding: 24, maxWidth: 600, backgroundColor: colors.bg.dark.default }}>
           <Story />
         </View>
       </ThemeProvider>

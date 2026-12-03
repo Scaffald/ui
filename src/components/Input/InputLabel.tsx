@@ -22,10 +22,9 @@
 import { View, Text, type ViewStyle, type TextStyle } from 'react-native'
 import type { IconComponent } from '../types'
 import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
-import { typography } from '../../tokens/typography'
 import { InfoIcon } from '../Icon'
 import { useThemeContext } from '../../theme'
+import { getFieldHelperStyle, getFieldLabelStyle, getFieldPalette } from './field'
 
 export type InputLabelType = 'default' | 'error' | 'disabled'
 
@@ -87,6 +86,11 @@ export interface InputLabelProps {
    * Custom note text style
    */
   noteStyle?: TextStyle
+
+  /**
+   * Id of the label text, so a field can point `aria-labelledby` at it
+   */
+  nativeID?: string
 }
 
 export function InputLabel({
@@ -101,9 +105,10 @@ export function InputLabel({
   style,
   labelStyle,
   noteStyle,
+  nativeID,
 }: InputLabelProps) {
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
+  const palette = getFieldPalette(theme)
 
   // Handle deprecated props with warnings
   const showIcon = showIconProp ?? showInfoDeprecated ?? false
@@ -120,74 +125,38 @@ export function InputLabel({
     )
   }
 
-  // Get label text color based on type
-  const getLabelColor = (): string => {
-    if (type === 'disabled') {
-      return isLight ? colors.text.light.disabled : colors.text.dark.disabled
-    }
-    if (type === 'error') {
-      return colors.error[500]
-    }
-    return isLight ? colors.text.light.primary : colors.text.dark.primary
-  }
-
-  // Get asterisk color based on type
-  const getAsteriskColor = (): string => {
-    if (type === 'error') {
-      return colors.error[500]
-    }
-    return colors.primary[500]
-  }
-
-  // Get note text color based on type
-  const getNoteColor = (): string => {
-    if (type === 'disabled') {
-      return isLight ? colors.text.light.disabled : colors.text.dark.disabled
-    }
-    return isLight ? colors.text.light.tertiary : colors.text.dark.tertiary
-  }
-
-  // Get icon color based on type
-  const getIconColor = (): string => {
-    if (type === 'disabled') {
-      return isLight ? colors.text.light.disabled : colors.text.dark.disabled
-    }
-    return isLight ? colors.icon.light.muted : colors.icon.dark.muted
-  }
-
-  const labelTextStyle: TextStyle = {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: typography.small.lineHeight,
-    letterSpacing: 0,
-    color: getLabelColor(),
-  }
-
+  const disabled = type === 'disabled'
+  // The label stays its own colour in an error state: the border, the icon and
+  // the message carry the error, and a red label as well is shouting.
+  const labelTextStyle = getFieldLabelStyle(theme, disabled)
   const noteTextStyle: TextStyle = {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.body.fontWeight,
-    lineHeight: typography.small.lineHeight,
-    letterSpacing: 0,
-    color: getNoteColor(),
+    ...getFieldHelperStyle(theme, disabled ? 'disabled' : 'default'),
   }
-
-  const iconSize = 18
+  const iconColor = disabled ? palette.iconDisabled : palette.icon
+  const iconSize = 14
 
   return (
     <View style={[{ flexDirection: 'row', alignItems: 'center', gap: spacing[4] }, style]}>
-      <Text style={[labelTextStyle, labelStyle]}>{children}</Text>
-      {required && (
-        <Text style={[labelTextStyle, { color: getAsteriskColor() }]}>*</Text>
-      )}
+      <Text style={[labelTextStyle, labelStyle]} nativeID={nativeID}>
+        {children}
+        {required && (
+          <Text
+            style={{ color: disabled ? palette.labelDisabled : palette.required }}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+            aria-hidden
+          >
+            {' *'}
+          </Text>
+        )}
+      </Text>
       {note && <Text style={[noteTextStyle, noteStyle]}>{note}</Text>}
       {showIcon && (
         <View style={{ width: iconSize, height: iconSize }}>
           {Icon ? (
-            <Icon size={iconSize} color={getIconColor()} />
+            <Icon size={iconSize} color={iconColor} />
           ) : (
-            <InfoIcon size={iconSize} color={getIconColor()} />
+            <InfoIcon size={iconSize} color={iconColor} />
           )}
         </View>
       )}

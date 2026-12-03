@@ -44,6 +44,10 @@ export interface ResponsiveSelectProps {
   /** Text style override for the trigger label (desktop only) */
   triggerTextStyle?: TextStyle
   testID?: string
+  /** Show the required marker after the label */
+  required?: boolean
+  /** Helper text below the field (hidden while an error is shown) */
+  helperText?: string
 }
 
 export interface AdaptiveSelectSheetProps {

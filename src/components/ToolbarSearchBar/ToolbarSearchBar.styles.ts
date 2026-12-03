@@ -5,9 +5,9 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
-import { fontSize } from '../../tokens/typography'
+import { spacing } from '../../tokens/spacing'
+import { fieldSizes, getFieldBoxStyle, getFieldPalette, getFieldTextStyle } from '../Input/field'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
 export interface ToolbarSearchBarStyleConfig {
@@ -24,16 +24,16 @@ export interface ToolbarSearchBarStyleConfig {
 
 export function getToolbarSearchBarStyles(
   theme: ResolvedThemeMode,
+  focused = false,
+  hovered = false
 ): ToolbarSearchBarStyleConfig {
+  // The field anatomy at size `sm` (36): same radius, border, hover step and
+  // focus ring as Input, so a toolbar search reads as the same control.
+  const palette = getFieldPalette(theme)
   const container: ViewStyle = {
-    backgroundColor: colors.bg[theme].subtle,
-    borderWidth: 1,
-    borderColor: colors.border[theme].default,
-    borderRadius: borderRadius.xs,
-    height: 36,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
+    ...getFieldBoxStyle(theme, 'sm', { focused, hovered }),
+    height: fieldSizes.sm.height,
+    paddingHorizontal: spacing[8],
     flex: 1,
   }
 
@@ -41,7 +41,7 @@ export function getToolbarSearchBarStyles(
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: spacing[6],
   }
 
   const searchIcon: ViewStyle = {
@@ -52,12 +52,10 @@ export function getToolbarSearchBarStyles(
   }
 
   const input: TextStyle = {
+    ...getFieldTextStyle(theme, 'sm'),
     flex: 1,
-    fontSize: fontSize.md,
-    fontWeight: '400',
-    color: colors.text[theme].primary,
     paddingVertical: 0,
-    height: 36,
+    alignSelf: 'stretch',
   }
 
   if (Platform.OS === 'web') {
@@ -68,15 +66,16 @@ export function getToolbarSearchBarStyles(
   const trailingIcons: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: spacing[2],
   }
 
   const iconButton: ViewStyle = {
-    width: 28,
-    height: 28,
+    width: 24,
+    height: 24,
+    marginRight: -spacing[2],
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: borderRadius.xs,
+    borderRadius: borderRadius.m,
   }
 
   return {
@@ -86,8 +85,8 @@ export function getToolbarSearchBarStyles(
     input,
     trailingIcons,
     iconButton,
-    placeholderColor: colors.labelsVibrant[theme].secondary,
-    textColor: colors.labels[theme].primary,
-    iconColor: colors.labelsVibrant[theme].secondary,
+    placeholderColor: palette.placeholder,
+    textColor: palette.text,
+    iconColor: palette.icon,
   }
 }

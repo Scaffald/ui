@@ -4,9 +4,15 @@
  */
 
 import { useCallback, useEffect, useState } from 'react'
-import { Pressable, Text } from 'react-native'
+import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
 import { Stack } from '../Layout'
 import { Input } from '../Input'
+import { InputLabel } from '../Input/InputLabel'
+import { fieldStackGap } from '../Input/field'
+import { useThemeContext } from '../../theme'
+import { colors } from '../../tokens/colors'
+import { spacing } from '../../tokens/spacing'
+import { typography } from '../../tokens/typography'
 import { ResponsiveSelect } from '../ResponsiveSelect'
 import { AddressAutocomplete } from './AddressAutocomplete'
 import type { AddressFormProps, AddressResult } from './Address.types'
@@ -29,6 +35,23 @@ export function AddressForm({
   ...autocompleteProps
 }: AddressFormProps) {
   const [manualExpanded, setManualExpanded] = useState(false)
+  const { theme } = useThemeContext()
+  const linkText = {
+    fontFamily: typography.smallMedium.fontFamily,
+    fontSize: typography.smallMedium.fontSize,
+    fontWeight: typography.smallMedium.fontWeight,
+    lineHeight: typography.smallMedium.lineHeight,
+  }
+  const linkWeb = (focused?: boolean, hovered?: boolean) =>
+    Platform.OS === 'web'
+      ? ({
+          outlineStyle: 'none',
+          cursor: 'pointer',
+          borderRadius: 4,
+          textDecorationLine: hovered ? 'underline' : 'none',
+          boxShadow: focused ? `0 0 0 2px ${colors.border[theme].focus}` : 'none',
+        } as unknown as ViewStyle)
+      : null
 
   const handleSelect = useCallback(
     (address: AddressResult) => {
@@ -66,7 +89,7 @@ export function AddressForm({
   }, [lockedCountry])
 
   return (
-    <Stack gap={16}>
+    <Stack gap={spacing[16]}>
       <AddressAutocomplete
         value={value}
         onAddressSelect={handleSelect}
@@ -80,32 +103,49 @@ export function AddressForm({
           onPress={() => setManualExpanded(true)}
           accessibilityRole="button"
           accessibilityLabel={expandLabel}
-          style={({ pressed }) => ({
-            alignSelf: 'flex-start',
-            paddingVertical: 8,
-            paddingHorizontal: 0,
-            opacity: pressed ? 0.7 : 1,
-          })}
+          style={(state) => {
+            const { pressed, focused, hovered } = state as {
+              pressed: boolean
+              focused?: boolean
+              hovered?: boolean
+            }
+            return [
+              {
+                alignSelf: 'flex-start',
+                paddingVertical: spacing[2],
+                opacity: pressed ? 0.7 : 1,
+              },
+              linkWeb(focused, hovered),
+            ]
+          }}
         >
-          <Text style={{ fontSize: 14, color: '#2563eb' }}>{expandLabel}</Text>
+          <Text style={[linkText, { color: colors.text[theme].emphasis }]}>{expandLabel}</Text>
         </Pressable>
       )}
       {showManualFields && (
-        <Stack gap={12}>
+        <Stack gap={spacing[16]}>
           {useExpandVariant && (
             <Pressable
               onPress={() => setManualExpanded(false)}
               accessibilityRole="button"
               accessibilityLabel={collapseLabel}
-              style={({ pressed }) => ({
-                alignSelf: 'flex-start',
-                paddingVertical: 4,
-                paddingHorizontal: 0,
-                marginBottom: 4,
-                opacity: pressed ? 0.7 : 1,
-              })}
+              style={(state) => {
+                const { pressed, focused, hovered } = state as {
+                  pressed: boolean
+                  focused?: boolean
+                  hovered?: boolean
+                }
+                return [
+                  {
+                    alignSelf: 'flex-start',
+                    paddingVertical: spacing[2],
+                    opacity: pressed ? 0.7 : 1,
+                  },
+                  linkWeb(focused, hovered),
+                ]
+              }}
             >
-              <Text style={{ fontSize: 13, color: '#6b7280' }}>{collapseLabel}</Text>
+              <Text style={[linkText, { color: colors.text[theme].tertiary }]}>{collapseLabel}</Text>
             </Pressable>
           )}
           <Input
@@ -116,19 +156,20 @@ export function AddressForm({
             error={!!fieldErrors?.street}
             errorMessage={fieldErrors?.street}
           />
-          <Stack gap={12} style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[12] }}>
             <Input
               label="City"
               value={addr.locality ?? ''}
               onChangeText={(t) => onAddressChange?.({ ...addr, locality: t })}
               placeholder="City"
-              style={{ flex: 1, minWidth: 120 }}
+              fullWidth={false}
+              style={{ flexGrow: 1, flexBasis: 160, width: 'auto', minWidth: 140 }}
               error={!!fieldErrors?.city}
               errorMessage={fieldErrors?.city}
             />
             {stateOptions ? (
-              <Stack style={{ width: 120 }} gap={4}>
-                <Text style={{ fontSize: 13, color: '#374151' }}>State</Text>
+              <View style={{ width: 120, gap: fieldStackGap }}>
+                <InputLabel>State</InputLabel>
                 <ResponsiveSelect
                   value={addr.stateAbbreviation ?? addr.administrativeAreaLevel1 ?? ''}
                   onValueChange={(v) =>
@@ -143,7 +184,7 @@ export function AddressForm({
                   sheetTitle="Select state"
                   error={fieldErrors?.state}
                 />
-              </Stack>
+              </View>
             ) : (
               <Input
                 label="State"
@@ -152,7 +193,8 @@ export function AddressForm({
                   onAddressChange?.({ ...addr, stateAbbreviation: t, administrativeAreaLevel1: t })
                 }
                 placeholder="State"
-                style={{ width: 80 }}
+                fullWidth={false}
+                style={{ width: 96 }}
                 error={!!fieldErrors?.state}
                 errorMessage={fieldErrors?.state}
               />
@@ -162,13 +204,14 @@ export function AddressForm({
               value={addr.postalCode ?? ''}
               onChangeText={(t) => onAddressChange?.({ ...addr, postalCode: t })}
               placeholder="ZIP"
-              style={{ width: 100 }}
+              fullWidth={false}
+              style={{ width: 136 }}
               keyboardType="number-pad"
               maxLength={5}
               error={!!fieldErrors?.zip}
               errorMessage={fieldErrors?.zip}
             />
-          </Stack>
+          </View>
           <Input
             label="Country"
             value={lockedCountry ?? addr.country ?? ''}

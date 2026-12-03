@@ -19,4 +19,10 @@ export interface PhoneNumberInputProps {
   label?: string
   /** testID for the container */
   testID?: string
+  /** Field size, shared by the country select and the number field */
+  size?: 'sm' | 'md' | 'lg'
+  /** Show the required marker after the label */
+  required?: boolean
+  /** Helper text below the field (hidden while an error is shown) */
+  helperText?: string
 }

@@ -5,6 +5,11 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { DatePickerBase } from '../../../components/DatePickerBase'
+import {
+  dateToSimple,
+  simpleToDate,
+  type DateObject,
+} from '../../../components/DatePickerBase/DatePickerBase.utils'
 
 const meta: Meta<typeof DatePickerBase> = {
   title: 'Components/DatePickerBase',
@@ -56,8 +61,8 @@ export const WithSelectedDate: Story = {
     const today = new Date()
     const [month, setMonth] = useState(today.getMonth())
     const [year, setYear] = useState(today.getFullYear())
-    const [selectedDate, setSelectedDate] = useState<Date | null>(
-      new Date(today.getFullYear(), today.getMonth(), 16)
+    const [selectedDate, setSelectedDate] = useState<DateObject | null>(
+      dateToSimple(new Date(today.getFullYear(), today.getMonth(), 16))
     )
 
     return (
@@ -88,9 +93,9 @@ export const WithDateRange: Story = {
     const today = new Date()
     const [month, setMonth] = useState(today.getMonth())
     const [year, setYear] = useState(today.getFullYear())
-    const [dateRange, setDateRange] = useState<[Date, Date] | null>([
-      new Date(today.getFullYear(), today.getMonth(), 12),
-      new Date(today.getFullYear(), today.getMonth(), 16),
+    const [dateRange, setDateRange] = useState<[DateObject, DateObject] | null>([
+      dateToSimple(new Date(today.getFullYear(), today.getMonth(), 12)),
+      dateToSimple(new Date(today.getFullYear(), today.getMonth(), 16)),
     ])
 
     return (
@@ -115,7 +120,7 @@ export const WithDateRange: Story = {
             setDateRange([date, date])
           } else {
             const [start, end] = dateRange
-            if (date < start) {
+            if (simpleToDate(date) < simpleToDate(start)) {
               setDateRange([date, end])
             } else {
               setDateRange([start, date])
@@ -132,11 +137,9 @@ export const WithIndicators: Story = {
     const today = new Date()
     const [month, setMonth] = useState(today.getMonth())
     const [year, setYear] = useState(today.getFullYear())
-    const indicatorDays = [
-      new Date(today.getFullYear(), today.getMonth(), 7),
-      new Date(today.getFullYear(), today.getMonth(), 11),
-      new Date(today.getFullYear(), today.getMonth(), 16),
-    ]
+    const indicatorDays = [7, 11, 16].map((day) =>
+      dateToSimple(new Date(today.getFullYear(), today.getMonth(), day))
+    )
 
     return (
       <DatePickerBase
@@ -167,8 +170,8 @@ export const WithMinMaxDates: Story = {
     const today = new Date()
     const [month, setMonth] = useState(today.getMonth())
     const [year, setYear] = useState(today.getFullYear())
-    const minDate = new Date(today.getFullYear(), today.getMonth(), 5)
-    const maxDate = new Date(today.getFullYear(), today.getMonth(), 25)
+    const minDate = dateToSimple(new Date(today.getFullYear(), today.getMonth(), 5))
+    const maxDate = dateToSimple(new Date(today.getFullYear(), today.getMonth(), 25))
 
     return (
       <DatePickerBase

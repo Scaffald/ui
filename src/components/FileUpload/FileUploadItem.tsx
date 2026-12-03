@@ -37,7 +37,6 @@ export function FileUploadItem({
 }: FileUploadItemProps) {
   const [isRemoveHovered, setIsRemoveHovered] = useState(false)
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   // Get file icon
   const FileIconComponent = getFileIcon(file.type)
@@ -51,28 +50,28 @@ export function FileUploadItem({
       case 'uploading':
         return {
           text: 'Uploading...',
-          color: colors.primary[500],
+          color: colors.text[theme].emphasis,
           showProgress: true,
           icon: null,
         }
       case 'success':
         return {
           text: 'Upload complete',
-          color: colors.success[500],
+          color: colors.fg[theme].success,
           showProgress: false,
           icon: CheckCircle,
         }
       case 'error':
         return {
           text: file.error || 'Upload failed',
-          color: colors.error[500],
+          color: colors.fg[theme].error,
           showProgress: false,
           icon: AlertCircle,
         }
       default:
         return {
           text: formatFileSize(file.size),
-          color: isLight ? colors.text.light.tertiary : colors.text.dark.tertiary,
+          color: colors.text[theme].tertiary,
           showProgress: false,
           icon: null,
         }
@@ -82,8 +81,8 @@ export function FileUploadItem({
   const statusInfo = getStatusInfo()
 
   // Get text colors
-  const fileNameColor = isLight ? colors.text.light.primary : colors.text.dark.primary
-  const iconColor = isLight ? colors.icon.light.default : colors.icon.dark.default
+  const fileNameColor = colors.text[theme].primary
+  const iconColor = colors.icon[theme].muted
 
   // Get size text for uploading state
   const getSizeText = () => {
@@ -98,8 +97,9 @@ export function FileUploadItem({
       style={[
         styles.container,
         {
-          backgroundColor: colors.bg[theme].default,
-          borderColor: colors.border[theme].default,
+          backgroundColor: theme === 'dark' ? colors.bg.dark.subtle : colors.bg.light.default,
+          borderColor:
+            file.status === 'error' ? colors.border[theme].error : colors.border[theme].default,
         },
         style,
       ]}
@@ -112,10 +112,11 @@ export function FileUploadItem({
             {
               width: iconSize,
               height: iconSize,
+              backgroundColor: colors.bg[theme].muted,
             },
           ]}
         >
-          <FileIconComponent size={iconSize * 0.6} color={iconColor} />
+          <FileIconComponent size={Math.round(iconSize * 0.45)} color={iconColor} />
         </View>
 
         {/* File info */}
@@ -148,7 +149,7 @@ export function FileUploadItem({
               <Text
                 style={[
                   styles.sizeText,
-                  { color: isLight ? colors.text.light.tertiary : colors.text.dark.tertiary },
+                  { color: colors.text[theme].tertiary },
                 ]}
               >
                 {' '}
@@ -165,10 +166,9 @@ export function FileUploadItem({
             disabled={disabled}
             style={({ pressed }) => [
               styles.removeButton,
-              isRemoveHovered && {
-                backgroundColor: isLight ? colors.bg.light.subtle : colors.bg.dark.subtle,
-              },
-              pressed && !disabled && { opacity: 0.8 },
+              (isRemoveHovered || pressed) &&
+                !disabled && { backgroundColor: colors.bg[theme].muted },
+              disabled && { opacity: 0.45 },
             ]}
             {...(Platform.OS === 'web' && {
               onMouseEnter: () => setIsRemoveHovered(true),
@@ -177,10 +177,7 @@ export function FileUploadItem({
             accessibilityRole="button"
             accessibilityLabel={`Remove ${file.name}`}
           >
-            <X
-              size={16}
-              color={isLight ? colors.icon.light.default : colors.icon.dark.default}
-            />
+            <X size={16} color={colors.icon[theme].muted} />
           </Pressable>
         )}
       </View>
@@ -188,7 +185,7 @@ export function FileUploadItem({
       {/* Progress bar */}
       {statusInfo.showProgress && file.progress !== undefined && (
         <View style={styles.progressContainer}>
-          <FileUploadProgress progress={file.progress} />
+          <FileUploadProgress progress={file.progress} color={colors.fg[theme].selected} />
         </View>
       )}
     </View>
@@ -197,7 +194,7 @@ export function FileUploadItem({
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: borderRadius.s,
+    borderRadius: borderRadius.l,
     borderWidth: 1,
     padding: spacing[12],
   },
@@ -207,12 +204,14 @@ const styles = StyleSheet.create({
     gap: spacing[12],
   },
   iconContainer: {
+    borderRadius: borderRadius.l,
     alignItems: 'center',
     justifyContent: 'center',
   },
   content: {
     flex: 1,
-    gap: spacing[4],
+    minWidth: 0,
+    gap: spacing[2],
   },
   fileName: {
     fontFamily: typography.small.fontFamily,
@@ -238,10 +237,13 @@ const styles = StyleSheet.create({
     lineHeight: typography.caption.lineHeight,
   },
   removeButton: {
-    padding: spacing[4],
-    borderRadius: borderRadius.s,
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: borderRadius.m,
   },
   progressContainer: {
-    marginTop: spacing[8],
+    marginTop: spacing[10],
   },
 })

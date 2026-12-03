@@ -19,13 +19,9 @@ import { View, Text, Pressable, StyleSheet, Platform } from 'react-native'
 import { Upload } from 'lucide-react-native'
 import type { FileUploadDropZoneProps } from './FileUpload.types'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
+import { getDropZoneStyle } from './FileUpload.styles'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
 import { typography } from '../../tokens/typography'
-
-// Purple/Violet accent color for drop zone border (from Figma design)
-const DROPZONE_BORDER_COLOR = '#8b5cf6'
 
 /**
  * FileUploadDropZone component (Web version)
@@ -49,7 +45,6 @@ export function FileUploadDropZone({
   const dragCounterRef = useRef(0)
 
   const { theme } = useThemeContext()
-  const isLight = theme === 'light'
 
   // Use external drag state if provided, otherwise use internal
   const isDragging = externalIsDragging ?? internalIsDragging
@@ -57,50 +52,13 @@ export function FileUploadDropZone({
   // Icon component (custom or default Upload)
   const IconComponent = CustomIcon || Upload
 
-  // Get colors based on state
-  const getBackgroundColor = () => {
-    if (disabled) {
-      return isLight ? colors.bg.light.muted : colors.bg.dark.muted
-    }
-    if (isDragging) {
-      return colors.primary[50]
-    }
-    if (isHovered) {
-      return isLight ? colors.bg.light.subtle : colors.bg.dark.subtle
-    }
-    return isLight ? colors.bg.light.default : colors.bg.dark.default
-  }
-
-  const getBorderColor = () => {
-    if (isDragging) {
-      return colors.primary[500]
-    }
-    return DROPZONE_BORDER_COLOR
-  }
-
-  const iconColor = disabled
-    ? isLight
-      ? colors.icon.light.disabled
-      : colors.icon.dark.disabled
-    : isLight
-      ? colors.icon.light.default
-      : colors.icon.dark.default
-
-  const messageColor = disabled
-    ? isLight
-      ? colors.text.light.disabled
-      : colors.text.dark.disabled
-    : isLight
-      ? colors.text.light.secondary
-      : colors.text.dark.secondary
-
-  const helperTextColor = disabled
-    ? isLight
-      ? colors.text.light.disabled
-      : colors.text.dark.disabled
-    : isLight
-      ? colors.text.light.tertiary
-      : colors.text.dark.tertiary
+  const [isFocused, setIsFocused] = useState(false)
+  const zone = getDropZoneStyle(theme, {
+    disabled,
+    dragging: isDragging,
+    hovered: isHovered,
+    focused: isFocused,
+  })
 
   // Handle files from either drag-drop or file input
   const handleFiles = (files: FileList | null) => {
@@ -185,14 +143,12 @@ export function FileUploadDropZone({
     <Pressable
       onPress={handlePress}
       disabled={disabled}
+      onFocus={() => setIsFocused(true)}
+      onBlur={() => setIsFocused(false)}
       style={({ pressed }) => [
         styles.container,
-        {
-          backgroundColor: getBackgroundColor(),
-          borderColor: getBorderColor(),
-        },
-        disabled && styles.containerDisabled,
-        pressed && !disabled && { opacity: 0.8 },
+        zone.container,
+        pressed && !disabled && { backgroundColor: zone.container.backgroundColor },
         style,
       ]}
       {...(Platform.OS === 'web' && {
@@ -204,20 +160,21 @@ export function FileUploadDropZone({
         onDrop: handleDrop,
       } as Partial<Record<string, unknown>>)}
       accessibilityRole="button"
-      accessibilityLabel={message}
+      accessibilityLabel={helperText ? `${message}. ${helperText}` : message}
+      accessibilityState={{ disabled }}
     >
       <View style={styles.content}>
         {/* Icon */}
-        <View style={styles.iconContainer}>
-          <IconComponent size={40} color={iconColor} />
+        <View style={zone.iconWell}>
+          <IconComponent size={20} color={zone.iconColor} />
         </View>
 
         {/* Message */}
-        <Text style={[styles.message, { color: messageColor }]}>{message}</Text>
+        <Text style={[styles.message, { color: zone.messageColor }]}>{message}</Text>
 
         {/* Helper text */}
         {helperText && (
-          <Text style={[styles.helperText, { color: helperTextColor }]}>{helperText}</Text>
+          <Text style={[styles.helperText, { color: zone.helperColor }]}>{helperText}</Text>
         )}
       </View>
 
@@ -237,29 +194,17 @@ export function FileUploadDropZone({
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderRadius: borderRadius.l,
-    padding: spacing[32],
     minHeight: 146,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  containerDisabled: {
-    opacity: 0.5,
   },
   content: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing[4],
-  },
-  iconContainer: {
-    marginBottom: spacing[8],
+    gap: spacing[2],
   },
   message: {
-    fontFamily: typography.body.fontFamily,
+    fontFamily: typography.smallMedium.fontFamily,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
+    fontWeight: typography.smallMedium.fontWeight,
     lineHeight: typography.body.lineHeight,
     textAlign: 'center',
   },

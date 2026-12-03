@@ -13,6 +13,7 @@ import { useFilePicker } from './useFilePicker'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
+import { typography } from '../../tokens/typography'
 import type { AvatarImagePickerProps } from './ImagePicker.types'
 
 export function AvatarImagePicker({
@@ -129,22 +130,41 @@ export function AvatarImagePicker({
         )}
         <Pressable
           onPress={rootProps.onPress}
-          style={({ pressed }) => [
-            {
-              width: size,
-              height: size,
-              borderRadius: size / 2,
-              backgroundColor: colors.gray[100],
-              borderWidth: 2,
-              borderColor: colors.gray[300],
-              borderStyle: 'dashed',
-              overflow: 'hidden',
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: disabled ? 0.5 : 1,
-            },
-            pressed && !disabled && { opacity: 0.9 },
-          ]}
+          accessibilityRole="button"
+          accessibilityLabel={value ? 'Change photo' : placeholder}
+          accessibilityState={{ disabled }}
+          style={(state) => {
+            const { pressed, hovered, focused } = state as {
+              pressed: boolean
+              hovered?: boolean
+              focused?: boolean
+            }
+            const active = !disabled && (hovered || pressed)
+            return [
+              {
+                width: size,
+                height: size,
+                borderRadius: size / 2,
+                backgroundColor: active ? colors.bg[t].emphasis : colors.bg[t].muted,
+                borderWidth: previewUri ? 0 : 1.5,
+                borderColor: active ? colors.border[t].emphasis : colors.border[t].muted,
+                borderStyle: 'dashed',
+                overflow: 'hidden',
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: disabled ? 0.5 : 1,
+              },
+              isWeb &&
+                ({
+                  outlineStyle: 'none',
+                  cursor: disabled ? 'not-allowed' : 'pointer',
+                  transition: 'background-color 120ms ease-out, border-color 120ms ease-out',
+                  boxShadow: focused
+                    ? `0 0 0 2px ${colors.bg[t].default}, 0 0 0 4px ${colors.border[t].focus}`
+                    : 'none',
+                } as object),
+            ]
+          }}
           {...(isWeb && {
             onClick: rootProps.onClick,
             onDragOver: (e: unknown) => (e as { preventDefault: () => void }).preventDefault(),
@@ -159,11 +179,13 @@ export function AvatarImagePicker({
             />
           ) : (
             <Stack gap={spacing[2]} style={{ alignItems: 'center', justifyContent: 'center' }}>
-              <Camera size={size * 0.3} color={colors.gray[500]} />
+              <Camera size={Math.round(size * 0.26)} color={colors.icon[t].muted} />
               <Text
                 style={{
-                  fontSize: 12,
-                  color: colors.text[t].secondary,
+                  fontFamily: typography.caption.fontFamily,
+                  fontSize: typography.caption.fontSize,
+                  lineHeight: typography.caption.lineHeight,
+                  color: colors.text[t].tertiary,
                   textAlign: 'center',
                   display: size < 80 ? 'none' : 'flex',
                 }}

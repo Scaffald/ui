@@ -62,7 +62,8 @@ export const WithError: Story = {
           placeholder="Placeholder"
           value={value}
           onChangeText={setValue}
-          error="This field is required"
+          error
+          errorMessage="This field is required"
         />
       </Stack>
     )
