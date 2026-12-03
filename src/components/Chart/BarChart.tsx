@@ -15,7 +15,9 @@
 import { Platform, View } from 'react-native'
 import Svg, { Rect } from 'react-native-svg'
 import type { BarChartProps } from './Chart.types'
-import { normalizeData, getBarChartColors } from './Chart.utils'
+import { useThemeContext } from '../../theme'
+import { chartAccent } from './chartPalette'
+import { barHeights } from './Chart.utils'
 
 export function BarChart({
   data,
@@ -25,6 +27,7 @@ export function BarChart({
   width: widthProp = 229,
   style,
 }: BarChartProps) {
+  const { theme } = useThemeContext()
   // Normalize width to number for calculations
   const width = typeof widthProp === 'string' ? parseFloat(widthProp) || 229 : widthProp
 
@@ -59,8 +62,10 @@ export function BarChart({
   const avgValue = validatedData.reduce((sum, val) => sum + val, 0) / validatedData.length
   const accessibilityLabel = `Bar chart with ${validatedData.length} bars. Values range from ${minValue.toFixed(1)} to ${maxValue.toFixed(1)}, with an average of ${avgValue.toFixed(1)}.`
 
-  const chartColors = customColors || getBarChartColors(variant)
-  const normalizedData = normalizeData(validatedData, 0, height)
+  // One series, one colour: every bar is teal unless the caller colours them.
+  // (It cycled blue / slate / indigo per bar — a rainbow for a single measure.)
+  const chartColors = customColors || [chartAccent(theme)]
+  const normalizedData = barHeights(validatedData, height)
 
   // Calculate bar dimensions based on variant
   let barWidth: number
@@ -118,7 +123,7 @@ export function BarChart({
               width={barWidth}
               height={barHeight}
               fill={chartColors[index % chartColors.length]}
-              rx={999} // Fully rounded
+              rx={Math.min(barWidth / 2, 4)}
             />
           )
         })}

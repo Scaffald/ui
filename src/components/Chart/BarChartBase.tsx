@@ -15,7 +15,9 @@
 import { View } from 'react-native'
 import Svg, { Rect } from 'react-native-svg'
 import type { BarChartBaseProps } from './Chart.types'
-import { normalizeData, getBarChartColors } from './Chart.utils'
+import { useThemeContext } from '../../theme'
+import { chartAccent } from './chartPalette'
+import { barHeights } from './Chart.utils'
 
 export function BarChartBase({
   data,
@@ -24,6 +26,7 @@ export function BarChartBase({
   width: widthProp = 229,
   style,
 }: BarChartBaseProps) {
+  const { theme } = useThemeContext()
   // Normalize width to number for calculations
   const width = typeof widthProp === 'string' ? parseFloat(widthProp) || 229 : widthProp
 
@@ -31,8 +34,8 @@ export function BarChartBase({
     return <View style={[{ width: width as number, height }, style]} />
   }
 
-  const chartColors = customColors || getBarChartColors('1')
-  const normalizedData = normalizeData(data, 0, height)
+  const chartColors = customColors || [chartAccent(theme)]
+  const normalizedData = barHeights(data, height)
   const barWidth = width / data.length
   const gap = barWidth * 0.2 // 20% gap between bars
 
@@ -53,7 +56,7 @@ export function BarChartBase({
               width={barActualWidth}
               height={barHeight}
               fill={chartColors[index % chartColors.length]}
-              rx={999} // Fully rounded
+              rx={Math.min(barActualWidth / 2, 4)}
             />
           )
         })}

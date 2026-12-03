@@ -18,6 +18,7 @@ import { View, Text, StyleSheet } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import type { LegendIndicatorProps } from './LegendIndicator.types'
 import { colors } from '../../../tokens/colors'
+import { useThemeContext } from '../../../theme'
 import { spacing } from '../../../tokens/spacing'
 import { fontSize, fontWeight, lineHeight, letterSpacing } from '../../../tokens/typography'
 
@@ -26,6 +27,7 @@ export function LegendIndicator({
   orientation = 'horizontal',
   style,
 }: LegendIndicatorProps) {
+  const { theme } = useThemeContext()
   const containerStyle = orientation === 'vertical' ? styles.verticalContainer : styles.horizontalContainer
 
   return (
@@ -35,12 +37,12 @@ export function LegendIndicator({
           key={index}
           style={orientation === 'vertical' ? styles.verticalItem : styles.horizontalItem}
         >
-          <View style={styles.dotContainer}>
-            <Svg width={24} height={24} viewBox="0 0 24 24">
-              <Circle cx={12} cy={12} r={4} fill={item.color} />
+          <View style={styles.dotContainer} aria-hidden>
+            <Svg width={8} height={8} viewBox="0 0 8 8">
+              <Circle cx={4} cy={4} r={4} fill={item.color} />
             </Svg>
           </View>
-          <Text style={styles.label}>{item.label}</Text>
+          <Text style={[styles.label, { color: colors.text[theme].secondary }]}>{item.label}</Text>
         </View>
       ))}
     </View>
@@ -52,7 +54,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: spacing[4],
+    columnGap: spacing[16],
+    rowGap: spacing[4],
   },
   verticalContainer: {
     flexDirection: 'column',
@@ -68,9 +71,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   dotContainer: {
-    width: 24,
-    height: 24,
-    marginRight: spacing[4],
+    width: 8,
+    height: 8,
+    marginRight: spacing[6],
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -81,6 +84,5 @@ const styles = StyleSheet.create({
     fontWeight: fontWeight.regular, // 400
     lineHeight: lineHeight.xs, // 16
     letterSpacing: letterSpacing.normal, // 0
-    color: colors.text.secondary, // #344051 for active, #637083 for inactive
   },
 })

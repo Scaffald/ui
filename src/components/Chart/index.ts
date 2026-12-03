@@ -60,3 +60,15 @@ export type {
   ChartColorScheme,
   ChartStyleConfig,
 } from './Chart.types'
+
+// The one restrained chart palette (Scaffald/SaaS#1119, #1483)
+export {
+  chartSeriesColors,
+  chartAccentRamp,
+  chartAccent,
+  chartTrack,
+  chartGrid,
+  chartAxisText,
+  chartTrendColor,
+} from './chartPalette'
+export { isEmptySeries } from './MiniLinearChart'

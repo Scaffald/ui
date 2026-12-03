@@ -17,14 +17,16 @@
  * ```
  */
 
+import { useId } from 'react'
 import { View } from 'react-native'
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg'
 import type { LinearChartProps } from './Chart.types'
-import { generateLinePath, } from './Chart.utils'
-import { colors } from '../../tokens/colors'
+import { pathThroughPoints } from './Chart.utils'
+import { useThemeContext } from '../../theme'
+import { chartAccent, chartSeriesColors } from './chartPalette'
 
 export function LinearChart({
-  color = colors.primary[600],
+  color: colorProp,
   height = 247,
   width: widthProp = 847,
   showShadow = false,
@@ -33,6 +35,9 @@ export function LinearChart({
   data,
   style,
 }: LinearChartProps) {
+  const { theme } = useThemeContext()
+  const gradientId = useId().replace(/:/g, '')
+  const color = colorProp ?? chartAccent(theme)
   // Normalize width to number for calculations
   const width = typeof widthProp === 'string' ? parseFloat(widthProp) || 847 : widthProp
 
@@ -57,7 +62,10 @@ export function LinearChart({
   const yRange = maxY - minY || 1
 
   // Generate paths for each series
-  const seriesPaths = chartSeries.map((s) => {
+  // Series without their own colour take the data palette in order, so a
+  // two-line chart is teal and slate rather than two of the same.
+  const paletteColors = chartSeriesColors(theme, chartSeries.length)
+  const seriesPaths = chartSeries.map((s, seriesIndex) => {
     // Convert data points to coordinates
     const points = s.data.map((point, index) => {
       const xValue = typeof point === 'object' ? point.x : index
@@ -86,8 +94,10 @@ export function LinearChart({
     }))
 
     return {
-      path: generateLinePath(normalizedPoints, width, height, !sharpen),
-      color: s.color || color,
+      // Already on the shared scale: generateLinePath would rescale each
+      // series to itself (and flip it a second time).
+      path: pathThroughPoints(normalizedPoints, !sharpen),
+      color: s.color || (chartSeries.length > 1 ? paletteColors[seriesIndex] : color),
     }
   })
 
@@ -98,13 +108,13 @@ export function LinearChart({
           {showShadow && seriesPaths.map((seriesPath, index) => (
             <LinearGradient
               key={`shadow-${seriesPath.color}-${seriesPath.path.slice(0, 50)}`}
-              id={`linearShadowGradient-${index}`}
+              id={`${gradientId}-area-${index}`}
               x1="0%"
               y1="0%"
               x2="0%"
               y2="100%"
             >
-              <Stop offset="0%" stopColor={seriesPaths[index].color} stopOpacity="0.3" />
+              <Stop offset="0%" stopColor={seriesPaths[index].color} stopOpacity="0.16" />
               <Stop offset="100%" stopColor={seriesPaths[index].color} stopOpacity="0" />
             </LinearGradient>
           ))}
@@ -115,7 +125,7 @@ export function LinearChart({
           <Path
             key={`shadow-path-${seriesPath.color}-${seriesPath.path.slice(0, 50)}`}
             d={`${seriesPath.path} L ${width} ${height} L 0 ${height} Z`}
-            fill={`url(#linearShadowGradient-${index})`}
+            fill={`url(#${gradientId}-area-${index})`}
           />
         ))}
 
@@ -126,7 +136,7 @@ export function LinearChart({
             d={seriesPath.path}
             fill="none"
             stroke={seriesPath.color}
-            strokeWidth={sharpen ? '3' : '2'}
+            strokeWidth={sharpen ? '2' : '1.75'}
             strokeLinecap="round"
             strokeLinejoin={sharpen ? 'miter' : 'round'}
           />

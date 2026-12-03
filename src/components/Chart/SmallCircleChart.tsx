@@ -15,16 +15,19 @@
 import { View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import { getSmallCircleChartSize } from './Chart.utils'
-import { colors } from '../../tokens/colors'
+import { useThemeContext } from '../../theme'
+import { chartAccent, chartTrack } from './chartPalette'
 import type { SmallCircleChartProps } from './Chart.types'
 
 export function SmallCircleChart({
   value,
   size = 'md',
-  color = colors.primary[600],
+  color: colorProp,
   strokeWidth,
   style,
 }: SmallCircleChartProps) {
+  const { theme } = useThemeContext()
+  const color = colorProp ?? chartAccent(theme)
   const clampedValue = Math.max(0, Math.min(100, value))
   const dimensions = getSmallCircleChartSize(size)
   const { width, height, radius } = dimensions
@@ -35,7 +38,11 @@ export function SmallCircleChart({
   const offset = circumference - (clampedValue / 100) * circumference
 
   return (
-    <View style={[{ width, height }, style]}>
+    <View
+      style={[{ width, height }, style]}
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(clampedValue) }}
+    >
       <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
         {/* Background circle */}
         <Circle
@@ -43,7 +50,7 @@ export function SmallCircleChart({
           cy={center}
           r={radius - actualStrokeWidth / 2}
           fill="none"
-          stroke={colors.gray[200]}
+          stroke={chartTrack(theme)}
           strokeWidth={actualStrokeWidth}
         />
 

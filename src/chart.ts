@@ -53,3 +53,14 @@ export type {
   ChartColorScheme,
   ChartStyleConfig,
 } from './components/Chart'
+
+export {
+  chartSeriesColors,
+  chartAccentRamp,
+  chartAccent,
+  chartTrack,
+  chartGrid,
+  chartAxisText,
+  chartTrendColor,
+  isEmptySeries,
+} from './components/Chart'

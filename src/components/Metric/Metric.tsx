@@ -27,12 +27,20 @@ import { colors } from '../../tokens/colors'
 import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
 import { Text } from '../Typography/Text'
+import { Skeleton } from '../Skeleton'
+import { MiniLinearChart } from '../Chart/MiniLinearChart'
 import type { MetricBlockProps, MetricRowProps, MetricTone } from './Metric.types'
 
 function toneColor(tone: MetricTone, theme: 'light' | 'dark') {
   if (tone === 'positive') return colors.fg[theme].success
+  if (tone === 'negative') return colors.fg[theme].error
   if (tone === 'attention') return colors.text[theme].attention
   return colors.text[theme].tertiary
+}
+
+/** No figure to show: render an em dash, never "0%" or an empty slot. */
+function isBlank(value: unknown) {
+  return value === null || value === undefined || value === ''
 }
 
 export function MetricBlock({
@@ -41,13 +49,50 @@ export function MetricBlock({
   delta,
   tone = 'neutral',
   emphasis = false,
+  sparkline,
+  loading = false,
   style,
   testID,
 }: MetricBlockProps) {
   const { theme } = useThemeContext()
+  const blank = isBlank(value)
+
+  const figure = loading ? (
+    <Skeleton width={72} height={22} borderRadius={4} style={{ marginVertical: 6 }} />
+  ) : typeof value === 'string' || typeof value === 'number' || blank ? (
+    <Text
+      style={{
+        fontSize: fontSize.h2,
+        lineHeight: lineHeight.h2,
+        fontWeight: fontWeight.semibold,
+        fontVariant: ['lining-nums', 'tabular-nums'],
+        color: blank
+          ? colors.text[theme].disabled
+          : emphasis
+            ? colors.text[theme].attention
+            : colors.text[theme].primary,
+      }}
+    >
+      {blank ? '—' : value}
+    </Text>
+  ) : (
+    value
+  )
 
   return (
-    <View style={[styles.block, style]} testID={testID}>
+    <View
+      style={[styles.block, style]}
+      testID={testID}
+      // One announcement for a plain figure; a custom node keeps its own semantics.
+      accessible={loading || blank || typeof value === 'string' || typeof value === 'number'}
+      accessibilityLabel={
+        loading
+          ? `${label}, loading`
+          : [label, blank ? 'no data' : typeof value === 'string' || typeof value === 'number' ? String(value) : null, typeof delta === 'string' || typeof delta === 'number' ? String(delta) : null]
+              .filter(Boolean)
+              .join(', ')
+      }
+    >
       <Text
         style={{
           fontSize: fontSize.h6,
@@ -62,29 +107,25 @@ export function MetricBlock({
         {label}
       </Text>
 
-      {typeof value === 'string' || typeof value === 'number' ? (
-        <Text
-          style={{
-            fontSize: fontSize.h2,
-            lineHeight: lineHeight.h2,
-            fontWeight: fontWeight.semibold,
-            fontVariant: ['tabular-nums'],
-            color: emphasis ? colors.text[theme].attention : colors.text[theme].primary,
-          }}
-        >
-          {value}
-        </Text>
+      {sparkline ? (
+        <View style={styles.figureRow}>
+          {figure}
+          {!loading && <MiniLinearChart data={sparkline} width={88} height={28} shadow={false} />}
+        </View>
       ) : (
-        value
+        figure
       )}
 
-      {delta != null ? (
+      {loading ? (
+        <Skeleton width={96} height={10} borderRadius={2} style={{ marginTop: 4 }} />
+      ) : delta != null && !blank ? (
         typeof delta === 'string' || typeof delta === 'number' ? (
           <Text
             style={{
               fontSize: fontSize.sm,
               lineHeight: lineHeight.sm,
               color: toneColor(tone, theme),
+              fontVariant: ['lining-nums', 'tabular-nums'],
             }}
           >
             {delta}
@@ -135,7 +176,9 @@ export function MetricRow({
 }: MetricRowProps) {
   const { theme } = useThemeContext()
   const { width } = useResponsive()
-  const hairline = colors.border[theme].default
+  // The quieter dark step: border.dark.default is a control edge, too bright
+  // for a rule between figures.
+  const hairline = theme === 'dark' ? colors.border.dark.subtle : colors.border.light.default
   const items = Children.toArray(children).filter(isValidElement)
 
   // Vertical rules only survive while the row is genuinely one row. Once
@@ -196,6 +239,12 @@ export function MetricRow({
 const styles = StyleSheet.create({
   block: {
     gap: spacing[4],
+  },
+  figureRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: spacing[12],
   },
   row: {
     flexDirection: 'row',

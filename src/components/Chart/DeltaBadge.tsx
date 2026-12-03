@@ -16,7 +16,9 @@ import { View, Text } from 'react-native'
 import type { DeltaBadgeProps } from './Chart.types'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
-import { typography } from '../../tokens/typography'
+import { typography, fontSize as fontSizes } from '../../tokens/typography'
+import { borderRadius } from '../../tokens/borders'
+import { getStatusTone } from '../StatusIndicator/statusTone'
 
 export function DeltaBadge({
   current,
@@ -26,23 +28,16 @@ export function DeltaBadge({
   style,
 }: DeltaBadgeProps) {
   const { theme } = useThemeContext()
-  const dark = theme === 'dark'
   const delta = current - previous
   const isPositive = delta > 0.05
   const isNegative = delta < -0.05
   const _isNeutral = !isPositive && !isNegative
 
-  const badgeColor = isPositive
-    ? colors.green[dark ? 300 : 500]
-    : isNegative
-      ? colors.error[dark ? 300 : 500]
-      : colors.text[theme].tertiary
-
-  const bgColor = isPositive
-    ? colors.green[dark ? 900 : 50]
-    : isNegative
-      ? colors.error[dark ? 900 : 50]
-      : colors.bg[theme].muted
+  // Soft washes from the shared status palette, per theme. A flat delta is
+  // neutral grey, never a coloured "0%".
+  const tone = getStatusTone(isPositive ? 'success' : isNegative ? 'error' : 'neutral', theme)
+  const badgeColor = isNegative || isPositive ? tone.softFg : colors.text[theme].tertiary
+  const bgColor = tone.softBg
 
   const arrow = isPositive ? '▲' : isNegative ? '▼' : '—'
 
@@ -60,9 +55,9 @@ export function DeltaBadge({
       displayValue = `${isPositive ? '+' : ''}${Number.isInteger(delta) ? delta : delta.toFixed(1)}`
   }
 
-  const fontSize = size === 'sm' ? 11 : 13
+  const fontSize = size === 'sm' ? fontSizes.xxs : fontSizes.sm
   const paddingH = size === 'sm' ? 6 : 8
-  const paddingV = size === 'sm' ? 2 : 4
+  const paddingV = size === 'sm' ? 1 : 2
 
   return (
     <View
@@ -71,7 +66,7 @@ export function DeltaBadge({
           flexDirection: 'row',
           alignItems: 'center',
           backgroundColor: bgColor,
-          borderRadius: 4,
+          borderRadius: borderRadius.xs,
           paddingHorizontal: paddingH,
           paddingVertical: paddingV,
           alignSelf: 'flex-start',
@@ -85,6 +80,7 @@ export function DeltaBadge({
           fontSize,
           fontWeight: '600',
           color: badgeColor,
+          fontVariant: ['lining-nums', 'tabular-nums'],
         }}
       >
         {displayValue} {arrow}

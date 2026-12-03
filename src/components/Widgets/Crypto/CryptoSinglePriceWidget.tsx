@@ -105,10 +105,10 @@ function getStyles(theme: ResolvedThemeMode) {
     ...typographyVariants.paragraphSMedium,
   },
   changePositive: {
-    color: colors.success[500],
+    color: colors.fg[theme].success,
   },
   changeNegative: {
-    color: colors.error[500],
+    color: colors.fg[theme].error,
   },
   price: {
     ...typographyVariants.h4SemiBold,

@@ -5,15 +5,23 @@
 import { View, Text } from 'react-native'
 import Svg, { G, Rect } from 'react-native-svg'
 import type { PopulationPyramidProps } from './Chart.types'
+import { useThemeContext } from '../../theme'
+import { fontSize } from '../../tokens/typography'
+import { chartAxisText, chartSeriesColors } from './chartPalette'
 
 export function PopulationPyramid({
   data,
   height = 200,
   width: widthProp = 300,
-  leftBarColor = '#1B6B93',
-  rightBarColor = '#4FC3F7',
+  leftBarColor: leftProp,
+  rightBarColor: rightProp,
   maxValue: maxValueProp,
 }: PopulationPyramidProps) {
+  const { theme } = useThemeContext()
+  // Teal and slate: the first two steps of the data palette.
+  const [defaultLeft, defaultRight] = chartSeriesColors(theme, 2)
+  const leftBarColor = leftProp ?? defaultLeft
+  const rightBarColor = rightProp ?? defaultRight
   const width = typeof widthProp === 'number' ? widthProp : 300
   const centerX = width / 2
   const rowHeight = Math.max(12, (height - 24) / data.length - 4)
@@ -70,7 +78,7 @@ export function PopulationPyramid({
           {data.map((item, i) => (
             <Text
               key={item.label ?? `lbl-${i}`}
-              style={{ fontSize: 10, color: '#6b7280', width: width / Math.min(data.length, 4) }}
+              style={{ fontSize: fontSize.xxs, color: chartAxisText(theme), width: width / Math.min(data.length, 4) }}
               numberOfLines={1}
             >
               {item.label ?? ''}

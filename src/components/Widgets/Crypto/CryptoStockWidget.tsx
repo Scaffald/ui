@@ -65,7 +65,7 @@ export function CryptoStockWidget({
           <MiniLinearChart
             data={chartData}
             shadow={true}
-            color={changeType === 'positive' ? colors.success[500] : colors.error[500]}
+            color={changeType === 'positive' ? colors.fg[theme].success : colors.fg[theme].error}
           />
         )}
       </View>
@@ -111,10 +111,10 @@ function getStyles(theme: ResolvedThemeMode) {
     ...typographyVariants.paragraphSMedium,
   },
   changePositive: {
-    color: colors.success[500],
+    color: colors.fg[theme].success,
   },
   changeNegative: {
-    color: colors.error[500],
+    color: colors.fg[theme].error,
   },
   priceSection: {
     flexDirection: 'row',

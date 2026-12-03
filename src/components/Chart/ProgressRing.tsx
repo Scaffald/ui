@@ -14,22 +14,26 @@ import type { ProgressRingProps } from './Chart.types'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { typography } from '../../tokens/typography'
+import { chartAccent, chartTrack } from './chartPalette'
 
 const RING_SIZES = {
-  sm: { diameter: 56, strokeWidth: 4, valueFontSize: 14, labelFontSize: 8 },
-  md: { diameter: 80, strokeWidth: 5, valueFontSize: 18, labelFontSize: 10 },
-  lg: { diameter: 110, strokeWidth: 6, valueFontSize: 24, labelFontSize: 12 },
+  // Figures on the type scale (14 / 17 / 22) and labels at 11 — the old 8px
+  // label was below any readable size.
+  sm: { diameter: 56, strokeWidth: 4, valueFontSize: 14, labelFontSize: 11 },
+  md: { diameter: 80, strokeWidth: 5, valueFontSize: 17, labelFontSize: 11 },
+  lg: { diameter: 112, strokeWidth: 6, valueFontSize: 22, labelFontSize: 11 },
 } as const
 
 export function ProgressRing({
   value,
   label,
   size = 'md',
-  color = colors.primary[500],
+  color: colorProp,
   style,
 }: ProgressRingProps) {
   const { theme: __theme } = useThemeContext()
   const t = __theme === 'dark' ? 'dark' : 'light'
+  const color = colorProp ?? chartAccent(t)
   const clampedValue = Math.max(0, Math.min(100, value))
   const config = RING_SIZES[size]
   const { diameter, strokeWidth, valueFontSize, labelFontSize } = config
@@ -50,6 +54,9 @@ export function ProgressRing({
         },
         style,
       ]}
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(clampedValue) }}
     >
       <Svg width={diameter} height={diameter} viewBox={`0 0 ${diameter} ${diameter}`}>
         {/* Background ring */}
@@ -58,7 +65,7 @@ export function ProgressRing({
           cy={center}
           r={radius}
           fill="none"
-          stroke={colors.gray[200]}
+          stroke={chartTrack(t)}
           strokeWidth={strokeWidth}
         />
         {/* Progress arc */}
@@ -82,8 +89,9 @@ export function ProgressRing({
           style={{
             fontFamily: typography.body.fontFamily,
             fontSize: valueFontSize,
-            fontWeight: '700',
+            fontWeight: '600',
             color: colors.text[t].primary,
+            fontVariant: ['tabular-nums'],
           }}
         >
           {Math.round(clampedValue)}%

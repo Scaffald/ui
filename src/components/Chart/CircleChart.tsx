@@ -20,17 +20,19 @@ import { getCircleChartSize } from './Chart.utils'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { typography } from '../../tokens/typography'
+import { chartAccent, chartTrack } from './chartPalette'
 
 export function CircleChart({
   value,
   size = 'md',
-  color = colors.primary[600],
+  color: colorProp,
   strokeWidth,
   showLabel = false,
   style,
 }: CircleChartProps) {
   const { theme: __theme } = useThemeContext()
   const t = __theme === 'dark' ? 'dark' : 'light'
+  const color = colorProp ?? chartAccent(t)
   const clampedValue = Math.max(0, Math.min(100, value))
   const dimensions = getCircleChartSize(size)
   const { width, height, radius } = dimensions
@@ -41,7 +43,11 @@ export function CircleChart({
   const offset = circumference - (clampedValue / 100) * circumference
 
   return (
-    <View style={[{ width, height, alignItems: 'center', justifyContent: 'center' }, style]}>
+    <View
+      style={[{ width, height, alignItems: 'center', justifyContent: 'center' }, style]}
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(clampedValue) }}
+    >
       <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
         {/* Background circle */}
         <Circle
@@ -49,7 +55,7 @@ export function CircleChart({
           cy={center}
           r={radius - actualStrokeWidth / 2}
           fill="none"
-          stroke={colors.gray[200]}
+          stroke={chartTrack(t)}
           strokeWidth={actualStrokeWidth}
         />
 
@@ -80,7 +86,7 @@ export function CircleChart({
                 lineHeight: typography.body.lineHeight,
                 letterSpacing: typeof typography.body.letterSpacing === 'string' ? parseFloat(typography.body.letterSpacing) || 0 : typography.body.letterSpacing,
               },
-              { color: colors.text[t].primary },
+              { color: colors.text[t].primary, fontVariant: ['tabular-nums'] },
             ]}
           >
             {clampedValue}%

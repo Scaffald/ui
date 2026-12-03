@@ -153,25 +153,25 @@ function getStyles(theme: ResolvedThemeMode) {
     borderRadius: 4,
   },
   statusActive: {
-    backgroundColor: colors.success[50],
+    backgroundColor: (theme === 'dark' ? colors.success[900] : colors.success[50]),
   },
   statusCancelled: {
-    backgroundColor: colors.error[50],
+    backgroundColor: (theme === 'dark' ? colors.error[900] : colors.error[50]),
   },
   statusPending: {
-    backgroundColor: colors.warning[50],
+    backgroundColor: (theme === 'dark' ? colors.warning[900] : colors.warning[50]),
   },
   statusText: {
     ...typographyVariants.captionMedium,
   },
   statusTextActive: {
-    color: colors.success[700],
+    color: (theme === 'dark' ? colors.success[300] : colors.success[700]),
   },
   statusTextCancelled: {
-    color: colors.error[700],
+    color: (theme === 'dark' ? colors.error[300] : colors.error[700]),
   },
   statusTextPending: {
-    color: colors.warning[700],
+    color: (theme === 'dark' ? colors.warning[300] : colors.warning[700]),
   },
   emptyText: {
     ...typographyVariants.paragraphSRegular,

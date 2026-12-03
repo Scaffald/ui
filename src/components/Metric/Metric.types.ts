@@ -4,8 +4,9 @@ import type { ViewStyle } from 'react-native'
 /**
  * How a delta reads. `up` is not automatically good — a rising ghost rate is
  * bad — so tone is stated rather than inferred from direction.
+ * `negative` is a fall that hurts (terracotta); `attention` is act-on-this (amber).
  */
-export type MetricTone = 'neutral' | 'positive' | 'attention'
+export type MetricTone = 'neutral' | 'positive' | 'attention' | 'negative'
 
 export interface MetricBlockProps {
   /** Uppercase letterspaced label. Always ABOVE the figure. */
@@ -18,6 +19,14 @@ export interface MetricBlockProps {
   tone?: MetricTone
   /** Renders the figure in the attention hue — for an over-SLA count. */
   emphasis?: boolean
+  /**
+   * A small trend line beside the figure, in the one data-palette accent.
+   * An empty or all-zero series draws a quiet dashed baseline rather than a
+   * flat coloured line (Scaffald/SaaS#1119).
+   */
+  sparkline?: number[]
+  /** Placeholder bars in place of the figure and delta while data loads. */
+  loading?: boolean
   style?: ViewStyle
   testID?: string
 }

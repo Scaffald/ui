@@ -20,6 +20,8 @@ import { View, Text, StyleSheet, } from 'react-native'
 import { ArrowUp, ArrowDown } from 'lucide-react-native'
 import type { MetricWidgetProps } from './MetricWidget.types'
 import { MiniLinearChart } from '../../Chart'
+import { isEmptySeries } from '../../Chart/MiniLinearChart'
+import { chartAccent } from '../../Chart/chartPalette'
 import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
 import { fontSize, fontWeight, lineHeight, letterSpacing } from '../../../tokens/typography'
@@ -39,17 +41,21 @@ export function MetricWidget({
 }: MetricWidgetProps) {
   const { theme } = useThemeContext()
   const styles = getStyles(theme)
-  // Determine if chart should be shown
-  const showChart = type.startsWith('Chart') && chartData && chartData.length > 0
+  // Determine if chart should be shown. An empty or all-zero series still
+  // holds the chart's slot, as a quiet dashed baseline (MiniLinearChart), and
+  // the change badge goes: "0% —" beside nothing is noise (Scaffald/SaaS#1119).
+  const showChart = type.startsWith('Chart') && chartData !== undefined
+  const emptySeries = showChart && isEmptySeries(chartData)
+  const showChange = Boolean(change) && !emptySeries
   const isBlank = type.startsWith('Blank')
   const isInfo = type.startsWith('Info')
   const isNeutral = type === 'Neutral'
 
   // Get change color based on type
   const getChangeColor = () => {
-    if (changeType === 'positive') return colors.success[500]
-    if (changeType === 'negative') return colors.error[500]
-    return colors.gray[500]
+    if (changeType === 'positive') return colors.fg[theme].success
+    if (changeType === 'negative') return colors.fg[theme].error
+    return colors.text[theme].tertiary
   }
 
   // Get container style based on type
@@ -73,20 +79,20 @@ export function MetricWidget({
             <Text style={styles.value}>{value}</Text>
 
             {/* Change indicator with arrow icon */}
-            {change && changeType !== 'neutral' && (
+            {showChange && changeType !== 'neutral' && (
               <View style={styles.changeContainer}>
                 {changeType === 'positive' && (
-                  <ArrowUp size={16} color={colors.success[500]} />
+                  <ArrowUp size={14} strokeWidth={2.25} color={colors.fg[theme].success} />
                 )}
                 {changeType === 'negative' && (
-                  <ArrowDown size={16} color={colors.error[500]} />
+                  <ArrowDown size={14} strokeWidth={2.25} color={colors.fg[theme].error} />
                 )}
                 <Text style={[styles.changeText, { color: getChangeColor() }]}>
                   {change}
                 </Text>
               </View>
             )}
-            {change && changeType === 'neutral' && (
+            {showChange && changeType === 'neutral' && (
               <Text style={[styles.changeText, { color: getChangeColor() }]}>
                 {change}
               </Text>
@@ -103,7 +109,8 @@ export function MetricWidget({
             <MiniLinearChart
               data={chartData || []}
               shadow={type === 'Chart 01' || type === 'Chart 02'}
-              color={colors.primary[600]}
+              // One accent for every KPI line: the data palette's teal.
+              color={chartAccent(theme)}
             />
           </View>
         )}
@@ -154,7 +161,8 @@ function getStyles(theme: ResolvedThemeMode) {
     fontWeight: fontWeight.semibold, // 600
     lineHeight: lineHeight.lg, // 28
     letterSpacing: letterSpacing.normal, // 0
-    color: colors.text[theme].primary, // #141c25
+    color: colors.text[theme].primary,
+    fontVariant: ['lining-nums', 'tabular-nums'],
   },
   changeContainer: {
     flexDirection: 'row',
@@ -168,6 +176,7 @@ function getStyles(theme: ResolvedThemeMode) {
     fontWeight: fontWeight.medium, // 500
     lineHeight: lineHeight.sm, // 20
     letterSpacing: letterSpacing.normal, // 0
+    fontVariant: ['lining-nums', 'tabular-nums'],
   },
   subtitle: {
     // Caption/Regular: 12px, line-height 16px, Roboto Regular

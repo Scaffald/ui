@@ -15,6 +15,7 @@
 import { View, Text } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import type { HalfPieChartProps } from './Chart.types'
+import { useThemeContext } from '../../theme'
 import { getHalfPieChartSize, calculatePieAngles, getChartColors, getArcPath } from './Chart.utils'
 import { colors } from '../../tokens/colors'
 import { typography } from '../../tokens/typography'
@@ -26,6 +27,7 @@ export function HalfPieChart({
   showLabel = false,
   style,
 }: HalfPieChartProps) {
+  const { theme } = useThemeContext()
   if (data.length === 0) {
     return <View style={[{ width: 124, height: 62 }, style]} />
   }
@@ -35,7 +37,7 @@ export function HalfPieChart({
   const centerX = width / 2
   const centerY = height // Center at bottom for half pie
 
-  const chartColors = customColors || getChartColors('colorful', data.length)
+  const chartColors = customColors || getChartColors('colorful', data.length, theme)
 
   // Convert data to DonutChartData format
   const donutData = data.map((value, index) => ({
@@ -77,7 +79,7 @@ export function HalfPieChart({
                 0 // No inner radius for half pie
               )}
               fill={angle.color}
-              stroke={colors.bg.light.default}
+              stroke={colors.bg[theme].default}
               strokeWidth={2}
             />
           )
@@ -111,7 +113,7 @@ export function HalfPieChart({
                     left: labelX,
                     top: labelY,
                     transform: [{ translateX: -10 }, { translateY: -8 }],
-                    color: colors.text.light.primary,
+                    color: colors.text[theme].primary,
                   },
                 ]}
               >

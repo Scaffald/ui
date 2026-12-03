@@ -203,7 +203,7 @@ function getStyles(theme: ResolvedThemeMode) {
     fontWeight: fontWeight.medium, // 500
     lineHeight: lineHeight.sm, // 20
     letterSpacing: letterSpacing.normal,
-    color: colors.gray[500], // #637083
+    color: colors.text[theme].tertiary,
     marginRight: 0,
   },
   amountValue: {
@@ -229,10 +229,10 @@ function getStyles(theme: ResolvedThemeMode) {
     letterSpacing: letterSpacing.normal,
   },
   changePositive: {
-    color: colors.success[500], // #10b978
+    color: colors.fg[theme].success, // #10b978
   },
   changeNegative: {
-    color: colors.error[500],
+    color: colors.fg[theme].error,
   },
   changePeriod: {
     // "this month" - Roboto Regular, 12px, line-height 16px, gray #344051
