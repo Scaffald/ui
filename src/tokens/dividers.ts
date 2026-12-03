@@ -1,5 +1,5 @@
 /**
- * Divider tokens mapped from Figma Forsured Design System
+ * Divider tokens
  *
  * Dividers are visual separators used to organize content and create visual hierarchy.
  * All dividers use border color from the design system for consistency.
@@ -23,10 +23,27 @@ import { colors } from './colors'
 import { spacing } from './spacing'
 
 /**
- * Divider color
- * Uses border-200 color from Figma: #e4e7ec
+ * Divider color — light theme only, kept for compatibility. It is
+ * `border.light.default` (gray[200]). In a themed component use
+ * `dividerColors[theme]` instead; a light hairline on the dark page is a
+ * glaring stripe.
  */
-export const dividerColor = colors.border.light.default // Base/200 - #e4e7ec
+export const dividerColor = colors.border.light.default // gray[200]
+
+/**
+ * Divider colours per theme. `default` is the rule between sections; `subtle`
+ * is the rule between rows inside one surface.
+ */
+export const dividerColors = {
+  light: {
+    default: colors.border.light.default, // gray[200]
+    subtle: colors.border.light.subtle, // gray[100]
+  },
+  dark: {
+    default: colors.border.dark.subtle, // gray[700] — gray[500] is an input border, too loud for a rule
+    subtle: colors.gray[750], // a row rule on a gray[800] surface: present, not busy
+  },
+} as const
 
 /**
  * Divider width/thickness
@@ -62,7 +79,7 @@ export const dividers = {
     width: dividerWidth.thin,
     orientation: 'horizontal' as const,
     gap: dividerGap, // 8px gap between divider segments and text
-    textColor: colors.text.light.tertiary, // Text/text-tertiary: #637083
+    textColor: colors.text.light.tertiary, // gray[500]
   },
 
   // Divider with action button

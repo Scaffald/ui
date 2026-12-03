@@ -10,6 +10,7 @@ import { View, StyleSheet, Platform, Appearance, type ColorSchemeName } from 're
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { ThemeMode, ResolvedThemeMode } from '../tokens/colors'
 import { colors } from '../tokens/colors'
+import { focusRing } from '../tokens/shadows'
 
 // Re-export ThemeMode and ResolvedThemeMode for convenience
 export type { ThemeMode, ResolvedThemeMode } from '../tokens/colors'
@@ -64,9 +65,30 @@ function resolveTheme(preference: ThemeMode, colorScheme: ColorSchemeName | null
   return preference
 }
 
+/**
+ * Publish the theme to the document on web, for the CSS that lives outside
+ * React — the app's global stylesheet, `:focus-visible` rules, scrollbars and
+ * native form controls. Only the outermost provider does this: a nested
+ * provider that forces a theme on a subtree must not repaint the page's.
+ *
+ *   --scaffald-focus-ring      focusRing[theme].color
+ *   --scaffald-focus-ring-gap  focusRing[theme].gap (the page colour)
+ *   color-scheme               light | dark
+ */
+function usePublishThemeToDocument(theme: ResolvedThemeMode, isRoot: boolean) {
+  useEffect(() => {
+    if (!isRoot || Platform.OS !== 'web' || typeof document === 'undefined') return
+    const root = document.documentElement
+    root.style.setProperty('--scaffald-focus-ring', focusRing[theme].color)
+    root.style.setProperty('--scaffald-focus-ring-gap', focusRing[theme].gap)
+    root.style.colorScheme = theme
+  }, [theme, isRoot])
+}
+
 export function ThemeProvider(props: ThemeProviderProps) {
   const controlled = isControlled(props)
   const { children } = props
+  const isRoot = useContext(ThemeContext) === null
 
   // Controlled: use props; Uncontrolled: use internal state
   const [themePreference, setThemePreference] = useState<ThemeMode>(
@@ -184,6 +206,8 @@ export function ThemeProvider(props: ThemeProviderProps) {
       })
     }
   }, [controlled, resolved, props])
+
+  usePublishThemeToDocument(resolved, isRoot)
 
   const value: ThemeContextValue = {
     theme: resolved,

@@ -19,7 +19,7 @@ import { colors } from '../tokens/colors'
 import { spacing, namedSpacing } from '../tokens/spacing'
 import { typography } from '../tokens/typography'
 import { borderRadius, borders } from '../tokens/borders'
-import { shadows, boxShadows } from '../tokens/shadows'
+import { shadows, boxShadows, themedBoxShadows, focusRing } from '../tokens/shadows'
 import { glassVibrantColors, type GlassMaterial } from '../tokens/glass'
 import { useThemeContext } from './ThemeProvider'
 import type { ResolvedThemeMode } from '../tokens/colors'
@@ -46,6 +46,10 @@ export interface ThemeObject {
   borders: typeof borders
   shadows: typeof shadows
   boxShadows: typeof boxShadows
+  /** Elevation for the current theme — a hairline + deeper shadow in dark */
+  elevation: (typeof themedBoxShadows)[ResolvedThemeMode]
+  /** Keyboard focus ring for the current theme (colour, gap, boxShadow, outline) */
+  focusRing: (typeof focusRing)[ResolvedThemeMode]
   /** Vibrant text/fill colors for glass surfaces (current theme) */
   vibrantText: (typeof glassVibrantColors)[ResolvedThemeMode]
   /** Get glass material styles for current theme */
@@ -72,6 +76,8 @@ export function useTheme(): ThemeObject {
       borders,
       shadows,
       boxShadows,
+      elevation: themedBoxShadows[theme],
+      focusRing: focusRing[theme],
       vibrantText: glassVibrantColors[theme],
       glassMaterial: (material: GlassMaterial) =>
         getGlassMaterialStyles(material, theme),

@@ -1,5 +1,5 @@
 /**
- * Background pattern tokens mapped from Figma Forsured Design System
+ * Background pattern tokens
  *
  * Background patterns are decorative visual elements used to add texture and visual interest
  * to backgrounds while maintaining readability. All patterns support opacity settings.
@@ -37,17 +37,17 @@ export const patternOpacity = {
  * Grid-based pattern with alternating colored blocks
  * - Block size: 40px × 40px
  * - Gap: 4px between blocks
- * - Border radius: 5px (radius-s)
- * - Colors: Alternating between bg-200 (#e4e7ec) and bg-100 (#f2f4f7)
+ * - Border radius: 4px (borderRadius.s)
+ * - Colors: Alternating between bg.light.emphasis (gray[200]) and bg.light.muted (gray[100])
  * - Opacity: 60% (0.6)
  */
 export const blocksPattern = {
   blockSize: 40, // 40px × 40px blocks
   gap: spacing[4], // 4px gap between blocks
-  borderRadius: borderRadius.s, // 5px border radius
+  borderRadius: borderRadius.s, // 4px
   colors: {
-    primary: colors.bg.light.emphasis, // Base/200: #e4e7ec
-    secondary: colors.bg.light.muted, // Base/100: #f2f4f7
+    primary: colors.bg.light.emphasis, // gray[200]
+    secondary: colors.bg.light.muted, // gray[100]
   },
   opacity: patternOpacity.default, // 60% opacity
   // CSS gradient pattern for blocks (alternating grid)
@@ -70,29 +70,29 @@ export const blocksPattern = {
 /**
  * Net Pattern
  * Mesh/net pattern with intersecting lines
- * - Stroke color: Base/300 (#ced2da)
+ * - Stroke color: gray[300]
  * - Opacity: 60% (0.6)
  * - Creates a grid-like mesh effect
  */
 export const netPattern = {
-  strokeColor: colors.gray[300], // Base/300: #ced2da
+  strokeColor: colors.gray[300], // gray[300]
   opacity: patternOpacity.default, // 60% opacity
   strokeWidth: 1, // 1px stroke width
   // CSS pattern for net (crosshatch)
-  // Using rgba for opacity: #ced2da with 60% opacity = rgba(206, 210, 218, 0.6)
+  // gray[300] #cdc8c0 at 60% opacity
   css: `repeating-linear-gradient(
     0deg,
     transparent,
     transparent 10px,
-    rgba(206, 210, 218, ${patternOpacity.default}) 10px,
-    rgba(206, 210, 218, ${patternOpacity.default}) 11px
+    rgba(205, 200, 192, ${patternOpacity.default}) 10px,
+    rgba(205, 200, 192, ${patternOpacity.default}) 11px
   ),
   repeating-linear-gradient(
     90deg,
     transparent,
     transparent 10px,
-    rgba(206, 210, 218, ${patternOpacity.default}) 10px,
-    rgba(206, 210, 218, ${patternOpacity.default}) 11px
+    rgba(205, 200, 192, ${patternOpacity.default}) 10px,
+    rgba(205, 200, 192, ${patternOpacity.default}) 11px
   )`,
 } as const
 

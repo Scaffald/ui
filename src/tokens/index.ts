@@ -1,7 +1,9 @@
 /**
  * Design Tokens
  *
- * All design tokens mapped from Figma Forsured Design System.
+ * The Scaffald design tokens: colour ramps and themed semantic aliases, the
+ * spacing grid, the six-step type scale, the three-step radius scale,
+ * elevation, focus ring and motion.
  * Import tokens individually or use the complete tokens object.
  *
  * @example
@@ -10,7 +12,7 @@
  *
  * // Use individual tokens
  * const primaryColor = colors.primary[600]
- * const mediumSpacing = spacing[4] // Use numeric keys for spacing primitives
+ * const mediumSpacing = spacing[16] // numeric keys ARE the px value: 0, 2, 4, 6, 8, 10, 12, 16…
  *
  * // Or use the complete tokens object
  * import { tokens } from '@scaffald/ui/tokens'
@@ -38,6 +40,7 @@ import { colors } from './colors'
 import { spacing, namedSpacing, padding, gap, inset } from './spacing'
 import {
   fontFamily,
+  fontScale,
   fontSize,
   fontWeight,
   lineHeight,
@@ -45,8 +48,8 @@ import {
   typography,
   typographyVariants,
 } from './typography'
-import { borderRadius, radius, borderWidth, borderStyle, borders } from './borders'
-import { shadows, boxShadows, elevation } from './shadows'
+import { borderRadius, radius, radiusScale, borderWidth, borderStyle, borders } from './borders'
+import { shadows, boxShadows, elevation, themedBoxShadows, focusRing } from './shadows'
 import { duration, easing, transitions, delay, animations, springs } from './animations'
 import {
   breakpoints,
@@ -58,7 +61,14 @@ import {
 } from './breakpoints'
 import { columns } from './columns'
 import { gradients } from './gradients'
-import { dividers, dividerStyles, dividerColor, dividerWidth, dividerGap } from './dividers'
+import {
+  dividers,
+  dividerStyles,
+  dividerColor,
+  dividerColors,
+  dividerWidth,
+  dividerGap,
+} from './dividers'
 import {
   patterns,
   backgroundGradients,
@@ -94,6 +104,7 @@ export const tokens = {
 
   // Typography
   fontFamily,
+  fontScale,
   fontSize,
   fontWeight,
   lineHeight,
@@ -104,6 +115,7 @@ export const tokens = {
   // Borders
   borderRadius,
   radius,
+  radiusScale,
   borderWidth,
   borderStyle,
   borders,
@@ -112,6 +124,8 @@ export const tokens = {
   shadows,
   boxShadows,
   elevation,
+  themedBoxShadows,
+  focusRing,
 
   // Animations
   duration,
@@ -139,6 +153,7 @@ export const tokens = {
   dividers,
   dividerStyles,
   dividerColor,
+  dividerColors,
   dividerWidth,
   dividerGap,
 
