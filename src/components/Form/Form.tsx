@@ -40,8 +40,10 @@ import type {
 import { useThemeContext } from '../../theme'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { Text, H4, Caption } from '../Typography'
-import { Label } from '../Typography'
+import { Text, H4 } from '../Typography'
+import { InputLabel } from '../Input/InputLabel'
+import { HelperText } from '../HelperText'
+import { fieldStackGap } from '../Input/field'
 
 // ============================================================================
 // Context
@@ -137,7 +139,7 @@ export function FormField({
   required = false,
   disabled = false,
   id,
-  gap = 4,
+  gap = fieldStackGap,
   style,
   testID,
 }: FormFieldProps) {
@@ -150,23 +152,23 @@ export function FormField({
   return (
     <View style={[styles.formField, style]} testID={testID}>
       {label && (
-        <Label
-          htmlFor={id}
+        <InputLabel
+          type={isDisabled ? 'disabled' : 'default'}
           required={required}
-          disabled={isDisabled}
-          style={styles.label}
+          nativeID={id ? `${id}-label` : undefined}
         >
           {label}
-        </Label>
+        </InputLabel>
       )}
       <View style={styles.control}>{children}</View>
       {(error || helperText) && (
-        <Caption
-          color={hasError ? 'error' : 'secondary'}
-          style={styles.helperText}
+        <HelperText
+          type={hasError ? 'error' : isDisabled ? 'disabled' : 'default'}
+          showIcon={hasError}
+          nativeID={id ? `${id}-description` : undefined}
         >
-          {error || helperText}
-        </Caption>
+          {error || helperText || ''}
+        </HelperText>
       )}
     </View>
   )
@@ -265,17 +267,14 @@ function getFormFieldStyles(
       flex: 1,
       minWidth: 0,
       gap,
-      opacity: disabled ? 0.5 : 1,
     },
-    label: {
-      marginBottom: spacing[2],
-    },
+    label: {},
+    // The label and message dim through their own disabled colours; the
+    // control is faded so a custom child reads as disabled too.
     control: {
-      // Container for the form control
+      opacity: disabled ? 0.55 : 1,
     },
-    helperText: {
-      marginTop: spacing[2],
-    },
+    helperText: {},
   })
 }
 

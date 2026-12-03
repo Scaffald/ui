@@ -34,3 +34,19 @@ export type {
   InputLeftSideProps,
   InputRightSideProps,
 } from "./InputAddon";
+
+// Shared field anatomy: box, sizes, palette and focus ring every field-shaped
+// control draws from, for app code that builds its own field.
+export {
+  fieldSizes,
+  fieldRadius,
+  fieldStackGap,
+  getFieldPalette,
+  getFieldFocusRing,
+  getFieldBorderColor,
+  getFieldBoxStyle,
+  getFieldTextStyle,
+  getFieldLabelStyle,
+  getFieldHelperStyle,
+} from "./field";
+export type { FieldSize, FieldSizeConfig, FieldPalette, FieldBoxState } from "./field";

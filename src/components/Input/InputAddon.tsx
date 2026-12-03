@@ -24,14 +24,18 @@
  * ```
  */
 
-import { View, Text, Pressable, type ViewStyle, type TextStyle } from 'react-native'
-import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
+import { View, Text, Pressable, Platform, type ViewStyle, type TextStyle } from 'react-native'
 import { useThemeContext } from '../../theme'
-import { typography } from '../../tokens/typography'
 import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
 import type { IconComponent } from '../types'
+import {
+  fieldRadius,
+  fieldSizes,
+  getFieldPalette,
+  getFieldTextStyle,
+  withAlpha,
+  type FieldSize,
+} from './field'
 
 export interface InputExternalAddonProps {
   /**
@@ -51,6 +55,18 @@ export interface InputExternalAddonProps {
   borderColor?: string
 
   /**
+   * Field size the addon sits beside
+   * @default 'md'
+   */
+  size?: FieldSize
+
+  /**
+   * Which edge of the field the addon joins
+   * @default 'start'
+   */
+  position?: 'start' | 'end'
+
+  /**
    * Custom container style
    */
   style?: ViewStyle
@@ -62,13 +78,15 @@ export interface InputExternalAddonProps {
 }
 
 /**
- * External Addon (Prefix) component
- * Displays before the main input, e.g., "https://"
+ * External Addon (Prefix / Suffix) component
+ * Joined to the field's edge, e.g. "https://" before or ".com" after.
  */
 export function InputExternalAddon({
   children,
   type = 'classic',
   borderColor,
+  size = 'md',
+  position = 'start',
   style,
   textStyle,
 }: InputExternalAddonProps) {
@@ -76,32 +94,35 @@ export function InputExternalAddon({
   // prefix of a URL field ("scaffald.com/users/") sat on a near-white block
   // (Scaffald/SaaS#1027).
   const { theme } = useThemeContext()
-  const t = theme === 'dark' ? 'dark' : 'light'
+  const palette = getFieldPalette(theme)
+  const s = fieldSizes[size]
+  const isStart = position === 'start'
+  const outerRadius = type === 'line' ? borderRadius.none : fieldRadius
+
   const containerStyle: ViewStyle = {
-    backgroundColor: colors.bg[t].subtle, // bg-50
-    borderTopWidth: 1,
+    backgroundColor: type === 'line' ? 'transparent' : palette.addonBackground,
+    borderWidth: type === 'line' ? 0 : 1,
     borderBottomWidth: 1,
-    borderLeftWidth: 1,
-    borderRightWidth: 0,
-    borderColor: borderColor ?? colors.border[t].default,
-    paddingHorizontal: spacing[12],
-    paddingVertical: spacing[8],
-    borderTopLeftRadius: borderRadius.m,
-    borderBottomLeftRadius: borderRadius.m,
-    borderTopRightRadius: borderRadius.none,
-    borderBottomRightRadius: borderRadius.none,
-    minHeight: 44,
+    ...(isStart ? { borderRightWidth: 0 } : { borderLeftWidth: 0 }),
+    borderColor: borderColor ?? palette.border,
+    paddingHorizontal: type === 'line' ? 0 : s.paddingHorizontal,
+    ...(type === 'line' && (isStart ? { paddingRight: s.gap } : { paddingLeft: s.gap })),
+    borderTopLeftRadius: isStart ? outerRadius : borderRadius.none,
+    borderBottomLeftRadius: isStart ? outerRadius : borderRadius.none,
+    borderTopRightRadius: isStart ? borderRadius.none : outerRadius,
+    borderBottomRightRadius: isStart ? borderRadius.none : outerRadius,
+    minHeight: s.height,
     justifyContent: 'center',
-    // The prefix keeps its width; the field beside it is the side that gives
+    // The addon keeps its width; the field beside it is the side that gives
     // (Scaffald/SaaS#1089).
     flexShrink: 0,
-    ...(type === 'classic' ? shadows.button : {}),
+    ...(Platform.OS === 'web' &&
+      ({ transition: 'border-color 120ms ease-out' } as unknown as ViewStyle)),
   }
 
   const textStyleBase: TextStyle = {
-    ...typography.body,
-    letterSpacing: 0,
-    color: colors.text[t].tertiary,
+    ...getFieldTextStyle(theme, size),
+    color: palette.addonText,
   }
 
   return (
@@ -130,6 +151,12 @@ export interface InputLeftSideProps {
   color?: string
 
   /**
+   * Icon size
+   * @default 16
+   */
+  size?: number
+
+  /**
    * Custom container style
    */
   style?: ViewStyle
@@ -139,30 +166,19 @@ export interface InputLeftSideProps {
  * Left Side (Leading) component
  * Displays icon or text on the left side of the input
  */
-export function InputLeftSide({ icon: Icon, text, color, style }: InputLeftSideProps) {
+export function InputLeftSide({ icon: Icon, text, color, size = 16, style }: InputLeftSideProps) {
   const { theme } = useThemeContext()
-  const t = theme === 'dark' ? 'dark' : 'light'
-  const iconColor = color ?? colors.icon[t].muted
-  const iconSize = 16
+  const palette = getFieldPalette(theme)
+  const iconColor = color ?? palette.icon
 
   return (
-    <View style={[{ justifyContent: 'flex-start' }, style]}>
+    <View style={[{ justifyContent: 'center', flexShrink: 0 }, style]}>
       {Icon && (
-        <View style={{ width: iconSize, height: iconSize }}>
-          <Icon size={iconSize} color={iconColor} />
+        <View style={{ width: size, height: size }}>
+          <Icon size={size} color={iconColor} />
         </View>
       )}
-      {text && (
-        <Text
-          style={{
-            ...typography.body,
-            letterSpacing: 0,
-            color: colors.text[t].tertiary,
-          }}
-        >
-          {text}
-        </Text>
-      )}
+      {text && <Text style={{ ...getFieldTextStyle(theme, 'md'), color: palette.addonText }}>{text}</Text>}
     </View>
   )
 }
@@ -177,6 +193,12 @@ export interface InputRightSideProps {
    * Icon color
    */
   color?: string
+
+  /**
+   * Icon size
+   * @default 16
+   */
+  size?: number
 
   /**
    * When provided, makes the icon pressable (e.g. password visibility toggle)
@@ -197,27 +219,28 @@ export interface InputRightSideProps {
 /**
  * Right Side (Trailing) component
  * Displays icon on the right side of the input.
- * When onPress is provided, the icon is wrapped in a Pressable.
+ * When onPress is provided, the icon is wrapped in a Pressable with a
+ * 28px hit area, a hover wash and a focus ring, so it is a real button.
  */
 export function InputRightSide({
   icon: Icon,
   color,
+  size = 16,
   onPress,
   accessibilityLabel,
   style,
 }: InputRightSideProps) {
   const { theme } = useThemeContext()
-  const t = theme === 'dark' ? 'dark' : 'light'
-  const iconColor = color ?? colors.icon[t].muted
-  const iconSize = 16
+  const palette = getFieldPalette(theme)
+  const iconColor = color ?? palette.icon
 
   const iconContent = Icon ? (
-    <View style={{ width: iconSize, height: iconSize }}>
-      <Icon size={iconSize} color={iconColor} />
+    <View style={{ width: size, height: size }}>
+      <Icon size={size} color={iconColor} />
     </View>
   ) : null
 
-  const containerStyle: ViewStyle = { justifyContent: 'center', alignItems: 'center' }
+  const containerStyle: ViewStyle = { justifyContent: 'center', alignItems: 'center', flexShrink: 0 }
 
   if (onPress && iconContent) {
     return (
@@ -225,7 +248,32 @@ export function InputRightSide({
         onPress={onPress}
         accessibilityLabel={accessibilityLabel ?? 'Toggle'}
         accessibilityRole="button"
-        style={({ pressed }) => [containerStyle, style, pressed && { opacity: 0.7 }]}
+        hitSlop={8}
+        style={(state) => {
+          const { pressed, hovered, focused } = state as {
+            pressed: boolean
+            hovered?: boolean
+            focused?: boolean
+          }
+          return [
+            containerStyle,
+            {
+              width: 28,
+              height: 28,
+              marginRight: -6,
+              borderRadius: borderRadius.m,
+            },
+            (hovered || pressed) && { backgroundColor: palette.addonBackground },
+            Platform.OS === 'web' &&
+              ({
+                cursor: 'pointer',
+                outlineStyle: 'none',
+                transition: 'background-color 120ms ease-out',
+                boxShadow: focused ? `0 0 0 2px ${withAlpha(palette.borderFocus, 0.6)}` : 'none',
+              } as unknown as ViewStyle),
+            style,
+          ]
+        }}
       >
         {iconContent}
       </Pressable>
