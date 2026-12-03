@@ -59,7 +59,7 @@ export function Breadcrumb({
 }: BreadcrumbProps) {
   const { theme } = useThemeContext()
   const { width: viewportWidth } = useResponsive()
-  
+
   // Handle item press
   const handleItemPress = (index: number) => {
     const item = items[index]

@@ -20,6 +20,8 @@ export function TabTrigger({
   containerStyle,
   textStyle,
   onPress: onPressProp,
+  onFocus: onFocusProp,
+  onBlur: onBlurProp,
   ...pressableProps
 }: TabTriggerProps) {
   const tabsContext = useTabsContext()
@@ -51,8 +53,16 @@ export function TabTrigger({
   return (
     <Pressable
       {...triggerProps}
-      onFocus={focusVisibleProps.onFocus}
-      onBlur={focusVisibleProps.onBlur}
+      // Composed, not replaced: a caller's onFocus/onBlur still runs and the
+      // focus ring still tracks the keyboard.
+      onFocus={(e) => {
+        focusVisibleProps.onFocus?.()
+        onFocusProp?.(e)
+      }}
+      onBlur={(e) => {
+        focusVisibleProps.onBlur?.()
+        onBlurProp?.(e)
+      }}
       accessibilityLabel={label}
       style={({ pressed }) => [
         styles.container,

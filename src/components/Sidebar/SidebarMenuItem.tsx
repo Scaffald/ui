@@ -262,6 +262,10 @@ export function SidebarMenuItem({
         selected: isActive,
         ...(showExpandIcon && { expanded }),
       })}
+      // A row is a button, and aria-selected is not allowed on a button
+      // (axe: aria-allowed-attr). The web hears "current page" from
+      // aria-current; native keeps accessibilityState.selected.
+      aria-selected={undefined}
       aria-current={isActive ? 'page' : undefined}
       accessibilityHint={
         showExpandIcon ? (expanded ? 'Collapse submenu' : 'Expand submenu') : undefined
