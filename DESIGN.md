@@ -372,7 +372,6 @@ components:
 
 ## Overview
 
-<!-- north star proposed by agent, not yet confirmed by owner -->
 **Creative North Star: "The Ruled Ledger"**
 
 Scaffald UI reads like a well-kept ledger on warm paper. The ground is warm stone, the ink is a warm near-black, and the page is organised by ruled hairlines and whitespace before it is organised by boxes. Figures are set as figures: a label above, the number in tabular numerals, the change beneath. The system's voice is plain, specific and unhurried, and the visual language follows it. Nothing on the page competes with the record of what happened and what to do next.
