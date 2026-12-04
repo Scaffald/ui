@@ -20,14 +20,32 @@ import type { SettingsIntegrationsGridProps } from './SettingsIntegrationsGrid.t
 import { SettingsToggleCard } from '../SettingsToggleCard'
 import { Row } from '../Layout'
 import { spacing } from '../../tokens/spacing'
+import { EmptyState } from '../States'
 
 export function SettingsIntegrationsGrid({
   integrations,
   onIntegrationChange,
+  emptyState,
   style,
 }: SettingsIntegrationsGridProps) {
   const handleToggleChange = (id: string, enabled: boolean) => {
     onIntegrationChange?.(id, enabled)
+  }
+
+  // An empty grid used to render nothing at all — a blank hole in the page
+  // (#1555). Show the kit's empty state, or the caller's own.
+  if (integrations.length === 0) {
+    return (
+      <View style={style}>
+        {emptyState ?? (
+          <EmptyState
+            size="sm"
+            title="No integrations yet"
+            description="Integrations you can connect will appear here."
+          />
+        )}
+      </View>
+    )
   }
 
   return (

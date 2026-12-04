@@ -2,6 +2,7 @@
  * SettingsIntegrationsGrid component types
  */
 
+import type { ReactNode } from 'react'
 import type { ViewStyle } from 'react-native'
 import type { IconComponent } from '../types'
 
@@ -42,6 +43,12 @@ export interface SettingsIntegrationsGridProps {
    * Callback when an integration's toggle changes
    */
   onIntegrationChange?: (id: string, enabled: boolean) => void
+
+  /**
+   * Shown in place of the grid when `integrations` is empty. Defaults to the
+   * kit's `EmptyState` ("No integrations yet").
+   */
+  emptyState?: ReactNode
 
   /**
    * Custom container style

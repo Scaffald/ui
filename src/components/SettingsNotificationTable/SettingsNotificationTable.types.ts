@@ -2,6 +2,7 @@
  * SettingsNotificationTable component types
  */
 
+import type { ReactNode } from 'react'
 import type { ViewStyle } from 'react-native'
 
 export interface NotificationPreference {
@@ -51,6 +52,12 @@ export interface SettingsNotificationTableProps {
    * Callback when a preference changes
    */
   onPreferenceChange?: (id: string, channel: 'email' | 'mobile' | 'inbox' | 'browser', enabled: boolean) => void
+
+  /**
+   * Shown in place of the table when `preferences` is empty. Defaults to the
+   * kit's `EmptyState` ("No notification settings").
+   */
+  emptyState?: ReactNode
 
   /**
    * Custom container style
