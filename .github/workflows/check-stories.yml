@@ -1,0 +1,59 @@
+# Render every story in light and dark on PRs that can change one
+# (Scaffald/SaaS#1557). The same check gates the docs deploy on main.
+# The org is capped at 2,000 Actions minutes a month, so this runs only for
+# paths that can affect a story.
+
+name: Check Stories
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - '.storybook/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'scripts/check-stories.mjs'
+      - '.github/workflows/check-stories.yml'
+
+concurrency:
+  group: check-stories-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  stories:
+    name: Every story renders
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.20.0
+
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('package.json', 'docs-site/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - run: pnpm install
+
+      - name: Build Storybook
+        run: pnpm run build-storybook --quiet
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Check every story renders
+        run: pnpm run check:stories

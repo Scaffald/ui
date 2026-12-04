@@ -74,6 +74,15 @@ jobs:
       - name: Build Storybook
         run: pnpm run build-storybook --quiet
 
+      # Render every story in light and dark before anything ships: a story
+      # that throws fails the deploy (Scaffald/SaaS#1557). axe is reported in
+      # the job summary without failing, until the backlog is clear.
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Check every story renders
+        run: pnpm run check:stories
+
       - name: Stage Storybook under /storybook/
         run: |
           rm -rf docs-site/static/storybook
