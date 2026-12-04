@@ -288,11 +288,27 @@ interface ClassicPalette {
  * dark: the light steps carry on the dark ground, the dark steps disappear
  * into it (the same split the semantic text tokens make).
  */
+const BUTTON_COLORS: readonly ButtonColor[] = ['gray', 'primary', 'success', 'error']
+
+/**
+ * An unknown `color` (a JS caller, or a story, since stories are not
+ * typechecked — #1494) used to index an undefined ramp and throw, taking the
+ * whole tree down with it (#1553). Fall back to `primary` and say so in dev.
+ */
+function resolveButtonColor(color: ButtonColor): ButtonColor {
+  if (BUTTON_COLORS.includes(color)) return color
+  if (process.env.NODE_ENV !== 'production') {
+    console.warn(`[Button] unknown color "${String(color)}"; using "primary". Expected one of: ${BUTTON_COLORS.join(', ')}`)
+  }
+  return 'primary'
+}
+
 function getClassicPalette(
-  color: ButtonColor,
+  colorProp: ButtonColor,
   variant: ButtonVariant,
   theme: ResolvedThemeMode
 ): ClassicPalette {
+  const color = resolveButtonColor(colorProp)
   const dark = theme === 'dark'
   const neutral = neutralStates(theme)
 

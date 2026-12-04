@@ -52,10 +52,7 @@ function ToastTriggerExample() {
         <Button color="success" onPress={() => toast.success('Operation completed successfully!')}>
           Success Toast
         </Button>
-        <Button
-          color="warning"
-          onPress={() => toast.warning('Please review your settings')}
-        >
+        <Button variant="outline" onPress={() => toast.warning('Please review your settings')}>
           Warning Toast
         </Button>
         <Button color="error" onPress={() => toast.error('An error occurred')}>
