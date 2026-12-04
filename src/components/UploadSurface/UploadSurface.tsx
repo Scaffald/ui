@@ -23,6 +23,8 @@ export interface UploadSurfaceProps {
   onSelect: (selection: UploadSelection) => Promise<void>
   /** Called on validation error */
   onError?: (message: string) => void
+  /** Accessible name of the hidden file input (#1556). */
+  inputLabel?: string
   /** Render props */
   children: (props: {
     getRootProps: () => Record<string, unknown>
@@ -37,6 +39,7 @@ export function UploadSurface({
   accept,
   maxSizeBytes = 10 * 1024 * 1024,
   disabled = false,
+  inputLabel = 'Choose files to upload',
   onSelect,
   onError,
   children,
@@ -81,7 +84,8 @@ export function UploadSurface({
 
   return children({
     getRootProps: () => getRootProps(),
-    getInputProps: () => getInputProps(),
+    // react-dropzone's input has no name, so axe flagged it on every use.
+    getInputProps: () => getInputProps({ 'aria-label': inputLabel } as Parameters<typeof getInputProps>[0]) as Record<string, unknown>,
     open,
     isDragActive,
     isProcessing: false,

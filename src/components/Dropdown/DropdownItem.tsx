@@ -12,6 +12,7 @@ import { colors, type ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { useThemeContext } from '../../theme'
+import { a11yState } from '../../accessibility/a11yState'
 
 /**
  * Compact switch for menu rows. Theme-aware; the track uses the interactive
@@ -33,7 +34,7 @@ function PlaceholderToggle({
       onPress={() => !disabled && onValueChange?.(!value)}
       disabled={disabled}
       accessibilityRole="switch"
-      accessibilityState={{ checked: value, disabled }}
+      {...a11yState({ checked: value, disabled })}
       style={{ padding: spacing[2] }}
     >
       <View

@@ -175,6 +175,7 @@ export function CookiePreferencesDialog() {
                 color="gray"
                 iconStart={X}
                 iconOnly
+                accessibilityLabel="Close cookie preferences"
                 onPress={closePreferences}
               />
             </Row>

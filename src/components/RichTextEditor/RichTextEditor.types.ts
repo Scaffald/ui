@@ -12,6 +12,8 @@ export interface RichTextEditorProps {
   /** Called when content changes */
   onChange?: (value: string) => void
   placeholder?: string
+  /** Accessible name. Defaults to the enclosing FormField's label, then the placeholder. */
+  accessibilityLabel?: string
   disabled?: boolean
   readOnly?: boolean
   minHeight?: number

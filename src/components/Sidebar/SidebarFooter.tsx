@@ -70,7 +70,8 @@ export function SidebarFooter({
                   onPress={action.onPress}
                   style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.7 }]}
                   accessibilityRole="button"
-                  accessibilityLabel={action.label || action.id}
+                  // An icon-only button needs a name; the id is a last resort (#1556).
+                  accessibilityLabel={action.label || (typeof action.tooltip === 'string' ? action.tooltip : action.tooltip?.content) || action.id}
                 >
                   <View
                     style={{ width: actionIconSize, height: actionIconSize, position: 'relative' }}

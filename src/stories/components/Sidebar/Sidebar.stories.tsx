@@ -85,8 +85,8 @@ export const Default: Story = {
               }}
               actions={[
                 { icon: MessageCircle, onPress: () => {}, label: 'Messages' },
-                { icon: Bell, onPress: () => {}, badge: 3 },
-                { icon: Settings, onPress: () => {} },
+                { icon: Bell, onPress: () => {}, badge: 3, label: 'Notifications' },
+                { icon: Settings, onPress: () => {}, label: 'Settings' },
               ]}
             />
           }
@@ -429,9 +429,9 @@ export const Collapsed: Story = {
                 avatar: <Avatar initials="JD" size={32} />,
               }}
               actions={[
-                { icon: MessageCircle, onPress: () => {} },
-                { icon: Bell, onPress: () => {}, badge: 3 },
-                { icon: Settings, onPress: () => {} },
+                { icon: MessageCircle, onPress: () => {}, label: 'Messages' },
+                { icon: Bell, onPress: () => {}, badge: 3, label: 'Notifications' },
+                { icon: Settings, onPress: () => {}, label: 'Settings' },
               ]}
             />
           }

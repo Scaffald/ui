@@ -42,6 +42,7 @@ export function GlassWidget({
   children,
   title,
   subtitle,
+  accessibilityLabel,
   icon,
   material = 'regular',
   size = 'lg',
@@ -121,6 +122,9 @@ export function GlassWidget({
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
+        // The glass layers hide the text from the accessible-name computation
+        // on web, so the button had no name (#1556). Name it from its content.
+        accessibilityLabel={accessibilityLabel ?? ([title, subtitle].filter(Boolean).join(', ') || undefined)}
         style={({ pressed }) =>
           pressed ? { opacity: 0.8, transform: [{ scale: 0.97 }] } : undefined
         }

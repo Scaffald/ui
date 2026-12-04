@@ -15,6 +15,7 @@ import { View, Text, Switch } from 'react-native'
 import type { ListItemAccessoryProps } from './ListItemAccessory.types'
 import { useThemeContext } from '../../theme'
 import { colors } from '../../tokens/colors'
+import { a11yState } from '../../accessibility/a11yState'
 
 export function ListItemAccessory({
   type,
@@ -22,6 +23,7 @@ export function ListItemAccessory({
   showDetail = true,
   symbol = '􀓔',
   checked = false,
+  accessibilityLabel,
   onToggleChange,
   selected = false,
   style,
@@ -71,7 +73,8 @@ export function ListItemAccessory({
           }}
           thumbColor={colors.white}
           accessibilityRole="switch"
-          accessibilityState={{ checked }}
+          accessibilityLabel={accessibilityLabel}
+          {...a11yState({ checked })}
         />
       </View>
     )
