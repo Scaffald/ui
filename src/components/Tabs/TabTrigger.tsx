@@ -11,6 +11,7 @@ import { getTabIconSize, getTabTriggerStyles } from './Tabs.styles'
 import { useThemeContext } from '../../theme'
 import { useFocusVisible } from '../../platform/web/useFocusVisible'
 import { navFocusRing, navWebBase } from './navInteraction'
+import { hitSlopFor } from '../../accessibility/hitTarget'
 
 export function TabTrigger({
   children,
@@ -43,6 +44,10 @@ export function TabTrigger({
   )
 
   const iconSize = getTabIconSize(tabsContext.size)
+  // Tabs at `sm` (32) and `md` (36) take a 44pt touch on native (#1540).
+  const triggerHeight = (StyleSheet.flatten(styles.container) as { height?: unknown } | undefined)
+    ?.height
+  const hitSlop = hitSlopFor(typeof triggerHeight === 'number' ? triggerHeight : undefined)
   const triggerProps = itemContext.getTriggerProps(onPressProp)
   // An icon-only tab has no visible text, so it needs a name: the caller's
   // accessibilityLabel, or the string child it was given.
@@ -52,6 +57,7 @@ export function TabTrigger({
 
   return (
     <Pressable
+      hitSlop={hitSlop}
       {...triggerProps}
       // Composed, not replaced: a caller's onFocus/onBlur still runs and the
       // focus ring still tracks the keyboard.

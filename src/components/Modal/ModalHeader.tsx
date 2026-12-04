@@ -31,6 +31,8 @@ import type { ModalHeaderProps } from './ModalHeader.types'
 import { getModalHeaderStyles } from './ModalHeader.styles'
 import { useThemeContext } from '../../theme'
 import { useModalContext } from './ModalContext'
+import { hitSlopFor } from '../../accessibility/hitTarget'
+import { spacing } from '../../tokens/spacing'
 import { getStateTransition, getSurfaceHoverFill } from '../Card/surface'
 
 export function ModalHeader({
@@ -93,7 +95,7 @@ export function ModalHeader({
             ]
           }}
           onPress={handleClose}
-          hitSlop={4}
+          hitSlop={hitSlopFor(spacing[32], spacing[32])}
           accessibilityRole="button"
           accessibilityLabel="Close modal"
         >

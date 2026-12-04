@@ -36,6 +36,7 @@ import { X } from 'lucide-react-native'
 import type { ChipProps } from './Chip.types'
 import { useThemeContext } from '../../theme'
 import { a11yState } from '../../accessibility/a11yState'
+import { hitSlopFor } from '../../accessibility/hitTarget'
 import { controlWebBase, neutralStates, useControlInteraction } from '../Button/interaction'
 import { getChipStyles, getChipTextStyles, getChipSizeConfig, getChipPalette, staticStyles as styles } from './Chip.styles'
 
@@ -102,7 +103,7 @@ export function Chip({
         disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={typeof children === 'string' ? `Remove ${children}` : 'Remove'}
-        hitSlop={6}
+        hitSlop={hitSlopFor(hit, hit)}
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
           styles.closeButton,
           controlWebBase(disabled),
@@ -126,6 +127,7 @@ export function Chip({
   return (
     <Pressable
       onPress={interactive ? handlePress : undefined}
+      hitSlop={interactive ? hitSlopFor(sizeConfig.height) : undefined}
       disabled={disabled || !interactive}
       focusable={interactive && !disabled}
       accessibilityRole={interactive ? 'button' : undefined}
