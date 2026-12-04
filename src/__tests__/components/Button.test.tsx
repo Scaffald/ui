@@ -259,4 +259,21 @@ describe('Button', () => {
       expect(getByText('Gray Disabled')).toBeTruthy()
     })
   })
+
+  describe('Unknown color (#1553)', () => {
+    it.each(['filled', 'outline', 'subtle', 'ghost'] as ButtonVariant[])(
+      'renders a %s button with an unknown color instead of throwing, and warns',
+      (variant) => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const { getByText } = render(
+          <Button variant={variant} color={'warning' as unknown as ButtonColor}>
+            Warning
+          </Button>
+        )
+        expect(getByText('Warning')).toBeTruthy()
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('unknown color "warning"'))
+        warn.mockRestore()
+      }
+    )
+  })
 })
