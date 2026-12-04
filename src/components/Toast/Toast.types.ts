@@ -22,19 +22,23 @@ export type ToastPosition = 'top' | 'top-left' | 'top-right' | 'bottom' | 'botto
 export interface ToastData {
   /** Unique identifier for the toast */
   id: string
-  /** Toast title (optional) */
+  /** What happened, in a few words. Expected on an `error` toast; never "Error". */
   title?: string
   /** Toast message content */
   message: string | ReactNode
   /** Semantic variant */
   variant?: ToastVariant
-  /** Duration in milliseconds before auto-dismiss (0 = no auto-dismiss) */
+  /**
+   * Milliseconds before auto-dismiss; 0 keeps the toast until it is dismissed.
+   * Defaults to the provider's duration, except for `error`, which defaults to
+   * 0: a failure stays until the user has seen it.
+   */
   duration?: number
   /** Whether the toast can be dismissed by the user */
   dismissible?: boolean
   /** Custom icon (overrides default variant icon) */
   icon?: ReactNode
-  /** Action button configuration */
+  /** One action, such as "Try again". Pressing it also dismisses the toast. */
   action?: ToastAction
   /** Callback when toast is dismissed */
   onDismiss?: () => void
