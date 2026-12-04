@@ -15,6 +15,9 @@ export const staticStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing[8],
+    // Without this the row is as wide as its label on one line, and a long
+    // label runs off a phone instead of wrapping (Scaffald/SaaS#1222).
+    flexShrink: 1,
   },
   radioWrapper: {
     // Wrapper for radio button
