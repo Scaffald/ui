@@ -882,8 +882,8 @@ export type {
   MetricTone,
 } from "./components/Metric";
 
-export { Lane, LaneGroup } from "./components/Lane";
-export type { LaneGroupProps, LaneProps } from "./components/Lane";
+export { Lane, LaneGroup, LaneSkeleton } from "./components/Lane";
+export type { LaneGroupProps, LaneProps, LaneSkeletonProps } from "./components/Lane";
 
 export { Pagination } from "./components/Pagination";
 // [SC-27 hidden 2026-06-23 — dead export, see UI-KIT-INVENTORY.md]

@@ -13,7 +13,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react'
 import { StyleSheet, View } from 'react-native'
-import { Lane, LaneGroup } from '../../../components/Lane'
+import { Lane, LaneGroup, LaneSkeleton } from '../../../components/Lane'
 import { Button } from '../../../components/Button'
 import { Text } from '../../../components/Typography/Text'
 import { useThemeContext } from '../../../theme'
@@ -248,6 +248,25 @@ export const Mobile: Story = {
 /** The whole board at 375 — the layout the pipeline is read on most. */
 export const BoardMobile: Story = {
   ...Board,
+  parameters: { viewport: { defaultViewport: 'mobile' } },
+}
+
+/**
+ * What a list shows while it loads: the rows' own shape, so the content lands
+ * where the placeholder was. Holds still under "reduce motion".
+ */
+export const Loading: Story = {
+  args: { title: 'Loading' },
+  render: () => (
+    <Frame>
+      <LaneSkeleton label="Loading applications" />
+    </Frame>
+  ),
+}
+
+/** The same placeholder at 375, stacked as the loaded rows stack. */
+export const LoadingMobile: Story = {
+  ...Loading,
   parameters: { viewport: { defaultViewport: 'mobile' } },
 }
 

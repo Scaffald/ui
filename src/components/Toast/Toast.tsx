@@ -195,7 +195,12 @@ export function Toast({
           {action && (
             <View style={styles.actionContainer}>
               <Pressable
-                onPress={action.onPress}
+                // Taking the action answers the toast: "Try again" should not
+                // leave the failure it is retrying on screen.
+                onPress={() => {
+                  action.onPress()
+                  handleDismiss()
+                }}
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel={action.label}
