@@ -25,8 +25,12 @@ import { getSegmentedControlStyles } from './SegmentedControl.styles'
 import { useStyles } from '../../hooks'
 import { useThemeContext } from '../../theme'
 import { a11yState } from '../../accessibility/a11yState'
+import { hitSlopFor } from '../../accessibility/hitTarget'
 import { controlWebBase } from '../Button/interaction'
 import { useFocusVisible } from '../../platform/web/useFocusVisible'
+
+/** A segment is 32px tall at its smallest and takes a 44pt touch (#1540). */
+const SEGMENT_HIT_SLOP = hitSlopFor(32)
 
 export function SegmentedControl({
   segments,
@@ -82,6 +86,7 @@ export function SegmentedControl({
         return (
           <Pressable
             key={`${label}-${index}`}
+            hitSlop={SEGMENT_HIT_SLOP}
             ref={(node) => {
               refs.current[index] = node
             }}

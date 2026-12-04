@@ -40,6 +40,7 @@ import type { ButtonProps } from './Button.types'
 import { getButtonStyles, getButtonIconSize, getButtonPadding } from './Button.styles'
 import { useThemeContext } from '../../theme'
 import { a11yState } from '../../accessibility/a11yState'
+import { hitSlopFor } from '../../accessibility/hitTarget'
 import { webStyle } from '../../utils/webStyles'
 import { controlWebBase, focusRingStyle, useControlInteraction } from './interaction'
 
@@ -93,6 +94,14 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   )
 
   const iconSize = getButtonIconSize(size)
+  // A 36px `sm` (or a 28 / 34px iOS pill) still takes a 44pt touch on native:
+  // the slop makes up the difference without changing how it is drawn (#1540).
+  const hitSlop = useMemo(() => {
+    const box = StyleSheet.flatten(styles.container) as ViewStyle
+    const height = typeof box.height === 'number' ? box.height : undefined
+    const width = iconOnly && typeof box.minWidth === 'number' ? box.minWidth : undefined
+    return hitSlopFor(height, width)
+  }, [styles.container, iconOnly])
   const resolvedIconColor = iconColorOverride ?? styles.iconColor
   const ios = isIOSVariant(variant)
   // The icon-side trim is written as paddingLeft/paddingRight, which beat a
@@ -146,6 +155,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
       ref={ref}
       disabled={isDisabled}
       onPress={onPress}
+      hitSlop={hitSlop}
       accessibilityRole="button"
       accessibilityLabel={derivedLabel}
       {...a11yState({ disabled: isDisabled, busy: loading || undefined })}

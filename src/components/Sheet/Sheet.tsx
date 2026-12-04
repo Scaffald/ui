@@ -40,6 +40,10 @@ import {
   getSheetContentStyles,
   getSheetFooterStyles,
 } from './Sheet.styles'
+import { hitSlopFor } from '../../accessibility/hitTarget'
+
+/** The nav-bar circle buttons are drawn at 30px and take a 44pt touch (#1540). */
+const NAV_BUTTON_HIT_SLOP = hitSlopFor(30, 30)
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window')
 
@@ -297,6 +301,7 @@ export function SheetHeader({
               <Pressable
                 onPress={closeButton.onPress}
                 style={[styles.navBarCircleButton, { backgroundColor: colors.fills[theme].secondary }]}
+                hitSlop={NAV_BUTTON_HIT_SLOP}
                 accessibilityRole="button"
                 accessibilityLabel="Close sheet"
               >
@@ -323,6 +328,7 @@ export function SheetHeader({
               <Pressable
                 onPress={actionButton.onPress}
                 style={[styles.navBarCircleButton, { backgroundColor: colors.accents[theme].blue }]}
+                hitSlop={NAV_BUTTON_HIT_SLOP}
                 accessibilityRole="button"
                 accessibilityLabel="Action"
               >

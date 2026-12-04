@@ -18,6 +18,7 @@ import { lineHeight } from '../../tokens/typography'
 import type { ToggleProps } from './Toggle.types'
 import { useThemeContext } from '../../theme'
 import { a11yState } from '../../accessibility/a11yState'
+import { hitSlopFor } from '../../accessibility/hitTarget'
 import {
   controlWebBase,
   focusRingStyle,
@@ -156,6 +157,8 @@ export function Toggle({
         accessibilityLabel={accessibilityLabel ?? label}
         {...a11yState({ checked, disabled })}
         {...interactiveProps}
+        // The track is 20 or 24px tall; the switch takes a 44pt touch (#1540).
+        hitSlop={hitSlopFor(sizeConfig.trackHeight)}
         style={[styles.pressable, { gap }, controlWebBase(disabled)]}
       >
         {({ pressed }) => {

@@ -138,7 +138,10 @@ export {
   AnnouncerProvider,
   FocusGuard,
   getFocusRingStyles,
+  // Touch targets
+  hitSlopFor,
   LiveRegion,
+  MIN_HIT_TARGET,
   SkipLink,
   // Announcements
   useAnnouncer,
