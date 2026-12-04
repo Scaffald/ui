@@ -32,10 +32,10 @@ export const States: Story = {
           />
         </Section>
         <Section title="Error">
-          <RichTextEditor value="Too short" minHeight={88} errorMessage="Write at least 50 characters" />
+          <RichTextEditor value="Too short" minHeight={88} errorMessage="Write at least 50 characters" accessibilityLabel="Role description" />
         </Section>
         <Section title="Disabled">
-          <RichTextEditor value="Published descriptions can't be edited." minHeight={88} disabled />
+          <RichTextEditor value="Published descriptions can't be edited." minHeight={88} disabled accessibilityLabel="Role description" />
         </Section>
       </Showcase>
     )
