@@ -23,6 +23,7 @@ import { ScrollView } from 'react-native'
 import type { ModalContentProps } from './ModalContent.types'
 import { getModalContentStyles } from './ModalContent.styles'
 import { useThemeContext } from '../../theme'
+import { overlayScrollKeyboardProps } from '../../accessibility/overlayScrollKeyboardProps'
 
 export function ModalContent({
   children,
@@ -37,6 +38,7 @@ export function ModalContent({
       style={[styles.container, style]}
       contentContainerStyle={{ flexGrow: 1 }}
       showsVerticalScrollIndicator={false}
+      {...overlayScrollKeyboardProps}
     >
       {children}
     </ScrollView>

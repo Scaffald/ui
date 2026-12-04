@@ -40,6 +40,7 @@ import {
   getSheetContentStyles,
   getSheetFooterStyles,
 } from './Sheet.styles'
+import { overlayScrollKeyboardProps } from '../../accessibility/overlayScrollKeyboardProps'
 import { hitSlopFor } from '../../accessibility/hitTarget'
 
 /** The nav-bar circle buttons are drawn at 30px and take a 44pt touch (#1540). */
@@ -385,6 +386,7 @@ export function SheetContent({
         contentContainerStyle={styles.contentContainer}
         testID={testID}
         showsVerticalScrollIndicator={false}
+        {...overlayScrollKeyboardProps}
       >
         {children}
       </ScrollView>
