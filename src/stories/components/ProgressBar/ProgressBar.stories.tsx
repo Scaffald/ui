@@ -5,6 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState, useEffect } from 'react'
 import { View, StyleSheet, Text } from 'react-native'
+import { ToneText } from '../Layout/storyKit'
 import { ProgressBar } from '../../../components/ProgressBar'
 import { ThemeComparison } from '../../../playground'
 import { colors } from '../../../tokens/colors'
@@ -55,7 +56,7 @@ export const Horizontal: Story = {
 export const ProgressValues: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Progress Values</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Progress Values</ToneText>
       <ProgressBar value={10} label="Uploading..." hintMessage="10%" />
       <ProgressBar value={30} label="Uploading..." hintMessage="30%" />
       <ProgressBar value={50} label="Uploading..." hintMessage="50%" />
@@ -70,7 +71,7 @@ export const ProgressValues: Story = {
 export const ColorVariants: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Color Variants</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Color Variants</ToneText>
       <ProgressBar value={40} label="Uploading..." color="primary" hintMessage="Primary color" />
       <ProgressBar value={40} label="Uploading..." color="gray" hintMessage="Gray color" />
       <ProgressBar value={90} label="Uploading..." color="error" hintMessage="Error state" />
@@ -83,7 +84,7 @@ export const ColorVariants: Story = {
 export const IndicatorIconTypes: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Indicator Icon Types</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Indicator Icon Types</ToneText>
       <ProgressBar
         value={40}
         label="Uploading..."
@@ -117,7 +118,7 @@ export const IndicatorIconTypes: Story = {
 export const HintMessageTypes: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Hint Message Types</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Hint Message Types</ToneText>
       <ProgressBar
         value={40}
         label="Uploading..."
@@ -250,20 +251,20 @@ export const ThemeVariants: Story = {
 export const AllVariants: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Vertical Orientation</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Vertical Orientation</ToneText>
       <ProgressBar
         value={40}
         label="Uploading..."
         hintMessage="178MB of 445MB"
         orientation="vertical"
       />
-      <Text style={styles.sectionTitle}>Horizontal Orientation</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Horizontal Orientation</ToneText>
       <ProgressBar
         value={62}
         label="Uploading..."
         orientation="horizontal"
       />
-      <Text style={styles.sectionTitle}>Minimal (No Label)</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Minimal (No Label)</ToneText>
       <ProgressBar
         value={40}
         showLabel={false}
@@ -288,7 +289,6 @@ const styles = StyleSheet.create({
     fontSize: typography.h6.fontSize,
     fontWeight: typography.h6.fontWeight,
     lineHeight: typography.h6.lineHeight,
-    color: colors.text.light.primary,
     marginBottom: spacing[8],
   },
 })

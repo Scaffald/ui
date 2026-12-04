@@ -4,6 +4,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react'
 import { View, Text, StyleSheet } from 'react-native'
+import { ToneText } from '../Layout/storyKit'
 import { StatusIndicator } from '../../../components/StatusIndicator'
 import { ThemeComparison } from '../../../playground'
 import { spacing } from '../../../tokens/spacing'
@@ -32,7 +33,7 @@ export const Default: Story = {
 export const AllTypes_Blank: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>All Types - Blank Variant (Filled Icons)</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>All Types - Blank Variant (Filled Icons)</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="blank" label="Caution Minor" />
         <StatusIndicator type="success" variant="blank" label="Success" />
@@ -51,7 +52,7 @@ export const AllTypes_Blank: Story = {
 export const AllTypes_Light: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>All Types - Light Variant (Filled Icons)</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>All Types - Light Variant (Filled Icons)</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="light" label="Caution Minor" />
         <StatusIndicator type="success" variant="light" label="Success" />
@@ -70,7 +71,7 @@ export const AllTypes_Light: Story = {
 export const AllTypes_Outline: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>All Types - Outline Variant (Filled Icons)</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>All Types - Outline Variant (Filled Icons)</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="outline" label="Caution Minor" />
         <StatusIndicator type="success" variant="outline" label="Success" />
@@ -89,7 +90,7 @@ export const AllTypes_Outline: Story = {
 export const AllTypes_Filled: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>All Types - Filled Variant (Filled Icons)</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>All Types - Filled Variant (Filled Icons)</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="filled" label="Caution Minor" />
         <StatusIndicator type="success" variant="filled" label="Success" />
@@ -108,26 +109,26 @@ export const AllTypes_Filled: Story = {
 export const IconType_Linear: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Linear Icons (All Variants)</Text>
-      <Text style={styles.subtitle}>Blank</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Linear Icons (All Variants)</ToneText>
+      <ToneText tone="tertiary" style={styles.subtitle}>Blank</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="blank" iconType="linear" label="Caution" />
         <StatusIndicator type="success" variant="blank" iconType="linear" label="Success" />
         <StatusIndicator type="error" variant="blank" iconType="linear" label="Error" />
       </View>
-      <Text style={styles.subtitle}>Light</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Light</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="light" iconType="linear" label="Caution" />
         <StatusIndicator type="success" variant="light" iconType="linear" label="Success" />
         <StatusIndicator type="error" variant="light" iconType="linear" label="Error" />
       </View>
-      <Text style={styles.subtitle}>Outline</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Outline</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="outline" iconType="linear" label="Caution" />
         <StatusIndicator type="success" variant="outline" iconType="linear" label="Success" />
         <StatusIndicator type="error" variant="outline" iconType="linear" label="Error" />
       </View>
-      <Text style={styles.subtitle}>Filled</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Filled</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="filled" iconType="linear" label="Caution" />
         <StatusIndicator type="success" variant="filled" iconType="linear" label="Success" />
@@ -141,26 +142,26 @@ export const IconType_Linear: Story = {
 export const IconType_Dot: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Dot Icons (All Variants)</Text>
-      <Text style={styles.subtitle}>Blank</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Dot Icons (All Variants)</ToneText>
+      <ToneText tone="tertiary" style={styles.subtitle}>Blank</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="blank" iconType="dot" label="Caution" />
         <StatusIndicator type="success" variant="blank" iconType="dot" label="Success" />
         <StatusIndicator type="error" variant="blank" iconType="dot" label="Error" />
       </View>
-      <Text style={styles.subtitle}>Light</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Light</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="light" iconType="dot" label="Caution" />
         <StatusIndicator type="success" variant="light" iconType="dot" label="Success" />
         <StatusIndicator type="error" variant="light" iconType="dot" label="Error" />
       </View>
-      <Text style={styles.subtitle}>Outline</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Outline</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="outline" iconType="dot" label="Caution" />
         <StatusIndicator type="success" variant="outline" iconType="dot" label="Success" />
         <StatusIndicator type="error" variant="outline" iconType="dot" label="Error" />
       </View>
-      <Text style={styles.subtitle}>Filled</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Filled</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="caution" variant="filled" iconType="dot" label="Caution" />
         <StatusIndicator type="success" variant="filled" iconType="dot" label="Success" />
@@ -190,9 +191,9 @@ export const ThemeComparison_: Story = {
 export const AllCombinations: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Success Status - All Combinations</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Success Status - All Combinations</ToneText>
 
-      <Text style={styles.subtitle}>Filled Icon</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Filled Icon</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="success" variant="blank" iconType="filled" label="Blank" />
         <StatusIndicator type="success" variant="light" iconType="filled" label="Light" />
@@ -200,7 +201,7 @@ export const AllCombinations: Story = {
         <StatusIndicator type="success" variant="filled" iconType="filled" label="Filled" />
       </View>
 
-      <Text style={styles.subtitle}>Linear Icon</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Linear Icon</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="success" variant="blank" iconType="linear" label="Blank" />
         <StatusIndicator type="success" variant="light" iconType="linear" label="Light" />
@@ -208,7 +209,7 @@ export const AllCombinations: Story = {
         <StatusIndicator type="success" variant="filled" iconType="linear" label="Filled" />
       </View>
 
-      <Text style={styles.subtitle}>Dot Icon</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Dot Icon</ToneText>
       <View style={styles.row}>
         <StatusIndicator type="success" variant="blank" iconType="dot" label="Blank" />
         <StatusIndicator type="success" variant="light" iconType="dot" label="Light" />
@@ -237,12 +238,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginBottom: spacing[8],
-    color: '#344051',
   },
   subtitle: {
     fontSize: 14,
     fontWeight: '500',
     marginTop: spacing[8],
-    color: '#637083',
   },
 })

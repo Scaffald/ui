@@ -5,6 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
+import { ToneText, ToneView } from '../Layout/storyKit'
 import { CheckboxTree } from '../../../components/Checkbox/CheckboxTree'
 import {
   updateNodeChecked,
@@ -183,8 +184,8 @@ export const InteractiveWithState: Story = {
     const checkedIds = getCheckedNodeIds(nodes)
 
     return (
-      <View style={styles.interactiveContainer}>
-        <Text style={styles.title}>Select Locations</Text>
+      <ToneView ground="default" style={styles.interactiveContainer}>
+        <ToneText tone="primary" style={styles.title}>Select Locations</ToneText>
         <CheckboxTree
           nodes={nodes}
           defaultExpanded={true}
@@ -193,12 +194,12 @@ export const InteractiveWithState: Story = {
           }}
         />
         <View style={styles.stateDisplay}>
-          <Text style={styles.stateTitle}>Selected IDs:</Text>
-          <Text style={styles.stateText}>
+          <ToneText tone="secondary" style={styles.stateTitle}>Selected IDs:</ToneText>
+          <ToneText tone="primary" style={styles.stateText}>
             {checkedIds.length > 0 ? checkedIds.join(', ') : 'None'}
-          </Text>
+          </ToneText>
         </View>
-      </View>
+      </ToneView>
     )
   },
 }
@@ -301,7 +302,7 @@ export const ControlledExpansion: Story = {
     return (
       <View style={styles.controlledContainer}>
         <View style={styles.controls}>
-          <Text style={styles.controlLabel}>Expand/Collapse Controls:</Text>
+          <ToneText tone="primary" style={styles.controlLabel}>Expand/Collapse Controls:</ToneText>
           <Text
             style={styles.controlButton}
             onPress={() => setExpandedIds(['europe', 'north-america', 'africa', 'france', 'usa'])}
@@ -338,14 +339,12 @@ const styles = StyleSheet.create({
     gap: spacing[16],
     minWidth: 400,
     padding: spacing[20],
-    backgroundColor: colors.bg.light.default,
     borderRadius: 8,
   },
   title: {
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: typography.h6.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
-    color: colors.text.light.primary,
   },
   stateDisplay: {
     marginTop: spacing[16],
@@ -358,12 +357,10 @@ const styles = StyleSheet.create({
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: typography.small.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
-    color: colors.text.light.secondary,
   },
   stateText: {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.small.fontSize,
-    color: colors.text.light.primary,
   },
   controlledContainer: {
     gap: spacing[16],
@@ -379,7 +376,6 @@ const styles = StyleSheet.create({
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: typography.small.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
-    color: colors.text.light.primary,
     marginBottom: spacing[4],
   },
   controlButton: {

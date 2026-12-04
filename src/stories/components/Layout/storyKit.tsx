@@ -8,7 +8,7 @@
  */
 
 import type { ReactNode } from 'react'
-import { Text, View, type ViewStyle } from 'react-native'
+import { Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
 import { useThemeContext } from '../../../theme'
 import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
@@ -175,6 +175,54 @@ export function StoryBlock({
           {label}
         </Text>
       ) : null}
+    </View>
+  )
+}
+
+type TextTone = 'primary' | 'secondary' | 'tertiary'
+
+/**
+ * A story's own `Text` (a heading, a caption) in a themed tone. It keeps the
+ * story's StyleSheet for size and weight and adds only the colour, so a story
+ * can drop a hard-coded `colors.text.light.*` or slate hex without
+ * restructuring (#1554).
+ */
+export function ToneText({
+  tone = 'primary',
+  style,
+  children,
+}: {
+  tone?: TextTone
+  style?: StyleProp<TextStyle>
+  children?: ReactNode
+}) {
+  const { theme } = useThemeContext()
+  return <Text style={[style, { color: colors.text[theme][tone] }]}>{children}</Text>
+}
+
+/** A story's own panel on a themed ground, for the same reason as ToneText. */
+export function ToneView({
+  ground = 'default',
+  bordered = false,
+  style,
+  children,
+}: {
+  /** `none` keeps the parent's ground, for a themed border alone. */
+  ground?: 'default' | 'subtle' | 'muted' | 'none'
+  bordered?: boolean
+  style?: StyleProp<ViewStyle>
+  children?: ReactNode
+}) {
+  const { theme } = useThemeContext()
+  return (
+    <View
+      style={[
+        style,
+        ground !== 'none' && { backgroundColor: colors.bg[theme][ground] },
+        bordered && { borderColor: colors.border[theme].subtle },
+      ]}
+    >
+      {children}
     </View>
   )
 }

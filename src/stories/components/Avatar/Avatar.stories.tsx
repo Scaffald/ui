@@ -4,6 +4,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react'
 import { View, StyleSheet, Text } from 'react-native'
+import { ToneText } from '../Layout/storyKit'
 import { Avatar, AvatarGroup, AddAvatar } from '../../../components/Avatar'
 import { ThemeComparison } from '../../../playground'
 import { colors } from '../../../tokens/colors'
@@ -57,53 +58,53 @@ export const Photo: Story = {
 export const AllSizes: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Avatar Sizes</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Avatar Sizes</ToneText>
       <View style={styles.sizesRow}>
         <View style={styles.sizeItem}>
           <Avatar initials="JD" size={16} />
-          <Text style={styles.sizeLabel}>16px</Text>
+          <ToneText tone="secondary" style={styles.sizeLabel}>16px</ToneText>
         </View>
         <View style={styles.sizeItem}>
           <Avatar initials="JD" size={20} />
-          <Text style={styles.sizeLabel}>20px</Text>
+          <ToneText tone="secondary" style={styles.sizeLabel}>20px</ToneText>
         </View>
         <View style={styles.sizeItem}>
           <Avatar initials="JD" size={24} />
-          <Text style={styles.sizeLabel}>24px</Text>
+          <ToneText tone="secondary" style={styles.sizeLabel}>24px</ToneText>
         </View>
         <View style={styles.sizeItem}>
           <Avatar initials="JD" size={32} />
-          <Text style={styles.sizeLabel}>32px</Text>
+          <ToneText tone="secondary" style={styles.sizeLabel}>32px</ToneText>
         </View>
         <View style={styles.sizeItem}>
           <Avatar initials="JD" size={36} />
-          <Text style={styles.sizeLabel}>36px</Text>
+          <ToneText tone="secondary" style={styles.sizeLabel}>36px</ToneText>
         </View>
         <View style={styles.sizeItem}>
           <Avatar initials="JD" size={40} />
-          <Text style={styles.sizeLabel}>40px</Text>
+          <ToneText tone="secondary" style={styles.sizeLabel}>40px</ToneText>
         </View>
       </View>
       <View style={styles.sizesRow}>
         <View style={styles.sizeItem}>
           <Avatar initials="JD" size={48} />
-          <Text style={styles.sizeLabel}>48px</Text>
+          <ToneText tone="secondary" style={styles.sizeLabel}>48px</ToneText>
         </View>
         <View style={styles.sizeItem}>
           <Avatar initials="JD" size={56} />
-          <Text style={styles.sizeLabel}>56px</Text>
+          <ToneText tone="secondary" style={styles.sizeLabel}>56px</ToneText>
         </View>
         <View style={styles.sizeItem}>
           <Avatar initials="JD" size={64} />
-          <Text style={styles.sizeLabel}>64px</Text>
+          <ToneText tone="secondary" style={styles.sizeLabel}>64px</ToneText>
         </View>
         <View style={styles.sizeItem}>
           <Avatar initials="JD" size={72} />
-          <Text style={styles.sizeLabel}>72px</Text>
+          <ToneText tone="secondary" style={styles.sizeLabel}>72px</ToneText>
         </View>
         <View style={styles.sizeItem}>
           <Avatar initials="JD" size={80} />
-          <Text style={styles.sizeLabel}>80px</Text>
+          <ToneText tone="secondary" style={styles.sizeLabel}>80px</ToneText>
         </View>
       </View>
     </View>
@@ -114,31 +115,31 @@ export const AllSizes: Story = {
 export const AllColors: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Avatar Colors</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Avatar Colors</ToneText>
       <View style={styles.colorsRow}>
         <View style={styles.colorItem}>
           <Avatar initials="JD" color="gray" size={48} />
-          <Text style={styles.colorLabel}>Gray</Text>
+          <ToneText tone="secondary" style={styles.colorLabel}>Gray</ToneText>
         </View>
         <View style={styles.colorItem}>
           <Avatar initials="JD" color="primary" size={48} />
-          <Text style={styles.colorLabel}>Primary</Text>
+          <ToneText tone="secondary" style={styles.colorLabel}>Primary</ToneText>
         </View>
         <View style={styles.colorItem}>
           <Avatar initials="JD" color="info" size={48} />
-          <Text style={styles.colorLabel}>Info</Text>
+          <ToneText tone="secondary" style={styles.colorLabel}>Info</ToneText>
         </View>
         <View style={styles.colorItem}>
           <Avatar initials="JD" color="success" size={48} />
-          <Text style={styles.colorLabel}>Success</Text>
+          <ToneText tone="secondary" style={styles.colorLabel}>Success</ToneText>
         </View>
         <View style={styles.colorItem}>
           <Avatar initials="JD" color="warning" size={48} />
-          <Text style={styles.colorLabel}>Warning</Text>
+          <ToneText tone="secondary" style={styles.colorLabel}>Warning</ToneText>
         </View>
         <View style={styles.colorItem}>
           <Avatar initials="JD" color="error" size={48} />
-          <Text style={styles.colorLabel}>Error</Text>
+          <ToneText tone="secondary" style={styles.colorLabel}>Error</ToneText>
         </View>
       </View>
     </View>
@@ -149,19 +150,19 @@ export const AllColors: Story = {
 export const AvatarTypes: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Avatar Types</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Avatar Types</ToneText>
       <View style={styles.typesRow}>
         <View style={styles.typeItem}>
           <Avatar src="https://i.pravatar.cc/150?img=2" size={56} />
-          <Text style={styles.typeLabel}>Photo</Text>
+          <ToneText tone="secondary" style={styles.typeLabel}>Photo</ToneText>
         </View>
         <View style={styles.typeItem}>
           <Avatar initials="AB" color="primary" size={56} />
-          <Text style={styles.typeLabel}>Initials</Text>
+          <ToneText tone="secondary" style={styles.typeLabel}>Initials</ToneText>
         </View>
         <View style={styles.typeItem}>
           <Avatar icon={<UserIcon size={24} color={colors.gray[600]} />} size={56} />
-          <Text style={styles.typeLabel}>Icon</Text>
+          <ToneText tone="secondary" style={styles.typeLabel}>Icon</ToneText>
         </View>
         <View style={styles.typeItem}>
           <Avatar
@@ -169,7 +170,7 @@ export const AvatarTypes: Story = {
             color="primary"
             size={56}
           />
-          <Text style={styles.typeLabel}>Logo</Text>
+          <ToneText tone="secondary" style={styles.typeLabel}>Logo</ToneText>
         </View>
       </View>
     </View>
@@ -180,7 +181,7 @@ export const AvatarTypes: Story = {
 export const WithRing: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Avatars With Ring</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Avatars With Ring</ToneText>
       <View style={styles.row}>
         <Avatar initials="JD" showRing size={48} />
         <Avatar initials="AB" color="primary" showRing size={48} />
@@ -195,23 +196,23 @@ export const WithRing: Story = {
 export const StatusIndicators: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Status Indicators</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Status Indicators</ToneText>
       <View style={styles.row}>
         <View style={styles.statusItem}>
           <Avatar initials="JD" status="online" size={56} />
-          <Text style={styles.statusLabel}>Online</Text>
+          <ToneText tone="secondary" style={styles.statusLabel}>Online</ToneText>
         </View>
         <View style={styles.statusItem}>
           <Avatar initials="AB" status="offline" size={56} />
-          <Text style={styles.statusLabel}>Offline</Text>
+          <ToneText tone="secondary" style={styles.statusLabel}>Offline</ToneText>
         </View>
         <View style={styles.statusItem}>
           <Avatar initials="CD" status="busy" size={56} />
-          <Text style={styles.statusLabel}>Busy</Text>
+          <ToneText tone="secondary" style={styles.statusLabel}>Busy</ToneText>
         </View>
         <View style={styles.statusItem}>
           <Avatar initials="EF" status="away" size={56} />
-          <Text style={styles.statusLabel}>Away</Text>
+          <ToneText tone="secondary" style={styles.statusLabel}>Away</ToneText>
         </View>
       </View>
     </View>
@@ -222,15 +223,15 @@ export const StatusIndicators: Story = {
 export const BadgeVariants: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Badge Variants</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Badge Variants</ToneText>
       <View style={styles.row}>
         <View style={styles.badgeItem}>
           <Avatar initials="JD" verified size={56} />
-          <Text style={styles.badgeLabel}>Verified</Text>
+          <ToneText tone="secondary" style={styles.badgeLabel}>Verified</ToneText>
         </View>
         <View style={styles.badgeItem}>
           <Avatar initials="AB" star size={56} />
-          <Text style={styles.badgeLabel}>Star</Text>
+          <ToneText tone="secondary" style={styles.badgeLabel}>Star</ToneText>
         </View>
         <View style={styles.badgeItem}>
           <Avatar
@@ -251,7 +252,7 @@ export const BadgeVariants: Story = {
             }
             size={56}
           />
-          <Text style={styles.badgeLabel}>Custom</Text>
+          <ToneText tone="secondary" style={styles.badgeLabel}>Custom</ToneText>
         </View>
       </View>
     </View>
@@ -262,7 +263,7 @@ export const BadgeVariants: Story = {
 export const GroupExample: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Avatar Group</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Avatar Group</ToneText>
       <AvatarGroup size={40} max={5}>
         <Avatar src="https://i.pravatar.cc/150?img=1" />
         <Avatar initials="AB" color="primary" />
@@ -273,7 +274,7 @@ export const GroupExample: Story = {
         <Avatar initials="IJ" color="info" />
       </AvatarGroup>
 
-      <Text style={[styles.sectionTitle, { marginTop: spacing[24] }]}>Different Sizes</Text>
+      <ToneText tone="primary" style={[styles.sectionTitle, { marginTop: spacing[24] }]}>Different Sizes</ToneText>
       <View style={styles.groupSizesContainer}>
         <AvatarGroup size={32} max={4}>
           <Avatar initials="AB" color="primary" />
@@ -298,14 +299,14 @@ export const GroupExample: Story = {
 export const AddAvatarButton: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Add Avatar Button</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Add Avatar Button</ToneText>
       <View style={styles.row}>
         <AddAvatar size={40} onPress={() => console.log('Add avatar clicked')} />
         <AddAvatar size={48} onPress={() => console.log('Add avatar clicked')} />
         <AddAvatar size={56} onPress={() => console.log('Add avatar clicked')} />
       </View>
 
-      <Text style={[styles.sectionTitle, { marginTop: spacing[24] }]}>In Avatar Group</Text>
+      <ToneText tone="primary" style={[styles.sectionTitle, { marginTop: spacing[24] }]}>In Avatar Group</ToneText>
       <AvatarGroup size={40}>
         <Avatar initials="AB" color="primary" />
         <Avatar initials="CD" color="success" />
@@ -320,7 +321,7 @@ export const AddAvatarButton: Story = {
 export const Clickable: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Clickable Avatars</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Clickable Avatars</ToneText>
       <View style={styles.row}>
         <Avatar initials="JD" size={48} onPress={() => console.log('Avatar clicked')} />
         <Avatar
@@ -379,7 +380,7 @@ export const ThemeVariants: Story = {
 export const ComplexExample: Story = {
   render: () => (
     <View style={styles.variantsContainer}>
-      <Text style={styles.sectionTitle}>Complex Example</Text>
+      <ToneText tone="primary" style={styles.sectionTitle}>Complex Example</ToneText>
       <View style={styles.complexContainer}>
         <Avatar
           src="https://i.pravatar.cc/150?img=8"
@@ -390,8 +391,8 @@ export const ComplexExample: Story = {
           verified
         />
         <View style={styles.complexInfo}>
-          <Text style={styles.complexName}>John Doe</Text>
-          <Text style={styles.complexRole}>Product Designer</Text>
+          <ToneText tone="primary" style={styles.complexName}>John Doe</ToneText>
+          <ToneText tone="secondary" style={styles.complexRole}>Product Designer</ToneText>
           <Text style={styles.complexStatus}>● Online</Text>
         </View>
       </View>
@@ -399,8 +400,8 @@ export const ComplexExample: Story = {
       <View style={[styles.complexContainer, { marginTop: spacing[24] }]}>
         <Avatar initials="AB" size={64} showRing color="success" status="busy" star />
         <View style={styles.complexInfo}>
-          <Text style={styles.complexName}>Alice Brown</Text>
-          <Text style={styles.complexRole}>Engineering Lead</Text>
+          <ToneText tone="primary" style={styles.complexName}>Alice Brown</ToneText>
+          <ToneText tone="secondary" style={styles.complexRole}>Engineering Lead</ToneText>
           <Text style={styles.complexStatus}>● Busy</Text>
         </View>
       </View>
@@ -419,7 +420,6 @@ const styles = StyleSheet.create({
     fontSize: typography.h6.fontSize,
     fontWeight: typography.h6.fontWeight,
     lineHeight: typography.h6.lineHeight,
-    color: colors.text.light.primary,
     marginBottom: spacing[8],
   },
   sizesRow: {
@@ -435,7 +435,6 @@ const styles = StyleSheet.create({
   sizeLabel: {
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
-    color: colors.text.light.secondary,
   },
   colorsRow: {
     flexDirection: 'row',
@@ -449,7 +448,6 @@ const styles = StyleSheet.create({
   colorLabel: {
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
-    color: colors.text.light.secondary,
   },
   typesRow: {
     flexDirection: 'row',
@@ -463,7 +461,6 @@ const styles = StyleSheet.create({
   typeLabel: {
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
-    color: colors.text.light.secondary,
   },
   row: {
     flexDirection: 'row',
@@ -478,7 +475,6 @@ const styles = StyleSheet.create({
   statusLabel: {
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
-    color: colors.text.light.secondary,
   },
   badgeItem: {
     alignItems: 'center',
@@ -487,7 +483,6 @@ const styles = StyleSheet.create({
   badgeLabel: {
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
-    color: colors.text.light.secondary,
   },
   groupSizesContainer: {
     gap: spacing[16],
@@ -504,12 +499,10 @@ const styles = StyleSheet.create({
     fontFamily: typography.h6.fontFamily,
     fontSize: typography.h6.fontSize,
     fontWeight: typography.h6.fontWeight,
-    color: colors.text.light.primary,
   },
   complexRole: {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.body.fontSize,
-    color: colors.text.light.secondary,
   },
   complexStatus: {
     fontFamily: typography.caption.fontFamily,
