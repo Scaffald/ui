@@ -64,6 +64,7 @@
   "scripts": {
     "build": "tsup",
     "build-storybook": "storybook build",
+    "check:stories": "node scripts/check-stories.mjs storybook-static",
     "check:type": "tsc --noEmit",
     "docs:build": "cd docs-site && pnpm build",
     "docs:dev": "cd docs-site && pnpm start",
@@ -114,7 +115,9 @@
     "@types/node": "~20.0.0",
     "@types/react": "~19.2.0",
     "@types/react-dom": "^18.3.1",
+    "axe-core": "^4.14.1",
     "babel-loader": "^9.2.1",
+    "playwright": "^1.65.2",
     "react-dom": "catalog:",
     "react-native-web": "^0.21.2",
     "semantic-release": "^25.0.3",

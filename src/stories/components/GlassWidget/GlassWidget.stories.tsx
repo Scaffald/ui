@@ -28,7 +28,7 @@ export const Showcase: StoryObj = {
       <Wallpaper>
         <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
           <GlassWidget size="sm" icon={<Wifi size={22} color="#ffffff" />} />
-          <GlassWidget size="sm" icon={<Bluetooth size={22} color="#ffffff" />} pressable onPress={() => {}} />
+          <GlassWidget size="sm" icon={<Bluetooth size={22} color="#ffffff" />} pressable onPress={() => {}} accessibilityLabel="Bluetooth" />
           <GlassWidget size="md" title="Site Wi-Fi" subtitle="Connected" icon={<Wifi size={20} color="#ffffff" />} />
           <GlassWidget size="lg" title="On site" subtitle="6 crew" icon={<HardHat size={22} color="#ffffff" />} />
         </View>

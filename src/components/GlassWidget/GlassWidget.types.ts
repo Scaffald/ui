@@ -17,6 +17,8 @@ export interface GlassWidgetProps {
   title?: string
   /** Widget subtitle/detail */
   subtitle?: string
+  /** Accessible name when pressable. Defaults to "title, subtitle". */
+  accessibilityLabel?: string
   /** Icon element (rendered in the header) */
   icon?: ReactNode
   /** Glass material density */

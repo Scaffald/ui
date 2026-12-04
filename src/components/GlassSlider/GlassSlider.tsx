@@ -147,6 +147,11 @@ export function GlassSlider({
             max,
             now: value,
           }}
+          // react-native-web does not map accessibilityValue to the DOM, so
+          // the slider role had no value for assistive tech (#1556).
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuenow={value}
         />
 
         {/* Fill indicator */}

@@ -80,6 +80,7 @@ import { spacing } from '../../tokens/spacing'
 import { useThemeContext } from '../../theme'
 import { useStyles } from '../../hooks'
 import { getFieldBorderColor, getFieldPalette } from './field'
+import { useFormFieldA11y } from '../Form/fieldContext'
 
 export const Input = forwardRef<TextInputType, InputProps>(function Input(
   {
@@ -170,6 +171,8 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
   // reader announces them with it and the DOM carries the relationship.
   const fieldId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const labelId = `input-label-${fieldId}`
+  // Inside a FormField that drew the label, name the input from it (#1556).
+  const field = useFormFieldA11y()
   const helperId = `input-helper-${fieldId}`
 
   const handleFocus = useCallback((e: Parameters<NonNullable<RNTextInputProps['onFocus']>>[0]) => {
@@ -348,9 +351,11 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
             }
             value={value}
             editable={!disabled}
-            accessibilityLabel={textInputProps.accessibilityLabel ?? label}
-            aria-labelledby={label && Platform.OS === 'web' ? labelId : undefined}
-            aria-describedby={describedBy}
+            accessibilityLabel={textInputProps.accessibilityLabel ?? label ?? field.label}
+            aria-labelledby={
+              Platform.OS === 'web' ? (label ? labelId : textInputProps.accessibilityLabel ? undefined : field.labelId) : undefined
+            }
+            aria-describedby={describedBy ?? field.descriptionId}
             aria-invalid={isError || undefined}
             aria-required={required || undefined}
             aria-disabled={disabled || undefined}

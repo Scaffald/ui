@@ -9,6 +9,7 @@ import type { RichTextEditorProps } from './RichTextEditor.types'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
 import { FieldError } from '../FieldError'
+import { useFormFieldA11y } from '../Form/fieldContext'
 import {
   fieldStackGap,
   getFieldBoxStyle,
@@ -23,6 +24,7 @@ export function RichTextEditor({
   value = '',
   onChange,
   placeholder,
+  accessibilityLabel,
   disabled = false,
   readOnly = false,
   minHeight = DEFAULT_MIN_HEIGHT,
@@ -36,6 +38,8 @@ export function RichTextEditor({
   const { theme } = useThemeContext()
   const [focused, setFocused] = useState(false)
   const [hovered, setHovered] = useState(false)
+  // Inside a FormField, name the editor from the field's label (#1556).
+  const field = useFormFieldA11y()
   if (children != null) {
     return <View style={style}>{children}</View>
   }
@@ -75,6 +79,9 @@ export function RichTextEditor({
           maxLength={maxLength}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
+          accessibilityLabel={accessibilityLabel ?? field.label ?? placeholder}
+          aria-labelledby={Platform.OS === 'web' && !accessibilityLabel ? field.labelId : undefined}
+          aria-describedby={field.descriptionId}
           aria-invalid={hasError || undefined}
           style={[
             getFieldTextStyle(theme, 'md', { disabled }),

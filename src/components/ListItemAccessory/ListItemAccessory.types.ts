@@ -25,6 +25,8 @@ export interface ListItemAccessoryProps {
   symbol?: string
   /** Toggle state (for 'toggle' type) */
   checked?: boolean
+  /** Accessible name of the toggle (for 'toggle' type); name it after the row's title */
+  accessibilityLabel?: string
   /** Toggle change handler (for 'toggle' type) */
   onToggleChange?: (value: boolean) => void
   /** Whether the parent row is selected */

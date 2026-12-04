@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react'
 import { View, Text, StyleSheet } from 'react-native'
+import { ToneText, ToneView } from '../Layout/storyKit'
 import { Pagination } from '../../../components/Pagination'
 import { ThemeComparison } from '../../../playground'
 import { spacing } from '../../../tokens/spacing'
@@ -54,12 +55,12 @@ export const SinglePage: Story = {
 export const TypeVariants: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Type Variants</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Type Variants</ToneText>
 
-      <Text style={styles.subtitle}>Numbers (Default)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Numbers (Default)</ToneText>
       <Pagination totalPages={10} defaultPage={5} />
 
-      <Text style={styles.subtitle}>Label</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Label</ToneText>
       <Pagination totalPages={10} defaultPage={5} type="label" />
     </View>
   ),
@@ -69,19 +70,19 @@ export const TypeVariants: Story = {
 export const PositionVariants: Story = {
   render: () => (
     <View style={styles.fullWidthContainer}>
-      <Text style={styles.sectionTitle}>Position Variants</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Position Variants</ToneText>
 
-      <Text style={styles.subtitle}>Left Aligned</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Left Aligned</ToneText>
       <View style={styles.fullWidth}>
         <Pagination totalPages={10} defaultPage={5} position="left" />
       </View>
 
-      <Text style={styles.subtitle}>Center Aligned (Default)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Center Aligned (Default)</ToneText>
       <View style={styles.fullWidth}>
         <Pagination totalPages={10} defaultPage={5} position="center" />
       </View>
 
-      <Text style={styles.subtitle}>Right Aligned</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Right Aligned</ToneText>
       <View style={styles.fullWidth}>
         <Pagination totalPages={10} defaultPage={5} position="right" />
       </View>
@@ -93,12 +94,12 @@ export const PositionVariants: Story = {
 export const PageRadiusVariants: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Page Button Radius Variants</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Page Button Radius Variants</ToneText>
 
-      <Text style={styles.subtitle}>Rounded (Default)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Rounded (Default)</ToneText>
       <Pagination totalPages={10} defaultPage={5} pageRadius="rounded" />
 
-      <Text style={styles.subtitle}>Square</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Square</ToneText>
       <Pagination totalPages={10} defaultPage={5} pageRadius="square" />
     </View>
   ),
@@ -108,18 +109,18 @@ export const PageRadiusVariants: Story = {
 export const NavigationVariants: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Navigation Button Variants</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Navigation Button Variants</ToneText>
 
-      <Text style={styles.subtitle}>Icon Only (Default)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Icon Only (Default)</ToneText>
       <Pagination totalPages={10} defaultPage={5} />
 
-      <Text style={styles.subtitle}>With Text Labels</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>With Text Labels</ToneText>
       <Pagination totalPages={10} defaultPage={5} showNavText />
 
-      <Text style={styles.subtitle}>With Borders</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>With Borders</ToneText>
       <Pagination totalPages={10} defaultPage={5} showNavBorder />
 
-      <Text style={styles.subtitle}>With Text and Borders</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>With Text and Borders</ToneText>
       <Pagination totalPages={10} defaultPage={5} showNavText showNavBorder />
     </View>
   ),
@@ -129,15 +130,15 @@ export const NavigationVariants: Story = {
 export const StateVariants: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>State Variants</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>State Variants</ToneText>
 
-      <Text style={styles.subtitle}>First Page (Previous Disabled)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>First Page (Previous Disabled)</ToneText>
       <Pagination totalPages={10} defaultPage={1} />
 
-      <Text style={styles.subtitle}>Last Page (Next Disabled)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Last Page (Next Disabled)</ToneText>
       <Pagination totalPages={10} defaultPage={10} />
 
-      <Text style={styles.subtitle}>Fully Disabled</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Fully Disabled</ToneText>
       <Pagination totalPages={10} defaultPage={5} disabled />
     </View>
   ),
@@ -147,18 +148,18 @@ export const StateVariants: Story = {
 export const SiblingCountVariants: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Sibling Count Variants</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Sibling Count Variants</ToneText>
 
-      <Text style={styles.subtitle}>siblingCount = 0 (Minimal)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>siblingCount = 0 (Minimal)</ToneText>
       <Pagination totalPages={20} defaultPage={10} siblingCount={0} />
 
-      <Text style={styles.subtitle}>siblingCount = 1 (Default)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>siblingCount = 1 (Default)</ToneText>
       <Pagination totalPages={20} defaultPage={10} siblingCount={1} />
 
-      <Text style={styles.subtitle}>siblingCount = 2</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>siblingCount = 2</ToneText>
       <Pagination totalPages={20} defaultPage={10} siblingCount={2} />
 
-      <Text style={styles.subtitle}>siblingCount = 3</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>siblingCount = 3</ToneText>
       <Pagination totalPages={20} defaultPage={10} siblingCount={3} />
     </View>
   ),
@@ -168,15 +169,15 @@ export const SiblingCountVariants: Story = {
 export const BoundaryCountVariants: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Boundary Count Variants</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Boundary Count Variants</ToneText>
 
-      <Text style={styles.subtitle}>boundaryCount = 0</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>boundaryCount = 0</ToneText>
       <Pagination totalPages={20} defaultPage={10} boundaryCount={0} />
 
-      <Text style={styles.subtitle}>boundaryCount = 1 (Default)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>boundaryCount = 1 (Default)</ToneText>
       <Pagination totalPages={20} defaultPage={10} boundaryCount={1} />
 
-      <Text style={styles.subtitle}>boundaryCount = 2</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>boundaryCount = 2</ToneText>
       <Pagination totalPages={20} defaultPage={10} boundaryCount={2} />
     </View>
   ),
@@ -189,8 +190,8 @@ export const ControlledMode: Story = {
 
     return (
       <View style={styles.container}>
-        <Text style={styles.sectionTitle}>Controlled Pagination</Text>
-        <Text style={styles.subtitle}>Current Page: {currentPage}</Text>
+        <ToneText tone="secondary" style={styles.sectionTitle}>Controlled Pagination</ToneText>
+        <ToneText tone="tertiary" style={styles.subtitle}>Current Page: {currentPage}</ToneText>
 
         <Pagination totalPages={10} currentPage={currentPage} onPageChange={setCurrentPage} />
       </View>
@@ -206,18 +207,18 @@ export const InteractiveDemo: Story = {
 
     return (
       <View style={styles.container}>
-        <Text style={styles.sectionTitle}>Interactive Pagination Demo</Text>
+        <ToneText tone="secondary" style={styles.sectionTitle}>Interactive Pagination Demo</ToneText>
 
         {/* Mock content area */}
-        <View style={styles.contentArea}>
-          <Text style={styles.contentTitle}>Page {currentPage} Content</Text>
-          <Text style={styles.contentText}>
+        <ToneView ground="subtle" style={styles.contentArea}>
+          <ToneText tone="primary" style={styles.contentTitle}>Page {currentPage} Content</ToneText>
+          <ToneText tone="tertiary" style={styles.contentText}>
             This is the content for page {currentPage} of {totalPages}.
-          </Text>
-          <Text style={styles.contentText}>
+          </ToneText>
+          <ToneText tone="tertiary" style={styles.contentText}>
             Use the pagination controls below to navigate between pages.
-          </Text>
-        </View>
+          </ToneText>
+        </ToneView>
 
         {/* Pagination */}
         <Pagination
@@ -234,9 +235,9 @@ export const InteractiveDemo: Story = {
 export const AllCombinations: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>All Combinations Showcase</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>All Combinations Showcase</ToneText>
 
-      <Text style={styles.subtitle}>Numbers + Rounded + Nav Text + Borders</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Numbers + Rounded + Nav Text + Borders</ToneText>
       <Pagination
         totalPages={15}
         defaultPage={8}
@@ -246,10 +247,10 @@ export const AllCombinations: Story = {
         showNavBorder
       />
 
-      <Text style={styles.subtitle}>Numbers + Square + Icon Only</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Numbers + Square + Icon Only</ToneText>
       <Pagination totalPages={15} defaultPage={8} type="numbers" pageRadius="square" />
 
-      <Text style={styles.subtitle}>Label + Nav Text + Borders</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Label + Nav Text + Borders</ToneText>
       <Pagination
         totalPages={15}
         defaultPage={8}
@@ -259,7 +260,7 @@ export const AllCombinations: Story = {
         pageRadius="rounded"
       />
 
-      <Text style={styles.subtitle}>Label + Icon Only</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>Label + Icon Only</ToneText>
       <Pagination totalPages={15} defaultPage={8} type="label" />
     </View>
   ),
@@ -269,21 +270,21 @@ export const AllCombinations: Story = {
 export const EdgeCases: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Edge Cases</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Edge Cases</ToneText>
 
-      <Text style={styles.subtitle}>1 Page Total</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>1 Page Total</ToneText>
       <Pagination totalPages={1} />
 
-      <Text style={styles.subtitle}>2 Pages Total</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>2 Pages Total</ToneText>
       <Pagination totalPages={2} defaultPage={1} />
 
-      <Text style={styles.subtitle}>5 Pages (Ellipsis Edge Case)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>5 Pages (Ellipsis Edge Case)</ToneText>
       <Pagination totalPages={5} defaultPage={3} />
 
-      <Text style={styles.subtitle}>7 Pages (Ellipsis Edge Case)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>7 Pages (Ellipsis Edge Case)</ToneText>
       <Pagination totalPages={7} defaultPage={4} />
 
-      <Text style={styles.subtitle}>100 Pages (Many Pages)</Text>
+      <ToneText tone="tertiary" style={styles.subtitle}>100 Pages (Many Pages)</ToneText>
       <Pagination totalPages={100} defaultPage={50} />
     </View>
   ),
@@ -295,16 +296,16 @@ export const ThemeComparison_: Story = {
     <ThemeComparison>
       {() => (
         <View style={styles.themeContainer}>
-          <Text style={styles.subtitle}>Numbers Type</Text>
+          <ToneText tone="tertiary" style={styles.subtitle}>Numbers Type</ToneText>
           <Pagination totalPages={10} defaultPage={5} />
 
-          <Text style={styles.subtitle}>Label Type</Text>
+          <ToneText tone="tertiary" style={styles.subtitle}>Label Type</ToneText>
           <Pagination totalPages={10} defaultPage={5} type="label" showNavText showNavBorder />
 
-          <Text style={styles.subtitle}>Square Buttons</Text>
+          <ToneText tone="tertiary" style={styles.subtitle}>Square Buttons</ToneText>
           <Pagination totalPages={10} defaultPage={5} pageRadius="square" />
 
-          <Text style={styles.subtitle}>Disabled State</Text>
+          <ToneText tone="tertiary" style={styles.subtitle}>Disabled State</ToneText>
           <Pagination totalPages={10} defaultPage={5} disabled />
         </View>
       )}
@@ -333,17 +334,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginBottom: spacing[8],
-    color: '#344051',
   },
   subtitle: {
     fontSize: 14,
     fontWeight: '500',
     marginTop: spacing[8],
-    color: '#637083',
   },
   contentArea: {
     padding: spacing[20],
-    backgroundColor: '#f9fafb',
     borderRadius: 8,
     gap: spacing[8],
     marginBottom: spacing[16],
@@ -351,11 +349,9 @@ const styles = StyleSheet.create({
   contentTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#141c25',
   },
   contentText: {
     fontSize: 14,
-    color: '#637083',
     lineHeight: 20,
   },
 })

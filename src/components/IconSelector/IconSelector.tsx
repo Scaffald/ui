@@ -13,6 +13,7 @@ import { Input } from '../Input'
 import { Modal, ModalHeader, ModalContent } from '../Modal'
 import { Label } from '../Typography'
 import { colors } from '../../tokens/colors'
+import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { DEFAULT_ICON_NAMES } from './iconNames'
@@ -33,6 +34,8 @@ export function IconSelector({
   placeholder = 'Select an icon',
   iconNames = ICON_NAMES,
 }: IconSelectorProps) {
+  const { theme } = useThemeContext()
+  const dark = theme === 'dark'
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState('')
 
@@ -63,23 +66,23 @@ export function IconSelector({
             gap: spacing[2],
             padding: spacing[4],
             borderWidth: 1,
-            borderColor: colors.border.light.default,
+            borderColor: colors.border[theme].default,
             borderRadius: borderRadius.m,
-            backgroundColor: colors.bg.light.default,
+            backgroundColor: colors.bg[theme].default,
             opacity: disabled ? 0.5 : 1,
           },
-          pressed && !disabled && { backgroundColor: colors.gray[50] },
+          pressed && !disabled && { backgroundColor: colors.bg[theme].muted },
         ]}
       >
         {SelectedIcon ? (
           <View style={{ width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
-            <SelectedIcon size={20} color={colors.icon.light.default} />
+            <SelectedIcon size={20} color={colors.icon[theme].default} />
           </View>
         ) : null}
-        <Text style={{ flex: 1, fontSize: 16, color: colors.text.light.primary }}>
+        <Text style={{ flex: 1, fontSize: 16, color: colors.text[theme].primary }}>
           {value || placeholder}
         </Text>
-        <ChevronDown size={16} color={colors.text.light.secondary} />
+        <ChevronDown size={16} color={colors.text[theme].secondary} />
       </Pressable>
 
       <Modal visible={isOpen} onClose={() => setIsOpen(false)} width={400}>
@@ -91,7 +94,7 @@ export function IconSelector({
         <ModalContent>
           <Stack gap={spacing[4]}>
             <Row align="center" gap={spacing[2]}>
-              <Search size={16} color={colors.text.light.secondary} />
+              <Search size={16} color={colors.text[theme].secondary} />
               <View style={{ flex: 1 }}>
                 <Input
                   placeholder="Search icons..."
@@ -105,7 +108,7 @@ export function IconSelector({
                   style={{ padding: spacing[2] }}
                   hitSlop={8}
                 >
-                  <X size={18} color={colors.text.light.secondary} />
+                  <X size={18} color={colors.text[theme].secondary} />
                 </Pressable>
               ) : null}
             </Row>
@@ -133,14 +136,14 @@ export function IconSelector({
                           justifyContent: 'center',
                           borderRadius: borderRadius.m,
                           borderWidth: 1,
-                          backgroundColor: isSelected ? colors.primary[50] : colors.bg.light.default,
-                          borderColor: isSelected ? colors.primary[200] : colors.border.light.default,
+                          backgroundColor: isSelected ? (dark ? colors.primary[900] : colors.primary[50]) : colors.bg[theme].default,
+                          borderColor: isSelected ? (dark ? colors.primary[600] : colors.primary[200]) : colors.border[theme].default,
                         },
-                        pressed && { backgroundColor: isSelected ? colors.primary[100] : colors.gray[50] },
+                        pressed && { backgroundColor: isSelected ? (dark ? colors.primary[800] : colors.primary[100]) : colors.bg[theme].muted },
                       ]}
                     >
                       {IconComponent ? (
-                        <IconComponent size={20} color={isSelected ? colors.primary[600] : colors.icon.light.default} />
+                        <IconComponent size={20} color={isSelected ? (dark ? colors.primary[300] : colors.primary[600]) : colors.icon[theme].default} />
                       ) : null}
                     </Pressable>
                   )
@@ -150,7 +153,7 @@ export function IconSelector({
             <Text
               style={{
                 fontSize: 12,
-                color: colors.text.light.secondary,
+                color: colors.text[theme].secondary,
                 textAlign: 'center',
               }}
             >

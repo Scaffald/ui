@@ -5,6 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
+import { ToneText } from '../Layout/storyKit'
 import { Tooltip } from '../../../components/Tooltip'
 import { Button } from '../../../components/Button'
 import { spacing } from '../../../tokens/spacing'
@@ -38,7 +39,7 @@ export const Default: Story = {
 export const AllArrowPositionsDefault: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Default Tooltip - All Arrow Positions (Primary)</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Default Tooltip - All Arrow Positions (Primary)</ToneText>
       <View style={styles.grid}>
         <Tooltip content="None arrow position" arrowPosition="none">
           <Button>None</Button>
@@ -76,7 +77,7 @@ export const AllArrowPositionsDefault: Story = {
 export const AllArrowPositionsGray: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Default Tooltip - All Arrow Positions (Gray)</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Default Tooltip - All Arrow Positions (Gray)</ToneText>
       <View style={styles.grid}>
         <Tooltip content="None arrow position" arrowPosition="none" color="gray">
           <Button>None</Button>
@@ -114,7 +115,7 @@ export const AllArrowPositionsGray: Story = {
 export const RichTooltipAllPositions: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Rich Tooltip - All Arrow Positions</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Rich Tooltip - All Arrow Positions</ToneText>
       <View style={styles.grid}>
         <Tooltip
           type="rich"
@@ -156,7 +157,7 @@ export const RichTooltipAllPositions: Story = {
 export const RichTooltipVariants: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Rich Tooltip - All Variants</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Rich Tooltip - All Variants</ToneText>
       <View style={styles.column}>
         <Tooltip
           type="rich"
@@ -211,7 +212,7 @@ export const RichTooltipVariants: Story = {
 export const DefaultVsRich: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Default vs Rich Tooltip Comparison</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Default vs Rich Tooltip Comparison</ToneText>
       <View style={styles.row}>
         <Tooltip content="This is a default tooltip with simple text content." arrowPosition="down-center">
           <Button>Default</Button>
@@ -237,7 +238,7 @@ export const Controlled: Story = {
 
     return (
       <View style={styles.container}>
-        <Text style={styles.sectionTitle}>Controlled Tooltip</Text>
+        <ToneText tone="secondary" style={styles.sectionTitle}>Controlled Tooltip</ToneText>
         <Tooltip
           content="This is a controlled tooltip"
           arrowPosition="down-center"
@@ -251,7 +252,7 @@ export const Controlled: Story = {
             {visible ? 'Hide Tooltip' : 'Show Tooltip'}
           </Text>
         </View>
-        <Text style={styles.status}>Visible: {visible ? 'true' : 'false'}</Text>
+        <ToneText tone="tertiary" style={styles.status}>Visible: {visible ? 'true' : 'false'}</ToneText>
       </View>
     )
   },
@@ -261,7 +262,7 @@ export const Controlled: Story = {
 export const LongContent: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Tooltip with Long Content</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Tooltip with Long Content</ToneText>
       <View style={styles.column}>
         <Tooltip
           content="This is a very long tooltip content that demonstrates how the tooltip handles longer text. It should wrap nicely and maintain proper spacing and alignment throughout the tooltip component."
@@ -290,7 +291,7 @@ export const LongContent: Story = {
 export const CustomDelay: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Tooltip with Custom Delay</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Tooltip with Custom Delay</ToneText>
       <View style={styles.row}>
         <Tooltip content="No delay (0ms)" arrowPosition="down-center" delay={0}>
           <Button>No Delay</Button>
@@ -310,7 +311,7 @@ export const CustomDelay: Story = {
 export const CustomContent: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Tooltip with Custom ReactNode Content</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Tooltip with Custom ReactNode Content</ToneText>
       <Tooltip
         content={
           <View>
@@ -330,7 +331,7 @@ export const CustomContent: Story = {
 export const EdgeCases: Story = {
   render: () => (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Edge Cases</Text>
+      <ToneText tone="secondary" style={styles.sectionTitle}>Edge Cases</ToneText>
       <View style={styles.column}>
         <Tooltip content="Short" arrowPosition="down-center">
           <Button>Short Text</Button>
@@ -384,12 +385,10 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     marginBottom: spacing[8],
-    color: colors.gray[500], // mid-grey: legible on both themes
     textAlign: 'center',
   },
   status: {
     fontSize: 14,
-    color: colors.gray[500],
     marginTop: spacing[8],
   },
   buttonRow: {

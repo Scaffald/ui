@@ -5,6 +5,7 @@
 
 import type { Meta, StoryObj } from '@storybook/react'
 import { View, StyleSheet } from 'react-native'
+import { ToneView } from '../Layout/storyKit'
 import {
   Skeleton,
   SkeletonText,
@@ -263,13 +264,15 @@ export const ListItemSkeleton: StoryObj = {
         User list loading state
       </Text>
       {[1, 2, 3].map((i) => (
-        <Row key={i} gap={12} align="center" style={styles.listItem}>
-          <SkeletonAvatar size={40} />
-          <View style={styles.listItemContent}>
-            <Skeleton width={120} height={14} shape="text" />
-            <Skeleton width={180} height={12} shape="text" />
-          </View>
-        </Row>
+        <ToneView key={i} ground="subtle" style={styles.listItem}>
+          <Row gap={12} align="center">
+            <SkeletonAvatar size={40} />
+            <View style={styles.listItemContent}>
+              <Skeleton width={120} height={14} shape="text" />
+              <Skeleton width={180} height={12} shape="text" />
+            </View>
+          </Row>
+        </ToneView>
       ))}
     </Stack>
   ),
@@ -284,20 +287,22 @@ export const ProfileSkeleton: StoryObj = {
           <SkeletonAvatar size={80} />
           <Skeleton width={150} height={24} />
           <Skeleton width={200} height={14} shape="text" />
-          <Row gap={24} style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <Skeleton width={40} height={20} />
-              <Skeleton width={50} height={12} shape="text" />
-            </View>
-            <View style={styles.statItem}>
-              <Skeleton width={40} height={20} />
-              <Skeleton width={60} height={12} shape="text" />
-            </View>
-            <View style={styles.statItem}>
-              <Skeleton width={40} height={20} />
-              <Skeleton width={55} height={12} shape="text" />
-            </View>
-          </Row>
+          <ToneView ground="none" bordered style={styles.statsRow}>
+            <Row gap={24}>
+              <View style={styles.statItem}>
+                <Skeleton width={40} height={20} />
+                <Skeleton width={50} height={12} shape="text" />
+              </View>
+              <View style={styles.statItem}>
+                <Skeleton width={40} height={20} />
+                <Skeleton width={60} height={12} shape="text" />
+              </View>
+              <View style={styles.statItem}>
+                <Skeleton width={40} height={20} />
+                <Skeleton width={55} height={12} shape="text" />
+              </View>
+            </Row>
+          </ToneView>
         </Stack>
       </CardContent>
     </Card>
@@ -357,7 +362,6 @@ const styles = StyleSheet.create({
   },
   listItem: {
     padding: spacing[12],
-    backgroundColor: colors.bg.light.subtle,
     borderRadius: 8,
   },
   listItemContent: {
@@ -371,7 +375,6 @@ const styles = StyleSheet.create({
     marginTop: spacing[8],
     paddingTop: spacing[16],
     borderTopWidth: 1,
-    borderTopColor: colors.border.light.subtle,
   },
   statItem: {
     alignItems: 'center',

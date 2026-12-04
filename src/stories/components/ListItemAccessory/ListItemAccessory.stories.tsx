@@ -60,7 +60,7 @@ export const AllTypes: Story = {
           </Row>
         ))}
         <Row label="Toggle">
-          <ListItemAccessory type="toggle" checked={on} onToggleChange={setOn} />
+          <ListItemAccessory type="toggle" accessibilityLabel="Notifications" checked={on} onToggleChange={setOn} />
         </Row>
       </View>
     )

@@ -5,6 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { useState } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
+import { ToneText, ToneView } from '../Layout/storyKit'
 import Svg, { Rect, Path, Circle } from 'react-native-svg'
 import { Accordion } from '../../../components/Accordion'
 import { colors } from '../../../tokens/colors'
@@ -328,8 +329,8 @@ export const Playground: Story = {
   render: () => (
     <View style={styles.playgroundContainer}>
       {/* Light theme */}
-      <View style={styles.playgroundColumn}>
-        <Text style={styles.playgroundTitle}>Light Theme</Text>
+      <ToneView ground="default" style={styles.playgroundColumn}>
+        <ToneText tone="primary" style={styles.playgroundTitle}>Light Theme</ToneText>
         <Accordion mode="single" defaultValue="item4">
           <Accordion.Item value="item1">
             <Accordion.Trigger
@@ -377,11 +378,11 @@ export const Playground: Story = {
             </Accordion.Content>
           </Accordion.Item>
         </Accordion>
-      </View>
+      </ToneView>
 
       {/* Dark theme */}
-      <View style={[styles.playgroundColumn, styles.darkBackground]}>
-        <Text style={[styles.playgroundTitle, styles.darkText]}>Dark Theme</Text>
+      <ToneView ground="default" style={[styles.playgroundColumn, styles.darkBackground]}>
+        <ToneText tone="primary" style={[styles.playgroundTitle, styles.darkText]}>Dark Theme</ToneText>
         <Accordion mode="single" defaultValue="item4">
           <Accordion.Item value="item1">
             <Accordion.Trigger
@@ -429,7 +430,7 @@ export const Playground: Story = {
             </Accordion.Content>
           </Accordion.Item>
         </Accordion>
-      </View>
+      </ToneView>
     </View>
   ),
 }
@@ -473,7 +474,6 @@ const styles = StyleSheet.create({
   playgroundColumn: {
     flex: 1,
     padding: spacing[80],
-    backgroundColor: colors.bg.light.default,
   },
   darkBackground: {
     backgroundColor: colors.gray[900],
@@ -482,7 +482,6 @@ const styles = StyleSheet.create({
     fontFamily: typography.h6.fontFamily,
     fontSize: typography.h6.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
-    color: colors.text.light.primary,
     marginBottom: spacing[24],
   },
   darkText: {

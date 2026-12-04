@@ -23,6 +23,7 @@ import type {
 import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
 import { Toggle } from '../Toggle'
+import { EmptyState } from '../States'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
@@ -52,6 +53,7 @@ const CHANNEL_COLUMN = 88
 export function SettingsNotificationTable({
   preferences,
   onPreferenceChange,
+  emptyState,
   style,
 }: SettingsNotificationTableProps) {
   const { theme } = useThemeContext()
@@ -90,6 +92,21 @@ export function SettingsNotificationTable({
     lineHeight: lineHeight.sm,
     color: colors.text[theme].primary,
   } as const
+
+  // An empty table used to render an empty frame (#1555): say so instead.
+  if (preferences.length === 0) {
+    return (
+      <View style={style}>
+        {emptyState ?? (
+          <EmptyState
+            size="sm"
+            title="No notification settings"
+            description="Notification preferences will appear here once there is something to notify you about."
+          />
+        )}
+      </View>
+    )
+  }
 
   return (
     <View

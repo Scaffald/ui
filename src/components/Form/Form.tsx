@@ -28,7 +28,7 @@
  * ```
  */
 
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useId } from 'react'
 import { View, StyleSheet } from 'react-native'
 import type {
   FormProps,
@@ -44,6 +44,7 @@ import { Text, H4 } from '../Typography'
 import { InputLabel } from '../Input/InputLabel'
 import { HelperText } from '../HelperText'
 import { fieldStackGap } from '../Input/field'
+import { FormFieldA11yContext } from './fieldContext'
 
 // ============================================================================
 // Context
@@ -148,6 +149,16 @@ export function FormField({
   const isDisabled = disabled || formContext.disabled || false
   const hasError = !!error
   const styles = getFormFieldStyles(theme, gap, isDisabled, hasError)
+  // Always give the label and description ids, so the control inside can
+  // point at them (#1556). A caller's `id` still wins for stable ids.
+  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const baseId = id ?? `form-field-${autoId}`
+  const hasDescription = !!(error || helperText)
+  const a11y = {
+    label: typeof label === 'string' ? label : undefined,
+    labelId: label ? `${baseId}-label` : undefined,
+    descriptionId: hasDescription ? `${baseId}-description` : undefined,
+  }
 
   return (
     <View style={[styles.formField, style]} testID={testID}>
@@ -155,17 +166,19 @@ export function FormField({
         <InputLabel
           type={isDisabled ? 'disabled' : 'default'}
           required={required}
-          nativeID={id ? `${id}-label` : undefined}
+          nativeID={a11y.labelId}
         >
           {label}
         </InputLabel>
       )}
-      <View style={styles.control}>{children}</View>
-      {(error || helperText) && (
+      <FormFieldA11yContext.Provider value={a11y}>
+        <View style={styles.control}>{children}</View>
+      </FormFieldA11yContext.Provider>
+      {hasDescription && (
         <HelperText
           type={hasError ? 'error' : isDisabled ? 'disabled' : 'default'}
           showIcon={hasError}
-          nativeID={id ? `${id}-description` : undefined}
+          nativeID={a11y.descriptionId}
         >
           {error || helperText || ''}
         </HelperText>

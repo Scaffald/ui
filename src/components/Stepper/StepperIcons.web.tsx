@@ -2,6 +2,9 @@
  * Web versions of Stepper icons (HTML SVG)
  */
 
+import { useThemeContext } from '../../theme'
+import { colors } from '../../tokens/colors'
+
 interface CheckIconProps {
   size?: number
   color?: string
@@ -39,7 +42,11 @@ interface ArrowRightIconProps {
 /**
  * Right arrow icon for step separators
  */
-export function ArrowRightIcon({ size = 20, color = '#637083' }: ArrowRightIconProps) {
+export function ArrowRightIcon({ size = 20, color: colorProp }: ArrowRightIconProps) {
+  // Themed default: the slate #637083 it used to default to sat outside the
+  // warm palette and was too dim on the dark ground (#1554).
+  const { theme } = useThemeContext()
+  const color = colorProp ?? colors.icon[theme].subtle
   return (
     <svg
       width={size}

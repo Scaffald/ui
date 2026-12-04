@@ -7,12 +7,12 @@
 
 import type { Meta, StoryObj } from '@storybook/react'
 import { View } from 'react-native'
+import { ToneText, ToneView } from '../Layout/storyKit'
 import { ScreenHeader } from '../../../components/ScreenHeader'
 import { ListToolbar } from '../../../components/ListToolbar'
 import { MetricBlock, MetricRow } from '../../../components/Metric'
 import { Lane, LaneGroup } from '../../../components/Lane'
 import { SegmentedControl } from '../../../components/SegmentedControl'
-import { Text } from '../../../components/Typography/Text'
 import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
 
@@ -24,12 +24,12 @@ export default meta
 type Story = StoryObj
 
 const Frame = ({ children }: { children: React.ReactNode }) => (
-  <View style={{ padding: spacing[32], backgroundColor: colors.bg.light.subtle, minHeight: 600 }}>
+  <ToneView ground="subtle" style={{ padding: spacing[32], minHeight: 600 }}>
     {children}
-  </View>
+  </ToneView>
 )
 
-const muted = { fontSize: 14, color: colors.text.light.tertiary }
+const muted = { fontSize: 14 }
 
 /** The employer pipeline, as the prototype draws it. */
 export const EmployerPipeline: Story = {
@@ -63,7 +63,7 @@ export const EmployerPipeline: Story = {
             onSearchChange={() => {}}
             searchPlaceholder="Search candidates..."
             activeFilterCount={2}
-            filterContent={<Text>Filter controls go here</Text>}
+            filterContent={<ToneText tone="secondary">Filter controls go here</ToneText>}
             chips={[
               { id: 'job', label: 'Job', value: 'Site Electrical Lead', onPress: () => {}, onClear: () => {}, active: true },
               { id: 'src', label: 'Source', value: 'Referral', onPress: () => {}, onClear: () => {} },
@@ -89,10 +89,10 @@ export const EmployerPipeline: Story = {
             subtitle="Site Electrical Lead"
             note="Overdue — no first response yet"
             columns={[
-              <Text key="s" style={muted}>score 88</Text>,
-              <Text key="src" style={muted}>Scaffald</Text>,
-              <Text key="u" style={muted}>IBEW 48 · journeyman</Text>,
-              <Text key="a" style={muted}>Unassigned</Text>,
+              <ToneText key="s" tone="tertiary" style={muted}>score 88</ToneText>,
+              <ToneText key="src" tone="tertiary" style={muted}>Scaffald</ToneText>,
+              <ToneText key="u" tone="tertiary" style={muted}>IBEW 48 · journeyman</ToneText>,
+              <ToneText key="a" tone="tertiary" style={muted}>Unassigned</ToneText>,
             ]}
             onPress={() => {}}
           />
@@ -101,10 +101,10 @@ export const EmployerPipeline: Story = {
             title="Priya Nair"
             subtitle="Site Electrical Lead"
             columns={[
-              <Text key="s" style={muted}>score 77</Text>,
-              <Text key="src" style={muted}>Referral</Text>,
-              <Text key="u" style={muted}>IBEW 48 · apprentice</Text>,
-              <Text key="a" style={muted}>Assigned</Text>,
+              <ToneText key="s" tone="tertiary" style={muted}>score 77</ToneText>,
+              <ToneText key="src" tone="tertiary" style={muted}>Referral</ToneText>,
+              <ToneText key="u" tone="tertiary" style={muted}>IBEW 48 · apprentice</ToneText>,
+              <ToneText key="a" tone="tertiary" style={muted}>Assigned</ToneText>,
             ]}
             onPress={() => {}}
           />
@@ -113,10 +113,10 @@ export const EmployerPipeline: Story = {
             title="Elena Vasquez"
             subtitle="Site Electrical Lead"
             columns={[
-              <Text key="s" style={muted}>score 91</Text>,
-              <Text key="src" style={muted}>Scaffald</Text>,
-              <Text key="u" style={muted}>—</Text>,
-              <Text key="a" style={muted}>Unassigned</Text>,
+              <ToneText key="s" tone="tertiary" style={muted}>score 91</ToneText>,
+              <ToneText key="src" tone="tertiary" style={muted}>Scaffald</ToneText>,
+              <ToneText key="u" tone="tertiary" style={muted}>—</ToneText>,
+              <ToneText key="a" tone="tertiary" style={muted}>Unassigned</ToneText>,
             ]}
             onPress={() => {}}
           />
@@ -126,7 +126,7 @@ export const EmployerPipeline: Story = {
           title="Interview"
           count={0}
           hint="scheduled or in progress"
-          emptyState={<Text style={muted}>No interviews booked.</Text>}
+          emptyState={<ToneText tone="tertiary" style={muted}>No interviews booked.</ToneText>}
         />
       </View>
     </Frame>
