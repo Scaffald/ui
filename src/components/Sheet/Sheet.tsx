@@ -16,7 +16,7 @@
  * ```
  */
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import {
   View,
   Modal as RNModal,
@@ -25,12 +25,15 @@ import {
   Animated,
   Easing,
   PanResponder,
-  Dimensions,
   ScrollView,
   StyleSheet,
 } from 'react-native'
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import type { SheetProps, SheetHeaderProps, SheetContentProps, SheetFooterProps, SheetHeight } from './Sheet.types'
 import { useThemeContext } from '../../theme'
+import { useResponsive } from '../../hooks/useResponsive'
+import { useReducedMotion } from '../../animation/useReducedMotion'
+import { duration } from '../../tokens/animations'
 import { Text, H4 } from '../Typography'
 import { Button } from '../Button'
 import { colors } from '../../tokens/colors'
@@ -46,17 +49,47 @@ import { hitSlopFor } from '../../accessibility/hitTarget'
 /** The nav-bar circle buttons are drawn at 30px and take a 44pt touch (#1540). */
 const NAV_BUTTON_HIT_SLOP = hitSlopFor(30, 30)
 
-const { height: SCREEN_HEIGHT } = Dimensions.get('window')
+/** Under reduced motion the sheet crossfades in place for this long instead of sliding. */
+const REDUCED_MOTION_FADE = duration.faster
 
 /** On web, native driver is not supported; use JS driver to avoid console warning. */
 const USE_NATIVE_DRIVER = Platform.OS !== 'web'
 
 // ============================================================================
+// Safe area and footer bookkeeping
+// ============================================================================
+
+/**
+ * The bottom safe-area inset (the home indicator on a notched phone), from the
+ * same `react-native-safe-area-context` insets `ToastContainer` and `BottomBar`
+ * read. Read from the context rather than `useSafeAreaInsets()` because that
+ * hook throws without a `SafeAreaProvider`, and a Sheet has always rendered
+ * without one: no provider means no inset, not a crash.
+ */
+function useBottomInset(): number {
+  return useContext(SafeAreaInsetsContext)?.bottom ?? 0
+}
+
+interface SheetContextValue {
+  /** True while a `SheetFooter` is mounted in this sheet. */
+  hasFooter: boolean
+  /** Called by `SheetFooter` on mount; returns its unregister. */
+  registerFooter: () => () => void
+}
+
+/**
+ * The lowest part of a sheet clears the home indicator: the footer when there
+ * is one, the content when there is not. Without this both would pad and a
+ * sheet with a footer would carry the inset twice.
+ */
+const SheetContext = createContext<SheetContextValue | null>(null)
+
+// ============================================================================
 // Height Calculation
 // ============================================================================
 
-function getSheetHeight(height: SheetHeight, maxHeight: number): number {
-  const maxPixels = SCREEN_HEIGHT * maxHeight
+function getSheetHeight(height: SheetHeight, maxHeight: number, windowHeight: number): number {
+  const maxPixels = windowHeight * maxHeight
 
   if (typeof height === 'number') {
     return Math.min(height, maxPixels)
@@ -66,15 +99,15 @@ function getSheetHeight(height: SheetHeight, maxHeight: number): number {
     case 'auto':
       return maxPixels // Will be constrained by content
     case 'quarter':
-      return Math.min(SCREEN_HEIGHT * 0.25, maxPixels)
+      return Math.min(windowHeight * 0.25, maxPixels)
     case 'half':
-      return Math.min(SCREEN_HEIGHT * 0.5, maxPixels)
+      return Math.min(windowHeight * 0.5, maxPixels)
     case 'three-quarters':
-      return Math.min(SCREEN_HEIGHT * 0.75, maxPixels)
+      return Math.min(windowHeight * 0.75, maxPixels)
     case 'full':
       return maxPixels
     default:
-      return Math.min(SCREEN_HEIGHT * 0.5, maxPixels)
+      return Math.min(windowHeight * 0.5, maxPixels)
   }
 }
 
@@ -99,6 +132,11 @@ export function Sheet({
   testID,
 }: SheetProps) {
   const { theme } = useThemeContext()
+  // The live window, from the shared store: a module-level
+  // `Dimensions.get('window')` is read once at import and keeps the old height
+  // after a resize or a rotation (Scaffald/SaaS#1549).
+  const { height: windowHeight } = useResponsive()
+  const prefersReducedMotion = useReducedMotion()
 
   // Controlled/uncontrolled visibility state
   const [internalVisible, setInternalVisible] = useState(defaultVisible)
@@ -106,26 +144,44 @@ export function Sheet({
   const isVisible = isControlled ? controlledVisible : internalVisible
 
   // Animation values
-  const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current
+  const translateY = useRef(new Animated.Value(windowHeight)).current
   const backdropOpacity = useRef(new Animated.Value(0)).current
 
   // Calculate sheet height
-  const sheetHeight = getSheetHeight(height, maxHeight)
+  const sheetHeight = getSheetHeight(height, maxHeight, windowHeight)
+
+  // Which part of the sheet clears the home indicator (see SheetContext).
+  const [footerCount, setFooterCount] = useState(0)
+  const registerFooter = useCallback(() => {
+    setFooterCount((count) => count + 1)
+    return () => setFooterCount((count) => count - 1)
+  }, [])
+  const sheetContext = useMemo<SheetContextValue>(
+    () => ({ hasFooter: footerCount > 0, registerFooter }),
+    [footerCount, registerFooter]
+  )
 
   // Handle close
   const handleClose = useCallback(() => {
-    const closeAnimation = Animated.parallel([
-      Animated.timing(translateY, {
-        toValue: SCREEN_HEIGHT,
-        duration: animationDuration,
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
-      Animated.timing(backdropOpacity, {
-        toValue: 0,
-        duration: animationDuration,
-        useNativeDriver: USE_NATIVE_DRIVER,
-      }),
-    ])
+    // Reduced motion: the sheet fades out where it stands, no slide.
+    const closeAnimation = prefersReducedMotion
+      ? Animated.timing(backdropOpacity, {
+          toValue: 0,
+          duration: Math.min(animationDuration, REDUCED_MOTION_FADE),
+          useNativeDriver: USE_NATIVE_DRIVER,
+        })
+      : Animated.parallel([
+          Animated.timing(translateY, {
+            toValue: windowHeight,
+            duration: animationDuration,
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+          Animated.timing(backdropOpacity, {
+            toValue: 0,
+            duration: animationDuration,
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+        ])
 
     closeAnimation.start(() => {
       if (!isControlled) {
@@ -133,29 +189,88 @@ export function Sheet({
       }
       onClose?.()
     })
-  }, [isControlled, onClose, translateY, backdropOpacity, animationDuration])
+  }, [
+    isControlled,
+    onClose,
+    translateY,
+    backdropOpacity,
+    animationDuration,
+    windowHeight,
+    prefersReducedMotion,
+  ])
+
+  // What the open animation and the pan handler read at the moment they run.
+  // Both are set up once (the open effect per open, the responder per mount),
+  // so closing over these values would freeze them at their first render: the
+  // responder kept the mount-time `enableDragToDismiss`, `sheetHeight` and
+  // `handleClose` (Scaffald/SaaS#1549).
+  const latest = useRef({
+    enableDragToDismiss,
+    sheetHeight,
+    handleClose,
+    windowHeight,
+    prefersReducedMotion,
+    isVisible,
+  })
+  latest.current = {
+    enableDragToDismiss,
+    sheetHeight,
+    handleClose,
+    windowHeight,
+    prefersReducedMotion,
+    isVisible,
+  }
 
   // Open animation
   useEffect(() => {
-    if (isVisible) {
-      translateY.setValue(SCREEN_HEIGHT)
-      backdropOpacity.setValue(0)
+    if (!isVisible) return
 
-      Animated.parallel([
-        Animated.timing(translateY, {
-          toValue: 0,
-          duration: animationDuration,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-        Animated.timing(backdropOpacity, {
-          toValue: 1,
-          duration: animationDuration,
-          useNativeDriver: USE_NATIVE_DRIVER,
-        }),
-      ]).start()
+    backdropOpacity.setValue(0)
+
+    if (latest.current.prefersReducedMotion) {
+      // No slide: the sheet is already in place and fades in with the scrim,
+      // so the change of state is still seen.
+      translateY.setValue(0)
+      Animated.timing(backdropOpacity, {
+        toValue: 1,
+        duration: Math.min(animationDuration, REDUCED_MOTION_FADE),
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }).start()
+      return
     }
+
+    translateY.setValue(latest.current.windowHeight)
+    Animated.parallel([
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: animationDuration,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+      Animated.timing(backdropOpacity, {
+        toValue: 1,
+        duration: animationDuration,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+    ]).start()
   }, [isVisible, translateY, backdropOpacity, animationDuration])
+
+  // `useReducedMotion()` answers after the first effect pass, so a sheet that
+  // mounts open has already started its slide by the time the preference is
+  // known. Cut the slide short and finish as a fade (stopping the slide stops
+  // the fade it ran in parallel with, so the fade is started again).
+  useEffect(() => {
+    if (!prefersReducedMotion) return
+    translateY.stopAnimation()
+    translateY.setValue(0)
+    if (latest.current.isVisible) {
+      Animated.timing(backdropOpacity, {
+        toValue: 1,
+        duration: REDUCED_MOTION_FADE,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }).start()
+    }
+  }, [prefersReducedMotion, translateY, backdropOpacity])
 
   // Handle Escape key press (web only)
   useEffect(() => {
@@ -177,13 +292,15 @@ export function Sheet({
     }
   }, [isVisible, closeOnEscapeKey, handleClose])
 
-  // Pan responder for drag-to-dismiss
+  // Pan responder for drag-to-dismiss. Created once so its handlers stay
+  // stable on the view; every value it needs is read from `latest` when the
+  // gesture happens.
   const panResponder = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: () => enableDragToDismiss,
+      onStartShouldSetPanResponder: () => latest.current.enableDragToDismiss,
       onMoveShouldSetPanResponder: (_, gestureState) => {
         // Only respond to downward swipes
-        return enableDragToDismiss && gestureState.dy > 10
+        return latest.current.enableDragToDismiss && gestureState.dy > 10
       },
       onPanResponderMove: (_, gestureState) => {
         if (gestureState.dy > 0) {
@@ -192,8 +309,11 @@ export function Sheet({
       },
       onPanResponderRelease: (_, gestureState) => {
         // If dragged more than 25% of sheet height, close it
-        if (gestureState.dy > sheetHeight * 0.25) {
-          handleClose()
+        if (gestureState.dy > latest.current.sheetHeight * 0.25) {
+          latest.current.handleClose()
+        } else if (latest.current.prefersReducedMotion) {
+          // Back to the open position without the spring.
+          translateY.setValue(0)
         } else {
           // Snap back to open position
           Animated.spring(translateY, {
@@ -246,6 +366,8 @@ export function Sheet({
             styles.container,
             style,
             { transform: [{ translateY }] },
+            // Reduced motion: the sheet fades with the scrim instead of sliding.
+            prefersReducedMotion && { opacity: backdropOpacity },
           ]}
           {...panResponder.panHandlers}
           {...(Platform.OS === 'web' && {
@@ -262,7 +384,7 @@ export function Sheet({
             </View>
           )}
 
-          {children}
+          <SheetContext.Provider value={sheetContext}>{children}</SheetContext.Provider>
         </Animated.View>
       </View>
     </RNModal>
@@ -377,7 +499,11 @@ export function SheetContent({
   testID,
 }: SheetContentProps) {
   const { theme } = useThemeContext()
-  const styles = getSheetContentStyles(theme)
+  const bottomInset = useBottomInset()
+  // The footer clears the home indicator when there is one; otherwise the
+  // content is the lowest thing in the sheet and has to.
+  const hasFooter = useContext(SheetContext)?.hasFooter ?? false
+  const styles = getSheetContentStyles(theme, hasFooter ? 0 : bottomInset)
 
   if (scrollable) {
     return (
@@ -411,7 +537,11 @@ export function SheetFooter({
   testID,
 }: SheetFooterProps) {
   const { theme } = useThemeContext()
-  const styles = getSheetFooterStyles(theme, align)
+  const bottomInset = useBottomInset()
+  const styles = getSheetFooterStyles(theme, align, bottomInset)
+
+  const registerFooter = useContext(SheetContext)?.registerFooter
+  useEffect(() => registerFooter?.(), [registerFooter])
 
   return (
     <View style={[styles.footer, style]} testID={testID}>
