@@ -32,6 +32,11 @@ import {
 import type { ActionSheetProps } from './ActionSheet.types'
 import { getActionSheetStyles } from './ActionSheet.styles'
 import { useThemeContext } from '../../theme'
+import { useReducedMotion } from '../../animation/useReducedMotion'
+import { duration } from '../../tokens/animations'
+
+/** Under reduced motion the sheet crossfades in place for this long instead of sliding. */
+const REDUCED_MOTION_FADE = duration.faster
 
 export function ActionSheet({
   visible,
@@ -46,8 +51,21 @@ export function ActionSheet({
   const styles = useMemo(() => getActionSheetStyles(theme), [theme])
   const slideAnim = useRef(new Animated.Value(0)).current
   const fadeAnim = useRef(new Animated.Value(0)).current
+  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      // No slide and no spring: the sheet stays in place and fades with the
+      // overlay, so opening and closing are still seen.
+      slideAnim.stopAnimation()
+      slideAnim.setValue(1)
+      Animated.timing(fadeAnim, {
+        toValue: visible ? 1 : 0,
+        duration: REDUCED_MOTION_FADE,
+        useNativeDriver: Platform.OS !== 'web',
+      }).start()
+      return
+    }
     if (visible) {
       Animated.parallel([
         Animated.timing(fadeAnim, {
@@ -68,7 +86,7 @@ export function ActionSheet({
         Animated.timing(slideAnim, { toValue: 0, duration: 200, useNativeDriver: Platform.OS !== 'web' }),
       ]).start()
     }
-  }, [visible, fadeAnim, slideAnim])
+  }, [visible, fadeAnim, slideAnim, prefersReducedMotion])
 
   const handleActionPress = useCallback(
     (onPress: () => void) => {

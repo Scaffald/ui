@@ -40,7 +40,6 @@ import {
   Pressable,
   Modal,
   Platform,
-  Dimensions,
   StyleSheet,
 } from 'react-native'
 import type { LayoutChangeEvent, ViewStyle } from 'react-native'
@@ -53,6 +52,7 @@ import type {
   TriggerLayout,
 } from './Popover.types'
 import { useThemeContext } from '../../theme'
+import { useResponsive } from '../../hooks/useResponsive'
 import { getSurfaceFill, getSurfaceHairline } from '../Card/surface'
 import { H4 } from '../Typography'
 import { Button } from '../Button'
@@ -62,8 +62,6 @@ import {
   getPopoverContentStyles,
   getPopoverFooterStyles,
 } from './Popover.styles'
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window')
 
 // ============================================================================
 // Context
@@ -95,7 +93,10 @@ function calculatePosition(
   popoverSize: { width: number; height: number },
   placement: PopoverPlacement,
   offset: number,
-  showArrow: boolean
+  showArrow: boolean,
+  // The live window, not a module constant: a constant is read once at import
+  // and keeps the old size after a resize or a rotation (Scaffald/SaaS#1549).
+  windowSize: { width: number; height: number }
 ): Position {
   const arrowSize = showArrow ? 8 : 0
   const totalOffset = offset + arrowSize
@@ -165,8 +166,8 @@ function calculatePosition(
 
   // Clamp to screen bounds
   const padding = 8
-  left = Math.max(padding, Math.min(left, SCREEN_WIDTH - popoverSize.width - padding))
-  top = Math.max(padding, Math.min(top, SCREEN_HEIGHT - popoverSize.height - padding))
+  left = Math.max(padding, Math.min(left, windowSize.width - popoverSize.width - padding))
+  top = Math.max(padding, Math.min(top, windowSize.height - popoverSize.height - padding))
 
   return { top, left, arrowLeft, arrowTop }
 }
@@ -284,6 +285,7 @@ export function Popover({
   testID,
 }: PopoverProps) {
   const { theme } = useThemeContext()
+  const { width: windowWidth, height: windowHeight } = useResponsive()
   const triggerRef = useRef<View>(null)
 
   // Controlled/uncontrolled state
@@ -343,11 +345,12 @@ export function Popover({
         popoverSize,
         placement,
         offset,
-        showArrow
+        showArrow,
+        { width: windowWidth, height: windowHeight }
       )
       setPosition(newPosition)
     }
-  }, [triggerLayout, popoverSize, placement, offset, showArrow])
+  }, [triggerLayout, popoverSize, placement, offset, showArrow, windowWidth, windowHeight])
 
   // Handle Escape key (web only)
   useEffect(() => {

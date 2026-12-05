@@ -32,7 +32,8 @@ export interface HelperTextProps {
   children: string
 
   /**
-   * Helper text type/state
+   * Helper text type/state. `disabled` is accepted for a field that is
+   * disabled and draws like `default`: the message keeps `text.tertiary`.
    * @default 'default'
    */
   type?: HelperTextType
@@ -95,21 +96,18 @@ export function HelperText({
   // Every colour reads the theme. Error and warning use the foreground role
   // colours, which are tuned per theme for contrast (error[500] on white,
   // error[300] on the dark ground) rather than one ramp step for both.
-  const textColor =
-    type === 'disabled'
-      ? colors.text[theme].disabled
-      : type === 'error'
-        ? colors.fg[theme].error
-        : colors.text[theme].tertiary
+  //
+  // `disabled` reads the same as `default`. The line under a locked field is
+  // the one that says why it is locked, so it keeps `text.tertiary` and its
+  // contrast; only the field and its label dim (Scaffald/SaaS#1539).
+  const textColor = type === 'error' ? colors.fg[theme].error : colors.text[theme].tertiary
 
   const iconColor =
-    type === 'disabled'
-      ? colors.icon[theme].disabled
-      : type === 'error'
-        ? colors.icon[theme].error
-        : type === 'warning'
-          ? colors.icon[theme].warning
-          : colors.icon[theme].muted
+    type === 'error'
+      ? colors.icon[theme].error
+      : type === 'warning'
+        ? colors.icon[theme].warning
+        : colors.icon[theme].muted
 
   const lineHeight = typography.small.lineHeight as number
 

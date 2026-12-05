@@ -237,7 +237,13 @@ export function getFieldLabelStyle(theme: ResolvedThemeMode, disabled = false): 
   }
 }
 
-/** Helper or error text below a field. */
+/**
+ * Helper or error text below a field.
+ *
+ * The `disabled` tone is accepted for compatibility and reads as `default`:
+ * helper text under a disabled field explains why it is locked, so it keeps
+ * the helper colour instead of the disabled one (Scaffald/SaaS#1539).
+ */
 export function getFieldHelperStyle(
   theme: ResolvedThemeMode,
   tone: 'default' | 'error' | 'disabled' = 'default'
@@ -249,6 +255,6 @@ export function getFieldHelperStyle(
     fontWeight: typography.small.fontWeight,
     lineHeight: typography.small.lineHeight,
     letterSpacing: 0,
-    color: tone === 'error' ? p.error : tone === 'disabled' ? p.labelDisabled : p.helper,
+    color: tone === 'error' ? p.error : p.helper,
   }
 }

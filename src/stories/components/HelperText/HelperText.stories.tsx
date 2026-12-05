@@ -19,7 +19,10 @@ type Story = StoryObj<typeof HelperText>
 export const Types: Story = {
   render: () => (
     <Showcase width={420}>
-      <Section title="Without icon">
+      <Section
+        title="Without icon"
+        note="type='disabled' reads like the default: the line under a locked field explains the lock, so it keeps its contrast"
+      >
         <HelperText>Shown on your public profile.</HelperText>
         <HelperText type="warning">This changes your login email too.</HelperText>
         <HelperText type="error">Enter a valid email address.</HelperText>
