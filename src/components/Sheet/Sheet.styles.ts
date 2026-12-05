@@ -157,28 +157,41 @@ export function getSheetHeaderStyles(theme: ResolvedThemeMode): SheetHeaderStyle
 
 /**
  * Get sheet content styles
+ *
+ * `bottomInset` is the bottom safe-area inset (the home indicator). It is
+ * added under the content so the last row is not drawn beneath it; pass 0
+ * when a footer sits below the content and takes the inset instead.
  */
-export function getSheetContentStyles(_theme: ResolvedThemeMode): SheetContentStyleConfig {
+export function getSheetContentStyles(
+  _theme: ResolvedThemeMode,
+  bottomInset = 0
+): SheetContentStyleConfig {
   return {
     content: {
       flex: 1,
       padding: spacing[16],
+      paddingBottom: spacing[16] + bottomInset,
     },
     contentScroll: {
       flex: 1,
     },
     contentContainer: {
       padding: spacing[16],
+      paddingBottom: spacing[16] + bottomInset,
     },
   }
 }
 
 /**
  * Get sheet footer styles
+ *
+ * `bottomInset` is the bottom safe-area inset: the footer's actions sit above
+ * the home indicator, not under it.
  */
 export function getSheetFooterStyles(
   theme: ResolvedThemeMode,
-  align: 'left' | 'center' | 'right' | 'space-between'
+  align: 'left' | 'center' | 'right' | 'space-between',
+  bottomInset = 0
 ): SheetFooterStyleConfig {
   const alignMap = {
     left: 'flex-start',
@@ -194,7 +207,8 @@ export function getSheetFooterStyles(
       justifyContent: alignMap[align],
       gap: spacing[12],
       paddingHorizontal: spacing[16],
-      paddingVertical: spacing[12],
+      paddingTop: spacing[12],
+      paddingBottom: spacing[12] + bottomInset,
       borderTopWidth: borderWidth.thin,
       borderTopColor: getSurfaceDivider(theme),
     },

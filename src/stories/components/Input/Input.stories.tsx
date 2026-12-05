@@ -79,7 +79,11 @@ export const Sizes: Story = {
 export const States: Story = {
   render: () => (
     <Showcase>
-      <Section title="Interaction states" row>
+      <Section
+        title="Interaction states"
+        note="A disabled field dims its label and value; the helper text under it stays text.tertiary, because it is what explains the lock"
+        row
+      >
         <Cell>
           <Input label="Default" placeholder="Placeholder" />
         </Cell>

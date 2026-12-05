@@ -78,6 +78,8 @@ const MemoizedInputLeftSide = memo(InputLeftSide)
 import { PasswordStrength } from '../PasswordStrength/PasswordStrength'
 import { spacing } from '../../tokens/spacing'
 import { useThemeContext } from '../../theme'
+import { useReducedMotion } from '../../animation/useReducedMotion'
+import { duration } from '../../tokens/animations'
 import { useStyles } from '../../hooks'
 import { getFieldBorderColor, getFieldPalette } from './field'
 import { useFormFieldA11y } from '../Form/fieldContext'
@@ -125,6 +127,9 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
   const [internalFocused, setInternalFocused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const focusAnim = useRef(new Animated.Value(0)).current
+  // Reduced motion: the iOS focus border changes at once instead of easing.
+  const prefersReducedMotion = useReducedMotion()
+  const focusAnimDuration = prefersReducedMotion ? duration.instant : duration.faster
   const { theme } = useThemeContext()
 
   // Resolve error display
@@ -182,27 +187,27 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
         // Animate border colour without triggering a React re-render.
         Animated.timing(focusAnim, {
           toValue: 1,
-          duration: 150,
+          duration: focusAnimDuration,
           useNativeDriver: false,
         }).start()
       } else {
         setInternalFocused(true)
       }
     }
-  }, [disabled, onFocus, focusAnim])
+  }, [disabled, onFocus, focusAnim, focusAnimDuration])
 
   const handleBlur = useCallback((e: Parameters<NonNullable<RNTextInputProps['onBlur']>>[0]) => {
     if (Platform.OS === 'ios') {
       Animated.timing(focusAnim, {
         toValue: 0,
-        duration: 150,
+        duration: focusAnimDuration,
         useNativeDriver: false,
       }).start()
     } else {
       setInternalFocused(false)
     }
     onBlur?.(e)
-  }, [onBlur, focusAnim])
+  }, [onBlur, focusAnim, focusAnimDuration])
 
   // iOS number and phone pads have no return key; give them a Done bar
   // (#1462). A caller's own inputAccessoryViewID wins.

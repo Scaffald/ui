@@ -40,6 +40,11 @@ import {
 import type { ActivityViewProps } from './ActivityView.types'
 import { getActivityViewStyles } from './ActivityView.styles'
 import { useThemeContext } from '../../theme'
+import { useReducedMotion } from '../../animation/useReducedMotion'
+import { duration } from '../../tokens/animations'
+
+/** Under reduced motion the sheet crossfades in place for this long instead of sliding. */
+const REDUCED_MOTION_FADE = duration.faster
 
 export function ActivityView({
   visible,
@@ -59,8 +64,21 @@ export function ActivityView({
   const styles = useMemo(() => getActivityViewStyles(theme), [theme])
   const slideAnim = useRef(new Animated.Value(0)).current
   const fadeAnim = useRef(new Animated.Value(0)).current
+  const prefersReducedMotion = useReducedMotion()
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      // No slide and no spring: the sheet stays in place and fades with the
+      // overlay, so opening and closing are still seen.
+      slideAnim.stopAnimation()
+      slideAnim.setValue(1)
+      Animated.timing(fadeAnim, {
+        toValue: visible ? 1 : 0,
+        duration: REDUCED_MOTION_FADE,
+        useNativeDriver: Platform.OS !== 'web',
+      }).start()
+      return
+    }
     if (visible) {
       Animated.parallel([
         Animated.timing(fadeAnim, {
@@ -81,9 +99,7 @@ export function ActivityView({
         Animated.timing(slideAnim, { toValue: 0, duration: 200, useNativeDriver: Platform.OS !== 'web' }),
       ]).start()
     }
-  }, [visible, fadeAnim, slideAnim])
-
-  const screenHeight = Dimensions.get('window').height
+  }, [visible, fadeAnim, slideAnim, prefersReducedMotion])
 
   const handleItemPress = useCallback(
     (onPress: () => void) => {
@@ -93,6 +109,8 @@ export function ActivityView({
   )
 
   const thumbnailSource = typeof thumbnail === 'string' ? { uri: thumbnail } : thumbnail
+
+  const screenHeight = Dimensions.get('window').height
 
   return (
     <Modal
