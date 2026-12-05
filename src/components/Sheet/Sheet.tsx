@@ -75,12 +75,15 @@ interface SheetContextValue {
   hasFooter: boolean
   /** Called by `SheetFooter` on mount; returns its unregister. */
   registerFooter: () => () => void
+  /** Called by `SheetContent` on mount; returns its unregister. */
+  registerContent: () => () => void
 }
 
 /**
  * The lowest part of a sheet clears the home indicator: the footer when there
  * is one, the content when there is not. Without this both would pad and a
- * sheet with a footer would carry the inset twice.
+ * sheet with a footer would carry the inset twice. A sheet given neither part
+ * (bare children) pads its own container, so its last row is not under the bar.
  */
 const SheetContext = createContext<SheetContextValue | null>(null)
 
@@ -156,10 +159,18 @@ export function Sheet({
     setFooterCount((count) => count + 1)
     return () => setFooterCount((count) => count - 1)
   }, [])
+  const [contentCount, setContentCount] = useState(0)
+  const registerContent = useCallback(() => {
+    setContentCount((count) => count + 1)
+    return () => setContentCount((count) => count - 1)
+  }, [])
   const sheetContext = useMemo<SheetContextValue>(
-    () => ({ hasFooter: footerCount > 0, registerFooter }),
-    [footerCount, registerFooter]
+    () => ({ hasFooter: footerCount > 0, registerFooter, registerContent }),
+    [footerCount, registerFooter, registerContent]
   )
+  // Bare children, no SheetContent or SheetFooter: the container clears the bar.
+  const bottomInset = useBottomInset()
+  const containerInset = footerCount === 0 && contentCount === 0 ? bottomInset : 0
 
   // Handle close
   const handleClose = useCallback(() => {
@@ -364,6 +375,7 @@ export function Sheet({
         <Animated.View
           style={[
             styles.container,
+            containerInset > 0 && { paddingBottom: containerInset },
             style,
             { transform: [{ translateY }] },
             // Reduced motion: the sheet fades with the scrim instead of sliding.
@@ -502,8 +514,12 @@ export function SheetContent({
   const bottomInset = useBottomInset()
   // The footer clears the home indicator when there is one; otherwise the
   // content is the lowest thing in the sheet and has to.
-  const hasFooter = useContext(SheetContext)?.hasFooter ?? false
+  const sheet = useContext(SheetContext)
+  const hasFooter = sheet?.hasFooter ?? false
   const styles = getSheetContentStyles(theme, hasFooter ? 0 : bottomInset)
+
+  const registerContent = sheet?.registerContent
+  useEffect(() => registerContent?.(), [registerContent])
 
   if (scrollable) {
     return (

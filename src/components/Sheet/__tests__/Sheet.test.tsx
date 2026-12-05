@@ -100,6 +100,30 @@ describe('Sheet bottom safe area', () => {
     expect(px(screen.getByTestId('content'), 'paddingBottom')).toBe(spacing[16] + HOME_INDICATOR)
   })
 
+  it('pads the sheet itself when its children are neither part', () => {
+    render(
+      <WithInsets bottom={HOME_INDICATOR}>
+        <Sheet visible height="auto">
+          <Text>Sign out</Text>
+        </Sheet>
+      </WithInsets>
+    )
+    expect(px(getSheet(), 'paddingBottom')).toBe(HOME_INDICATOR)
+  })
+
+  it('leaves the sheet unpadded once a part pays the inset', () => {
+    render(
+      <WithInsets bottom={HOME_INDICATOR}>
+        <Sheet visible>
+          <SheetContent scrollable={false}>
+            <Text>Last option</Text>
+          </SheetContent>
+        </Sheet>
+      </WithInsets>
+    )
+    expect(px(getSheet(), 'paddingBottom')).toBe(0)
+  })
+
   it('renders without a SafeAreaProvider, with no inset', () => {
     render(
       <Sheet visible>
