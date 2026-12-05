@@ -18,6 +18,7 @@ import { Text } from '../Typography'
 import { Row } from '../Layout'
 import type { ToastProps, ToastVariant } from './Toast.types'
 import { hitSlopFor } from '../../accessibility/hitTarget'
+import { useReducedMotion } from '../../animation/useReducedMotion'
 
 /** The dismiss cross is drawn at 24px and takes a 44pt touch (#1540). */
 const DISMISS_HIT_SLOP = hitSlopFor(24, 24)
@@ -82,9 +83,22 @@ export function Toast({
 }: ToastProps): React.ReactElement {
   const fadeAnim = useRef(new Animated.Value(0)).current
   const translateAnim = useRef(new Animated.Value(-surfaceMotion.travel * 2)).current
+  const prefersReducedMotion = useReducedMotion()
 
   // Animate in on mount
   useEffect(() => {
+    if (prefersReducedMotion) {
+      // No travel: the toast fades in where it will sit. `useReducedMotion()`
+      // answers just after mount, so this also cuts short a slide that began.
+      translateAnim.stopAnimation()
+      translateAnim.setValue(0)
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: surfaceMotion.exit,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }).start()
+      return
+    }
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
@@ -99,9 +113,20 @@ export function Toast({
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
     ]).start()
-  }, [fadeAnim, translateAnim])
+  }, [fadeAnim, translateAnim, prefersReducedMotion])
 
   const handleDismiss = useCallback(() => {
+    if (prefersReducedMotion) {
+      // Fade out in place.
+      Animated.timing(fadeAnim, {
+        toValue: 0,
+        duration: surfaceMotion.exit,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }).start(() => {
+        onDismiss()
+      })
+      return
+    }
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 0,
@@ -116,7 +141,7 @@ export function Toast({
     ]).start(() => {
       onDismiss()
     })
-  }, [fadeAnim, translateAnim, onDismiss])
+  }, [fadeAnim, translateAnim, onDismiss, prefersReducedMotion])
 
   // Auto-dismiss after duration
   useEffect(() => {
