@@ -1,0 +1,1746 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T20:27:30Z",
+  "title": "Design System: Scaffald UI",
+  "extensions": {
+    "colorMeta": {
+      "bg-default": {
+        "role": "neutral",
+        "displayName": "White (page)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "bg-subtle": {
+        "role": "neutral",
+        "displayName": "Warm Stone 50",
+        "canonical": "#f9f8f6",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "bg-muted": {
+        "role": "neutral",
+        "displayName": "Warm Stone 100",
+        "canonical": "#f1efeb",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "bg-emphasis": {
+        "role": "neutral",
+        "displayName": "Warm Stone 200",
+        "canonical": "#e3dfd9",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "bg-active": {
+        "role": "neutral",
+        "displayName": "Warm Stone 300",
+        "canonical": "#cdc8c0",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "bg-selected": {
+        "role": "primary",
+        "displayName": "Teal Wash",
+        "canonical": "#e8f6f9",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "bg-attention": {
+        "role": "secondary",
+        "displayName": "Amber Wash",
+        "canonical": "#fff3e4",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#16110d",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Warm Stone 700",
+        "canonical": "#3c352c",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "text-tertiary": {
+        "role": "neutral",
+        "displayName": "Warm Stone 500",
+        "canonical": "#6e6760",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "text-disabled": {
+        "role": "neutral",
+        "displayName": "Warm Stone 400",
+        "canonical": "#9e9790",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "text-inverse": {
+        "role": "neutral",
+        "displayName": "White (inverse text)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "text-emphasis": {
+        "role": "primary",
+        "displayName": "Working Teal",
+        "canonical": "#176476",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "text-attention": {
+        "role": "secondary",
+        "displayName": "Amber",
+        "canonical": "#7d5411",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "border-default": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e3dfd9",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "border-subtle": {
+        "role": "neutral",
+        "displayName": "Quiet Hairline",
+        "canonical": "#f1efeb",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "border-muted": {
+        "role": "neutral",
+        "displayName": "Firm Hairline",
+        "canonical": "#cdc8c0",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "border-emphasis": {
+        "role": "neutral",
+        "displayName": "Emphasis Edge",
+        "canonical": "#9e9790",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "border-focus": {
+        "role": "primary",
+        "displayName": "Logo Teal",
+        "canonical": "#1d7282",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "border-error": {
+        "role": "tertiary",
+        "displayName": "Terracotta",
+        "canonical": "#b84f3b",
+        "tonalRamp": [
+          "#3c130b",
+          "#561f12",
+          "#762d1d",
+          "#963c2a",
+          "#b84f3b",
+          "#d06b59",
+          "#e58e80",
+          "#f2b8ae",
+          "#faddd8",
+          "#fdf0ee"
+        ]
+      },
+      "border-attention": {
+        "role": "secondary",
+        "displayName": "Amber Rule",
+        "canonical": "#a06f24",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "primary-50": {
+        "role": "primary",
+        "displayName": "Teal Wash",
+        "canonical": "#e8f6f9",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "primary-100": {
+        "role": "primary",
+        "displayName": "Teal 100",
+        "canonical": "#bde9f0",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "primary-200": {
+        "role": "primary",
+        "displayName": "Teal 200",
+        "canonical": "#7fd1de",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "primary-300": {
+        "role": "primary",
+        "displayName": "Bright Teal",
+        "canonical": "#3fb5c7",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "primary-500": {
+        "role": "primary",
+        "displayName": "Logo Teal",
+        "canonical": "#1d7282",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "primary-600": {
+        "role": "primary",
+        "displayName": "Working Teal",
+        "canonical": "#176476",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "primary-700": {
+        "role": "primary",
+        "displayName": "Teal 700",
+        "canonical": "#0f5464",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "primary-800": {
+        "role": "primary",
+        "displayName": "Teal 800",
+        "canonical": "#022d38",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "warning-50": {
+        "role": "secondary",
+        "displayName": "Amber 50",
+        "canonical": "#fffaf2",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "warning-100": {
+        "role": "secondary",
+        "displayName": "Amber Wash",
+        "canonical": "#fff3e4",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "warning-300": {
+        "role": "secondary",
+        "displayName": "Amber 300",
+        "canonical": "#facb8d",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "warning-500": {
+        "role": "secondary",
+        "displayName": "Raw Amber",
+        "canonical": "#c28d41",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "warning-600": {
+        "role": "secondary",
+        "displayName": "Amber Rule",
+        "canonical": "#a06f24",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "warning-700": {
+        "role": "secondary",
+        "displayName": "Amber",
+        "canonical": "#7d5411",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "warning-800": {
+        "role": "secondary",
+        "displayName": "Amber 800",
+        "canonical": "#5a3b0a",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "success-50": {
+        "role": "tertiary",
+        "displayName": "Moss 50",
+        "canonical": "#eef5f0",
+        "tonalRamp": [
+          "#0f3018",
+          "#174021",
+          "#22502a",
+          "#2e6339",
+          "#3a7d4c",
+          "#4e9a5e",
+          "#74b480",
+          "#a8d0b0",
+          "#d4e8d8",
+          "#eef5f0"
+        ]
+      },
+      "success-500": {
+        "role": "tertiary",
+        "displayName": "Moss",
+        "canonical": "#3a7d4c",
+        "tonalRamp": [
+          "#0f3018",
+          "#174021",
+          "#22502a",
+          "#2e6339",
+          "#3a7d4c",
+          "#4e9a5e",
+          "#74b480",
+          "#a8d0b0",
+          "#d4e8d8",
+          "#eef5f0"
+        ]
+      },
+      "success-600": {
+        "role": "tertiary",
+        "displayName": "Moss 600",
+        "canonical": "#2e6339",
+        "tonalRamp": [
+          "#0f3018",
+          "#174021",
+          "#22502a",
+          "#2e6339",
+          "#3a7d4c",
+          "#4e9a5e",
+          "#74b480",
+          "#a8d0b0",
+          "#d4e8d8",
+          "#eef5f0"
+        ]
+      },
+      "success-700": {
+        "role": "tertiary",
+        "displayName": "Moss 700",
+        "canonical": "#22502a",
+        "tonalRamp": [
+          "#0f3018",
+          "#174021",
+          "#22502a",
+          "#2e6339",
+          "#3a7d4c",
+          "#4e9a5e",
+          "#74b480",
+          "#a8d0b0",
+          "#d4e8d8",
+          "#eef5f0"
+        ]
+      },
+      "error-50": {
+        "role": "tertiary",
+        "displayName": "Terracotta 50",
+        "canonical": "#fdf0ee",
+        "tonalRamp": [
+          "#3c130b",
+          "#561f12",
+          "#762d1d",
+          "#963c2a",
+          "#b84f3b",
+          "#d06b59",
+          "#e58e80",
+          "#f2b8ae",
+          "#faddd8",
+          "#fdf0ee"
+        ]
+      },
+      "error-500": {
+        "role": "tertiary",
+        "displayName": "Terracotta",
+        "canonical": "#b84f3b",
+        "tonalRamp": [
+          "#3c130b",
+          "#561f12",
+          "#762d1d",
+          "#963c2a",
+          "#b84f3b",
+          "#d06b59",
+          "#e58e80",
+          "#f2b8ae",
+          "#faddd8",
+          "#fdf0ee"
+        ]
+      },
+      "error-600": {
+        "role": "tertiary",
+        "displayName": "Terracotta 600",
+        "canonical": "#963c2a",
+        "tonalRamp": [
+          "#3c130b",
+          "#561f12",
+          "#762d1d",
+          "#963c2a",
+          "#b84f3b",
+          "#d06b59",
+          "#e58e80",
+          "#f2b8ae",
+          "#faddd8",
+          "#fdf0ee"
+        ]
+      },
+      "error-700": {
+        "role": "tertiary",
+        "displayName": "Terracotta 700",
+        "canonical": "#762d1d",
+        "tonalRamp": [
+          "#3c130b",
+          "#561f12",
+          "#762d1d",
+          "#963c2a",
+          "#b84f3b",
+          "#d06b59",
+          "#e58e80",
+          "#f2b8ae",
+          "#faddd8",
+          "#fdf0ee"
+        ]
+      },
+      "info-50": {
+        "role": "tertiary",
+        "displayName": "Slate 50",
+        "canonical": "#f0f6fb",
+        "tonalRamp": [
+          "#0c2234",
+          "#12314a",
+          "#1a4464",
+          "#235880",
+          "#2e72a0",
+          "#4e90be",
+          "#7cb0d5",
+          "#b0d0e9",
+          "#daeaf5",
+          "#f0f6fb"
+        ]
+      },
+      "info-500": {
+        "role": "tertiary",
+        "displayName": "Slate",
+        "canonical": "#2e72a0",
+        "tonalRamp": [
+          "#0c2234",
+          "#12314a",
+          "#1a4464",
+          "#235880",
+          "#2e72a0",
+          "#4e90be",
+          "#7cb0d5",
+          "#b0d0e9",
+          "#daeaf5",
+          "#f0f6fb"
+        ]
+      },
+      "info-600": {
+        "role": "tertiary",
+        "displayName": "Slate 600",
+        "canonical": "#235880",
+        "tonalRamp": [
+          "#0c2234",
+          "#12314a",
+          "#1a4464",
+          "#235880",
+          "#2e72a0",
+          "#4e90be",
+          "#7cb0d5",
+          "#b0d0e9",
+          "#daeaf5",
+          "#f0f6fb"
+        ]
+      },
+      "info-700": {
+        "role": "tertiary",
+        "displayName": "Slate 700",
+        "canonical": "#1a4464",
+        "tonalRamp": [
+          "#0c2234",
+          "#12314a",
+          "#1a4464",
+          "#235880",
+          "#2e72a0",
+          "#4e90be",
+          "#7cb0d5",
+          "#b0d0e9",
+          "#daeaf5",
+          "#f0f6fb"
+        ]
+      },
+      "gray-300": {
+        "role": "neutral",
+        "displayName": "Warm Stone 300",
+        "canonical": "#cdc8c0",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "gray-400": {
+        "role": "neutral",
+        "displayName": "Warm Stone 400",
+        "canonical": "#9e9790",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "gray-700": {
+        "role": "neutral",
+        "displayName": "Warm Stone 700",
+        "canonical": "#3c352c",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "gray-800": {
+        "role": "neutral",
+        "displayName": "Warm Stone 800",
+        "canonical": "#1e1914",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "gray-900": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#16110d",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "bg-default-dark": {
+        "role": "neutral",
+        "displayName": "bg-default (dark theme)",
+        "canonical": "#16110d",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "bg-subtle-dark": {
+        "role": "neutral",
+        "displayName": "bg-subtle (dark theme)",
+        "canonical": "#1e1914",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "bg-muted-dark": {
+        "role": "neutral",
+        "displayName": "bg-muted (dark theme)",
+        "canonical": "#2f2820",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "bg-emphasis-dark": {
+        "role": "neutral",
+        "displayName": "bg-emphasis (dark theme)",
+        "canonical": "#3c352c",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "bg-selected-dark": {
+        "role": "primary",
+        "displayName": "bg-selected (dark theme)",
+        "canonical": "#0a3540",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "bg-attention-dark": {
+        "role": "secondary",
+        "displayName": "bg-attention (dark theme)",
+        "canonical": "#3a270d",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "text-primary-dark": {
+        "role": "neutral",
+        "displayName": "text-primary (dark theme)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "text-secondary-dark": {
+        "role": "neutral",
+        "displayName": "text-secondary (dark theme)",
+        "canonical": "#e3dfd9",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "text-tertiary-dark": {
+        "role": "neutral",
+        "displayName": "text-tertiary (dark theme)",
+        "canonical": "#9e9790",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "text-disabled-dark": {
+        "role": "neutral",
+        "displayName": "text-disabled (dark theme)",
+        "canonical": "#6e6760",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "text-emphasis-dark": {
+        "role": "primary",
+        "displayName": "text-emphasis (dark theme)",
+        "canonical": "#3fb5c7",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "text-attention-dark": {
+        "role": "secondary",
+        "displayName": "text-attention (dark theme)",
+        "canonical": "#e1ad66",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      },
+      "border-default-dark": {
+        "role": "neutral",
+        "displayName": "border-default (dark theme)",
+        "canonical": "#6e6760",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "border-subtle-dark": {
+        "role": "neutral",
+        "displayName": "border-subtle (dark theme)",
+        "canonical": "#3c352c",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "border-muted-dark": {
+        "role": "neutral",
+        "displayName": "border-muted (dark theme)",
+        "canonical": "#504940",
+        "tonalRamp": [
+          "#16110d",
+          "#1e1914",
+          "#2f2820",
+          "#3c352c",
+          "#504940",
+          "#6e6760",
+          "#9e9790",
+          "#cdc8c0",
+          "#e3dfd9",
+          "#f1efeb",
+          "#f9f8f6"
+        ]
+      },
+      "border-focus-dark": {
+        "role": "primary",
+        "displayName": "border-focus (dark theme)",
+        "canonical": "#3fb5c7",
+        "tonalRamp": [
+          "#011d24",
+          "#022d38",
+          "#0f5464",
+          "#176476",
+          "#1d7282",
+          "#1e96a8",
+          "#3fb5c7",
+          "#7fd1de",
+          "#bde9f0",
+          "#e8f6f9"
+        ]
+      },
+      "border-error-dark": {
+        "role": "tertiary",
+        "displayName": "border-error (dark theme)",
+        "canonical": "#e58e80",
+        "tonalRamp": [
+          "#3c130b",
+          "#561f12",
+          "#762d1d",
+          "#963c2a",
+          "#b84f3b",
+          "#d06b59",
+          "#e58e80",
+          "#f2b8ae",
+          "#faddd8",
+          "#fdf0ee"
+        ]
+      },
+      "border-attention-dark": {
+        "role": "secondary",
+        "displayName": "border-attention (dark theme)",
+        "canonical": "#c28d41",
+        "tonalRamp": [
+          "#3a270d",
+          "#5a3b0a",
+          "#7d5411",
+          "#a06f24",
+          "#c28d41",
+          "#e1ad66",
+          "#facb8d",
+          "#ffe3bf",
+          "#fff3e4",
+          "#fffaf2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display (h1)",
+        "purpose": "Page titles only. The one display size. Serif on web, Roboto on native."
+      },
+      "headline": {
+        "displayName": "Headline (h2)",
+        "purpose": "Screen titles in ScreenHeader and section titles."
+      },
+      "title": {
+        "displayName": "Title (h3)",
+        "purpose": "Card and panel titles."
+      },
+      "title-sm": {
+        "displayName": "Small title (h4)",
+        "purpose": "Row and list-item titles; Card header title."
+      },
+      "heading-body": {
+        "displayName": "Body-size heading (h5)",
+        "purpose": "A heading carried by weight alone; the folder-tab label face."
+      },
+      "kicker": {
+        "displayName": "Kicker (h6)",
+        "purpose": "The uppercase label above a title or metric figure. The only uppercase in the interface."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The MetricBlock value: h2 size in Roboto semibold with lining tabular numerals."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Lead paragraph under a page title."
+      },
+      "body-lg": {
+        "displayName": "Large (paragraph L)",
+        "purpose": "Long-form reading and the ScreenHeader tip on desktop."
+      },
+      "body": {
+        "displayName": "Body (paragraph M)",
+        "purpose": "The default for everything."
+      },
+      "body-medium": {
+        "displayName": "Body medium",
+        "purpose": "Button md/lg, Tab md/lg, sidebar and checkbox labels."
+      },
+      "small": {
+        "displayName": "Small (paragraph S)",
+        "purpose": "Helper text, metric deltas, small field text."
+      },
+      "small-medium": {
+        "displayName": "Small medium",
+        "purpose": "Field labels, Button sm and Tab sm labels, status labels, Chip md labels."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Metadata and timestamps. Same size as small with looser tracking."
+      },
+      "fine": {
+        "displayName": "Fine print (xxs)",
+        "purpose": "The smallest text: fine print, chart axes, Chip sm labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "button",
+        "value": "0 1px 2px 0 rgba(22, 17, 13, 0.039)",
+        "purpose": "Filled buttons and classic fields at rest in light."
+      },
+      {
+        "name": "xs",
+        "value": "0 1px 2px 0 rgba(22, 17, 13, 0.051)",
+        "purpose": "Card elevation sm."
+      },
+      {
+        "name": "s",
+        "value": "0 1px 3px 0 rgba(22, 17, 13, 0.078)",
+        "purpose": "The raised surface level; Card elevation md and soft."
+      },
+      {
+        "name": "m",
+        "value": "0 4px 6px -1px rgba(22, 17, 13, 0.078)",
+        "purpose": "Card elevation lg."
+      },
+      {
+        "name": "l",
+        "value": "0 10px 15px -3px rgba(22, 17, 13, 0.078)",
+        "purpose": "The overlay level: popovers, menus, toasts."
+      },
+      {
+        "name": "xl",
+        "value": "0 20px 25px -5px rgba(22, 17, 13, 0.102)",
+        "purpose": "The modal level: dialogs and sheets over the scrim."
+      },
+      {
+        "name": "xxl",
+        "value": "0 25px 50px -12px rgba(22, 17, 13, 0.251)",
+        "purpose": "Top of the shadow scale; not mapped to a surface level."
+      },
+      {
+        "name": "tabs",
+        "value": "0 1px 3px 0 rgba(22, 17, 13, 0.051)",
+        "purpose": "The selected segment in a segmented tab strip."
+      },
+      {
+        "name": "folder-tab-selected",
+        "value": "0 -2px 6px rgba(32, 31, 29, 0.10)",
+        "purpose": "The selected folder tab lifting off its strip. Web only."
+      },
+      {
+        "name": "folder-tab",
+        "value": "inset 0 -8px 10px -8px rgba(32, 31, 29, 0.14)",
+        "purpose": "The foot of an unselected folder tab. Web only."
+      },
+      {
+        "name": "toggle-thumb",
+        "value": "0 1px 2px rgba(22, 17, 13, 0.2), 0 1px 1px rgba(22, 17, 13, 0.06)",
+        "purpose": "The Toggle thumb."
+      },
+      {
+        "name": "focus-ring-light",
+        "value": "0 0 0 2px #ffffff, 0 0 0 4px #1d7282",
+        "purpose": "Keyboard focus on controls and cards: a page-coloured gap, then border-focus."
+      },
+      {
+        "name": "focus-ring-dark",
+        "value": "0 0 0 2px #16110d, 0 0 0 4px #3fb5c7",
+        "purpose": "The same ring on the dark ground."
+      },
+      {
+        "name": "field-focus-halo",
+        "value": "0 0 0 3px rgba(29, 114, 130, 0.22)",
+        "purpose": "Focused field halo in light, paired with a border-focus border (35% alpha in dark)."
+      },
+      {
+        "name": "field-error-halo",
+        "value": "0 0 0 3px rgba(184, 79, 59, 0.22)",
+        "purpose": "Focused field in error, paired with a border-error border."
+      },
+      {
+        "name": "dark-xs",
+        "value": "0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px 0 rgba(0, 0, 0, 0.4)",
+        "purpose": "Dark-theme xs: a hairline ring does the separating."
+      },
+      {
+        "name": "dark-s",
+        "value": "0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 3px 0 rgba(0, 0, 0, 0.5)",
+        "purpose": "Dark-theme s."
+      },
+      {
+        "name": "dark-m",
+        "value": "0 0 0 1px rgba(255, 255, 255, 0.07), 0 4px 8px -1px rgba(0, 0, 0, 0.5)",
+        "purpose": "Dark-theme m."
+      },
+      {
+        "name": "dark-l",
+        "value": "0 0 0 1px rgba(255, 255, 255, 0.07), 0 10px 20px -3px rgba(0, 0, 0, 0.55)",
+        "purpose": "Dark-theme l."
+      },
+      {
+        "name": "dark-xl",
+        "value": "0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 32px -5px rgba(0, 0, 0, 0.6)",
+        "purpose": "Dark-theme xl."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-instant",
+        "value": "0ms",
+        "purpose": "No transition."
+      },
+      {
+        "name": "duration-fastest",
+        "value": "100ms",
+        "purpose": "Colour and ring changes on controls and navigation."
+      },
+      {
+        "name": "duration-faster",
+        "value": "150ms",
+        "purpose": "Quick interactions; surface hover and press; overlay exit."
+      },
+      {
+        "name": "duration-fast",
+        "value": "200ms",
+        "purpose": "Overlay entrance; sidebar width."
+      },
+      {
+        "name": "duration-normal",
+        "value": "300ms",
+        "purpose": "Standard transitions."
+      },
+      {
+        "name": "duration-slow",
+        "value": "400ms",
+        "purpose": "Slow, emphasised transitions."
+      },
+      {
+        "name": "duration-slower",
+        "value": "500ms",
+        "purpose": "Scale step."
+      },
+      {
+        "name": "duration-slowest",
+        "value": "700ms",
+        "purpose": "Spinner rotation."
+      },
+      {
+        "name": "control-transition",
+        "value": "100ms ease-out",
+        "purpose": "The controls and navigation families: background, border, colour, box-shadow, opacity only."
+      },
+      {
+        "name": "field-transition",
+        "value": "120ms ease-out",
+        "purpose": "Field border, halo and background changes."
+      },
+      {
+        "name": "surface-state",
+        "value": "150ms cubic-bezier(0.215, 0.61, 0.355, 1)",
+        "purpose": "Hover and press colour changes on cards and surfaces."
+      },
+      {
+        "name": "overlay-enter",
+        "value": "200ms cubic-bezier(0.215, 0.61, 0.355, 1)",
+        "purpose": "Overlays fade and travel 4px in."
+      },
+      {
+        "name": "overlay-exit",
+        "value": "150ms cubic-bezier(0.215, 0.61, 0.355, 1)",
+        "purpose": "Overlays leave quicker than they enter."
+      },
+      {
+        "name": "ease-out-quart",
+        "value": "cubic-bezier(0.25, 1, 0.5, 1)",
+        "purpose": "The token file's interface default curve for state changes."
+      },
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrances that travel: sheets, drawers."
+      },
+      {
+        "name": "spring-snappy",
+        "value": "damping 25, stiffness 400, mass 0.8",
+        "purpose": "The Toggle thumb. Snaps under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "660px"
+      },
+      {
+        "name": "sm",
+        "value": "800px"
+      },
+      {
+        "name": "md",
+        "value": "1020px"
+      },
+      {
+        "name": "lg",
+        "value": "1280px"
+      },
+      {
+        "name": "xl",
+        "value": "1420px"
+      },
+      {
+        "name": "xxl",
+        "value": "1600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled primary action in a view. Verb-first, sentence-case label.",
+      "html": "<button class=\"ds-btn-primary\"><svg class=\"ds-btn-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>Post a job</button> <button class=\"ds-btn-primary\" disabled>Post a job</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; min-width: 44px; padding: 0 16px; background: #176476; color: #ffffff; border: 1px solid transparent; border-radius: 4px; font: 500 14px/22px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; box-shadow: 0 1px 2px 0 rgba(22, 17, 13, 0.039); cursor: pointer; transition: background-color 100ms ease-out, border-color 100ms ease-out, color 100ms ease-out, box-shadow 100ms ease-out, opacity 100ms ease-out; } .ds-btn-primary:has(.ds-btn-icon) { padding-left: 12px; } .ds-btn-icon { width: 18px; height: 18px; flex: none; } .ds-btn-primary:hover { background: #0f5464; } .ds-btn-primary:active { background: #022d38; } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1d7282; } .ds-btn-primary:disabled { background: #e3dfd9; color: #6e6760; box-shadow: none; cursor: not-allowed; }"
+    },
+    {
+      "name": "Outline and Text Buttons",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Every action that is not the view's primary one: gray outline, subtle teal, or text.",
+      "html": "<button class=\"ds-btn-outline\">Log follow-up</button> <button class=\"ds-btn-subtle\">Advance stage</button> <button class=\"ds-btn-text\">View details</button>",
+      "css": ".ds-btn-outline, .ds-btn-subtle, .ds-btn-text { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: 4px; font: 500 14px/22px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; cursor: pointer; transition: background-color 100ms ease-out, border-color 100ms ease-out, color 100ms ease-out, box-shadow 100ms ease-out, opacity 100ms ease-out; } .ds-btn-outline { background: transparent; color: #16110d; border-color: #cdc8c0; } .ds-btn-outline:hover { background: #f1efeb; border-color: #9e9790; } .ds-btn-outline:active { background: #e3dfd9; border-color: #9e9790; } .ds-btn-subtle { background: #e8f6f9; color: #0f5464; } .ds-btn-subtle:hover { background: #bde9f0; } .ds-btn-subtle:active { background: #7fd1de; } .ds-btn-text { background: transparent; color: #176476; } .ds-btn-text:hover { background: #e8f6f9; } .ds-btn-text:active { background: #bde9f0; } .ds-btn-outline:focus-visible, .ds-btn-subtle:focus-visible, .ds-btn-text:focus-visible { outline: none; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1d7282; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "The shared field anatomy: label, 40px box with a leading icon, helper text. Fills its column.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Trade</span><span class=\"ds-field-box\"><svg class=\"ds-field-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-field-input\" type=\"text\" placeholder=\"Search trades\"></span><span class=\"ds-field-help\">Pick the trade you work in most.</span></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 320px; } .ds-field-label { font: 500 12.5px/19px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; color: #3c352c; } .ds-field-box { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; background: #ffffff; border: 1px solid #e3dfd9; border-radius: 7px; box-shadow: 0 1px 2px 0 rgba(22, 17, 13, 0.039); transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background-color 120ms ease-out; } .ds-field-box:hover { border-color: #cdc8c0; } .ds-field-box:focus-within { border-color: #1d7282; box-shadow: 0 0 0 3px rgba(29, 114, 130, 0.22); } .ds-field-icon { width: 16px; height: 16px; flex: none; color: #6e6760; } .ds-field-input { flex: 1; min-width: 0; padding: 0; margin: 0; border: 0; outline: none; background: transparent; font: 400 14px/22px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; color: #16110d; } .ds-field-input:focus-visible { outline: none; } .ds-field-input::placeholder { color: #6e6760; } .ds-field-help { font: 400 12.5px/19px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; color: #6e6760; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "A near-square tag used as a filter. Selected is always the teal tag; attention is the amber tone.",
+      "html": "<button class=\"ds-chip\">Full time</button> <button class=\"ds-chip ds-chip-selected\" aria-pressed=\"true\">Carpentry</button> <button class=\"ds-chip ds-chip-attention\">Over SLA</button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; background: #ffffff; color: #16110d; border: 1px solid #e3dfd9; border-radius: 2px; font: 500 12.5px/19px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; cursor: pointer; transition: background-color 100ms ease-out, border-color 100ms ease-out, color 100ms ease-out, box-shadow 100ms ease-out, opacity 100ms ease-out; } .ds-chip:hover { background: #f1efeb; } .ds-chip:active { background: #e3dfd9; } .ds-chip-selected { background: #e8f6f9; border-color: #3fb5c7; color: #0f5464; } .ds-chip-selected:hover { background: #bde9f0; } .ds-chip-selected:active { background: #7fd1de; } .ds-chip-attention { background: #fff3e4; border-color: #facb8d; color: #5a3b0a; } .ds-chip-attention:hover { background: #ffe3bf; } .ds-chip-attention:active { background: #facb8d; } .ds-chip:focus-visible { outline: none; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1d7282; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The default outlined card: a white surface edged by the hairline alone. Shown pressable.",
+      "html": "<a class=\"ds-card\" href=\"#\"><span class=\"ds-card-title\">Site foreman, Oakland</span><span class=\"ds-card-body\">Applied 3 days ago · Awaiting screening</span><span class=\"ds-card-meta\">Updated 2 min ago</span></a>",
+      "css": ".ds-card { display: flex; flex-direction: column; gap: 4px; width: 280px; padding: 16px; background: #ffffff; border: 1px solid #e3dfd9; border-radius: 7px; text-decoration: none; overflow: hidden; transition: background-color 150ms cubic-bezier(0.215, 0.61, 0.355, 1), border-color 150ms cubic-bezier(0.215, 0.61, 0.355, 1), box-shadow 150ms cubic-bezier(0.215, 0.61, 0.355, 1); } .ds-card:hover { background: #f9f8f6; border-color: #9e9790; } .ds-card:active { background: #f1efeb; border-color: #9e9790; } .ds-card:focus-visible { outline: none; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1d7282; } .ds-card-title { font: 600 17px/20px 'Scaffald Display', 'Scaffald Display Fallback', Georgia, serif; letter-spacing: -0.1px; color: #16110d; } .ds-card-body { font: 400 14px/22px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; color: #3c352c; } .ds-card-meta { margin-top: 4px; font: 400 12.5px/19px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; letter-spacing: 0.1px; color: #6e6760; }"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Underline tabs: one hairline for the strip, a 2px teal indicator for the selected tab.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab ds-tab-selected\" role=\"tab\" aria-selected=\"true\">Active · 12</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Screening · 4</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Completed · 0</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e3dfd9; } .ds-tab { height: 36px; padding: 6px 12px; margin: 0 0 -1px; background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 4px 4px 0 0; font: 500 14px/19px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-variant-numeric: lining-nums tabular-nums; color: #3c352c; cursor: pointer; transition: background-color 100ms ease-out, border-color 100ms ease-out, color 100ms ease-out, box-shadow 100ms ease-out, opacity 100ms ease-out; } .ds-tab:hover { background: #f9f8f6; border-bottom-color: #e3dfd9; color: #16110d; } .ds-tab-selected, .ds-tab-selected:hover { background: transparent; color: #176476; border-bottom-color: #1d7282; } .ds-tab:focus-visible { outline: 2px solid #1d7282; outline-offset: -2px; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Drawer rows. The active row is a teal wash with teal text, not a solid fill.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-heading\">Office</span><a class=\"ds-nav-item ds-nav-item-active\" href=\"#\" aria-current=\"page\">Applications<span class=\"ds-nav-count\">12</span></a><a class=\"ds-nav-item\" href=\"#\">Jobs<span class=\"ds-nav-count\">3</span></a><a class=\"ds-nav-item\" href=\"#\">Team</a></nav>",
+      "css": ".ds-nav { display: flex; flex-direction: column; gap: 2px; width: 240px; padding: 12px 0; background: #ffffff; border-right: 1px solid #e3dfd9; } .ds-nav-heading { padding: 16px 18px 4px; font: 500 12.5px/19px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; letter-spacing: 0.6px; text-transform: uppercase; color: #6e6760; } .ds-nav-item { display: flex; align-items: center; gap: 10px; min-height: 36px; box-sizing: border-box; margin: 0 8px; padding: 6px 10px; border-radius: 7px; font: 500 14px/19px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; color: #3c352c; text-decoration: none; cursor: pointer; transition: background-color 100ms ease-out, border-color 100ms ease-out, color 100ms ease-out, box-shadow 100ms ease-out, opacity 100ms ease-out; } .ds-nav-item:hover { background: #f1efeb; color: #16110d; } .ds-nav-item-active, .ds-nav-item-active:hover { background: #e8f6f9; color: #176476; } .ds-nav-item:focus-visible { outline: 2px solid #1d7282; outline-offset: -2px; } .ds-nav-count { margin-left: auto; font: 400 12.5px/19px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; color: #6e6760; } .ds-nav-item-active .ds-nav-count { color: #176476; }"
+    },
+    {
+      "name": "Checkbox and Toggle",
+      "kind": "custom",
+      "refersTo": "checkbox",
+      "description": "Selection controls. Checked and on wear the accent fill; unchecked edges clear 3:1 on white.",
+      "html": "<label class=\"ds-check\"><input class=\"ds-check-input\" type=\"checkbox\" checked><span class=\"ds-check-label\">Email me new matches</span></label> <label class=\"ds-toggle\"><input class=\"ds-toggle-input\" type=\"checkbox\" role=\"switch\" checked><span class=\"ds-toggle-label\">Visible to employers</span></label>",
+      "css": ".ds-check, .ds-toggle { display: inline-flex; align-items: center; cursor: pointer; margin-right: 24px; } .ds-check { gap: 8px; } .ds-toggle { gap: 10px; } .ds-check-label, .ds-toggle-label { font: 500 14px/22px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; color: #16110d; } .ds-check-input { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: 0; flex: none; background: #ffffff center / 14px 14px no-repeat; border: 1.5px solid #9e9790; border-radius: 4px; cursor: pointer; transition: background-color 100ms ease-out, border-color 100ms ease-out, color 100ms ease-out, box-shadow 100ms ease-out, opacity 100ms ease-out; } .ds-check-input:hover { border-color: #6e6760; } .ds-check-input:checked { background-color: #176476; border-color: #176476; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E\"); } .ds-check-input:checked:hover { background-color: #0f5464; border-color: #0f5464; } .ds-check-input:focus-visible { outline: none; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1d7282; } .ds-toggle-input { appearance: none; -webkit-appearance: none; position: relative; width: 44px; height: 24px; margin: 0; flex: none; background: #cdc8c0; border-radius: 999px; cursor: pointer; transition: background-color 100ms ease-out, border-color 100ms ease-out, color 100ms ease-out, box-shadow 100ms ease-out, opacity 100ms ease-out; } .ds-toggle-input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 999px; background: #ffffff; box-shadow: 0 1px 2px rgba(22, 17, 13, 0.2), 0 1px 1px rgba(22, 17, 13, 0.06); transition: transform 150ms ease-out; } .ds-toggle-input:hover { background: #9e9790; } .ds-toggle-input:checked { background: #176476; } .ds-toggle-input:checked:hover { background: #0f5464; } .ds-toggle-input:checked::after { transform: translateX(20px); } .ds-toggle-input:focus-visible { outline: none; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #1d7282; } @media (prefers-reduced-motion: reduce) { .ds-toggle-input::after { transition: none; } }"
+    },
+    {
+      "name": "Status Indicator",
+      "kind": "custom",
+      "refersTo": "status-success",
+      "description": "A labelled status mark in the light variant. The label is mandatory; in-progress is slate, not teal.",
+      "html": "<span class=\"ds-status ds-status-success\"><i class=\"ds-status-dot\"></i>Cleared</span> <span class=\"ds-status ds-status-caution\"><i class=\"ds-status-dot\"></i>Needs review</span> <span class=\"ds-status ds-status-error\"><i class=\"ds-status-dot\"></i>Failed</span> <span class=\"ds-status ds-status-progress\"><i class=\"ds-status-dot\"></i>In progress</span>",
+      "css": ".ds-status { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; box-sizing: border-box; padding: 2px 8px; border-radius: 4px; font: 500 12.5px/19px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; } .ds-status-dot { width: 6px; height: 6px; border-radius: 999px; flex: none; } .ds-status-success { background: #eef5f0; color: #22502a; } .ds-status-success .ds-status-dot { background: #3a7d4c; } .ds-status-caution { background: #fffaf2; color: #7d5411; } .ds-status-caution .ds-status-dot { background: #a06f24; } .ds-status-error { background: #fdf0ee; color: #762d1d; } .ds-status-error .ds-status-dot { background: #b84f3b; } .ds-status-progress { background: #f0f6fb; color: #1a4464; } .ds-status-progress .ds-status-dot { background: #2e72a0; }"
+    },
+    {
+      "name": "Metric Row",
+      "kind": "custom",
+      "refersTo": "metric-figure",
+      "description": "The one way a figure is presented: kicker, figure in tabular numerals, delta. Cells are divided by hairlines.",
+      "html": "<div class=\"ds-metric-row\"><div class=\"ds-metric\"><span class=\"ds-metric-label\">Search appearances</span><span class=\"ds-metric-value\">342</span><span class=\"ds-metric-delta ds-metric-delta-positive\">▲ 8%</span></div><div class=\"ds-metric\"><span class=\"ds-metric-label\">Over SLA</span><span class=\"ds-metric-value ds-metric-value-attention\">5</span><span class=\"ds-metric-delta ds-metric-delta-attention\">2 due today</span></div><div class=\"ds-metric\"><span class=\"ds-metric-label\">Applications</span><span class=\"ds-metric-value\">31</span><span class=\"ds-metric-delta\">Median of 31 applications</span></div></div>",
+      "css": ".ds-metric-row { display: flex; border-top: 1px solid #e3dfd9; border-bottom: 1px solid #e3dfd9; } .ds-metric { display: flex; flex-direction: column; flex: 1; min-width: 140px; padding: 12px 16px; } .ds-metric + .ds-metric { border-left: 1px solid #e3dfd9; } .ds-metric-label { font: 500 11px/16px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: #6e6760; } .ds-metric-value { font: 600 30px/34px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-variant-numeric: lining-nums tabular-nums; color: #16110d; } .ds-metric-value-attention { color: #7d5411; } .ds-metric-delta { font: 400 12.5px/19px Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-variant-numeric: lining-nums tabular-nums; color: #6e6760; } .ds-metric-delta-positive { color: #3a7d4c; } .ds-metric-delta-attention { color: #7d5411; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ruled Ledger",
+    "overview": "Scaffald UI reads like a well-kept ledger on warm paper. The ground is warm stone, the ink is a warm near-black, and the page is organised by ruled hairlines and whitespace before it is organised by boxes. Figures are set as figures: a label above, the number in tabular numerals, the change beneath. The system's voice is plain, specific and unhurried, and the visual language follows it. Nothing on the page competes with the record of what happened and what to do next.\n\nTwo colours carry meaning on that paper and each has one job. Teal marks what you can act on: links, selection, focus, the one primary button. Amber marks what needs attention: overdue, over-SLA, stale, the small kicker above a title. Everything else is stone and ink. Depth is quiet. Shadows are tinted with the ink colour at low opacity so a lifted surface rests on the ground instead of floating over a grey haze, and in the dark theme lightness and a hairline do the lifting because a shadow cannot.\n\nThe same components serve a tradesperson on a phone in daylight and a recruiter at a desk, in light and dark, on web, iOS and Android. That is why contrast figures are recorded beside the tokens, why touch targets are 44px, why a status always carries a word or an icon as well as a colour, and why motion is limited to colour changes that finish in about a tenth of a second.",
+    "keyCharacteristics": [
+      "Warm stone ground with warm near-black ink; every interface neutral comes from the one warm ramp.",
+      "Two accents with fixed jobs: teal is interactive, amber is priority and context.",
+      "Hairlines and whitespace separate content first; a card is used when content needs its own surface.",
+      "Nearly square corners: 2, 4 and 7px, plus a pill for toggles and badges.",
+      "Six interface type sizes and one display size; the serif display face sets headings on web only.",
+      "Quiet, ink-tinted shadows; four surface levels and no more.",
+      "Colour-only state changes at 100 to 150ms; nothing bounces or scales.",
+      "Light and dark both ship, and the dark theme inverts the ramps instead of reusing light steps."
+    ],
+    "rules": [
+      {
+        "name": "The Two Accent Rule",
+        "body": "Teal is the interactive accent: links, selected and active states, focus, count tags, the brand. Amber is priority and context: caution, act-on-this, the transparency banner, the kicker. The job decides the colour, never the component. There is no third accent, and teal is never retinted to amber to match a comp.",
+        "section": "colors"
+      },
+      {
+        "name": "The Attention Is Not Error Rule",
+        "body": "Overdue, over-SLA or stale is amber: `text-attention` on `bg-attention` with a `border-attention` rule. Broken is the terracotta `error` ramp. The amber means \"act on this\" and the terracotta means \"this failed\". They are never swapped.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Amber Fill Rule",
+        "body": "Do not fill with `warning-500`. White text on it is 2.92:1. Amber is a text and border colour; where a solid amber surface is unavoidable the status palette uses `warning-700` under white.",
+        "section": "colors"
+      },
+      {
+        "name": "The Inverted Ramp Rule",
+        "body": "The dark theme does not reuse light steps. A step that carries on white sinks into the warm near-black ground, so dark text and marks reach for the 300 and 400 steps: `text-emphasis` is `primary-600` in light and `primary-300` in dark, `text-attention` is `warning-700` in light and `warning-400` in dark. Solid accent fills use `primary-500` in dark.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Colour Alone Rule",
+        "body": "A status that must be told apart carries a word or an icon as well as a colour. `StatusIndicator` always has a label. `text-disabled` never carries information by itself.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Seventh Size Rule",
+        "body": "The interface has six steps, 11, 12.5, 14, 17, 22 and 30, and one display size, 42. Do not add a seventh. 12.5 is a step of the scale, not a rounding slip; a literal 12 or 13 becomes 12.5.",
+        "section": "typography"
+      },
+      {
+        "name": "The 500 Is 600 Rule",
+        "body": "Weights are 400, 500, 600 and 700, but native Roboto has no 600 and semibold renders as Roboto Medium there. Never rely on 500 versus 600 to distinguish two things.",
+        "section": "typography"
+      },
+      {
+        "name": "The Web Serif Rule",
+        "body": "Scaffald Display sets headings on web only. Roboto Serif is the body serif for quoted copy and never sets a heading; a heading that asks for serif on web gets the display face, so the app never carries two competing serifs.",
+        "section": "typography"
+      },
+      {
+        "name": "The Kicker Rule",
+        "body": "Everything is sentence case: titles, buttons, tabs, labels. The only uppercase is the 11px kicker above a title or a metric figure and the sidebar's section heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Figures that stand as data (metric values, table columns, pagers, tab counts, badges) set lining, tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Fixed Index Rule",
+        "body": "Only the scale's own indices exist: 0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64 and the layout widths above them. `spacing[3]` is not a thing.",
+        "section": "layout"
+      },
+      {
+        "name": "The 44 Rule",
+        "body": "Touch targets are 44px. Button md is 44 tall, a sidebar row is 44 on native (36 on a pointer screen), and the lg field and lg tab are 44. Smaller sizes are for dense desktop rows, not for the primary action on a phone.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hairline First Rule",
+        "body": "Separate with a 1px `border-default` hairline and whitespace first. Reach for a card when content needs a surface of its own, and for a shadow only when that surface must lift.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Four Levels Rule",
+        "body": "A surface is `flat` (no shadow), `raised` (shadow s), `overlay` (shadow l) or `modal` (shadow xl). There is no fifth level.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Lightness Lifts Rule",
+        "body": "In dark, never rely on a shadow to separate a surface. Use the next lighter fill and a hairline.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Three Radii Rule",
+        "body": "2, 4, 7 and the pill. A literal 8, 12 or 16 becomes 7.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Platform Shape Rule",
+        "body": "The 20 to 34px radii in `borders.ts` are iOS 26 sheet, alert and menu shapes. They belong to native surfaces where the platform sets the shape. Never use them to round a card.",
+        "section": "shapes"
+      },
+      {
+        "name": "The One Primary Rule",
+        "body": "A view has at most one filled primary button, for the thing the view is for. Everything else is outline, subtle or text.",
+        "section": "components"
+      },
+      {
+        "name": "The Colour Only Motion Rule",
+        "body": "State changes animate colour, border, ring and opacity, in 100 to 150ms with an ease-out curve. Nothing bounces, slides or scales; the spring easings are not for interface state. The Toggle thumb is the single exception and it snaps under reduced motion.",
+        "section": "components"
+      },
+      {
+        "name": "The Label Is Mandatory Rule",
+        "body": "A `StatusIndicator` always has a label, and an over-SLA case is a `text-attention` figure, not a status indicator.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do resolve every colour through `colors.<role>[theme].<variant>` and always pass the theme.",
+      "Do keep teal for interaction and amber for priority: a selected tab or active nav item is teal; an overdue row or a kicker is amber.",
+      "Do separate with a 1px `border-default` hairline and whitespace before reaching for a card.",
+      "Do set a figure that is the point of the screen in a `MetricBlock`: label above, figure in tabular numerals, delta beneath.",
+      "Do give every status a word or an icon as well as a colour.",
+      "Do use the three radii (2, 4, 7) and the pill, and the type scale's six sizes plus 42 for page titles.",
+      "Do keep the primary action on a phone at least 44px tall.",
+      "Do move hover one ramp step and press one more, with a colour transition of 100 to 150ms ease-out.",
+      "Do invert the ramp in dark: 300 and 400 steps for text and marks, a lighter fill plus a hairline for surfaces.",
+      "Do write sentence case and verb-first button labels (\"Post a job\", \"Log follow-up\").",
+      "Do read viewport widths through `useResponsive()`."
+    ],
+    "donts": [
+      "Don't add a third accent, and don't retint teal to amber to match a comp.",
+      "Don't use amber for an error or the error ramp for something that is only overdue.",
+      "Don't fill with `warning-500` under white text; it is 2.92:1.",
+      "Don't add a seventh type size, or write a literal 12, 13 or 16 where the scale has 12.5 and 14.",
+      "Don't rely on 500 versus 600 to distinguish two things; they are the same weight on native.",
+      "Don't set a heading in Roboto Serif, or use the display serif for native headings.",
+      "Don't round a card with the iOS sheet radii, or with a literal 8, 12 or 16.",
+      "Don't put information in `text-disabled` alone.",
+      "Don't use the extended Tailwind ramps (zinc through rose), the wordmark's teal or its cyan-to-teal gradient as interface colours.",
+      "Don't use filled glyphs or emoji as icons, and don't decorate a label with an arrow.",
+      "Don't make glass the default container; it is for iOS 26 surfaces and content over imagery.",
+      "Don't scale, bounce or slide a control on hover or press, and don't rely on a shadow to lift a surface in dark.",
+      "Don't fix a field's width, clip a tab strip that could wrap, or leave a metric divider hanging beside nothing.",
+      "Don't copy the `primary-300` focus outline onto a light ground; it is 2.4:1 on white.",
+      "Don't use exclamation marks, sales voice or emoji in product copy."
+    ]
+  }
+}
