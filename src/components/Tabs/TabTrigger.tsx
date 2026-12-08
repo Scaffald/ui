@@ -48,7 +48,12 @@ export function TabTrigger({
   const triggerHeight = (StyleSheet.flatten(styles.container) as { height?: unknown } | undefined)
     ?.height
   const hitSlop = hitSlopFor(typeof triggerHeight === 'number' ? triggerHeight : undefined)
-  const triggerProps = itemContext.getTriggerProps(onPressProp)
+  const {
+    onFocus: onFocusNav,
+    onBlur: onBlurNav,
+    onKeyDown: onKeyDownNav,
+    ...triggerProps
+  } = itemContext.getTriggerProps(onPressProp)
   // An icon-only tab has no visible text, so it needs a name: the caller's
   // accessibilityLabel, or the string child it was given.
   const label =
@@ -63,12 +68,17 @@ export function TabTrigger({
       // focus ring still tracks the keyboard.
       onFocus={(e) => {
         focusVisibleProps.onFocus?.()
+        onFocusNav?.()
         onFocusProp?.(e)
       }}
       onBlur={(e) => {
         focusVisibleProps.onBlur?.()
+        onBlurNav?.(e)
         onBlurProp?.(e)
       }}
+      // The arrow keys, Home and End move along the tab list (web only; the
+      // prop is not in React Native's Pressable types, hence the spread).
+      {...(onKeyDownNav ? { onKeyDown: onKeyDownNav } : null)}
       accessibilityLabel={label}
       style={({ pressed }) => [
         styles.container,

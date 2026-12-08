@@ -11,10 +11,12 @@
  * import { useRovingTabIndex } from '@scaffald/ui'
  *
  * function TabList({ tabs, selectedIndex, onSelect }) {
- *   const { getTabProps, focusedIndex } = useRovingTabIndex({
+ *   const { getItemProps } = useRovingTabIndex({
  *     items: tabs.length,
  *     selectedIndex,
  *     orientation: 'horizontal',
+ *     // Leave `onSelect` out for manual activation: the arrow keys then move
+ *     // focus only, and Enter or Space (the item's own press) selects.
  *     onSelect,
  *   })
  *
@@ -23,7 +25,7 @@
  *       {tabs.map((tab, index) => (
  *         <Pressable
  *           key={tab.id}
- *           {...getTabProps(index)}
+ *           {...getItemProps(index)}
  *           role="tab"
  *         >
  *           {tab.label}
@@ -35,7 +37,7 @@
  * ```
  */
 
-import { useState, useCallback, useEffect, useRef } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { Platform } from 'react-native'
 import type { RovingTabIndexConfig, NavigationKey } from './types'
 
@@ -46,17 +48,34 @@ export interface UseRovingTabIndexOptions extends RovingTabIndexConfig {
   selectedIndex?: number
   /** Default selected index (uncontrolled) */
   defaultSelectedIndex?: number
-  /** IDs of disabled items */
+  /** Indexes of disabled items; the arrow keys step over them */
   disabledItems?: number[]
 }
 
+/** The part of a keyboard event the hook reads (a DOM or a React event). */
+export interface RovingKeyEvent {
+  key: string
+  preventDefault: () => void
+  stopPropagation: () => void
+}
+
+/** The part of a blur event the hook reads. */
+export interface RovingBlurEvent {
+  relatedTarget?: unknown
+  nativeEvent?: { relatedTarget?: unknown }
+}
+
 export interface RovingItemProps {
-  /** Tab index (-1 for non-focused items, 0 for focused) */
+  /** Tab index (-1 for items out of the tab order, 0 for the one tab stop) */
   tabIndex: number
   /** Keyboard event handler */
-  onKeyDown?: (event: KeyboardEvent) => void
+  onKeyDown?: (event: RovingKeyEvent) => void
   /** Focus event handler */
   onFocus?: () => void
+  /** Blur event handler: the tab stop goes back to the selected item */
+  onBlur?: (event?: RovingBlurEvent) => void
+  /** Ref callback; the hook focuses the element when the keys move to it */
+  ref?: (element: unknown) => void
   /** Whether this item is focused */
   'data-focused'?: boolean
 }
@@ -78,6 +97,8 @@ export interface UseRovingTabIndexReturn {
   focusLast: () => void
 }
 
+type Focusable = { focus?: () => void } | null
+
 /**
  * Hook for implementing roving tabindex pattern
  */
@@ -91,7 +112,7 @@ export function useRovingTabIndex(
     orientation = 'horizontal',
     loop = true,
     autoFocus = false,
-    disabledItems = [],
+    disabledItems,
     onSelect,
   } = options
 
@@ -100,8 +121,19 @@ export function useRovingTabIndex(
     selectedIndex ?? defaultSelectedIndex
   )
 
-  // Track item refs for focusing
-  const itemRefs = useRef<(HTMLElement | null)[]>([])
+  // The mounted items, by index, and one stable ref callback per index.
+  const itemRefs = useRef<Focusable[]>([])
+  const refCallbacks = useRef(new Map<number, (element: unknown) => void>())
+  const getRef = useCallback((index: number) => {
+    let callback = refCallbacks.current.get(index)
+    if (!callback) {
+      callback = (element: unknown) => {
+        itemRefs.current[index] = (element as Focusable) ?? null
+      }
+      refCallbacks.current.set(index, callback)
+    }
+    return callback
+  }, [])
 
   // Sync with controlled selectedIndex
   useEffect(() => {
@@ -110,11 +142,15 @@ export function useRovingTabIndex(
     }
   }, [selectedIndex])
 
-  // Check if an index is disabled
-  const isDisabled = useCallback(
-    (index: number) => disabledItems.includes(index),
-    [disabledItems]
+  // A caller's inline `[1, 3]` is a new array every render; key on its contents.
+  const disabledKey = (disabledItems ?? []).join(',')
+  const disabledSet = useMemo(
+    () => new Set(disabledKey === '' ? [] : disabledKey.split(',').map(Number)),
+    [disabledKey]
   )
+
+  // Check if an index is disabled
+  const isDisabled = useCallback((index: number) => disabledSet.has(index), [disabledSet])
 
   // Find next non-disabled index
   const findNextIndex = useCallback(
@@ -144,34 +180,47 @@ export function useRovingTabIndex(
     [items, loop, isDisabled]
   )
 
+  // The one item in the tab order: the focused (or selected) item, or the
+  // first enabled one when that index is missing or disabled. Without the
+  // fallback a list with nothing selected could not be reached by Tab at all.
+  const isUsable = (index: number) => index >= 0 && index < items && !isDisabled(index)
+  const tabStopIndex = isUsable(focusedIndex) ? focusedIndex : findNextIndex(-1, 1)
+
+  // Move to an index: remember it, put DOM focus there, tell the caller.
+  // Setting state alone left focus on the old element, so the keys appeared
+  // to do nothing.
+  const moveTo = useCallback(
+    (index: number) => {
+      if (index < 0 || index >= items) return
+      setFocusedIndex(index)
+      if (Platform.OS === 'web') {
+        itemRefs.current[index]?.focus?.()
+      }
+      onSelect?.(index)
+    },
+    [items, onSelect]
+  )
+
   // Navigation functions
   const focusNext = useCallback(() => {
-    const nextIndex = findNextIndex(focusedIndex, 1)
-    setFocusedIndex(nextIndex)
-    onSelect?.(nextIndex)
-  }, [focusedIndex, findNextIndex, onSelect])
+    moveTo(findNextIndex(focusedIndex, 1))
+  }, [focusedIndex, findNextIndex, moveTo])
 
   const focusPrevious = useCallback(() => {
-    const prevIndex = findNextIndex(focusedIndex, -1)
-    setFocusedIndex(prevIndex)
-    onSelect?.(prevIndex)
-  }, [focusedIndex, findNextIndex, onSelect])
+    moveTo(findNextIndex(focusedIndex, -1))
+  }, [focusedIndex, findNextIndex, moveTo])
 
   const focusFirst = useCallback(() => {
-    const firstIndex = findNextIndex(-1, 1)
-    setFocusedIndex(firstIndex)
-    onSelect?.(firstIndex)
-  }, [findNextIndex, onSelect])
+    moveTo(findNextIndex(-1, 1))
+  }, [findNextIndex, moveTo])
 
   const focusLast = useCallback(() => {
-    const lastIndex = findNextIndex(items, -1)
-    setFocusedIndex(lastIndex)
-    onSelect?.(lastIndex)
-  }, [items, findNextIndex, onSelect])
+    moveTo(findNextIndex(items, -1))
+  }, [items, findNextIndex, moveTo])
 
   // Handle keyboard navigation
   const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
+    (event: RovingKeyEvent) => {
       if (Platform.OS !== 'web') return
 
       const key = event.key as NavigationKey
@@ -224,6 +273,18 @@ export function useRovingTabIndex(
     [orientation, focusNext, focusPrevious, focusFirst, focusLast]
   )
 
+  // Focus leaving the group puts the tab stop back on the selected item, so
+  // Tab returns to it rather than to wherever the arrow keys last were.
+  const handleBlur = useCallback(
+    (event?: RovingBlurEvent) => {
+      if (selectedIndex === undefined) return
+      const next = event?.relatedTarget ?? event?.nativeEvent?.relatedTarget ?? null
+      if (next && itemRefs.current.includes(next as Focusable)) return
+      setFocusedIndex(selectedIndex)
+    },
+    [selectedIndex]
+  )
+
   // Get props for an item
   const getItemProps = useCallback(
     (index: number): RovingItemProps => {
@@ -238,17 +299,19 @@ export function useRovingTabIndex(
       }
 
       return {
-        tabIndex: isFocused && !disabled ? 0 : -1,
-        onKeyDown: (event: KeyboardEvent) => handleKeyDown(event),
+        tabIndex: index === tabStopIndex ? 0 : -1,
+        onKeyDown: handleKeyDown,
         onFocus: () => {
           if (!disabled) {
             setFocusedIndex(index)
           }
         },
+        onBlur: handleBlur,
+        ref: getRef(index),
         'data-focused': isFocused,
       }
     },
-    [focusedIndex, isDisabled, handleKeyDown]
+    [focusedIndex, tabStopIndex, isDisabled, handleKeyDown, handleBlur, getRef]
   )
 
   // Auto-focus on mount - uses ref to track if already focused
@@ -256,8 +319,7 @@ export function useRovingTabIndex(
   useEffect(() => {
     if (autoFocus && Platform.OS === 'web' && !hasAutoFocused.current) {
       hasAutoFocused.current = true
-      const element = itemRefs.current[focusedIndex]
-      element?.focus()
+      itemRefs.current[focusedIndex]?.focus?.()
     }
   }, [autoFocus, focusedIndex])
 

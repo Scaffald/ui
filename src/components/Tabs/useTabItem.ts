@@ -61,6 +61,9 @@ export function useTabItem({ value, disabled: disabledProp = false, context }: U
         onMouseEnter: () => setIsHovered(true),
         onMouseLeave: () => setIsHovered(false),
       }),
+      // id, aria-controls, the roving tabIndex and the arrow keys (web).
+      ...context.getTriggerNavProps?.(value),
     }),
+    getPanelProps: () => context.getPanelProps?.(value) ?? {},
   }
 }

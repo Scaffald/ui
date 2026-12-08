@@ -34,8 +34,8 @@
  * ```
  */
 
-import { Children, isValidElement, cloneElement } from 'react'
-import { View, ScrollView } from 'react-native'
+import { Children, isValidElement, cloneElement, useCallback, useId, useMemo } from 'react'
+import { Platform, View, ScrollView } from 'react-native'
 import { useResponsive } from '../../hooks/useResponsive'
 import type { TabsProps, TabItemProps } from './Tabs.types'
 import { getTabsStyles, getTabListStyles } from './Tabs.styles'
@@ -44,6 +44,7 @@ import { TabsContext } from './TabsContext'
 import { TabTrigger } from './TabTrigger'
 import { TabContent } from './TabContent'
 import { useTabs } from './useTabs'
+import { useRovingTabIndex } from '../../accessibility/useRovingTabIndex'
 
 export { useTabsContext } from './TabsContext'
 
@@ -61,6 +62,42 @@ function isTabContent(t: React.FC & { displayName?: string }) {
 function nameOf(el: React.ReactElement) {
   const t = componentTypeOf(el)
   return typeof el.type === 'string' ? el.type : t?.displayName || t?.name || 'unknown'
+}
+
+/** Tolerates the displayName/name variants a bundler may leave behind. */
+function isTabTrigger(t: React.FC & { displayName?: string }) {
+  return t === TabTrigger || t?.displayName === 'TabTrigger' || t?.name === 'TabTrigger'
+}
+
+interface TabEntry {
+  value: string
+  disabled: boolean
+  /** Whether the item carries a Tabs.Content, i.e. has a panel to point at. */
+  hasPanel: boolean
+}
+
+/**
+ * The tabs in order, read from the `Tabs.Item` children. The keyboard needs
+ * the order (which tab is next, which is first) and the ids need an index.
+ */
+function collectTabEntries(children: React.ReactNode): TabEntry[] {
+  const entries: TabEntry[] = []
+  Children.forEach(children, (child) => {
+    if (!isValidElement(child)) return
+    const props = child.props as Partial<TabItemProps>
+    if (typeof props.value !== 'string') return
+    let hasTrigger = false
+    let hasPanel = false
+    Children.forEach(props.children, (itemChild) => {
+      if (!isValidElement(itemChild)) return
+      const type = componentTypeOf(itemChild)
+      if (isTabTrigger(type)) hasTrigger = true
+      else if (isTabContent(type)) hasPanel = true
+    })
+    if (!hasTrigger) return
+    entries.push({ value: props.value, disabled: !!props.disabled, hasPanel })
+  })
+  return entries
 }
 
 export function Tabs({
@@ -95,6 +132,57 @@ export function Tabs({
     contentVariant,
     triggerSizing,
   })
+
+  // Keyboard and relationships (Scaffald/SaaS#1546). The tab list is one tab
+  // stop: the selected tab is in the tab order, the arrow keys (Left/Right, or
+  // Up/Down when vertical) move focus along the list and step over disabled
+  // tabs, Home and End jump to the ends. Activation is manual: the keys move
+  // focus, Enter or Space selects, so a tab whose `onValueChange` navigates or
+  // loads is not triggered by passing over it.
+  const entries = collectTabEntries(children)
+  const entriesKey = entries
+    .map((e) => `${e.value}\u0000${e.disabled ? 1 : 0}${e.hasPanel ? 1 : 0}`)
+    .join('\u0001')
+  // biome-ignore lint/correctness/useExhaustiveDependencies: entriesKey is the content of entries
+  const stableEntries = useMemo(() => entries, [entriesKey])
+  const baseId = `tabs-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const roving = useRovingTabIndex({
+    items: stableEntries.length,
+    selectedIndex: stableEntries.findIndex((e) => e.value === tabs.value),
+    orientation,
+    disabledItems: disabled
+      ? stableEntries.map((_, i) => i)
+      : stableEntries.flatMap((e, i) => (e.disabled ? [i] : [])),
+  })
+  const { getItemProps } = roving
+  const getTriggerNavProps = useCallback(
+    (itemValue: string) => {
+      if (Platform.OS !== 'web') return {}
+      const index = stableEntries.findIndex((e) => e.value === itemValue)
+      if (index < 0) return {}
+      const { tabIndex, onKeyDown, onFocus, onBlur, ref } = getItemProps(index)
+      return {
+        id: `${baseId}-tab-${index}`,
+        'aria-controls': stableEntries[index].hasPanel ? `${baseId}-panel-${index}` : undefined,
+        tabIndex,
+        onKeyDown,
+        onFocus,
+        onBlur,
+        ref,
+      }
+    },
+    [stableEntries, baseId, getItemProps]
+  )
+  const getPanelProps = useCallback(
+    (itemValue: string) => {
+      if (Platform.OS !== 'web') return {}
+      const index = stableEntries.findIndex((e) => e.value === itemValue)
+      if (index < 0) return {}
+      return { id: `${baseId}-panel-${index}`, 'aria-labelledby': `${baseId}-tab-${index}` }
+    },
+    [stableEntries, baseId]
+  )
+  const contextValue = { ...tabs, getTriggerNavProps, getPanelProps }
 
   const styles = getTabsStyles(orientation, fullWidth, theme)
 
@@ -176,7 +264,7 @@ export function Tabs({
     })
 
     return (
-      <TabsContext.Provider value={tabs}>
+      <TabsContext.Provider value={contextValue}>
         <View style={[{ width: '100%', flexDirection: 'column' }, containerStyle]}>
           {/* Trigger row - scrollable when scrollable prop is true */}
           {scrollable ? (
@@ -185,6 +273,7 @@ export function Tabs({
               showsHorizontalScrollIndicator={false}
               accessibilityRole="tablist"
               role="tablist"
+              aria-orientation="horizontal"
               contentContainerStyle={[
                 getTabListStyles(orientation, theme, { type }),
                 { width: undefined, minWidth: '100%' },
@@ -231,7 +320,7 @@ export function Tabs({
 
   // Vertical layout - keep original structure
   return (
-    <TabsContext.Provider value={tabs}>
+    <TabsContext.Provider value={contextValue}>
       <View
         accessibilityRole="tablist"
         role="tablist"
