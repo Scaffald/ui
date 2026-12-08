@@ -56,3 +56,21 @@ describe('Accordion layout animation', () => {
     expect(screen.getByText('Body one')).toBeTruthy()
   })
 })
+
+describe('Accordion chevron (web)', () => {
+  const chevron = () => screen.getByRole('img', { name: /Expand|Collapse/ }) as unknown as SVGElement
+
+  it('turns with a transition by default', () => {
+    render(<Example />)
+    expect(chevron().style.transition).toContain('transform')
+  })
+
+  it('flips at once under reduced motion', () => {
+    reducedMotion.value = true
+    render(<Example />)
+    expect(chevron().style.transition).toBe('none')
+    fireEvent.click(screen.getByText('Section one'))
+    expect(chevron().style.transform).toBe('rotate(180deg)')
+    expect(chevron().style.transition).toBe('none')
+  })
+})
