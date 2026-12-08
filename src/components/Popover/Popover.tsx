@@ -55,6 +55,7 @@ import type {
 import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
 import { useFocusTrap } from '../../accessibility/useFocusTrap'
+import { pushEscapeLayer } from '../../accessibility/escapeLayers'
 import { useDialogName, useDialogTitleId } from '../../accessibility/useDialogName'
 import { getSurfaceFill, getSurfaceHairline } from '../Card/surface'
 import { H4 } from '../Typography'
@@ -385,18 +386,10 @@ export function Popover({
       return
     }
 
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' || event.keyCode === 27) {
-        handleClose()
-      }
-    }
-
-    if (typeof document !== 'undefined') {
-      document.addEventListener('keydown', handleEscape)
-      return () => {
-        document.removeEventListener('keydown', handleEscape)
-      }
-    }
+    // One shared capture-phase listener and a stack of open layers, so the
+    // key is seen even when focus is in a text field, and only the topmost
+    // layer closes (Scaffald/SaaS#1581).
+    return pushEscapeLayer(() => handleClose())
   }, [isOpen, closeOnEscapeKey, handleClose])
 
   // Handle popover layout

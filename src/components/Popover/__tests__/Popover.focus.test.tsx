@@ -110,8 +110,8 @@ describe('Popover focus return with an autoFocus field (Scaffald/SaaS#1578)', ()
     render(<Example content={<TextInput accessibilityLabel="Search" autoFocus />} />)
     open()
     expect(document.activeElement).toBe(screen.getByLabelText('Search'))
-    // On the document: react-native-web's TextInput stops its own keydown.
-    fireEvent.keyDown(document, { key: 'Escape' })
+    // On the field itself, as a browser sends it (Scaffald/SaaS#1581).
+    fireEvent.keyDown(screen.getByLabelText('Search'), { key: 'Escape' })
     expect(screen.queryByLabelText('Search')).toBeNull()
     expect(document.activeElement).toBe(trigger())
   })

@@ -10,6 +10,7 @@ import type { DropdownMenuProps } from './Dropdown.types'
 import { getDropdownStyles } from './Dropdown.styles'
 import { spacing } from '../../tokens/spacing'
 import { useThemeContext } from '../../theme'
+import { pushEscapeLayer } from '../../accessibility/escapeLayers'
 import { useListboxNavigation } from '../AnchoredOverlay/useListboxNavigation'
 import { DropdownMenuContext, type DropdownMenuContextValue } from './DropdownMenuContext'
 
@@ -172,7 +173,11 @@ export function DropdownMenu({
     }
 
     document.addEventListener('keydown', onKeyDown, true)
+    // The menu handles Escape itself, above; this keeps the Popover, Sheet
+    // or Modal beneath from closing on the same key press.
+    const popEscapeLayer = pushEscapeLayer(null)
     return () => {
+      popEscapeLayer()
       document.removeEventListener('keydown', onKeyDown, true)
       const index = openMenus.indexOf(token)
       if (index >= 0) openMenus.splice(index, 1)
