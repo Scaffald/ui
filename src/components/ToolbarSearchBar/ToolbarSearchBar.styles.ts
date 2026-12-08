@@ -25,14 +25,16 @@ export interface ToolbarSearchBarStyleConfig {
 export function getToolbarSearchBarStyles(
   theme: ResolvedThemeMode,
   focused = false,
-  hovered = false
+  hovered = false,
+  /** From `useControlScale()`: the box grows with the system text size. */
+  controlScale = 1
 ): ToolbarSearchBarStyleConfig {
   // The field anatomy at size `sm` (36): same radius, border, hover step and
   // focus ring as Input, so a toolbar search reads as the same control.
   const palette = getFieldPalette(theme)
   const container: ViewStyle = {
     ...getFieldBoxStyle(theme, 'sm', { focused, hovered }),
-    height: fieldSizes.sm.height,
+    height: Math.round(fieldSizes.sm.height * controlScale),
     paddingHorizontal: spacing[8],
     flex: 1,
   }

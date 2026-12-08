@@ -164,17 +164,23 @@ export function getSheetHeaderStyles(theme: ResolvedThemeMode): SheetHeaderStyle
  */
 export function getSheetContentStyles(
   _theme: ResolvedThemeMode,
-  bottomInset = 0
+  bottomInset = 0,
+  autoHeight = false
 ): SheetContentStyleConfig {
+  // In a sheet of fixed height the content fills what the header and footer
+  // leave. In an auto-height sheet there is no height to fill: `flex: 1` has a
+  // zero basis, so on native the content collapsed to nothing and the sheet
+  // showed its header alone. There it takes its own height and may shrink.
+  const fill: ViewStyle = autoHeight
+    ? { flexGrow: 0, flexShrink: 1, flexBasis: 'auto' }
+    : { flex: 1 }
   return {
     content: {
-      flex: 1,
+      ...fill,
       padding: spacing[16],
       paddingBottom: spacing[16] + bottomInset,
     },
-    contentScroll: {
-      flex: 1,
-    },
+    contentScroll: fill,
     contentContainer: {
       padding: spacing[16],
       paddingBottom: spacing[16] + bottomInset,

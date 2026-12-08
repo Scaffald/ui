@@ -91,6 +91,20 @@ export function useFocusTrap<T extends { focus?: () => void } | null>(
   const isActiveRef = useRef(false)
   const previousFocusRef = useRef<HTMLElement | null>(null)
 
+  // Where focus was as the overlay began to open, read during the render that
+  // turns the trap on (Scaffald/SaaS#1578). `activate` runs in an effect, and
+  // by then a field inside with `autoFocus` has already taken focus: reading
+  // `document.activeElement` there stored that field as the place to go back
+  // to, and closing dropped focus on <body>.
+  const wasEnabledRef = useRef(false)
+  const focusBeforeOpenRef = useRef<HTMLElement | null>(null)
+  if (enabled !== wasEnabledRef.current) {
+    wasEnabledRef.current = enabled
+    if (enabled && Platform.OS === 'web' && typeof document !== 'undefined') {
+      focusBeforeOpenRef.current = document.activeElement as HTMLElement | null
+    }
+  }
+
   // Activate the trap
   const activate = useCallback(() => {
     if (isActiveRef.current) return
@@ -98,16 +112,24 @@ export function useFocusTrap<T extends { focus?: () => void } | null>(
 
     // Web-only implementation
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
-      // Store the previously focused element
-      previousFocusRef.current = document.activeElement as HTMLElement
-
-      // Focus initial element or first focusable
       const container = containerRef.current as unknown as HTMLElement
+      const focused = document.activeElement as HTMLElement | null
       const alreadyInside =
         container != null &&
-        previousFocusRef.current != null &&
-        previousFocusRef.current !== container &&
-        container.contains?.(previousFocusRef.current)
+        focused != null &&
+        focused !== container &&
+        container.contains?.(focused) === true
+
+      // Store the element to go back to. Never one inside the overlay: it will
+      // be gone when the overlay closes. A field that focused itself on mount
+      // is inside, so fall back to what had focus before the overlay opened.
+      const before = focusBeforeOpenRef.current
+      const beforeIsOutside =
+        before != null && before.isConnected !== false && !container?.contains?.(before)
+      previousFocusRef.current = alreadyInside ? (beforeIsOutside ? before : null) : focused
+      focusBeforeOpenRef.current = null
+
+      // Focus initial element or first focusable
       if (container && !alreadyInside) {
         try {
           if (initialFocus?.current) {

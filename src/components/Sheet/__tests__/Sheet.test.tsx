@@ -233,3 +233,15 @@ describe('Sheet reduced motion', () => {
     expect(spring).not.toHaveBeenCalled()
   })
 })
+
+describe('SheetContent in an auto-height sheet', () => {
+  it('takes its own height instead of flex: 1, which collapses on native', async () => {
+    const { getSheetContentStyles } = await import('../Sheet.styles')
+    const fixed = getSheetContentStyles('light', 0, false)
+    const auto = getSheetContentStyles('light', 0, true)
+    expect(fixed.contentScroll.flex).toBe(1)
+    expect(auto.contentScroll.flex).toBeUndefined()
+    expect(auto.contentScroll).toMatchObject({ flexGrow: 0, flexShrink: 1, flexBasis: 'auto' })
+    expect(auto.content).toMatchObject({ flexGrow: 0, flexShrink: 1, flexBasis: 'auto' })
+  })
+})

@@ -48,6 +48,7 @@ import {
 import { overlayScrollKeyboardProps } from '../../accessibility/overlayScrollKeyboardProps'
 import { hitSlopFor } from '../../accessibility/hitTarget'
 import { useFocusTrap } from '../../accessibility/useFocusTrap'
+import { useDialogName, useDialogTitleId } from '../../accessibility/useDialogName'
 
 /** The nav-bar circle buttons are drawn at 30px and take a 44pt touch (#1540). */
 const NAV_BUTTON_HIT_SLOP = hitSlopFor(30, 30)
@@ -80,6 +81,12 @@ interface SheetContextValue {
   registerFooter: () => () => void
   /** Called by `SheetContent` on mount; returns its unregister. */
   registerContent: () => () => void
+  /** True when the sheet is as tall as its content (`height="auto"`). */
+  autoHeight: boolean
+  /** The id `SheetHeader` gives its title, so the dialog can be named by it. */
+  titleId: string
+  /** Called by `SheetHeader` while it renders a title; returns its unregister. */
+  registerTitle: () => () => void
 }
 
 /**
@@ -135,6 +142,7 @@ export function Sheet({
   showHandle = true,
   style,
   children,
+  accessibilityLabel,
   testID,
 }: SheetProps) {
   const { theme } = useThemeContext()
@@ -167,9 +175,18 @@ export function Sheet({
     setContentCount((count) => count + 1)
     return () => setContentCount((count) => count - 1)
   }, [])
+  const dialogName = useDialogName('Sheet', accessibilityLabel, isVisible)
+  const { titleId, registerTitle } = dialogName
   const sheetContext = useMemo<SheetContextValue>(
-    () => ({ hasFooter: footerCount > 0, registerFooter, registerContent }),
-    [footerCount, registerFooter, registerContent]
+    () => ({
+      hasFooter: footerCount > 0,
+      registerFooter,
+      registerContent,
+      autoHeight: height === 'auto',
+      titleId,
+      registerTitle,
+    }),
+    [footerCount, registerFooter, registerContent, height, titleId, registerTitle]
   )
   // Bare children, no SheetContent or SheetFooter: the container clears the bar.
   const bottomInset = useBottomInset()
@@ -410,6 +427,7 @@ export function Sheet({
             'aria-modal': 'true',
             tabIndex: -1,
           } as object)}
+          {...dialogName.nameProps}
           accessible={true}
           accessibilityViewIsModal={true}
         >
@@ -448,6 +466,9 @@ export function SheetHeader({
   // iOS 26 nav bar pattern: when closeButton or actionButton is provided
   const useNavBarLayout = closeButton || actionButton
 
+  // The title names the dialog (Scaffald/SaaS#1579).
+  const titleId = useDialogTitleId(useContext(SheetContext), !children && !!title)
+
   return (
     <View style={[styles.header, style]} testID={testID}>
       {children ? (
@@ -473,7 +494,11 @@ export function SheetHeader({
 
           {/* Center: title */}
           <View style={styles.navBarCenter}>
-            {title && <Text style={styles.navBarTitle}>{title}</Text>}
+            {title && (
+              <Text style={styles.navBarTitle} nativeID={titleId}>
+                {title}
+              </Text>
+            )}
             {subtitle && (
               <Text size="sm" color="secondary">
                 {subtitle}
@@ -501,7 +526,7 @@ export function SheetHeader({
       ) : (
         <View style={styles.headerContent}>
           <View style={styles.titleContainer}>
-            {title && <H4>{title}</H4>}
+            {title && <H4 nativeID={titleId}>{title}</H4>}
             {subtitle && (
               <Text size="sm" color="secondary">
                 {subtitle}
@@ -540,7 +565,7 @@ export function SheetContent({
   // content is the lowest thing in the sheet and has to.
   const sheet = useContext(SheetContext)
   const hasFooter = sheet?.hasFooter ?? false
-  const styles = getSheetContentStyles(theme, hasFooter ? 0 : bottomInset)
+  const styles = getSheetContentStyles(theme, hasFooter ? 0 : bottomInset, sheet?.autoHeight ?? false)
 
   const registerContent = sheet?.registerContent
   useEffect(() => registerContent?.(), [registerContent])

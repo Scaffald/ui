@@ -155,3 +155,57 @@ describe('Sheet focus', () => {
     expect(document.activeElement).toBe(opener())
   })
 })
+
+describe('Sheet focus return with an autoFocus field (Scaffald/SaaS#1578)', () => {
+  it('returns focus to the opener, not to the field that focused itself', () => {
+    render(
+      <Harness>
+        <SheetContent>
+          <TextInput accessibilityLabel="Search" autoFocus />
+        </SheetContent>
+      </Harness>
+    )
+    open()
+    // The field took focus on mount, before the trap's effect ran.
+    expect(document.activeElement).toBe(screen.getByLabelText('Search'))
+    fireEvent.click(screen.getByRole('button', { name: 'Close from outside' }))
+    expect(document.activeElement).toBe(opener())
+  })
+})
+
+describe('Sheet accessible name (Scaffald/SaaS#1579)', () => {
+  it('is named by its header title', () => {
+    render(
+      <Harness>
+        <SheetHeader title="Filters" onClose={() => {}} />
+      </Harness>
+    )
+    open()
+    const sheet = getSheet()
+    const id = sheet.getAttribute('aria-labelledby') as string
+    expect(id).toBeTruthy()
+    expect(document.getElementById(id)?.textContent).toBe('Filters')
+  })
+
+  it('takes accessibilityLabel when it has no header', () => {
+    render(
+      <>
+        <Sheet visible onClose={() => {}} animationDuration={0} accessibilityLabel="Sort order">
+          <Text>Newest first</Text>
+        </Sheet>
+      </>
+    )
+    const sheet = getSheet()
+    expect(sheet.getAttribute('aria-label')).toBe('Sort order')
+    expect(sheet.hasAttribute('aria-labelledby')).toBe(false)
+  })
+
+  it('points at nothing when there is no title', () => {
+    render(
+      <Sheet visible onClose={() => {}} animationDuration={0}>
+        <Text>Newest first</Text>
+      </Sheet>
+    )
+    expect(getSheet().hasAttribute('aria-labelledby')).toBe(false)
+  })
+})
