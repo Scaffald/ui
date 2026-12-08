@@ -11,7 +11,13 @@ import { colors, type ResolvedThemeMode } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius, borderWidth } from '../../tokens/borders'
-import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import {
+  fontFamily,
+  fontSize,
+  fontWeight,
+  lineHeight,
+  maxFontSizeMultiplier,
+} from '../../tokens/typography'
 import { getStatusTone } from '../Alert/tone'
 import { getShadowStyle, getStateTransition, surfaceMotion } from '../Card/surface'
 import { Text } from '../Typography'
@@ -22,6 +28,13 @@ import { useReducedMotion } from '../../animation/useReducedMotion'
 
 /** The dismiss cross is drawn at 24px and takes a 44pt touch (#1540). */
 const DISMISS_HIT_SLOP = hitSlopFor(24, 24)
+
+/**
+ * A toast floats over the page and cannot scroll, so at the largest
+ * accessibility text size (about 3.1x) an uncapped message ran off the bottom
+ * of the screen. Its text holds the title ceiling (2x) instead (#1580).
+ */
+const TOAST_TEXT_CEILING = maxFontSizeMultiplier.title
 
 // ============================================================================
 // Constants
@@ -205,12 +218,22 @@ export function Toast({
 
         <View style={styles.content}>
           {title && (
-            <Text weight="semibold" size="md" style={styles.title}>
+            <Text
+              weight="semibold"
+              size="md"
+              style={styles.title}
+              maxFontSizeMultiplier={TOAST_TEXT_CEILING}
+            >
               {title}
             </Text>
           )}
           {typeof message === 'string' ? (
-            <Text size="sm" color="secondary" style={styles.message}>
+            <Text
+              size="sm"
+              color="secondary"
+              style={styles.message}
+              maxFontSizeMultiplier={TOAST_TEXT_CEILING}
+            >
               {message}
             </Text>
           ) : (
@@ -235,6 +258,7 @@ export function Toast({
                   const { hovered } = state as typeof state & { hovered?: boolean }
                   return (
                     <Text
+                      maxFontSizeMultiplier={TOAST_TEXT_CEILING}
                       style={{
                         ...styles.actionText,
                         color: getStatusTone(theme, variant).text,

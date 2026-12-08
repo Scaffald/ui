@@ -11,11 +11,11 @@ import { borderRadius } from '../../tokens/borders'
 import { shadows } from '../../tokens/shadows'
 import { getSurfaceHairline } from '../Card/surface'
 
-export function getEditMenuStyles(theme: ResolvedThemeMode) {
+export function getEditMenuStyles(theme: ResolvedThemeMode, controlScale = 1) {
   const container: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 44,
+    height: Math.round(44 * controlScale),
     borderRadius: borderRadius.pill,
     paddingLeft: 20,
     paddingRight: 4,

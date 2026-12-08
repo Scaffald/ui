@@ -388,12 +388,17 @@ function getStyles(
         error: hasError,
         disabled,
       }),
-      height: fieldSizes[size].height,
+      // Web keeps the exact height so the trigger does not move when the
+      // value swaps for the search input. Native relies on the box's
+      // `minHeight`, so the value still fits at a large text size (#1580).
+      ...(Platform.OS === 'web' ? { height: fieldSizes[size].height } : null),
       justifyContent: 'space-between',
       ...webStyle({ cursor: disabled ? 'not-allowed' : 'pointer', outlineStyle: 'none' }),
     } as ViewStyle,
     searchInput: {
       ...text,
+      // One-line native field: see the note in Input.styles.ts.
+      ...(Platform.OS !== 'web' ? { lineHeight: undefined } : null),
       flex: 1,
       alignSelf: 'stretch',
       padding: 0,

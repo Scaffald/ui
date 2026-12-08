@@ -45,7 +45,14 @@ import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius, borderWidth } from '../../tokens/borders'
-import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import {
+  fontFamily,
+  fontSize,
+  fontWeight,
+  lineHeight,
+  maxFontSizeMultiplier,
+} from '../../tokens/typography'
+import { useControlScale } from '../../hooks/useControlScale'
 import {
   focusRing,
   interactiveWebBase,
@@ -103,6 +110,8 @@ function PaginationNavButton({
   const { theme } = useThemeContext()
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(disabled)
 
+  const size = BUTTON_SIZE * useControlScale()
+
   const Icon = direction === 'prev' ? ChevronLeft : ChevronRight
   const label = direction === 'prev' ? 'Previous' : 'Next'
 
@@ -115,6 +124,7 @@ function PaginationNavButton({
         const c = buttonColors(theme, { disabled, hovered: isHovered, pressed: pressed && !disabled })
         return [
           styles.navButton,
+          { height: size, minWidth: size },
           showText && (direction === 'prev' ? styles.navButtonTextPrev : styles.navButtonTextNext),
           { backgroundColor: c.bg },
           showBorder && {
@@ -131,7 +141,10 @@ function PaginationNavButton({
       accessibilityState={{ disabled }}
     >
       {direction === 'next' && showText && (
-        <Text style={[styles.navButtonText, { color: buttonColors(theme, { disabled }).fg }]}>
+        <Text
+          style={[styles.navButtonText, { color: buttonColors(theme, { disabled }).fg }]}
+          maxFontSizeMultiplier={maxFontSizeMultiplier.control}
+        >
           {label}
         </Text>
       )}
@@ -141,7 +154,10 @@ function PaginationNavButton({
         color={disabled ? colors.icon[theme].disabled : colors.icon[theme].subtle}
       />
       {direction === 'prev' && showText && (
-        <Text style={[styles.navButtonText, { color: buttonColors(theme, { disabled }).fg }]}>
+        <Text
+          style={[styles.navButtonText, { color: buttonColors(theme, { disabled }).fg }]}
+          maxFontSizeMultiplier={maxFontSizeMultiplier.control}
+        >
           {label}
         </Text>
       )}
@@ -171,6 +187,7 @@ function PaginationPageButton({
 }: PaginationPageButtonProps) {
   const { theme } = useThemeContext()
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(disabled)
+  const size = BUTTON_SIZE * useControlScale()
 
   return (
     <Pressable
@@ -187,6 +204,8 @@ function PaginationPageButton({
         return [
           styles.pageButton,
           {
+            height: size,
+            minWidth: size,
             borderRadius: radius === 'square' ? borderRadius.l : borderRadius.max,
             backgroundColor: c.bg,
             borderColor: c.border,
@@ -202,6 +221,7 @@ function PaginationPageButton({
       {...(active && { 'aria-current': 'page' })}
     >
       <Text
+        maxFontSizeMultiplier={maxFontSizeMultiplier.control}
         style={[
           styles.pageButtonText,
           {
@@ -236,6 +256,7 @@ export function Pagination({
   pageButtonStyle,
   navButtonStyle,
 }: PaginationProps) {
+  const controlScale = useControlScale()
   // Controlled/uncontrolled state pattern
   const [internalPage, setInternalPage] = useState(defaultPage)
   const currentPageValue = currentPage !== undefined ? currentPage : internalPage
@@ -301,8 +322,17 @@ export function Pagination({
               const ellipsisKey = `ellipsis-${prevItem}-${nextItem}`
 
               return (
-                <View key={ellipsisKey} style={styles.ellipsis} aria-hidden>
-                  <Text style={[styles.ellipsisText, { color: ellipsisTextColor }]}>…</Text>
+                <View
+                  key={ellipsisKey}
+                  style={[styles.ellipsis, { height: BUTTON_SIZE * controlScale }]}
+                  aria-hidden
+                >
+                  <Text
+                    style={[styles.ellipsisText, { color: ellipsisTextColor }]}
+                    maxFontSizeMultiplier={maxFontSizeMultiplier.control}
+                  >
+                    …
+                  </Text>
                 </View>
               )
             }
@@ -344,6 +374,7 @@ export function Pagination({
 
           {/* Label */}
           <Text
+            maxFontSizeMultiplier={maxFontSizeMultiplier.control}
             style={[styles.label, { color: labelTextColor }]}
             accessibilityLiveRegion="polite"
             aria-live="polite"

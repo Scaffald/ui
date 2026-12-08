@@ -32,6 +32,7 @@ import {
   getIndicatorStyles,
 } from './DatePickerDay.styles'
 import { useThemeContext } from '../../theme'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
 
 export function DatePickerDay({
   day,
@@ -67,7 +68,10 @@ export function DatePickerDay({
 
   const dayContent = (
     <View style={[containerStyles, style, { pointerEvents: 'box-none' }]}>
-      <Text style={[textStyles, textStyle]}>{displayText}</Text>
+      {/* The cell is a fixed 40px square, so the number holds the control ceiling. */}
+      <Text style={[textStyles, textStyle]} maxFontSizeMultiplier={maxFontSizeMultiplier.control}>
+        {displayText}
+      </Text>
       {showIndicator && !disabled && currentState !== 'empty' && (
         <View
           style={getIndicatorStyles(

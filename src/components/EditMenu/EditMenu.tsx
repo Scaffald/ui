@@ -23,10 +23,13 @@ import { Pressable, Text, View } from 'react-native'
 import type { EditMenuProps } from './EditMenu.types'
 import { getEditMenuStyles } from './EditMenu.styles'
 import { useThemeContext } from '../../theme'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
+import { useControlScale } from '../../hooks/useControlScale'
 
 export function EditMenu({ visible, actions, onMore, style }: EditMenuProps) {
   const { theme } = useThemeContext()
-  const styles = useMemo(() => getEditMenuStyles(theme), [theme])
+  const controlScale = useControlScale()
+  const styles = useMemo(() => getEditMenuStyles(theme, controlScale), [theme, controlScale])
 
   if (!visible) return null
 
@@ -52,6 +55,7 @@ export function EditMenu({ visible, actions, onMore, style }: EditMenuProps) {
               accessibilityState={{ disabled: action.disabled }}
             >
               <Text
+                maxFontSizeMultiplier={maxFontSizeMultiplier.control}
                 style={
                   action.disabled
                     ? styles.disabledLabel
@@ -78,7 +82,9 @@ export function EditMenu({ visible, actions, onMore, style }: EditMenuProps) {
           accessibilityRole="button"
           accessibilityLabel="More options"
         >
-          <Text style={styles.moreIcon}>{'\u203A'}</Text>
+          <Text style={styles.moreIcon} allowFontScaling={false}>
+            {'\u203A'}
+          </Text>
         </Pressable>
       )}
     </View>

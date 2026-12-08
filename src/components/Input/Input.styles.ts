@@ -155,6 +155,12 @@ export function getInputStyles(
       minHeight: (sizeConfig.text.lineHeight as number) * 3,
       paddingVertical: spacing[2],
     }),
+    // Single-line native fields carry no line-height. UIKit draws a one-line
+    // field's text at the bottom of its line box rather than centred in it;
+    // at the default text size that is a 4px nudge nobody sees, at the
+    // largest accessibility size the descenders were cut off by the border
+    // (#1580). Without it the field is as tall as its font and centres.
+    ...(!multiline && Platform.OS !== 'web' && { lineHeight: undefined }),
     // Single-line web inputs: keep the caret box the line-height, so the text
     // sits optically centred in the field rather than on a 14px baseline box.
     ...(!multiline && { alignSelf: 'stretch' }),
