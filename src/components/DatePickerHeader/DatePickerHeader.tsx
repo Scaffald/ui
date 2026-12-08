@@ -46,6 +46,7 @@ import {
   getIconColor,
 } from './DatePickerHeader.styles'
 import { useThemeContext } from '../../theme'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { colors, type ResolvedThemeMode } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
 
@@ -90,7 +91,9 @@ export function DatePickerHeader({
   if (type === 'dropdown') {
     return (
       <View style={[containerStyles, style]}>
-        <Text style={textStyles}>{monthYearText}</Text>
+        <Text style={textStyles} maxFontSizeMultiplier={maxFontSizeMultiplier.control}>
+          {monthYearText}
+        </Text>
       </View>
     )
   }
@@ -98,7 +101,12 @@ export function DatePickerHeader({
   return (
     <View style={[containerStyles, style]}>
       {/* Month/Year Display */}
-      <Text style={textStyles} accessibilityRole="header" aria-live="polite">
+      <Text
+        style={textStyles}
+        accessibilityRole="header"
+        aria-live="polite"
+        maxFontSizeMultiplier={maxFontSizeMultiplier.control}
+      >
         {monthYearText}
       </Text>
 
