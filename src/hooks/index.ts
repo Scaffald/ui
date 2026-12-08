@@ -7,6 +7,7 @@ export { useControlledState } from './useControlledState'
 export { useInteractiveState } from './useInteractiveState'
 export type { InteractiveState } from './useInteractiveState'
 export { useResponsive } from './useResponsive'
+export { useLayoutWidth } from './useLayoutWidth'
 export type { ResponsiveValue, UseResponsiveReturn } from './useResponsive'
 export {
   DEFAULT_SERVER_VIEWPORT,

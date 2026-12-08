@@ -39,7 +39,7 @@ import { Text } from '../Typography/Text'
 import { Input } from '../Input'
 import { Popover, PopoverContent } from '../Popover'
 import { Tabs } from '../Tabs'
-import { useResponsive } from '../../hooks/useResponsive'
+import { useLayoutWidth } from '../../hooks/useLayoutWidth'
 import { navA11yState, navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
 import type { ListToolbarFilterChip, ListToolbarProps } from './ListToolbar.types'
 
@@ -99,8 +99,18 @@ export function ListToolbar({
   // search sharing its line with the count at ~330–360px of content, and on
   // native Yoga sized that wrapping row to its first line only, drawing the
   // later lines over whatever came next (#1467).
-  const { width: viewportWidth } = useResponsive()
-  const stacked = viewportWidth > 0 && viewportWidth < STACK_BELOW
+  //
+  // Both decisions read the toolbar's own width, not the window's: beside an
+  // iPad's sidebar a 1032pt window leaves a ~700pt column (Scaffald/SaaS#1601).
+  const { width, onLayout } = useLayoutWidth()
+  const stacked = width > 0 && width < STACK_BELOW
+  // Between the two, a row with actions does not fit on one line. It used to
+  // wrap, and Yoga sized the wrapping row to its first line, so the actions
+  // (a List/Cards toggle, a view switch) drew over the chips and the first
+  // row of the list, outside their parent's bounds, where a tap never reached
+  // them. Two explicit rows instead: search and filters, then count and
+  // actions.
+  const splitActions = !stacked && actions != null && width > 0 && width < ONE_ROW_MIN
   const showPrimaryRow =
     showSearch || filterContent != null || countLabel != null || actions != null
 
@@ -178,6 +188,18 @@ export function ListToolbar({
             ) : null}
             {actionsEl}
           </View>
+        ) : splitActions ? (
+          <View style={styles.rows}>
+            <View style={styles.primaryRow}>
+              {searchEl}
+              {filterEl}
+            </View>
+            <View style={styles.inlineRow}>
+              {countEl}
+              <View style={styles.spacer} />
+              {actionsEl}
+            </View>
+          </View>
         ) : (
           <View style={styles.primaryRow}>
             {searchEl}
@@ -202,7 +224,7 @@ export function ListToolbar({
   )
 
   return (
-    <View style={[styles.root, style]} testID={testID}>
+    <View style={[styles.root, style]} testID={testID} onLayout={onLayout}>
       {hasTabs ? (
         <Tabs type="folder" value={activeTab ?? ''} onValueChange={(key) => onTabChange?.(key)}>
           {tabs.map((tab) => (
@@ -380,8 +402,15 @@ function ClearAll({ onPress }: { onPress: () => void }) {
   )
 }
 
-/** Viewport widths below this stack the toolbar instead of wrapping it. */
+/** Toolbar widths below this stack the toolbar instead of wrapping it. */
 const STACK_BELOW = 600
+
+/**
+ * Toolbar widths below this move the actions to a second row. Search at its
+ * 380 cap, the filter trigger (~150), a count and a two- or three-segment
+ * view switch (~260) need about this much on one line.
+ */
+const ONE_ROW_MIN = 900
 
 const styles = StyleSheet.create({
   root: {
@@ -397,11 +426,13 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radius.lg,
     padding: spacing[12],
   },
+  // Never wraps: on native, Yoga sized a wrapping row to its first line and
+  // drew the rest over what came next (#1467, Scaffald/SaaS#1601). The search
+  // cell shrinks instead, and narrow toolbars split or stack above.
   primaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[8],
-    flexWrap: 'wrap',
   },
   searchCell: {
     flexGrow: 1,
