@@ -12,7 +12,13 @@ import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius, borderWidth } from '../../tokens/borders'
-import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import {
+  fontFamily,
+  fontSize,
+  fontWeight,
+  lineHeight,
+  maxFontSizeMultiplier,
+} from '../../tokens/typography'
 import type { StateSize } from './States.types'
 
 export const STATE_METRICS = {
@@ -66,6 +72,8 @@ export function StateTitle({
   return (
     <Text
       accessibilityRole={size === 'sm' ? undefined : 'header'}
+      // A title, held to the same ceiling as Heading (#1548).
+      maxFontSizeMultiplier={maxFontSizeMultiplier.title}
       style={{
         fontFamily: fontFamily.body,
         fontSize: m.title,
