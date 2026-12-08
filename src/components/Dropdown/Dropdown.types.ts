@@ -96,6 +96,13 @@ export interface DropdownProps {
   accessibilityLabel?: string
   /** Test id for the trigger */
   testID?: string
+  /**
+   * What the open list is to assistive technology: a `menu` of actions, or a
+   * `listbox` of options to choose one value from (a select). Rows take the
+   * matching role. Keyboard behaviour is the same for both.
+   * @default 'menu'
+   */
+  menuRole?: 'menu' | 'listbox'
 }
 
 /**
@@ -142,6 +149,23 @@ export interface DropdownMenuProps {
    * @default false
    */
   matchTriggerWidth?: boolean
+
+  /**
+   * DOM id of the menu (web), for the trigger's `aria-controls`.
+   * `useDropdown().getMenuProps()` supplies it.
+   */
+  id?: string
+
+  /**
+   * DOM id of the element that names the menu, usually the trigger (web).
+   */
+  'aria-labelledby'?: string
+
+  /**
+   * `menu` (actions) or `listbox` (a select's options).
+   * @default 'menu'
+   */
+  role?: 'menu' | 'listbox'
 }
 
 /**

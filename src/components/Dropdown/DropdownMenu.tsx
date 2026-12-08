@@ -4,12 +4,37 @@
  * Mapped from Figma Forsured Design System
  */
 
-import { useEffect, useState } from 'react'
-import { View, Modal, Pressable, StyleSheet, Platform } from 'react-native'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { View, Modal, Pressable, StyleSheet, Platform, type ViewStyle } from 'react-native'
 import type { DropdownMenuProps } from './Dropdown.types'
 import { getDropdownStyles } from './Dropdown.styles'
 import { spacing } from '../../tokens/spacing'
 import { useThemeContext } from '../../theme'
+import { useListboxNavigation } from '../AnchoredOverlay/useListboxNavigation'
+import { DropdownMenuContext, type DropdownMenuContextValue } from './DropdownMenuContext'
+
+const isWeb = Platform.OS === 'web'
+
+/** The rows the keyboard moves through, whatever they are nested in. */
+const ROW_SELECTOR =
+  '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]'
+
+/** Enabled rows in document order. Disabled rows are stepped over. */
+function readRows(menu: HTMLElement | null): HTMLElement[] {
+  if (!menu?.querySelectorAll) return []
+  return (Array.from(menu.querySelectorAll(ROW_SELECTOR)) as HTMLElement[]).filter(
+    (row) => row.getAttribute('aria-disabled') !== 'true'
+  )
+}
+
+const sameRows = (a: HTMLElement[], b: HTMLElement[]) =>
+  a.length === b.length && a.every((row, index) => row === b[index])
+
+interface MenuKeyEvent {
+  key: string
+  preventDefault: () => void
+  stopPropagation: () => void
+}
 
 export function DropdownMenu({
   children,
@@ -19,10 +44,91 @@ export function DropdownMenu({
   onDismiss,
   style,
   matchTriggerWidth = false,
+  id,
+  'aria-labelledby': labelledBy,
+  role = 'menu',
 }: DropdownMenuProps) {
   const { theme } = useThemeContext()
   const styles = getDropdownStyles(theme)
   const [calculatedLayout, setCalculatedLayout] = useState(triggerLayout)
+
+  // --- Keyboard (web, Scaffald/SaaS#1546) ---------------------------------
+  // The menu itself takes focus when it opens and the highlight moves with
+  // aria-activedescendant, the same model (and the same hook) as SearchSelect:
+  // Up/Down step through the rows and wrap, Home/End jump, typing finds a row
+  // by its first letters, Enter or Space choose, Escape and Tab close. Rows are
+  // read from the DOM, so they can sit in sections or any wrapper, and a
+  // choice is the row's own press.
+  const menuRef = useRef<View>(null)
+  const [rows, setRows] = useState<HTMLElement[]>([])
+
+  // No dependency list on purpose: the children decide the rows, so they are
+  // read again after every render.
+  useEffect(() => {
+    if (!isWeb || !visible) return
+    const next = readRows(menuRef.current as unknown as HTMLElement | null)
+    setRows((current) => (sameRows(current, next) ? current : next))
+  })
+
+  const getItemLabel = useCallback((index: number) => rows[index]?.textContent ?? '', [rows])
+  const onSelectIndex = useCallback((index: number) => rows[index]?.click(), [rows])
+  const { activeIndex, setActiveIndex, handleKeyPress } = useListboxNavigation({
+    id: id ?? 'dropdown-menu',
+    itemCount: rows.length,
+    open: visible,
+    onSelectIndex,
+    onClose: onDismiss,
+    listKeys: true,
+    getItemLabel,
+  })
+
+  // Focus moves into the menu when it opens.
+  useEffect(() => {
+    if (!isWeb || !visible) return
+    ;(menuRef.current as unknown as HTMLElement | null)?.focus?.({ preventScroll: true })
+  }, [visible])
+
+  // A select opens on its current value; a menu with nothing chosen opens
+  // with no row lit, and the first ArrowDown lands on the first row.
+  useEffect(() => {
+    if (!visible || rows.length === 0) return
+    const chosen = rows.findIndex(
+      (row) =>
+        row.getAttribute('aria-selected') === 'true' || row.getAttribute('aria-checked') === 'true'
+    )
+    if (chosen >= 0) setActiveIndex(chosen)
+  }, [visible, rows, setActiveIndex])
+
+  const activeRow = activeIndex >= 0 ? rows[activeIndex] : undefined
+  const activeId = activeRow?.id || null
+  useEffect(() => {
+    activeRow?.scrollIntoView?.({ block: 'nearest' })
+  }, [activeRow])
+
+  const handleKeyDown = (event: MenuKeyEvent) => {
+    if (event.key === 'Tab') {
+      // A menu is one stop: Tab leaves it, and focus goes back to the trigger.
+      event.preventDefault()
+      onDismiss?.()
+      return
+    }
+    handleKeyPress(event)
+    // The backdrop is a Pressable around the menu and an enclosing Sheet or
+    // Modal listens for Escape; neither should act on a key the menu took.
+    event.stopPropagation()
+  }
+
+  const setActiveId = useCallback(
+    (rowId: string) => {
+      const index = rows.findIndex((row) => row.id === rowId)
+      if (index >= 0) setActiveIndex(index)
+    },
+    [rows, setActiveIndex]
+  )
+  const menuContext = useMemo<DropdownMenuContextValue | null>(
+    () => (isWeb ? { role, activeId, setActiveId } : null),
+    [role, activeId, setActiveId]
+  )
 
   // Update calculated layout when triggerLayout changes
   useEffect(() => {
@@ -152,17 +258,39 @@ export function DropdownMenu({
       onRequestClose={onDismiss}
       statusBarTranslucent
     >
-      <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss}>
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={onDismiss}
+        // The backdrop is for the pointer; it is not a keyboard stop.
+        {...(isWeb && { tabIndex: -1 as const })}
+      >
         <View
-          style={[styles.menu, menuPosition, widthStyle, style]}
+          ref={menuRef}
+          style={[
+            styles.menu,
+            menuPosition,
+            widthStyle,
+            style,
+            // Focus is on the menu; the lit row shows where the keyboard is.
+            isWeb && ({ outlineStyle: 'none' } as unknown as ViewStyle),
+          ]}
           accessibilityRole="menu"
+          {...(isWeb &&
+            ({
+              role,
+              id,
+              tabIndex: -1,
+              'aria-labelledby': labelledBy,
+              'aria-activedescendant': activeId ?? undefined,
+              onKeyDown: handleKeyDown,
+            } as object))}
           onStartShouldSetResponder={() => true}
           onTouchEnd={(e) => {
             // Prevent touch events from bubbling to dismiss handler
             e.stopPropagation()
           }}
         >
-          {children}
+          <DropdownMenuContext.Provider value={menuContext}>{children}</DropdownMenuContext.Provider>
         </View>
       </Pressable>
     </Modal>

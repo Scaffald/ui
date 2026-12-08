@@ -68,6 +68,7 @@ export function Dropdown({
   placeholder = false,
   accessibilityLabel,
   testID,
+  menuRole = 'menu',
 }: DropdownProps) {
   const { theme } = useThemeContext()
   const dropdown = useDropdown({
@@ -90,7 +91,7 @@ export function Dropdown({
         {...triggerProps}
         accessibilityLabel={accessibilityLabel}
         testID={testID}
-        aria-haspopup="menu"
+        aria-haspopup={menuRole}
         aria-expanded={dropdown.isOpen}
         aria-invalid={isField && error ? true : undefined}
         style={(state) => {
@@ -161,6 +162,7 @@ export function Dropdown({
           position={position}
           style={menuStyle}
           matchTriggerWidth={isField}
+          role={menuRole}
           {...dropdown.getMenuProps()}
         >
           {children}

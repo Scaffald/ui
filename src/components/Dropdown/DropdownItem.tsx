@@ -4,6 +4,7 @@
  * Mapped from Figma Forsured Design System
  */
 
+import { useId } from 'react'
 import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
 import { Check, ChevronRight } from 'lucide-react-native'
 import type { DropdownItemProps, DropdownItemState } from './Dropdown.types'
@@ -13,6 +14,7 @@ import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { useThemeContext } from '../../theme'
 import { a11yState } from '../../accessibility/a11yState'
+import { useDropdownMenuContext } from './DropdownMenuContext'
 
 /**
  * Compact switch for menu rows. Theme-aware; the track uses the interactive
@@ -84,12 +86,20 @@ export function DropdownItem({
   shortcut,
   hasSubmenu = false,
   onPress,
+  onHoverIn,
   style,
   textStyle,
   ...pressableProps
 }: DropdownItemProps) {
   const { theme } = useThemeContext()
   const styles = getDropdownStyles(theme)
+
+  // Inside an open DropdownMenu on web the menu holds focus and lights the
+  // row the keyboard is on (Scaffald/SaaS#1546); `menu` is null elsewhere.
+  const menu = useDropdownMenuContext()
+  const generatedId = `dropdown-item-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const rowId = pressableProps.id ?? generatedId
+  const isKeyboardActive = menu != null && menu.activeId === rowId
 
   // Determine actual state
   const actualState: DropdownItemState = disabled
@@ -171,6 +181,17 @@ export function DropdownItem({
       disabled={isDisabled}
       accessibilityRole="menuitem"
       accessibilityState={{ disabled: isDisabled, selected: isSelected, checked: checked || undefined }}
+      {...(menu && {
+        id: rowId,
+        // One stop for the whole menu: the arrow keys reach the rows.
+        tabIndex: -1 as const,
+        role: menu.role === 'listbox' ? ('option' as const) : ('menuitem' as const),
+        ...(menu.role === 'listbox' && { 'aria-selected': isSelected }),
+      })}
+      onHoverIn={(event) => {
+        if (menu && !isDisabled) menu.setActiveId(rowId)
+        onHoverIn?.(event)
+      }}
       style={(state) => {
         const { pressed, hovered, focused } = state as {
           pressed: boolean
@@ -179,7 +200,10 @@ export function DropdownItem({
         }
         return [
           styles.item,
-          (actualState === 'hover' || ((hovered || focused || pressed) && !isDisabled)) &&
+          // In a keyboard-driven menu one row is lit: the one the keys or the
+          // pointer last landed on. Elsewhere, hover and focus light the row.
+          (actualState === 'hover' ||
+            ((menu ? isKeyboardActive : hovered || focused) || pressed) && !isDisabled) &&
             styles.itemHover,
           isSelected && type === 'menu-item' && checked && styles.itemActive,
           isDisabled && Platform.OS === 'web' && ({ cursor: 'not-allowed' } as unknown as ViewStyle),
