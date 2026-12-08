@@ -317,6 +317,36 @@ export interface TabsContextValue {
    * Tab trigger sizing mode
    */
   triggerSizing: 'auto' | 'equal' | 'fixed'
+
+  /**
+   * Web keyboard and relationship props for the trigger of the tab with this
+   * value: `id`, `aria-controls`, the roving `tabIndex`, the arrow-key handler
+   * and a ref. Set by `Tabs`; absent from a bare `useTabs()` value, in which
+   * case every trigger stays in the tab order as before.
+   */
+  getTriggerNavProps?: (value: string) => TabTriggerNavProps
+
+  /**
+   * `id` and `aria-labelledby` for the panel of the tab with this value.
+   */
+  getPanelProps?: (value: string) => TabPanelProps
+}
+
+/** What `getTriggerNavProps` returns. Empty on native. */
+export interface TabTriggerNavProps {
+  id?: string
+  'aria-controls'?: string
+  tabIndex?: number
+  onKeyDown?: (event: { key: string; preventDefault: () => void; stopPropagation: () => void }) => void
+  onFocus?: () => void
+  onBlur?: (event?: { relatedTarget?: unknown; nativeEvent?: { relatedTarget?: unknown } }) => void
+  ref?: (element: unknown) => void
+}
+
+/** What `getPanelProps` returns. Empty on native. */
+export interface TabPanelProps {
+  id?: string
+  'aria-labelledby'?: string
 }
 
 /**
@@ -353,6 +383,11 @@ export interface TabItemContextValue {
    * Get props for the trigger button
    */
   getTriggerProps: (onPressProp?: () => void) => any
+
+  /**
+   * Get props for the panel (`id`, `aria-labelledby`)
+   */
+  getPanelProps?: () => TabPanelProps
 }
 
 /**

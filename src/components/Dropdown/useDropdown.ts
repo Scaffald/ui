@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useEffect, useId, useRef } from 'react'
 import { Platform, type LayoutChangeEvent, type View } from 'react-native'
 
 export interface UseDropdownProps {
@@ -103,6 +103,34 @@ export function useDropdown({
     }
   }, [])
 
+  // Focus goes back to the trigger when the menu closes, however it closed
+  // (a choice, Escape, the backdrop, the parent's `open`), so the keyboard is
+  // where it was before the menu opened. Web only.
+  const wasOpen = useRef(isOpen)
+  useEffect(() => {
+    if (wasOpen.current && !isOpen && Platform.OS === 'web') {
+      ;(triggerRef.current as unknown as { focus?: () => void } | null)?.focus?.()
+    }
+    wasOpen.current = isOpen
+  }, [isOpen])
+
+  const baseId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const triggerId = `dropdown-${baseId}-trigger`
+  const menuId = `dropdown-${baseId}-menu`
+
+  // ArrowDown / ArrowUp on the closed trigger open the menu, as on a native
+  // select. Enter and Space already do: they are the trigger's press.
+  const handleTriggerKeyDown = useCallback(
+    (event: { key: string; preventDefault: () => void }) => {
+      if (isOpen || disabled) return
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        handleToggle()
+      }
+    },
+    [isOpen, disabled, handleToggle]
+  )
+
   const handleDismiss = useCallback(() => {
     if (controlledOpen === undefined) {
       setInternalOpen(false)
@@ -129,11 +157,20 @@ export function useDropdown({
       disabled,
       accessibilityRole: 'button' as const,
       accessibilityState: { expanded: isOpen, disabled },
+      // React Native Web ignores accessibilityState; these reach the DOM.
+      ...(Platform.OS === 'web' && {
+        id: triggerId,
+        'aria-expanded': isOpen,
+        'aria-controls': isOpen ? menuId : undefined,
+        onKeyDown: handleTriggerKeyDown,
+      }),
     }),
     getMenuProps: () => ({
       visible: isOpen,
       triggerLayout,
       onDismiss: handleDismiss,
+      id: menuId,
+      'aria-labelledby': triggerId,
     }),
   }
 }

@@ -193,6 +193,8 @@ export function ResponsiveSelect({
         disabled={disabled}
         position="bottom-left"
         variant="field"
+        // A select's list is a listbox of options, not a menu of actions.
+        menuRole="listbox"
         size={size}
         error={hasError}
         placeholder={isPlaceholder}

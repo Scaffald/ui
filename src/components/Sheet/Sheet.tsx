@@ -27,6 +27,8 @@ import {
   PanResponder,
   ScrollView,
   StyleSheet,
+  type View as RNView,
+  type ViewStyle,
 } from 'react-native'
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import type { SheetProps, SheetHeaderProps, SheetContentProps, SheetFooterProps, SheetHeight } from './Sheet.types'
@@ -45,6 +47,7 @@ import {
 } from './Sheet.styles'
 import { overlayScrollKeyboardProps } from '../../accessibility/overlayScrollKeyboardProps'
 import { hitSlopFor } from '../../accessibility/hitTarget'
+import { useFocusTrap } from '../../accessibility/useFocusTrap'
 
 /** The nav-bar circle buttons are drawn at 30px and take a 44pt touch (#1540). */
 const NAV_BUTTON_HIT_SLOP = hitSlopFor(30, 30)
@@ -283,6 +286,20 @@ export function Sheet({
     }
   }, [prefersReducedMotion, translateY, backdropOpacity])
 
+  // Focus (web, Scaffald/SaaS#1546): the same trap Modal uses. Opening moves
+  // focus onto the sheet, Tab and Shift+Tab stay inside it, and closing puts
+  // focus back where it was. Focus lands on the sheet itself rather than its
+  // first control: a sheet is the phone presentation, and focusing a text
+  // field on open would raise the on-screen keyboard over it. Escape stays
+  // with the handler below, which runs the close animation.
+  const surfaceRef = useRef<RNView>(null)
+  useFocusTrap(surfaceRef, {
+    enabled: isVisible,
+    initialFocus: surfaceRef as React.RefObject<{ focus: () => void }>,
+    returnFocus: true,
+    escapeDeactivates: false,
+  })
+
   // Handle Escape key press (web only)
   useEffect(() => {
     if (!closeOnEscapeKey || !isVisible || Platform.OS !== 'web') {
@@ -368,11 +385,15 @@ export function Sheet({
             onPress={handleBackdropPress}
             accessibilityRole="button"
             accessibilityLabel="Close sheet"
+            // For the pointer and the screen reader; Escape is the keyboard's
+            // way out, so the scrim is not a Tab stop.
+            {...(Platform.OS === 'web' && { tabIndex: -1 as const })}
           />
         </Animated.View>
 
         {/* Sheet container */}
         <Animated.View
+          ref={surfaceRef}
           style={[
             styles.container,
             containerInset > 0 && { paddingBottom: containerInset },
@@ -380,11 +401,14 @@ export function Sheet({
             { transform: [{ translateY }] },
             // Reduced motion: the sheet fades with the scrim instead of sliding.
             prefersReducedMotion && { opacity: backdropOpacity },
+            // The sheet takes focus on open; it is a region, not a control.
+            Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as ViewStyle),
           ]}
           {...panResponder.panHandlers}
           {...(Platform.OS === 'web' && {
             role: 'dialog',
             'aria-modal': 'true',
+            tabIndex: -1,
           } as object)}
           accessible={true}
           accessibilityViewIsModal={true}

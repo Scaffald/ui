@@ -3,6 +3,8 @@
  * Uses plain SVG for web/Storybook compatibility
  */
 
+import { useReducedMotion } from '../../animation/useReducedMotion'
+
 interface ChevronIconProps {
   expanded: boolean
   color: string
@@ -10,6 +12,8 @@ interface ChevronIconProps {
 }
 
 export function ChevronIcon({ expanded, color, size = 24 }: ChevronIconProps) {
+  // Reduced motion: the chevron flips at once instead of turning (#1547).
+  const prefersReducedMotion = useReducedMotion()
   return (
     <svg
       width={size}
@@ -20,7 +24,7 @@ export function ChevronIcon({ expanded, color, size = 24 }: ChevronIconProps) {
       aria-label={expanded ? 'Collapse' : 'Expand'}
       style={{
         transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-        transition: 'transform 200ms ease-in-out',
+        transition: prefersReducedMotion ? 'none' : 'transform 200ms ease-in-out',
       }}
     >
       <path
