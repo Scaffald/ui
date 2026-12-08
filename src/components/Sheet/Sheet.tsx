@@ -81,6 +81,8 @@ interface SheetContextValue {
   registerFooter: () => () => void
   /** Called by `SheetContent` on mount; returns its unregister. */
   registerContent: () => () => void
+  /** True when the sheet is as tall as its content (`height="auto"`). */
+  autoHeight: boolean
   /** The id `SheetHeader` gives its title, so the dialog can be named by it. */
   titleId: string
   /** Called by `SheetHeader` while it renders a title; returns its unregister. */
@@ -176,8 +178,15 @@ export function Sheet({
   const dialogName = useDialogName('Sheet', accessibilityLabel, isVisible)
   const { titleId, registerTitle } = dialogName
   const sheetContext = useMemo<SheetContextValue>(
-    () => ({ hasFooter: footerCount > 0, registerFooter, registerContent, titleId, registerTitle }),
-    [footerCount, registerFooter, registerContent, titleId, registerTitle]
+    () => ({
+      hasFooter: footerCount > 0,
+      registerFooter,
+      registerContent,
+      autoHeight: height === 'auto',
+      titleId,
+      registerTitle,
+    }),
+    [footerCount, registerFooter, registerContent, height, titleId, registerTitle]
   )
   // Bare children, no SheetContent or SheetFooter: the container clears the bar.
   const bottomInset = useBottomInset()
@@ -556,7 +565,7 @@ export function SheetContent({
   // content is the lowest thing in the sheet and has to.
   const sheet = useContext(SheetContext)
   const hasFooter = sheet?.hasFooter ?? false
-  const styles = getSheetContentStyles(theme, hasFooter ? 0 : bottomInset)
+  const styles = getSheetContentStyles(theme, hasFooter ? 0 : bottomInset, sheet?.autoHeight ?? false)
 
   const registerContent = sheet?.registerContent
   useEffect(() => registerContent?.(), [registerContent])
