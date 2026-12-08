@@ -5,7 +5,16 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { View, Modal, Pressable, StyleSheet, Platform, type ViewStyle } from 'react-native'
+import {
+  View,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Platform,
+  useWindowDimensions,
+  type ViewStyle,
+} from 'react-native'
 import type { DropdownMenuProps } from './Dropdown.types'
 import { getDropdownStyles } from './Dropdown.styles'
 import { spacing } from '../../tokens/spacing'
@@ -30,6 +39,34 @@ function readRows(menu: HTMLElement | null): HTMLElement[] {
 
 const sameRows = (a: HTMLElement[], b: HTMLElement[]) =>
   a.length === b.length && a.every((row, index) => row === b[index])
+
+/** Room kept between the menu and the window edge. */
+const MENU_EDGE_MARGIN = spacing[16]
+/** Never squeeze a menu below this, even on a short window. */
+const MENU_MIN_HEIGHT = 160
+
+/**
+ * The tallest the menu panel may be where it is placed: from its top to the
+ * window's bottom when it opens downward, or up to the trigger when it opens
+ * upward (anchored by `bottom` on web, by a `top` placed above the trigger
+ * on native).
+ */
+export function menuMaxHeight(
+  position: Record<string, number | string>,
+  layout: { y: number } | null | undefined,
+  windowHeight: number
+): number {
+  const { top, bottom } = position
+  let room: number
+  if (typeof bottom === 'number') {
+    room = windowHeight - bottom - MENU_EDGE_MARGIN
+  } else if (typeof top === 'number' && layout && top < layout.y) {
+    room = layout.y - top
+  } else {
+    room = windowHeight - (typeof top === 'number' ? top : 0) - MENU_EDGE_MARGIN
+  }
+  return Math.max(MENU_MIN_HEIGHT, room)
+}
 
 /** Open menus, oldest first. Only the newest one answers the keyboard. */
 const openMenus: object[] = []
@@ -76,6 +113,7 @@ export function DropdownMenu({
   // read from the DOM, so they can sit in sections or any wrapper, and a
   // choice is the row's own press.
   const menuRef = useRef<View>(null)
+  const { height: windowHeight } = useWindowDimensions()
   const [rows, setRows] = useState<HTMLElement[]>([])
   const focusMenu = useCallback(() => {
     ;(menuRef.current as unknown as HTMLElement | null)?.focus?.({ preventScroll: true })
@@ -313,6 +351,10 @@ export function DropdownMenu({
 
   const menuPosition = getMenuPosition()
   const layout = calculatedLayout || triggerLayout
+  // A long list (50 US states) must scroll inside the menu rather than run
+  // off the screen: on iPad, ResponsiveSelect draws this menu, not the phone
+  // sheet, and App Review could not reach most states (Scaffald/SaaS#1586).
+  const maxMenuHeight = menuMaxHeight(menuPosition, layout, windowHeight)
   const widthStyle =
     matchTriggerWidth && layout ? { width: Math.max(layout.width, 160) } : undefined
 
@@ -363,7 +405,18 @@ export function DropdownMenu({
             e.stopPropagation()
           }}
         >
-          <DropdownMenuContext.Provider value={menuContext}>{children}</DropdownMenuContext.Provider>
+          <DropdownMenuContext.Provider value={menuContext}>
+            <ScrollView
+              style={{ maxHeight: maxMenuHeight }}
+              bounces={false}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator
+              nestedScrollEnabled
+              testID="dropdown-menu-scroll"
+            >
+              {children}
+            </ScrollView>
+          </DropdownMenuContext.Provider>
         </View>
       </Pressable>
     </Modal>
