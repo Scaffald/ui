@@ -24,6 +24,7 @@ import type { SegmentedControlProps } from './SegmentedControl.types'
 import { getSegmentedControlStyles } from './SegmentedControl.styles'
 import { useStyles } from '../../hooks'
 import { useThemeContext } from '../../theme'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { a11yState } from '../../accessibility/a11yState'
 import { hitSlopFor } from '../../accessibility/hitTarget'
 import { controlWebBase } from '../Button/interaction'
@@ -106,7 +107,11 @@ export function SegmentedControl({
             {...webProps}
           >
             {isSelected ? <View pointerEvents="none" style={styles.ring} /> : null}
-            <Text style={isSelected ? styles.selectedLabel : styles.label} numberOfLines={1}>
+            <Text
+              style={isSelected ? styles.selectedLabel : styles.label}
+              numberOfLines={1}
+              maxFontSizeMultiplier={maxFontSizeMultiplier.control}
+            >
               {label}
             </Text>
           </Pressable>

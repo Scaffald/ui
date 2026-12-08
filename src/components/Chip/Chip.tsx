@@ -35,6 +35,8 @@ import { Pressable, View, Text, type GestureResponderEvent } from 'react-native'
 import { X } from 'lucide-react-native'
 import type { ChipProps } from './Chip.types'
 import { useThemeContext } from '../../theme'
+import { useControlScale } from '../../hooks/useControlScale'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { a11yState } from '../../accessibility/a11yState'
 import { hitSlopFor } from '../../accessibility/hitTarget'
 import { controlWebBase, neutralStates, useControlInteraction } from '../Button/interaction'
@@ -63,6 +65,8 @@ export function Chip({
   const interactive = !!onPress
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled || !interactive)
   const sizeConfig = getChipSizeConfig(size)
+  // Height follows the system text size as far as the label is allowed to (#1548).
+  const controlScale = useControlScale()
   const ink = getChipPalette(theme, selected, tone).ink
   const textStyles = getChipTextStyles(size, theme, selected, disabled, tone)
 
@@ -135,7 +139,7 @@ export function Chip({
       {...state}
       {...interactiveProps}
       style={({ pressed }) => {
-        const base = getChipStyles(size, theme, selected, isHovered, isFocusVisible, disabled, tone, pressed && interactive && !disabled)
+        const base = getChipStyles(size, theme, selected, isHovered, isFocusVisible, disabled, tone, pressed && interactive && !disabled, controlScale)
         return [
           ...base,
           interactive ? controlWebBase(disabled) : {},
@@ -147,7 +151,11 @@ export function Chip({
       {renderLeadingContent()}
 
       {typeof children === 'string' ? (
-        <Text style={[...textStyles, textStyle]} numberOfLines={1}>
+        <Text
+          style={[...textStyles, textStyle]}
+          numberOfLines={1}
+          maxFontSizeMultiplier={maxFontSizeMultiplier.control}
+        >
           {children}
         </Text>
       ) : (

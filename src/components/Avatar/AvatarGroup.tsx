@@ -77,6 +77,7 @@ export function AvatarGroup({
             ]}
           >
             <Text
+              allowFontScaling={false}
               style={[
                 styles.remainingText,
                 {

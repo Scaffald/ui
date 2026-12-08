@@ -157,7 +157,9 @@ export function getChipStyles(
   isFocused: boolean,
   disabled: boolean,
   tone: ChipTone = 'neutral',
-  isPressed = false
+  isPressed = false,
+  /** From `useControlScale()`: grows the height with the system text size. */
+  controlScale = 1
 ): ViewStyle[] {
   const sizeConfig = sizeConfigs[size]
   const palette = getChipPalette(theme, selected, tone)
@@ -172,7 +174,7 @@ export function getChipStyles(
   const styles: ViewStyle[] = [
     staticStyles.chip,
     {
-      height: sizeConfig.height,
+      height: sizeConfig.height * controlScale,
       paddingHorizontal: sizeConfig.paddingHorizontal,
       paddingVertical: sizeConfig.paddingVertical,
       gap: sizeConfig.gap,

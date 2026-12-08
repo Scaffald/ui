@@ -29,7 +29,7 @@ import { ArrowLeft, ArrowRight, ChevronUp } from 'lucide-react-native'
 import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
 import { colors } from '../../tokens/colors'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontSize, fontWeight, lineHeight, maxFontSizeMultiplier } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
 import { radius } from '../../tokens/borders'
 import { Text } from '../Typography/Text'
@@ -72,6 +72,7 @@ export function ScreenHeader({
     <>
       {kicker ? (
         <Text
+          maxFontSizeMultiplier={maxFontSizeMultiplier.control}
           style={{
             fontSize: fontSize.h6,
             lineHeight: lineHeight.h6,
@@ -150,6 +151,7 @@ export function ScreenHeader({
               ]}
             >
               <Text
+                maxFontSizeMultiplier={maxFontSizeMultiplier.control}
                 style={{
                   fontSize: fontSize.sm,
                   lineHeight: lineHeight.sm,
@@ -196,6 +198,7 @@ export function ScreenHeader({
             color={backState.isHovered ? colors.icon[theme].default : colors.icon[theme].muted}
           />
           <Text
+            maxFontSizeMultiplier={maxFontSizeMultiplier.control}
             style={{
               fontSize: fontSize.sm,
               lineHeight: lineHeight.sm,

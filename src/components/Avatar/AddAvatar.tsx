@@ -33,6 +33,7 @@ export function AddAvatar({ size = 40, onPress, containerStyle }: AddAvatarProps
     >
       <View style={styles.iconContainer}>
         <Text
+          allowFontScaling={false}
           style={[
             styles.plusIcon,
             {

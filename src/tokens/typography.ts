@@ -53,6 +53,21 @@ export const fontScale = {
 } as const
 
 /**
+ * How far the system text size (iOS Dynamic Type, Android font scale) may
+ * enlarge each kind of text. Body text has no entry: it follows the system all
+ * the way. Without a ceiling, the largest accessibility size (3.1x) makes a tab
+ * strip or a button row wider than the phone, and the label is clipped — less
+ * readable, not more (Scaffald/SaaS#1548).
+ *
+ * - `control`: labels inside chrome — buttons, tabs, chips, tags, tab bars.
+ * - `title`: headings and screen titles, which start large.
+ */
+export const maxFontSizeMultiplier = {
+  control: 1.5,
+  title: 2,
+} as const
+
+/**
  * Font size scale — names preserved, values snapped to `fontScale`.
  */
 export const fontSize = {

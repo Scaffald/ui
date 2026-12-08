@@ -141,9 +141,14 @@ export function getTabTriggerStyles(
   isHovered: boolean,
   iconOnly: boolean,
   theme: ResolvedThemeMode = 'light',
-  triggerSizing: 'auto' | 'equal' | 'fixed' = 'auto'
+  triggerSizing: 'auto' | 'equal' | 'fixed' = 'auto',
+  /** From `useControlScale()`: grows the height with the system text size. */
+  controlScale: number = 1
 ): TabStyleConfig {
-  const sizeStyles = sizeConfig[size]
+  const sizeStyles = {
+    ...sizeConfig[size],
+    height: sizeConfig[size].height * controlScale,
+  }
   const isHorizontal = orientation === 'horizontal'
   const selected = isSelected && !isDisabled
   const hovered = isHovered && !isSelected && !isDisabled

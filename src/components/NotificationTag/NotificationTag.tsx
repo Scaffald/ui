@@ -13,6 +13,7 @@ import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { getStatusTone } from '../StatusIndicator/statusTone'
 import type { NotificationTagProps } from './NotificationTag.types'
 
@@ -60,6 +61,7 @@ export function NotificationTag({
     >
       <Text
         numberOfLines={1}
+        maxFontSizeMultiplier={maxFontSizeMultiplier.control}
         style={{
           fontSize: s.fontSize,
           lineHeight: s.lineHeight,

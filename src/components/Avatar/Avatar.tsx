@@ -218,6 +218,7 @@ export function Avatar({
         {/* Initials */}
         {!hasImage && hasInitials && (
           <Text
+            allowFontScaling={false}
             style={[
               styles.initials,
               {
@@ -236,7 +237,7 @@ export function Avatar({
         {!hasImage && !hasInitials && hasIcon && (
           <View style={styles.iconContainer}>
             {typeof icon === 'string' || typeof icon === 'number' ? (
-              <Text style={[styles.initials, { color: textColor }]}>{String(icon)}</Text>
+              <Text allowFontScaling={false} style={[styles.initials, { color: textColor }]}>{String(icon)}</Text>
             ) : (
               icon
             )}
@@ -280,7 +281,7 @@ export function Avatar({
             },
           ]}
         >
-          <Text style={[styles.badgeText, { fontSize: dimensions.badgeSize * 0.6 }]}>✓</Text>
+          <Text allowFontScaling={false} style={[styles.badgeText, { fontSize: dimensions.badgeSize * 0.6 }]}>✓</Text>
         </View>
       )}
 
@@ -301,7 +302,7 @@ export function Avatar({
             },
           ]}
         >
-          <Text style={[styles.badgeText, { fontSize: dimensions.badgeSize * 0.6 }]}>★</Text>
+          <Text allowFontScaling={false} style={[styles.badgeText, { fontSize: dimensions.badgeSize * 0.6 }]}>★</Text>
         </View>
       )}
 
@@ -323,6 +324,7 @@ export function Avatar({
           accessibilityLabel={`${badgeCount} unread`}
         >
           <Text
+            allowFontScaling={false}
             style={[
               styles.badgeText,
               {
@@ -349,7 +351,7 @@ export function Avatar({
           ]}
         >
           {typeof badge === 'string' || typeof badge === 'number' ? (
-            <Text style={[styles.badgeText, { fontSize: dimensions.badgeSize * 0.6 }]}>
+            <Text allowFontScaling={false} style={[styles.badgeText, { fontSize: dimensions.badgeSize * 0.6 }]}>
               {String(badge)}
             </Text>
           ) : (
