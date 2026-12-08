@@ -21,7 +21,8 @@ import { Search, X, Mic } from 'lucide-react-native'
 import { colors } from '../../tokens/colors'
 import type { ToolbarSearchBarProps } from './ToolbarSearchBar.types'
 import { getToolbarSearchBarStyles } from './ToolbarSearchBar.styles'
-import { useStyles } from '../../hooks'
+import { useStyles, useControlScale } from '../../hooks'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 
 export function ToolbarSearchBar({
@@ -41,7 +42,10 @@ export function ToolbarSearchBar({
   const inputRef = useRef<TextInput>(null)
   const [isFocused, setIsFocused] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
-  const styles = useStyles(getToolbarSearchBarStyles, [theme, isFocused, isHovered] as const)
+  // A one-line field in a toolbar: its text stops at the control ceiling and
+  // the box grows with it, or the value is cut off at large text sizes.
+  const controlScale = useControlScale()
+  const styles = useStyles(getToolbarSearchBarStyles, [theme, isFocused, isHovered, controlScale] as const)
 
   const _isActive = active ?? isFocused
   const hasValue = value.length > 0
@@ -85,6 +89,7 @@ export function ToolbarSearchBar({
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor={styles.placeholderColor}
+          maxFontSizeMultiplier={maxFontSizeMultiplier.control}
           style={styles.input}
           onFocus={handleFocus}
           onBlur={handleBlur}
