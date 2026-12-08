@@ -30,6 +30,7 @@ import {
   useEffect,
   useCallback,
   useRef,
+  useMemo,
   cloneElement,
   isValidElement,
   createContext,
@@ -54,6 +55,7 @@ import type {
 import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
 import { useFocusTrap } from '../../accessibility/useFocusTrap'
+import { useDialogName, useDialogTitleId } from '../../accessibility/useDialogName'
 import { getSurfaceFill, getSurfaceHairline } from '../Card/surface'
 import { H4 } from '../Typography'
 import { Button } from '../Button'
@@ -70,6 +72,10 @@ import {
 
 interface PopoverContextValue {
   onClose: () => void
+  /** The id `PopoverHeader` gives its title, so the dialog can be named by it. */
+  titleId: string
+  /** Called by `PopoverHeader` while it renders a title; returns its unregister. */
+  registerTitle: () => () => void
 }
 
 const PopoverContext = createContext<PopoverContextValue | null>(null)
@@ -283,6 +289,7 @@ export function Popover({
   maxWidth = 320,
   style,
   contentStyle,
+  accessibilityLabel,
   testID,
 }: PopoverProps) {
   const { theme } = useThemeContext()
@@ -314,6 +321,13 @@ export function Popover({
     }
     onOpenChange?.(false)
   }, [isControlled, onOpenChange])
+
+  const dialogName = useDialogName('Popover', accessibilityLabel, isOpen)
+  const { titleId, registerTitle } = dialogName
+  const popoverContext = useMemo<PopoverContextValue>(
+    () => ({ onClose: handleClose, titleId, registerTitle }),
+    [handleClose, titleId, registerTitle]
+  )
 
   const handleToggle = useCallback(() => {
     if (isOpen) {
@@ -451,13 +465,14 @@ export function Popover({
               'aria-modal': 'true',
               tabIndex: -1,
             } as object)}
+            {...dialogName.nameProps}
           >
             {/* Arrow */}
             {showArrow && arrowEdgeStyle && <View style={arrowEdgeStyle} />}
             {showArrow && arrowStyle && <View style={arrowStyle} />}
 
             {/* Content */}
-            <PopoverContext.Provider value={{ onClose: handleClose }}>
+            <PopoverContext.Provider value={popoverContext}>
               <View style={[styles.content, contentStyle]}>{content}</View>
             </PopoverContext.Provider>
           </View>
@@ -484,6 +499,8 @@ export function PopoverHeader({
   const styles = getPopoverHeaderStyles(theme)
 
   const handleClose = onClose || context?.onClose
+  // The title names the dialog (Scaffald/SaaS#1579).
+  const titleId = useDialogTitleId(context, !children && !!title)
 
   return (
     <View style={[styles.header, style]} testID={testID}>
@@ -491,7 +508,7 @@ export function PopoverHeader({
         children
       ) : (
         <View style={styles.headerContent}>
-          {title && <H4>{title}</H4>}
+          {title && <H4 nativeID={titleId}>{title}</H4>}
           {showCloseButton && handleClose && (
             <Button
               variant="text"

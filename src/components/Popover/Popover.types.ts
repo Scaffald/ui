@@ -125,6 +125,12 @@ export interface PopoverProps {
   contentStyle?: StyleProp<ViewStyle>
 
   /**
+   * The dialog's accessible name, for a popover with no `PopoverHeader`
+   * title. With a header title the popover is named by it.
+   */
+  accessibilityLabel?: string
+
+  /**
    * Test ID for testing purposes
    */
   testID?: string

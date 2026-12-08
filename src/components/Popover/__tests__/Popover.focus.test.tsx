@@ -6,7 +6,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Pressable, Text, TextInput } from 'react-native'
-import { Popover } from '../Popover'
+import { Popover, PopoverHeader } from '../Popover'
 
 function Example({ content }: { content: React.ReactNode }) {
   return (
@@ -102,5 +102,46 @@ describe('Popover focus', () => {
     open()
     const backdrop = surface().previousElementSibling as HTMLElement
     expect(backdrop.getAttribute('tabindex')).toBe('-1')
+  })
+})
+
+describe('Popover focus return with an autoFocus field (Scaffald/SaaS#1578)', () => {
+  it('returns focus to the trigger, not to the field that focused itself', () => {
+    render(<Example content={<TextInput accessibilityLabel="Search" autoFocus />} />)
+    open()
+    expect(document.activeElement).toBe(screen.getByLabelText('Search'))
+    // On the document: react-native-web's TextInput stops its own keydown.
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByLabelText('Search')).toBeNull()
+    expect(document.activeElement).toBe(trigger())
+  })
+})
+
+describe('Popover accessible name (Scaffald/SaaS#1579)', () => {
+  it('is named by its header title', () => {
+    render(<Example content={<PopoverHeader title="Settings" />} />)
+    open()
+    const id = surface().getAttribute('aria-labelledby') as string
+    expect(id).toBeTruthy()
+    expect(document.getElementById(id)?.textContent).toBe('Settings')
+  })
+
+  it('takes accessibilityLabel when it has no header', () => {
+    render(
+      <Popover content={<Text>Details</Text>} accessibilityLabel="Shift details">
+        <Pressable accessibilityRole="button">
+          <Text>Options</Text>
+        </Pressable>
+      </Popover>
+    )
+    open()
+    expect(surface().getAttribute('aria-label')).toBe('Shift details')
+    expect(surface().hasAttribute('aria-labelledby')).toBe(false)
+  })
+
+  it('points at nothing when there is no title', () => {
+    render(<Example content={<Text>Details</Text>} />)
+    open()
+    expect(surface().hasAttribute('aria-labelledby')).toBe(false)
   })
 })

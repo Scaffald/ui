@@ -95,6 +95,12 @@ export interface SheetProps {
   children?: React.ReactNode
 
   /**
+   * The dialog's accessible name, for a sheet with no `SheetHeader` title.
+   * With a header title the sheet is named by it and this is not needed.
+   */
+  accessibilityLabel?: string
+
+  /**
    * Test ID for testing purposes
    */
   testID?: string
