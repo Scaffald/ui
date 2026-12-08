@@ -35,7 +35,7 @@ import {
   useDataInteraction,
 } from '../List/dataInteraction'
 import { useThemeContext } from '../../theme'
-import { useResponsive } from '../../hooks/useResponsive'
+import { useLayoutWidth } from '../../hooks/useLayoutWidth'
 import { colors } from '../../tokens/colors'
 import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
@@ -127,7 +127,10 @@ export function Lane({
   testID,
 }: LaneProps) {
   const { theme } = useThemeContext()
-  const { width } = useResponsive()
+  // The row's own width, not the window's. On an iPad the sidebar leaves a
+  // ~700pt column in a 1032pt window, so a window check drew the wide row
+  // there and its cells ran into each other (Scaffald/SaaS#1602, #1603).
+  const { width, onLayout } = useLayoutWidth()
   const stacked = width > 0 && width < stackBelow
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
 
@@ -236,6 +239,7 @@ export function Lane({
   return (
     <View
       testID={testID}
+      onLayout={onLayout}
       style={[
         styles.row,
         stacked && styles.rowStacked,

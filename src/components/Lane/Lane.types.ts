@@ -84,7 +84,11 @@ export interface LaneProps {
   accessibilityRole?: 'link' | 'button'
   /** What pressing the row does, for assistive tech: "Open Alice Chen, Site Lead". */
   accessibilityLabel?: string
-  /** Width under which the row stacks instead of scrolling sideways. */
+  /**
+   * Width under which the row stacks instead of scrolling sideways. Compared
+   * with the row's own width, not the window's: a row in a column beside a
+   * sidebar stacks when the column is narrow (Scaffald/SaaS#1602, #1603).
+   */
   stackBelow?: number
   selected?: boolean
   style?: ViewStyle
