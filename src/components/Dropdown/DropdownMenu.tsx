@@ -30,11 +30,26 @@ function readRows(menu: HTMLElement | null): HTMLElement[] {
 const sameRows = (a: HTMLElement[], b: HTMLElement[]) =>
   a.length === b.length && a.every((row, index) => row === b[index])
 
-interface MenuKeyEvent {
-  key: string
-  preventDefault: () => void
-  stopPropagation: () => void
+/** Open menus, oldest first. Only the newest one answers the keyboard. */
+const openMenus: object[] = []
+
+/**
+ * The keyup that follows a key the menu acted on must not reach anything
+ * else. By then the menu is usually gone and the layer under it is active
+ * again: react-native-web's Modal closes on Escape *keyup*, so without this a
+ * single Escape closed the select and then the Popover or Sheet around it.
+ */
+function swallowNextKeyUp(key: string) {
+  if (typeof document === 'undefined') return
+  const onKeyUp = (event: KeyboardEvent) => {
+    document.removeEventListener('keyup', onKeyUp, true)
+    if (event.key === key) event.stopPropagation()
+  }
+  document.addEventListener('keyup', onKeyUp, true)
 }
+
+const isTextEntry = (el: HTMLElement) =>
+  el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable === true
 
 export function DropdownMenu({
   children,
@@ -61,6 +76,9 @@ export function DropdownMenu({
   // choice is the row's own press.
   const menuRef = useRef<View>(null)
   const [rows, setRows] = useState<HTMLElement[]>([])
+  const focusMenu = useCallback(() => {
+    ;(menuRef.current as unknown as HTMLElement | null)?.focus?.({ preventScroll: true })
+  }, [])
 
   // No dependency list on purpose: the children decide the rows, so they are
   // read again after every render.
@@ -82,11 +100,13 @@ export function DropdownMenu({
     getItemLabel,
   })
 
-  // Focus moves into the menu when it opens.
+  // Focus moves into the menu when it opens. If a Modal's trap moves it (see
+  // the keyboard listener below), `onShow` and the backdrop's `onFocus` put it
+  // back: aria-activedescendant only speaks while the menu has focus.
   useEffect(() => {
     if (!isWeb || !visible) return
-    ;(menuRef.current as unknown as HTMLElement | null)?.focus?.({ preventScroll: true })
-  }, [visible])
+    focusMenu()
+  }, [visible, focusMenu])
 
   // A select opens on its current value; a menu with nothing chosen opens
   // with no row lit, and the first ArrowDown lands on the first row.
@@ -105,18 +125,59 @@ export function DropdownMenu({
     activeRow?.scrollIntoView?.({ block: 'nearest' })
   }, [activeRow])
 
-  const handleKeyDown = (event: MenuKeyEvent) => {
-    if (event.key === 'Tab') {
-      // A menu is one stop: Tab leaves it, and focus goes back to the trigger.
-      event.preventDefault()
-      onDismiss?.()
-      return
+  // While it is open the menu owns the keyboard, wherever focus happens to
+  // be. It listens on the document, on the way down, rather than on itself,
+  // for two reasons found in a real browser:
+  //
+  // - Focus is not reliably on the menu. Each react-native-web Modal has its
+  //   own focus trap, live only once its fade has ended. A select opened
+  //   inside a Popover has its focus pulled back by the Popover's trap for
+  //   that long, and is then handed the first thing in its own Modal that
+  //   will take focus. (Focus is put back on the menu below; the keys must
+  //   not depend on it.)
+  // - The layer underneath (Popover, Sheet, Modal) listens for Escape on the
+  //   document too. Taking the key here, first, is what makes one Escape
+  //   close one layer.
+  const latest = useRef({ handleKeyPress, onDismiss })
+  latest.current = { handleKeyPress, onDismiss }
+  useEffect(() => {
+    if (!isWeb || !visible || typeof document === 'undefined') return
+    const token = {}
+    openMenus.push(token)
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (openMenus[openMenus.length - 1] !== token) return
+      if (event.ctrlKey || event.metaKey || event.altKey) return
+      const menu = menuRef.current as unknown as HTMLElement | null
+      const target = event.target as HTMLElement | null
+      // A control inside a row (a switch, a field) keeps its own keys.
+      if (menu && target && target !== menu && menu.contains(target)) {
+        const isRow = target.matches?.(ROW_SELECTOR) ?? false
+        if (isTextEntry(target)) return
+        if (!isRow && (event.key === 'Enter' || event.key === ' ')) return
+      }
+
+      if (event.key === 'Tab') {
+        // A menu is one stop: Tab leaves it, and focus goes back to the trigger.
+        event.preventDefault()
+        event.stopPropagation()
+        latest.current.onDismiss?.()
+        return
+      }
+      if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') {
+        swallowNextKeyUp(event.key)
+      }
+      latest.current.handleKeyPress(event)
+      event.stopPropagation()
     }
-    handleKeyPress(event)
-    // The backdrop is a Pressable around the menu and an enclosing Sheet or
-    // Modal listens for Escape; neither should act on a key the menu took.
-    event.stopPropagation()
-  }
+
+    document.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true)
+      const index = openMenus.indexOf(token)
+      if (index >= 0) openMenus.splice(index, 1)
+    }
+  }, [visible])
 
   const setActiveId = useCallback(
     (rowId: string) => {
@@ -256,13 +317,21 @@ export function DropdownMenu({
       transparent
       animationType="fade"
       onRequestClose={onDismiss}
+      onShow={isWeb ? focusMenu : undefined}
       statusBarTranslucent
     >
       <Pressable
         style={StyleSheet.absoluteFill}
         onPress={onDismiss}
-        // The backdrop is for the pointer; it is not a keyboard stop.
-        {...(isWeb && { tabIndex: -1 as const })}
+        // The backdrop is for the pointer; it is not a keyboard stop. It is
+        // still the first thing in the Modal that accepts focus(), which is
+        // where react-native-web's trap puts it: pass that on to the menu.
+        {...(isWeb && {
+          tabIndex: -1 as const,
+          onFocus: (event: { target: unknown; currentTarget: unknown }) => {
+            if (event.target === event.currentTarget) focusMenu()
+          },
+        })}
       >
         <View
           ref={menuRef}
@@ -282,7 +351,6 @@ export function DropdownMenu({
               tabIndex: -1,
               'aria-labelledby': labelledBy,
               'aria-activedescendant': activeId ?? undefined,
-              onKeyDown: handleKeyDown,
             } as object))}
           onStartShouldSetResponder={() => true}
           onTouchEnd={(e) => {
