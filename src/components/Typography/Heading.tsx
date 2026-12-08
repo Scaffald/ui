@@ -24,6 +24,7 @@ import {
   fontWeight as fontWeightTokens,
 } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { getFontFamily, resolveTypographyColor } from './Typography.styles'
 
 /**
@@ -125,6 +126,8 @@ export function Heading({
       style={[computedStyle, style]}
       selectable={selectable}
       accessibilityRole={role}
+      // A heading starts large; past 2x it breaks mid-word on a phone (#1548).
+      maxFontSizeMultiplier={maxFontSizeMultiplier.title}
       // Web-specific: aria-level for heading hierarchy
       {...(Platform.OS === 'web' && { 'aria-level': level })}
       {...textProps}

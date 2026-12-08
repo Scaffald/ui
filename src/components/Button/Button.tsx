@@ -39,6 +39,8 @@ import { Pressable, Text, View, ActivityIndicator, Platform, StyleSheet, type Vi
 import type { ButtonProps } from './Button.types'
 import { getButtonStyles, getButtonIconSize, getButtonPadding } from './Button.styles'
 import { useThemeContext } from '../../theme'
+import { useControlScale } from '../../hooks/useControlScale'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { a11yState } from '../../accessibility/a11yState'
 import { hitSlopFor } from '../../accessibility/hitTarget'
 import { webStyle } from '../../utils/webStyles'
@@ -88,9 +90,12 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   // A loading button keeps its own colours: it is busy, not unavailable, and
   // a filled CTA that greys out mid-save reads as an error (#471). Only an
   // explicit `disabled` paints the disabled treatment.
+  // Height follows the system text size as far as the label is allowed to (#1548).
+  const controlScale = useControlScale()
   const styles = useMemo(
-    () => getButtonStyles(color, variant, size, disabled, iconOnly, theme, destructive),
-    [color, variant, size, disabled, iconOnly, theme, destructive]
+    () =>
+      getButtonStyles(color, variant, size, disabled, iconOnly, theme, destructive, controlScale),
+    [color, variant, size, disabled, iconOnly, theme, destructive, controlScale]
   )
 
   const iconSize = getButtonIconSize(size)
@@ -190,7 +195,11 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
       )}
 
       {showLabel && (
-        <Text style={[styles.text, textStyle]} numberOfLines={1}>
+        <Text
+          style={[styles.text, textStyle]}
+          numberOfLines={1}
+          maxFontSizeMultiplier={maxFontSizeMultiplier.control}
+        >
           {label}
         </Text>
       )}

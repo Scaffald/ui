@@ -145,7 +145,9 @@ export function getButtonStyles(
   disabled: boolean,
   iconOnly: boolean,
   theme: ResolvedThemeMode = 'light',
-  destructive: boolean = false
+  destructive: boolean = false,
+  /** From `useControlScale()`: grows the height with the system text size. */
+  controlScale: number = 1
 ): ButtonStyleConfig {
   // Use iOS size config for iOS variants
   if (isIOSVariant(variant)) {
@@ -153,7 +155,7 @@ export function getButtonStyles(
     const sizeStyles = iosSizeConfig[validSize]
 
     const baseContainer: ViewStyle = {
-      height: sizeStyles.height,
+      height: sizeStyles.height * controlScale,
       minWidth: iconOnly ? sizeStyles.minWidth : undefined,
       paddingHorizontal: iconOnly ? 0 : sizeStyles.paddingHorizontal,
       paddingVertical: sizeStyles.paddingVertical,
@@ -183,9 +185,9 @@ export function getButtonStyles(
 
   // Base container styles
   const baseContainer: ViewStyle = {
-    height: sizeStyles.height,
+    height: sizeStyles.height * controlScale,
     minWidth: sizeStyles.minWidth,
-    width: iconOnly ? sizeStyles.height : undefined,
+    width: iconOnly ? sizeStyles.height * controlScale : undefined,
     paddingHorizontal: iconOnly ? 0 : sizeStyles.paddingHorizontal,
     paddingVertical: sizeStyles.paddingVertical,
     borderRadius: borderRadius.xs,

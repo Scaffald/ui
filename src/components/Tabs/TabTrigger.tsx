@@ -9,6 +9,8 @@ import { useTabsContext } from './TabsContext'
 import { useTabItemContext } from './TabItem'
 import { getTabIconSize, getTabTriggerStyles } from './Tabs.styles'
 import { useThemeContext } from '../../theme'
+import { useControlScale } from '../../hooks/useControlScale'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { useFocusVisible } from '../../platform/web/useFocusVisible'
 import { navFocusRing, navWebBase } from './navInteraction'
 import { hitSlopFor } from '../../accessibility/hitTarget'
@@ -30,6 +32,8 @@ export function TabTrigger({
   const { theme } = useThemeContext()
   const { isFocusVisible, focusVisibleProps } = useFocusVisible()
 
+  // Height follows the system text size as far as the label is allowed to (#1548).
+  const controlScale = useControlScale()
   const styles = getTabTriggerStyles(
     tabsContext.type,
     tabsContext.color,
@@ -40,7 +44,8 @@ export function TabTrigger({
     itemContext.isHovered,
     iconOnly,
     theme,
-    tabsContext.triggerSizing
+    tabsContext.triggerSizing,
+    controlScale
   )
 
   const iconSize = getTabIconSize(tabsContext.size)
@@ -95,6 +100,7 @@ export function TabTrigger({
         <Text
           style={[styles.text, textStyle]}
           numberOfLines={tabsContext.orientation === 'horizontal' ? 1 : undefined}
+          maxFontSizeMultiplier={maxFontSizeMultiplier.control}
         >
           {children}
         </Text>
