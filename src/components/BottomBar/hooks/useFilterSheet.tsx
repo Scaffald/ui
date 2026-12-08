@@ -24,6 +24,7 @@ import { RangeSlider } from '../../Slider'
 import { Text } from '../../Typography'
 import { useThemeContext } from '../../../theme'
 import { colors } from '../../../tokens/colors'
+import { maxFontSizeMultiplier } from '../../../tokens/typography'
 import type { FilterControl } from '../BottomBar.types'
 
 export interface UseFilterSheetOptions {
@@ -171,6 +172,9 @@ function CheckboxGroupControl({
   return (
     <>
       <Text
+        // A section kicker is a title: it stops at the title ceiling rather
+        // than growing as large as the options under it (Scaffald/SaaS#1580).
+        maxFontSizeMultiplier={maxFontSizeMultiplier.title}
         style={{
           fontSize: 13,
           fontWeight: '700',
@@ -244,6 +248,7 @@ function RangeControl({
     <>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text
+          maxFontSizeMultiplier={maxFontSizeMultiplier.title}
           style={{
             fontSize: 13,
             fontWeight: '700',
