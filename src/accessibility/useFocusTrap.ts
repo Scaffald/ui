@@ -58,8 +58,21 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   return Array.from(elements) as HTMLElement[]
 }
 
+/** Focus without scrolling: an overlay is often still animating into place. */
+function focusQuietly(element: { focus?: (options?: { preventScroll?: boolean }) => void } | null) {
+  element?.focus?.({ preventScroll: true })
+}
+
 /**
  * Hook for trapping focus within a container
+ *
+ * `Modal`, `Sheet` and `Popover` share this: focus moves in when the trap is
+ * enabled, Tab and Shift+Tab stay inside, and focus goes back to where it was
+ * when the trap is disabled or unmounts.
+ *
+ * Initial focus is `initialFocus` if given, else the first focusable element
+ * inside, else the container itself (which needs `tabIndex={-1}` to take it).
+ * A field inside that focused itself on mount (`autoFocus`) keeps the focus.
  */
 export function useFocusTrap<T extends { focus?: () => void } | null>(
   containerRef: React.RefObject<T>,
@@ -90,15 +103,21 @@ export function useFocusTrap<T extends { focus?: () => void } | null>(
 
       // Focus initial element or first focusable
       const container = containerRef.current as unknown as HTMLElement
-      if (container) {
+      const alreadyInside =
+        container != null &&
+        previousFocusRef.current != null &&
+        previousFocusRef.current !== container &&
+        container.contains?.(previousFocusRef.current)
+      if (container && !alreadyInside) {
         try {
           if (initialFocus?.current) {
-            initialFocus.current.focus()
+            focusQuietly(initialFocus.current)
           } else {
             const focusables = getFocusableElements(container)
-            if (focusables.length > 0) {
-              focusables[0].focus()
-            }
+            // Nothing focusable inside (a sheet of plain text): the container
+            // takes focus, so the keyboard and the screen reader are still in
+            // the overlay rather than on the page behind it.
+            focusQuietly(focusables.length > 0 ? focusables[0] : container)
           }
         } catch (error) {
           // Silently fail if focus can't be set - modal content might not be ready yet
@@ -135,7 +154,7 @@ export function useFocusTrap<T extends { focus?: () => void } | null>(
       return
     }
 
-    const handleKeyDown = (event: KeyboardEvent) => {
+    const handleEscape = (event: KeyboardEvent) => {
       if (!isActiveRef.current) return
 
       const container = containerRef.current as unknown as HTMLElement
@@ -145,17 +164,35 @@ export function useFocusTrap<T extends { focus?: () => void } | null>(
       if (event.key === 'Escape' && escapeDeactivates) {
         event.preventDefault()
         deactivate()
-        return
       }
+    }
+
+    const handleTab = (event: KeyboardEvent) => {
+      if (!isActiveRef.current) return
+
+      const container = containerRef.current as unknown as HTMLElement
+      if (!container) return
 
       // Handle Tab key for focus trapping
       if (event.key === 'Tab') {
         const focusables = getFocusableElements(container)
-        if (focusables.length === 0) return
+        const activeElement = document.activeElement
+
+        if (focusables.length === 0) {
+          // Nowhere to go inside; stay on the container rather than leave.
+          if (activeElement === container) event.preventDefault()
+          return
+        }
 
         const firstElement = focusables[0]
         const lastElement = focusables[focusables.length - 1]
-        const activeElement = document.activeElement
+
+        if (activeElement === container) {
+          // Focus is on the container itself (initial focus): step inside.
+          event.preventDefault()
+          ;(event.shiftKey ? lastElement : firstElement).focus()
+          return
+        }
 
         if (event.shiftKey) {
           // Shift+Tab: if on first element, go to last
@@ -185,13 +222,19 @@ export function useFocusTrap<T extends { focus?: () => void } | null>(
       }
     }
 
-    document.addEventListener('keydown', handleKeyDown)
+    // Tab is caught on the way down. React Native Web's TextInput stops its
+    // keydown from bubbling, so a bubble-phase listener never saw Tab pressed
+    // in a text field and focus walked out of the trap from there. Escape
+    // stays on the way up, so an inner layer (an open menu) can take it first.
+    document.addEventListener('keydown', handleTab, true)
+    document.addEventListener('keydown', handleEscape)
     if (clickOutsideDeactivates) {
       document.addEventListener('click', handleClick, true)
     }
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('keydown', handleTab, true)
+      document.removeEventListener('keydown', handleEscape)
       if (clickOutsideDeactivates) {
         document.removeEventListener('click', handleClick, true)
       }

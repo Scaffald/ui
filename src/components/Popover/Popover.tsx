@@ -53,6 +53,7 @@ import type {
 } from './Popover.types'
 import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
+import { useFocusTrap } from '../../accessibility/useFocusTrap'
 import { getSurfaceFill, getSurfaceHairline } from '../Card/surface'
 import { H4 } from '../Typography'
 import { Button } from '../Button'
@@ -287,6 +288,7 @@ export function Popover({
   const { theme } = useThemeContext()
   const { width: windowWidth, height: windowHeight } = useResponsive()
   const triggerRef = useRef<View>(null)
+  const surfaceRef = useRef<View>(null)
 
   // Controlled/uncontrolled state
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
@@ -352,6 +354,17 @@ export function Popover({
     }
   }, [triggerLayout, popoverSize, placement, offset, showArrow, windowWidth, windowHeight])
 
+  // Focus (web, Scaffald/SaaS#1546): the same trap Modal uses. Opening moves
+  // focus to the first control in the popover (or the popover itself when it
+  // has none), Tab and Shift+Tab stay inside, and closing puts focus back on
+  // whatever had it, normally the trigger. The popover renders in a Modal over
+  // a full-screen backdrop, so it is always modal and always traps.
+  useFocusTrap(surfaceRef, {
+    enabled: isOpen,
+    returnFocus: true,
+    escapeDeactivates: false,
+  })
+
   // Handle Escape key (web only)
   useEffect(() => {
     if (!closeOnEscapeKey || !isOpen || Platform.OS !== 'web') {
@@ -415,10 +428,13 @@ export function Popover({
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={closeOnBackdropPress ? handleClose : undefined}
+            // For the pointer; Escape is the keyboard's way out.
+            {...(Platform.OS === 'web' && { tabIndex: -1 as const })}
           />
 
           {/* Popover */}
           <View
+            ref={surfaceRef}
             style={[
               styles.container,
               style,
@@ -426,10 +442,14 @@ export function Popover({
                 top: position.top,
                 left: position.left,
               },
+              // Takes focus only when it has no control inside; not a control.
+              Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as ViewStyle),
             ]}
             onLayout={handlePopoverLayout}
             {...(Platform.OS === 'web' && {
               role: 'dialog',
+              'aria-modal': 'true',
+              tabIndex: -1,
             } as object)}
           >
             {/* Arrow */}
