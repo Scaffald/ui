@@ -29,6 +29,7 @@
 import { useEffect, useCallback, useRef } from 'react'
 import { Platform } from 'react-native'
 import type { FocusTrapConfig } from './types'
+import { pushEscapeLayer } from './escapeLayers'
 
 // Focusable element selectors for web
 const FOCUSABLE_SELECTORS = [
@@ -247,16 +248,17 @@ export function useFocusTrap<T extends { focus?: () => void } | null>(
     // Tab is caught on the way down. React Native Web's TextInput stops its
     // keydown from bubbling, so a bubble-phase listener never saw Tab pressed
     // in a text field and focus walked out of the trap from there. Escape
-    // stays on the way up, so an inner layer (an open menu) can take it first.
+    // goes through the shared layer stack for the same reason, and so that
+    // an inner layer (an open menu) takes it first (Scaffald/SaaS#1581).
     document.addEventListener('keydown', handleTab, true)
-    document.addEventListener('keydown', handleEscape)
+    const popEscapeLayer = escapeDeactivates ? pushEscapeLayer(handleEscape) : undefined
     if (clickOutsideDeactivates) {
       document.addEventListener('click', handleClick, true)
     }
 
     return () => {
       document.removeEventListener('keydown', handleTab, true)
-      document.removeEventListener('keydown', handleEscape)
+      popEscapeLayer?.()
       if (clickOutsideDeactivates) {
         document.removeEventListener('click', handleClick, true)
       }

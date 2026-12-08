@@ -48,6 +48,7 @@ import {
 import { overlayScrollKeyboardProps } from '../../accessibility/overlayScrollKeyboardProps'
 import { hitSlopFor } from '../../accessibility/hitTarget'
 import { useFocusTrap } from '../../accessibility/useFocusTrap'
+import { pushEscapeLayer } from '../../accessibility/escapeLayers'
 import { useDialogName, useDialogTitleId } from '../../accessibility/useDialogName'
 
 /** The nav-bar circle buttons are drawn at 30px and take a 44pt touch (#1540). */
@@ -323,18 +324,10 @@ export function Sheet({
       return
     }
 
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' || event.keyCode === 27) {
-        handleClose()
-      }
-    }
-
-    if (typeof document !== 'undefined') {
-      document.addEventListener('keydown', handleEscape)
-      return () => {
-        document.removeEventListener('keydown', handleEscape)
-      }
-    }
+    // One shared capture-phase listener and a stack of open layers, so the
+    // key is seen even when focus is in a text field, and only the topmost
+    // layer closes (Scaffald/SaaS#1581).
+    return pushEscapeLayer(() => handleClose())
   }, [isVisible, closeOnEscapeKey, handleClose])
 
   // Pan responder for drag-to-dismiss. Created once so its handlers stay

@@ -66,6 +66,7 @@ import {
   type ViewProps,
   type ViewStyle,
 } from 'react-native'
+import { pushEscapeLayer } from '../../accessibility/escapeLayers'
 import { Platform } from '../../platform/Platform'
 import { useThemeContext } from '../../theme'
 import { borderWidth } from '../../tokens/borders'
@@ -407,14 +408,13 @@ export function AnchoredOverlay({
       if (anchorEl?.contains(target) || overlayEl?.contains(target)) return
       onRequestCloseRef.current?.()
     }
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onRequestCloseRef.current?.()
-    }
     document.addEventListener('pointerdown', handlePointerDown, true)
-    document.addEventListener('keydown', handleKeyDown)
+    // Through the shared layer stack, so Escape closes this menu and not the
+    // dialog it sits in, and is seen with focus in the search field (#1581).
+    const popEscapeLayer = pushEscapeLayer(() => onRequestCloseRef.current?.())
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown, true)
-      document.removeEventListener('keydown', handleKeyDown)
+      popEscapeLayer()
     }
   }, [open, anchorRef])
 
