@@ -35,7 +35,8 @@ import { getListItemStyles } from './ListItem.styles'
 import { useThemeContext } from '../../theme'
 import { useStyles } from '../../hooks'
 import { Avatar } from '../Avatar'
-import { Button } from '../Button'
+import { UserProfile01ListItem } from './variants/UserProfile01ListItem'
+import { UserProfile02ListItem } from './variants/UserProfile02ListItem'
 import { Chip } from '../Chip'
 import { Breadcrumb } from '../Breadcrumb'
 import { colors } from '../../tokens/colors'
@@ -52,135 +53,16 @@ export function ListItem(props: ListItemProps) {
   // Render based on variant
   const renderContent = () => {
     switch (variant) {
+      // These two are their own components (variants/), which also stack at the
+      // accessibility text sizes; one copy of each, not two.
       case 'user-profile-01': {
-        const {
-          avatarSrc,
-          avatarInitials,
-          name,
-          username,
-          description,
-          onFollowPress,
-          showVerified,
-        } = props
-
-        return (
-          <View style={[styles.container, style]}>
-            {/* Avatar */}
-            <View style={styles.leftSection}>
-              <Avatar
-                size={48}
-                src={avatarSrc}
-                initials={avatarInitials}
-                status={showVerified ? 'online' : undefined}
-                verified={showVerified}
-              />
-            </View>
-
-            {/* Content */}
-            <View style={styles.contentSection}>
-              {/* Name and username */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[4] }}>
-                <Text style={styles.title}>{name}</Text>
-                {showVerified && (
-                  <View
-                    style={{
-                      width: 16,
-                      height: 16,
-                      borderRadius: 8,
-                      backgroundColor: theme === 'dark' ? colors.primary[500] : colors.primary[600],
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <Text style={{ color: colors.white, fontSize: 10 }}>✓</Text>
-                  </View>
-                )}
-                <Text style={styles.subtitle}>{username}</Text>
-              </View>
-
-              {/* Description */}
-              {description && <Text style={styles.description}>{description}</Text>}
-            </View>
-
-            {/* Follow button */}
-            {onFollowPress && (
-              <View style={styles.rightSection}>
-                <Button
-                  color="primary"
-                  variant="filled"
-                  size="sm"
-                  onPress={onFollowPress}
-                  style={{ minWidth: 80 }}
-                >
-                  Follow
-                </Button>
-              </View>
-            )}
-          </View>
-        )
+        const { variant: _variant, ...rest } = props
+        return <UserProfile01ListItem {...rest} />
       }
 
       case 'user-profile-02': {
-        const { avatarSrc, avatarInitials, name, username, subscriptionDate, onViewProfilePress } =
-          props
-
-        return (
-          <View style={[styles.container, style]}>
-            {/* Avatar */}
-            <View style={styles.leftSection}>
-              <Avatar size={48} src={avatarSrc} initials={avatarInitials} />
-            </View>
-
-            {/* Content */}
-            <View style={styles.contentSection}>
-              {/* Name and username */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[4] }}>
-                <Text style={styles.title}>{name}</Text>
-                <View
-                  style={{
-                    width: 3,
-                    height: 3,
-                    borderRadius: 1.5,
-                    backgroundColor: colors.text[theme].tertiary,
-                  }}
-                />
-                <Text style={styles.subtitle}>{username}</Text>
-              </View>
-
-              {/* Subscription date */}
-              {subscriptionDate && (
-                <Text style={styles.subtitle}>Subscribed on {subscriptionDate}</Text>
-              )}
-            </View>
-
-            {/* View Profile button */}
-            {onViewProfilePress && (
-              <View style={styles.rightSection}>
-                <Pressable
-                  onPress={onViewProfilePress}
-                  style={{
-                    paddingHorizontal: spacing[16],
-                    paddingVertical: spacing[8],
-                    borderRadius: borderRadius.s,
-                    backgroundColor: colors.bg[theme].subtle,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontFamily: typographyVariants.paragraphSMedium.fontFamily,
-                      fontSize: typographyVariants.paragraphSMedium.fontSize,
-                      fontWeight: typographyVariants.paragraphSMedium.fontWeight,
-                      lineHeight: typographyVariants.paragraphSMedium.lineHeight,
-                      color: colors.text[theme].secondary,
-                    }}
-                  >
-                    View Profile
-                  </Text>
-                </Pressable>
-              </View>
-            )}
-          </View>
-        )
+        const { variant: _variant, ...rest } = props
+        return <UserProfile02ListItem {...rest} />
       }
 
       case 'product': {

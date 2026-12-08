@@ -14,12 +14,14 @@ import type { ResolvedThemeMode } from '../../tokens/colors'
 export function getSettingsToggleCardStyles(
   theme: ResolvedThemeMode,
   enabled: boolean,
-  disabled: boolean
+  disabled: boolean,
+  /** Stack the icon, text and switch: the text has outgrown a row (#1580). */
+  stacked = false
 ): SettingsToggleCardStyleConfig {
   const isLight = theme === 'light'
 
   const container: ViewStyle = {
-    flexDirection: 'row',
+    flexDirection: stacked ? 'column' : 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
     padding: spacing[16],
@@ -38,12 +40,14 @@ export function getSettingsToggleCardStyles(
     }),
   }
 
-  const content: ViewStyle = {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing[12],
-  }
+  const content: ViewStyle = stacked
+    ? { alignSelf: 'stretch', gap: spacing[12] }
+    : {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing[12],
+      }
 
   const iconContainer: ViewStyle = {
     width: 36,
@@ -58,7 +62,8 @@ export function getSettingsToggleCardStyles(
   }
 
   const textContainer: ViewStyle = {
-    flex: 1,
+    // `flex: 1` in a column would collapse the text to nothing.
+    ...(stacked ? { alignSelf: 'stretch' } : { flex: 1 }),
     gap: spacing[2],
   }
 

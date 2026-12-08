@@ -23,6 +23,7 @@ import { useThemeContext } from '../../../theme'
 import { Avatar } from '../../Avatar'
 import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
+import { useLargeTextLayout } from '../../../hooks/useLargeTextLayout'
 import { borderRadius } from '../../../tokens/borders'
 import { typographyVariants } from '../../../tokens/typography'
 
@@ -39,18 +40,27 @@ export function UserProfile02ListItem({
 }: Omit<UserProfile02Props, 'variant'>) {
   const { theme } = useThemeContext()
   const styles = getListItemStyles('user-profile-02', theme)
+  // At the accessibility text sizes the text column beside the avatar and the
+  // button was one character wide (#1580). Stack: avatar, text, action.
+  const stacked = useLargeTextLayout()
+  const stackedRow = stacked
+    ? ({ flexDirection: 'column', alignItems: 'flex-start' } as const)
+    : undefined
+  const stackedText = stacked ? ({ flex: 0, alignSelf: 'stretch' } as const) : undefined
 
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, stackedRow, style]}>
       {/* Avatar */}
       <View style={styles.leftSection}>
         <Avatar size={48} src={avatarSrc} initials={avatarInitials} />
       </View>
 
       {/* Content */}
-      <View style={styles.contentSection}>
+      <View style={[styles.contentSection, stackedText]}>
         {/* Name and username */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[4] }}>
+        <View
+          style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing[4] }}
+        >
           <Text style={styles.title}>{name}</Text>
           <View
             style={{

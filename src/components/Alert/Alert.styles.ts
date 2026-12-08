@@ -12,7 +12,7 @@ import { shadows } from '../../tokens/shadows'
 import { getScrimColor, getSurfaceHairline } from '../Card/surface'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
-export function getAlertStyles(theme: ResolvedThemeMode) {
+export function getAlertStyles(theme: ResolvedThemeMode, controlScale = 1) {
   const isLight = theme === 'light'
 
   return StyleSheet.create({
@@ -77,7 +77,8 @@ export function getAlertStyles(theme: ResolvedThemeMode) {
       overflow: 'hidden',
     },
     textFieldInput: {
-      height: 52,
+      // Grows with the control scale; the text stops at the control ceiling.
+      height: Math.round(52 * controlScale),
       paddingHorizontal: 16,
       fontSize: 17,
       fontWeight: '500',
@@ -104,7 +105,10 @@ export function getAlertStyles(theme: ResolvedThemeMode) {
 
     // ── Button base ────────────────────────────────────────────────
     buttonBase: {
-      height: 48,
+      // minHeight, not height: the label scales and may wrap (#1580).
+      minHeight: 48,
+      paddingVertical: 12,
+      paddingHorizontal: 16,
       borderRadius: borderRadius.pill,
       justifyContent: 'center',
       alignItems: 'center',
@@ -122,6 +126,7 @@ export function getAlertStyles(theme: ResolvedThemeMode) {
       fontWeight: '600',
       lineHeight: 22,
       letterSpacing: -0.43,
+      textAlign: 'center',
       color: colors.white,
     },
 
@@ -134,6 +139,7 @@ export function getAlertStyles(theme: ResolvedThemeMode) {
       fontWeight: '600',
       lineHeight: 22,
       letterSpacing: -0.43,
+      textAlign: 'center',
       color: colors.fg[theme].error,
     },
 
@@ -146,6 +152,7 @@ export function getAlertStyles(theme: ResolvedThemeMode) {
       fontWeight: '600',
       lineHeight: 22,
       letterSpacing: -0.43,
+      textAlign: 'center',
       color: colors.labels[theme].primary,
     },
   })

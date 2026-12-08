@@ -7,7 +7,7 @@
  * next      — hairline ring, quiet numeral and label
  */
 
-import { View, Text, StyleSheet, Pressable } from 'react-native'
+import { View, Text, StyleSheet, Pressable, useWindowDimensions } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
 import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
@@ -57,8 +57,10 @@ export function Step({
   style,
   labelStyle,
   descriptionStyle,
+  wrap = false,
 }: StepProps) {
   const { theme } = useThemeContext()
+  const { fontScale = 1 } = useWindowDimensions()
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(!interactive || disabled)
   const badge = badgeColors(status, color, theme)
 
@@ -82,6 +84,8 @@ export function Step({
       <View
         style={[
           styles.badge,
+          // Wrapping labels top-align the row; sit the badge on the first line.
+          wrap && { marginTop: Math.max(0, (lineHeight.sm * fontScale - BADGE) / 2) },
           { backgroundColor: badge.bg, borderColor: badge.border },
           status === 'current' && { borderWidth: 1.5 },
         ]}
@@ -89,17 +93,19 @@ export function Step({
         {status === 'completed' ? (
           <CheckIcon size={14} color={badge.ink} />
         ) : (
-          <Text style={[styles.badgeText, { color: badge.ink }]}>{stepNumber}</Text>
+          <Text style={[styles.badgeText, { color: badge.ink }]} allowFontScaling={false}>
+            {stepNumber}
+          </Text>
         )}
       </View>
       <View style={styles.textContainer}>
-        <Text style={[...labelStyles, labelStyle]} numberOfLines={1}>
+        <Text style={[...labelStyles, labelStyle]} numberOfLines={wrap ? undefined : 1}>
           {label}
         </Text>
         {showDescription && description && (
           <Text
             style={[styles.description, { color: colors.text[theme].tertiary }, descriptionStyle]}
-            numberOfLines={1}
+            numberOfLines={wrap ? undefined : 1}
           >
             {description}
           </Text>
@@ -109,7 +115,11 @@ export function Step({
   )
 
   const current = status === 'current' ? ({ 'aria-current': 'step' } as const) : {}
-  const containerStyle: ViewStyle[] = [styles.container, disabled ? { opacity: 0.5 } : {}]
+  const containerStyle: ViewStyle[] = [
+    styles.container,
+    wrap ? { alignItems: 'flex-start', flexShrink: 1 } : {},
+    disabled ? { opacity: 0.5 } : {},
+  ]
 
   if (interactive) {
     return (

@@ -25,6 +25,7 @@ import { Step } from './Step'
 import { ArrowRightIcon } from './StepperIcons'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
+import { useLargeTextLayout } from '../../hooks/useLargeTextLayout'
 
 export function Stepper({
   steps,
@@ -37,6 +38,9 @@ export function Stepper({
   stepStyle,
 }: StepperProps) {
   const { theme } = useThemeContext()
+  // At the accessibility text sizes a row of steps runs off the screen edge
+  // (#1580): one step per line, labels free to wrap, no arrows between them.
+  const vertical = useLargeTextLayout()
 
   const getStepStatus = (index: number): StepStatus => {
     if (index < currentStep) {
@@ -58,13 +62,16 @@ export function Stepper({
   const arrowColor = colors.icon[theme].muted
 
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, vertical && styles.containerVertical, style]}>
       {steps.map((step, index) => {
         const status = getStepStatus(index)
         const isLast = index === steps.length - 1
 
         return (
-          <View key={step.id ?? index} style={styles.stepWrapper}>
+          <View
+            key={step.id ?? index}
+            style={[styles.stepWrapper, vertical && styles.stepWrapperVertical]}
+          >
             <Step
               status={status}
               stepNumber={index + 1}
@@ -76,9 +83,10 @@ export function Stepper({
               onPress={() => handleStepPress(index)}
               disabled={step.disabled}
               style={stepStyle}
+              wrap={vertical}
             />
 
-            {!isLast && (
+            {!isLast && !vertical && (
               <View style={styles.separator}>
                 <ArrowRightIcon size={16} color={arrowColor} />
               </View>
@@ -97,6 +105,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 0,
     rowGap: spacing[12], // Vertical spacing when wrapping
+  },
+  containerVertical: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    flexWrap: 'nowrap',
+  },
+  stepWrapperVertical: {
+    flexShrink: 1,
   },
   stepWrapper: {
     flexDirection: 'row',
