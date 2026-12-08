@@ -71,7 +71,15 @@ import {
 import { spacing } from '../../tokens/spacing'
 import { borderRadius, borderWidth } from '../../tokens/borders'
 import { colors } from '../../tokens/colors'
-import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import {
+  fontFamily,
+  fontSize,
+  fontWeight,
+  lineHeight,
+  maxFontSizeMultiplier,
+} from '../../tokens/typography'
+import { useControlScale } from '../../hooks/useControlScale'
+import { useLargeTextLayout } from '../../hooks/useLargeTextLayout'
 import { getStateTransition } from '../Card/surface'
 
 // Import Lucide icons
@@ -126,7 +134,11 @@ function AlertModal({
   const isVisible = isControlled ? visible : internalVisible
 
   const { theme } = useThemeContext()
-  const styles = useMemo(() => getAlertStyles(theme), [theme])
+  const controlScale = useControlScale()
+  // Two buttons side by side in a 270pt alert have no room for scaled labels.
+  const largeText = useLargeTextLayout()
+  const sideBySide = layout === 'side-by-side' && !largeText
+  const styles = useMemo(() => getAlertStyles(theme, controlScale), [theme, controlScale])
 
   const handleClose = () => {
     if (!isControlled) setInternalVisible(false)
@@ -136,7 +148,7 @@ function AlertModal({
   // Collect buttons in render order
   const buttons: { action: AlertAction; variant: 'primary' | 'destructive' | 'secondary' }[] = []
 
-  if (layout === 'side-by-side') {
+  if (sideBySide) {
     // Side-by-side: secondary on left, primary on right
     if (secondaryAction) buttons.push({ action: secondaryAction, variant: 'secondary' })
     if (primaryAction) buttons.push({ action: primaryAction, variant: 'primary' })
@@ -172,11 +184,17 @@ function AlertModal({
             <Text
               style={[styles.title, titleStyle]}
               accessibilityRole="header"
+              // A modal alert cannot scroll: its text stops at the title
+              // ceiling, its button labels at the control ceiling (#1580).
+              maxFontSizeMultiplier={maxFontSizeMultiplier.title}
             >
               {title}
             </Text>
             {description ? (
-              <Text style={[styles.description, descriptionStyle]}>
+              <Text
+                style={[styles.description, descriptionStyle]}
+                maxFontSizeMultiplier={maxFontSizeMultiplier.title}
+              >
                 {description}
               </Text>
             ) : null}
@@ -190,6 +208,7 @@ function AlertModal({
                   {index > 0 && <View style={styles.textFieldSeparator} />}
                   <TextInput
                     style={styles.textFieldInput}
+                    maxFontSizeMultiplier={maxFontSizeMultiplier.control}
                     value={field.value}
                     placeholder={field.placeholder}
                     placeholderTextColor={colors.labels[theme].tertiary}
@@ -206,7 +225,7 @@ function AlertModal({
           {buttons.length > 0 && (
             <View
               style={
-                layout === 'side-by-side'
+                sideBySide
                   ? styles.buttonsSideBySide
                   : styles.buttonsStacked
               }
@@ -235,11 +254,14 @@ function AlertModal({
                     style={({ pressed }) => [
                       styles.buttonBase,
                       bgStyle,
-                      layout === 'side-by-side' && styles.buttonSideBySideItem,
+                      sideBySide && styles.buttonSideBySideItem,
                       pressed && styles.buttonPressed,
                     ]}
                   >
-                    <Text style={[textStyle, action.style]}>
+                    <Text
+                      style={[textStyle, action.style]}
+                      maxFontSizeMultiplier={maxFontSizeMultiplier.control}
+                    >
                       {action.label}
                     </Text>
                   </Pressable>

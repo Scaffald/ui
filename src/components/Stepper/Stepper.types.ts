@@ -104,6 +104,14 @@ export interface StepProps {
    * Custom style for the description text
    */
   descriptionStyle?: TextStyle
+
+  /**
+   * Let the label and description wrap instead of holding to one line.
+   * Stepper sets it when it lays its steps out one per line at the
+   * accessibility text sizes.
+   * @default false
+   */
+  wrap?: boolean
 }
 
 export interface StepperProps {

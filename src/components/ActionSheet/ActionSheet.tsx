@@ -20,6 +20,7 @@
  */
 
 import { useCallback, useMemo, useRef, useEffect } from 'react'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
 import {
   Modal,
   Pressable,
@@ -37,6 +38,14 @@ import { duration } from '../../tokens/animations'
 
 /** Under reduced motion the sheet crossfades in place for this long instead of sliding. */
 const REDUCED_MOTION_FADE = duration.faster
+
+/**
+ * The sheet is an overlay that cannot scroll, so its text stops growing
+ * before it pushes the actions off the screen (Scaffald/SaaS#1580): the
+ * title and description at the title ceiling, the action labels at the
+ * control ceiling.
+ */
+const SHEET_TEXT_CEILING = maxFontSizeMultiplier.title
 
 export function ActionSheet({
   visible,
@@ -135,9 +144,15 @@ export function ActionSheet({
           {/* Title and Description */}
           {(title || description) && (
             <View style={styles.titleArea}>
-              {title && <Text style={styles.titleText}>{title}</Text>}
+              {title && (
+                <Text style={styles.titleText} maxFontSizeMultiplier={SHEET_TEXT_CEILING}>
+                  {title}
+                </Text>
+              )}
               {description && (
-                <Text style={styles.descriptionText}>{description}</Text>
+                <Text style={styles.descriptionText} maxFontSizeMultiplier={SHEET_TEXT_CEILING}>
+                  {description}
+                </Text>
               )}
             </View>
           )}
@@ -159,6 +174,7 @@ export function ActionSheet({
                 accessibilityLabel={action.label}
               >
                 <Text
+                  maxFontSizeMultiplier={maxFontSizeMultiplier.control}
                   style={
                     action.disabled
                       ? styles.disabledText
@@ -184,7 +200,9 @@ export function ActionSheet({
               accessibilityRole="button"
               accessibilityLabel={cancelLabel}
             >
-              <Text style={styles.cancelText}>{cancelLabel}</Text>
+              <Text style={styles.cancelText} maxFontSizeMultiplier={maxFontSizeMultiplier.control}>
+                {cancelLabel}
+              </Text>
             </Pressable>
           )}
         </Animated.View>

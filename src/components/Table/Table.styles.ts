@@ -35,7 +35,11 @@ export interface TableStyleConfig {
 /**
  * Get table styles based on theme
  */
-export function getTableStyles(theme: ResolvedThemeMode = 'light'): TableStyleConfig {
+export function getTableStyles(
+  theme: ResolvedThemeMode = 'light',
+  /** Label above value in a stacked card: the text has outgrown a row (#1580). */
+  largeText = false
+): TableStyleConfig {
   return {
     // Content-sized, not `flex: 1`. With `flex: 1` inside a content-sized
     // parent, Chrome resolved this box to 116px and clipped the storage table
@@ -88,12 +92,14 @@ export function getTableStyles(theme: ResolvedThemeMode = 'light'): TableStyleCo
       gap: spacing[4],
       borderBottomWidth: borderWidth.thin,
     },
-    stackedLine: {
-      flexDirection: 'row',
-      alignItems: 'baseline',
-      justifyContent: 'space-between',
-      gap: spacing[12],
-    },
+    stackedLine: largeText
+      ? { gap: spacing[2] }
+      : {
+          flexDirection: 'row',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          gap: spacing[12],
+        },
     // The label holds its width; the value is the half that gives.
     // Without this a long value (an email, a package name) pushed its own
     // label off the left edge and still overflowed the card by ~39px.
@@ -109,7 +115,7 @@ export function getTableStyles(theme: ResolvedThemeMode = 'light'): TableStyleCo
       // overflow — flexShrink alone does not, because the child's intrinsic
       // width is its floor until the minimum is lifted.
       minWidth: 0,
-      alignItems: 'flex-end',
+      alignItems: largeText ? 'flex-start' : 'flex-end',
     },
     // The last row already draws its rule; the footer only needs air.
     footer: {

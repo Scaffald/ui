@@ -33,7 +33,7 @@ import { useThemeContext } from '../../theme'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { maxFontSizeMultiplier, typography } from '../../tokens/typography'
 
 export function TableHeader({
   searchValue,
@@ -55,6 +55,8 @@ export function TableHeader({
             onChangeText={onSearchChange}
             placeholder={searchPlaceholder}
             placeholderTextColor={colors.text[theme].tertiary}
+            // The box is a fixed 68; the text stops at the control ceiling so it fits.
+            maxFontSizeMultiplier={maxFontSizeMultiplier.control}
             style={[
               localStyles.input,
               {

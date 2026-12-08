@@ -13,6 +13,7 @@ import type { TableColumn, TableProps, TableRowData } from './Table.types'
 import { getTableStyles } from './Table.styles'
 import { useStyles } from '../../hooks'
 import { useResponsive } from '../../hooks/useResponsive'
+import { useLargeTextLayout } from '../../hooks/useLargeTextLayout'
 import { useThemeContext } from '../../theme'
 import { TableColumnHeader } from './TableColumnHeader'
 import { TableCell } from './TableCell'
@@ -264,7 +265,8 @@ export function Table({
   stackBelow = 768,
 }: TableProps) {
   const { theme } = useThemeContext()
-  const styles = useStyles(getTableStyles, [theme] as const)
+  const largeText = useLargeTextLayout()
+  const styles = useStyles(getTableStyles, [theme, largeText] as const)
   const { width: viewportWidth } = useResponsive()
 
   // Below `stackBelow` a row becomes a key–value card instead of a slice of a

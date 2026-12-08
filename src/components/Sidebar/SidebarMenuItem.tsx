@@ -140,7 +140,9 @@ export function SidebarMenuItem({
       }
       trailingItems.push(
         <View key="badge" style={badgeStyle}>
-          <Text style={styles.badgeText}>{badge}</Text>
+          <Text style={styles.badgeText} allowFontScaling={false}>
+            {badge}
+          </Text>
         </View>
       )
     }

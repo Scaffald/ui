@@ -45,7 +45,7 @@ export { deprecated, invariant, warning } from "./utils/invariant";
 export { extractPlainText, plainTextToTipTap } from "./utils/tiptap";
 
 // Export hooks
-export { useControlScale, useResponsive, useSidebarState, useWindowDimensions } from "./hooks";
+export { useControlScale, useLargeTextLayout, useResponsive, useSidebarState, useWindowDimensions } from "./hooks";
 export {
   DEFAULT_SERVER_VIEWPORT,
   ServerViewportProvider,

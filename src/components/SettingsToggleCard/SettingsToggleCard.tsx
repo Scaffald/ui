@@ -24,6 +24,7 @@ import { useThemeContext } from '../../theme'
 import { navWebBase, useNavInteraction } from '../Tabs/navInteraction'
 import { Toggle } from '../Toggle'
 import { colors } from '../../tokens/colors'
+import { useLargeTextLayout } from '../../hooks/useLargeTextLayout'
 
 export function SettingsToggleCard({
   icon: Icon,
@@ -38,7 +39,8 @@ export function SettingsToggleCard({
 }: SettingsToggleCardProps) {
   const { theme } = useThemeContext()
   const { isHovered, interactiveProps } = useNavInteraction(disabled)
-  const styles = getSettingsToggleCardStyles(theme, enabled, disabled)
+  const stacked = useLargeTextLayout()
+  const styles = getSettingsToggleCardStyles(theme, enabled, disabled, stacked)
   const iconColor = colors.icon[theme].subtle
 
   const handlePress = () => {
@@ -88,7 +90,7 @@ export function SettingsToggleCard({
         color="primary"
         disabled={disabled}
         accessibilityLabel={pressableProps.accessibilityLabel ?? title}
-        style={{ marginTop: 2 }}
+        style={stacked ? undefined : { marginTop: 2 }}
       />
     </Pressable>
   )

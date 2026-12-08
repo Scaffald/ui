@@ -65,7 +65,9 @@ export function getActionSheetStyles(theme: ResolvedThemeMode) {
   }
 
   const actionButton: ViewStyle = {
-    height: 48,
+    // minHeight, not height: the label scales with the system text size and
+    // may wrap, and a fixed 48 cut it off (#1580).
+    minHeight: 48,
     borderRadius: borderRadius.pill,
     backgroundColor: colors.fills[theme].secondary,
     flexDirection: 'row',
@@ -86,6 +88,8 @@ export function getActionSheetStyles(theme: ResolvedThemeMode) {
     letterSpacing: -0.43,
     color: colors.labels[theme].primary,
     textAlign: 'center',
+    // Lets a long label wrap inside the row instead of running off its edge.
+    flexShrink: 1,
   }
 
   const destructiveText: TextStyle = {
