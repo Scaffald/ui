@@ -38,12 +38,22 @@ describe('Radio', () => {
       expect(onChange).toHaveBeenCalledWith(true)
     })
 
-    it('should call onChange with false when selected radio is pressed', () => {
+    it('stays chosen when a selected radio is pressed again (Scaffald/SaaS#1488)', () => {
       const onChange = vi.fn()
       const { getByRole } = render(<Radio checked={true} onChange={onChange} />)
 
       fireEvent.press(getByRole('radio'))
-      expect(onChange).toHaveBeenCalledWith(false)
+      expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it('stays chosen when uncontrolled, too', () => {
+      const onChange = vi.fn()
+      const { getByRole } = render(<Radio onChange={onChange} />)
+
+      fireEvent.press(getByRole('radio'))
+      fireEvent.press(getByRole('radio'))
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange).toHaveBeenCalledWith(true)
     })
   })
 

@@ -26,7 +26,7 @@
  */
 
 import { Platform, type ViewStyle } from 'react-native'
-import { boxShadows } from '../tokens/shadows'
+import { boxShadows, focusRing } from '../tokens/shadows'
 import type { ResolvedThemeMode } from '../tokens/colors'
 
 export type ShadowType = 'base' | 'button' | 'card' | 'dropdown'
@@ -48,12 +48,15 @@ const shadowTypeToBoxShadow: Record<ShadowType, keyof typeof boxShadows> = {
  * @param isFocused - Whether the element is focused
  * @param disabled - Whether the element is disabled
  * @param shadowType - Type of shadow to apply with focus ring
+ * @param theme - Current theme. With it the ring is `focusRing[theme]` (a
+ *   page-coloured gap, then teal); without it, the theme-neutral `focusBase`.
  * @returns ViewStyle with focus ring or empty object
  */
 export function getFocusRingStyle(
   isFocused: boolean,
   disabled: boolean = false,
-  shadowType: 'base' | 'button' = 'base'
+  shadowType: 'base' | 'button' = 'base',
+  theme?: ResolvedThemeMode
 ): ViewStyle {
   // Don't show focus ring if not focused, disabled, or on native
   if (!isFocused || disabled || Platform.OS !== 'web') {
@@ -61,10 +64,8 @@ export function getFocusRingStyle(
   }
 
   // Combine focus ring with optional shadow
-  const shadow =
-    shadowType === 'button'
-      ? `${boxShadows.focusBase}, ${boxShadows.button}`
-      : boxShadows.focusBase
+  const ring = theme ? focusRing[theme].boxShadow : boxShadows.focusBase
+  const shadow = shadowType === 'button' ? `${ring}, ${boxShadows.button}` : ring
 
   return { boxShadow: shadow } as ViewStyle
 }
@@ -124,6 +125,6 @@ export function getCombinedFocusStyle(
   }
 
   return {
-    boxShadow: `${boxShadows.focusBase}, ${baseShadow}`,
+    boxShadow: `${theme ? focusRing[theme].boxShadow : boxShadows.focusBase}, ${baseShadow}`,
   } as ViewStyle
 }

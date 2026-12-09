@@ -86,10 +86,11 @@ export function Radio({
   const displayMessage = shouldShowError && errorMessage ? errorMessage : helperText
 
   const handlePress = () => {
-    if (disabled) return
-    const newValue = !checked
-    if (!isControlled) setInternalChecked(newValue)
-    onChange?.(newValue)
+    // A radio is cleared by choosing a sibling, never by pressing it again
+    // (Scaffald/SaaS#1488).
+    if (disabled || checked) return
+    if (!isControlled) setInternalChecked(true)
+    onChange?.(true)
   }
 
   const sizeConfig = getRadioSizeConfig(size)

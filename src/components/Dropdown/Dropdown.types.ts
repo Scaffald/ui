@@ -237,6 +237,15 @@ export interface DropdownItemProps extends Omit<PressableProps, 'style' | 'child
   checked?: boolean
 
   /**
+   * The row is one of a multi-select set: it always draws its 16px box, empty
+   * when `checked` is false, and is a `menuitemcheckbox`. A checkable row
+   * takes no selected wash; the box is the signal. Without it, `checked`
+   * alone behaves as before (a box only when true).
+   * @default false
+   */
+  checkable?: boolean
+
+  /**
    * Selected state (synonym for active state)
    * @default false
    */
