@@ -14,6 +14,7 @@
 
 import { ArrowUpDown } from 'lucide-react-native'
 import { useCallback, useMemo, useState } from 'react'
+import { useStableComponent } from './useStableComponent'
 import type { ToolbarButtonConfig } from '../../ToolbarButton'
 import { ActionSheet } from '../../ActionSheet'
 import { useThemeContext } from '../../../theme'
@@ -55,21 +56,18 @@ export function useSortSheet<T extends string = string>(options: UseSortSheetOpt
     accessibilityLabel: 'Sort options',
   }), [t, open])
 
-  const SortSheet = useMemo(() => {
-    return function SortSheetComponent() {
-      return (
-        <ActionSheet
-          visible={isOpen}
-          onClose={close}
-          title={title}
-          actions={sortOptions.map((opt) => ({
-            label: `${opt.label}${sortBy === opt.value ? ' ✓' : ''}`,
-            onPress: () => setSortBy(opt.value),
-          }))}
-        />
-      )
-    }
-  }, [isOpen, close, title, sortOptions, sortBy, setSortBy])
+  // One component for the life of the host: see useStableComponent.
+  const SortSheet = useStableComponent(() => (
+    <ActionSheet
+      visible={isOpen}
+      onClose={close}
+      title={title}
+      actions={sortOptions.map((opt) => ({
+        label: `${opt.label}${sortBy === opt.value ? ' ✓' : ''}`,
+        onPress: () => setSortBy(opt.value),
+      }))}
+    />
+  ))
 
   return {
     sortBy,

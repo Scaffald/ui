@@ -12,6 +12,7 @@
 
 import { Search } from 'lucide-react-native'
 import { useCallback, useMemo, useState } from 'react'
+import { useStableComponent } from './useStableComponent'
 import type { ToolbarButtonConfig } from '../../ToolbarButton'
 import { Sheet, SheetHeader, SheetContent } from '../../Sheet'
 import { ToolbarSearchBar } from '../../ToolbarSearchBar'
@@ -50,22 +51,19 @@ export function useSearchSheet(options: UseSearchSheetOptions = {}) {
     accessibilityLabel: 'Open search',
   }), [hasSearch, t, open])
 
-  const SearchSheet = useMemo(() => {
-    return function SearchSheetComponent() {
-      return (
-        <Sheet visible={isOpen} onClose={close} height="auto">
-          <SheetHeader title="Search" onClose={close} />
-          <SheetContent>
-            <ToolbarSearchBar
-              value={searchValue}
-              onChangeText={setSearchValue}
-              placeholder={placeholder}
-            />
-          </SheetContent>
-        </Sheet>
-      )
-    }
-  }, [isOpen, close, searchValue, setSearchValue, placeholder])
+  // One component for the life of the host: see useStableComponent.
+  const SearchSheet = useStableComponent(() => (
+    <Sheet visible={isOpen} onClose={close} height="auto">
+      <SheetHeader title="Search" onClose={close} />
+      <SheetContent>
+        <ToolbarSearchBar
+          value={searchValue}
+          onChangeText={setSearchValue}
+          placeholder={placeholder}
+        />
+      </SheetContent>
+    </Sheet>
+  ))
 
   return {
     searchValue,
