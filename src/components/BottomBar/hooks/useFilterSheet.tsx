@@ -16,6 +16,7 @@
 
 import { SlidersHorizontal } from 'lucide-react-native'
 import { useCallback, useMemo, useState } from 'react'
+import { useStableComponent } from './useStableComponent'
 import { Pressable, View } from 'react-native'
 import type { ToolbarButtonConfig } from '../../ToolbarButton'
 import { Sheet, SheetHeader, SheetContent } from '../../Sheet'
@@ -98,48 +99,45 @@ export function useFilterSheet(options: UseFilterSheetOptions) {
     accessibilityLabel: 'Open filters',
   }), [hasActiveFilters, activeFilterColor, t, open])
 
-  const FilterSheet = useMemo(() => {
-    return function FilterSheetComponent() {
-      return (
-        <Sheet visible={isOpen} onClose={close} height="half">
-          <SheetHeader title={title} onClose={close} />
-          <SheetContent>
-            <View style={{ gap: 20 }}>
-              {controls.map((control, idx) => (
-                <View key={control.key}>
-                  {idx > 0 && (
-                    <View style={{ height: 1, backgroundColor: colors.border[t].default, marginVertical: 10 }} />
-                  )}
-                  <View style={{ gap: 12 }}>
-                    {control.type === 'checkbox-group' && (
-                      <CheckboxGroupControl
-                        control={control}
-                        value={(values[control.key] as string[]) ?? []}
-                        onChange={(next) =>
-                          setValues((prev) => ({ ...prev, [control.key]: next }))
-                        }
-                        theme={t}
-                      />
-                    )}
-                    {control.type === 'range' && (
-                      <RangeControl
-                        control={control}
-                        value={(values[control.key] as number) ?? control.min ?? 0}
-                        onChange={(next) =>
-                          setValues((prev) => ({ ...prev, [control.key]: next }))
-                        }
-                        theme={t}
-                      />
-                    )}
-                  </View>
-                </View>
-              ))}
+  // One component for the life of the host: see useStableComponent.
+  const FilterSheet = useStableComponent(() => (
+    <Sheet visible={isOpen} onClose={close} height="half">
+      <SheetHeader title={title} onClose={close} />
+      <SheetContent>
+        <View style={{ gap: 20 }}>
+          {controls.map((control, idx) => (
+            <View key={control.key}>
+              {idx > 0 && (
+                <View style={{ height: 1, backgroundColor: colors.border[t].default, marginVertical: 10 }} />
+              )}
+              <View style={{ gap: 12 }}>
+                {control.type === 'checkbox-group' && (
+                  <CheckboxGroupControl
+                    control={control}
+                    value={(values[control.key] as string[]) ?? []}
+                    onChange={(next) =>
+                      setValues((prev) => ({ ...prev, [control.key]: next }))
+                    }
+                    theme={t}
+                  />
+                )}
+                {control.type === 'range' && (
+                  <RangeControl
+                    control={control}
+                    value={(values[control.key] as number) ?? control.min ?? 0}
+                    onChange={(next) =>
+                      setValues((prev) => ({ ...prev, [control.key]: next }))
+                    }
+                    theme={t}
+                  />
+                )}
+              </View>
             </View>
-          </SheetContent>
-        </Sheet>
-      )
-    }
-  }, [isOpen, close, title, controls, values, setValues, t])
+          ))}
+        </View>
+      </SheetContent>
+    </Sheet>
+  ))
 
   return {
     values,
