@@ -127,21 +127,29 @@ export interface TabsProps {
   triggerSizing?: 'auto' | 'equal' | 'fixed'
 
   /**
-   * When true and orientation is horizontal, the tab list scrolls horizontally on small viewports.
+   * When true and orientation is horizontal, the tabs are one line that
+   * scrolls sideways when it does not fit, at every width. The selected tab
+   * is kept in view.
    * @default false
    */
   scrollable?: boolean
 
   /**
-   * Viewport width below which a horizontal tab strip wraps onto more than one
-   * line instead of running off the right edge.
+   * Viewport width below which a horizontal tab strip stops running off the
+   * right edge.
    *
    * Five tabs on a 390px screen put the last one half off-frame with nothing
    * saying the strip continued — so it read as the end of the list rather than
-   * a tab you could reach. Wrapping shows all of them.
+   * a tab you could reach. Below this width:
    *
-   * Ignored when `scrollable` is set: that caller asked for a scroller.
-   * Set 0 to keep a single line at every width.
+   * - `type="folder"` becomes one line that scrolls sideways, keeps the
+   *   selected tab in view and fades at an edge with more tabs past it.
+   *   Wrapped, a folder's second row no longer touched its panel
+   *   (Scaffald/SaaS#1534).
+   * - every other type wraps onto more lines, which shows all the tabs.
+   *
+   * Ignored when `scrollable` is set: that caller gets the scrolling line at
+   * every width. Set 0 to keep a single line that neither wraps nor scrolls.
    *
    * @default 768
    */
@@ -330,6 +338,13 @@ export interface TabsContextValue {
    * `id` and `aria-labelledby` for the panel of the tab with this value.
    */
   getPanelProps?: (value: string) => TabPanelProps
+
+  /**
+   * Set while the triggers sit in the one-line scrolling strip (`scrollable`,
+   * or folder tabs at a phone width). `touch` is true where a finger is the
+   * pointer: the scroller clips touch slop, so the tab is drawn at 44px.
+   */
+  strip?: { touch: boolean }
 }
 
 /** What `getTriggerNavProps` returns. Empty on native. */

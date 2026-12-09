@@ -38,7 +38,7 @@ import { useThemeContext } from '../../theme'
 import { useControlScale } from '../../hooks/useControlScale'
 import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { a11yState } from '../../accessibility/a11yState'
-import { hitSlopFor } from '../../accessibility/hitTarget'
+import { hitTargetProps } from '../../accessibility/hitTarget'
 import { controlWebBase, neutralStates, useControlInteraction } from '../Button/interaction'
 import { getChipStyles, getChipTextStyles, getChipSizeConfig, getChipPalette, staticStyles as styles } from './Chip.styles'
 
@@ -107,7 +107,7 @@ export function Chip({
         disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={typeof children === 'string' ? `Remove ${children}` : 'Remove'}
-        hitSlop={hitSlopFor(hit, hit)}
+        {...hitTargetProps(hit, hit)}
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
           styles.closeButton,
           controlWebBase(disabled),
@@ -131,7 +131,7 @@ export function Chip({
   return (
     <Pressable
       onPress={interactive ? handlePress : undefined}
-      hitSlop={interactive ? hitSlopFor(sizeConfig.height) : undefined}
+      {...(interactive ? hitTargetProps(sizeConfig.height) : null)}
       disabled={disabled || !interactive}
       focusable={interactive && !disabled}
       accessibilityRole={interactive ? 'button' : undefined}

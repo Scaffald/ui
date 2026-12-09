@@ -50,3 +50,4 @@ export {
   getFieldHelperStyle,
 } from "./field";
 export type { FieldSize, FieldSizeConfig, FieldPalette, FieldBoxState } from "./field";
+export { getPhoneInputText, usePhoneInputText, PHONE_WEB_INPUT_FONT_SIZE } from './usePhoneInputText'

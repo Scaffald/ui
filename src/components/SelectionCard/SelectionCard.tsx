@@ -162,7 +162,10 @@ export function SelectionCard({
     )
   }
 
-  // Render the appropriate selection control
+  // The control is a picture of the card's state. The card is the control:
+  // its Pressable carries the role, the checked state and the one press
+  // handler. A live Checkbox / Radio / Toggle here was a second control
+  // inside the first, with its own `onChange` (Scaffald/SaaS#1493).
   const renderSelectionControl = () => {
     // Map color to appropriate type for each control
     const checkboxColor: CheckboxColor =
@@ -171,34 +174,12 @@ export function SelectionCard({
 
     switch (type) {
       case 'radio':
-        return (
-          <Radio
-            checked={selected}
-            onChange={onChange}
-            disabled={disabled}
-            size={size}
-            color={radioColor}
-          />
-        )
+        return <Radio decorative checked={selected} disabled={disabled} size={size} color={radioColor} />
       case 'toggle':
-        return (
-          <Toggle
-            checked={selected}
-            onChange={onChange}
-            disabled={disabled}
-            size={size}
-            color={color}
-          />
-        )
+        return <Toggle decorative checked={selected} disabled={disabled} size={size} color={color} />
       default:
         return (
-          <Checkbox
-            checked={selected}
-            onChange={onChange}
-            disabled={disabled}
-            size={size}
-            color={checkboxColor}
-          />
+          <Checkbox decorative checked={selected} disabled={disabled} size={size} color={checkboxColor} />
         )
     }
   }

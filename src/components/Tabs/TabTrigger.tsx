@@ -13,7 +13,7 @@ import { useControlScale } from '../../hooks/useControlScale'
 import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { useFocusVisible } from '../../platform/web/useFocusVisible'
 import { navFocusRing, navWebBase } from './navInteraction'
-import { hitSlopFor } from '../../accessibility/hitTarget'
+import { hitTargetProps, MIN_HIT_TARGET } from '../../accessibility/hitTarget'
 
 export function TabTrigger({
   children,
@@ -52,7 +52,23 @@ export function TabTrigger({
   // Tabs at `sm` (32) and `md` (36) take a 44pt touch on native (#1540).
   const triggerHeight = (StyleSheet.flatten(styles.container) as { height?: unknown } | undefined)
     ?.height
-  const hitSlop = hitSlopFor(typeof triggerHeight === 'number' ? triggerHeight : undefined)
+  // In the scrolling strip the scroller clips that slop and the strip's frame
+  // draws the hairline: the tab is drawn at the target instead, and stands on
+  // the frame's line rather than overlapping its own list's.
+  const strip = tabsContext.strip
+  const stripStyle = strip
+    ? {
+        marginBottom: 0,
+        ...(strip.touch && {
+          minHeight: MIN_HIT_TARGET,
+          ...(typeof triggerHeight === 'number' &&
+            triggerHeight < MIN_HIT_TARGET && { height: MIN_HIT_TARGET }),
+        }),
+      }
+    : null
+  const hitTarget = strip?.touch
+    ? {}
+    : hitTargetProps(typeof triggerHeight === 'number' ? triggerHeight : undefined)
   const {
     onFocus: onFocusNav,
     onBlur: onBlurNav,
@@ -67,7 +83,7 @@ export function TabTrigger({
 
   return (
     <Pressable
-      hitSlop={hitSlop}
+      {...hitTarget}
       {...triggerProps}
       // Composed, not replaced: a caller's onFocus/onBlur still runs and the
       // focus ring still tracks the keyboard.
@@ -87,6 +103,7 @@ export function TabTrigger({
       accessibilityLabel={label}
       style={({ pressed }) => [
         styles.container,
+        stripStyle,
         navWebBase(itemContext.disabled),
         pressed && !itemContext.disabled && !itemContext.isSelected && { opacity: 0.72 },
         navFocusRing(theme, isFocusVisible && !itemContext.disabled, {

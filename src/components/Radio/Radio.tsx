@@ -33,7 +33,8 @@
  */
 
 import { useState } from 'react'
-import { View, Pressable } from 'react-native'
+import { View } from 'react-native'
+import { SelectionRoot } from '../Checkbox/SelectionRoot'
 import type { RadioProps } from './Radio.types'
 import { RadioIcon } from './RadioIcon'
 import { useThemeContext } from '../../theme'
@@ -57,6 +58,7 @@ export function Radio({
   size = 'md',
   color = 'primary',
   disabled = false,
+  decorative = false,
   error = false,
   errorMessage,
   showError = true,
@@ -95,7 +97,8 @@ export function Radio({
 
   return (
     <View style={[styles.container, style]}>
-      <Pressable
+      <SelectionRoot
+        decorative={decorative}
         onPress={handlePress}
         disabled={disabled}
         accessibilityRole="radio"
@@ -149,7 +152,7 @@ export function Radio({
             </>
           )
         }}
-      </Pressable>
+      </SelectionRoot>
     </View>
   )
 }

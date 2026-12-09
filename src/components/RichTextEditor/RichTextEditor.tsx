@@ -17,6 +17,7 @@ import {
   getFieldPalette,
   getFieldTextStyle,
 } from '../Input/field'
+import { usePhoneInputText } from '../Input/usePhoneInputText'
 
 const DEFAULT_MIN_HEIGHT = 120
 
@@ -36,6 +37,7 @@ export function RichTextEditor({
   children,
 }: RichTextEditorProps) {
   const { theme } = useThemeContext()
+  const phoneInputText = usePhoneInputText()
   const [focused, setFocused] = useState(false)
   const [hovered, setHovered] = useState(false)
   // Inside a FormField, name the editor from the field's label (#1556).
@@ -85,6 +87,7 @@ export function RichTextEditor({
           aria-invalid={hasError || undefined}
           style={[
             getFieldTextStyle(theme, 'md', { disabled }),
+            phoneInputText,
             {
               flex: 1,
               alignSelf: 'stretch',

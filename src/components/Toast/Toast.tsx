@@ -23,11 +23,11 @@ import { getShadowStyle, getStateTransition, surfaceMotion } from '../Card/surfa
 import { Text } from '../Typography'
 import { Row } from '../Layout'
 import type { ToastProps, ToastVariant } from './Toast.types'
-import { hitSlopFor } from '../../accessibility/hitTarget'
+import { hitSlopProps, hitTargetProps } from '../../accessibility/hitTarget'
 import { useReducedMotion } from '../../animation/useReducedMotion'
 
 /** The dismiss cross is drawn at 24px and takes a 44pt touch (#1540). */
-const DISMISS_HIT_SLOP = hitSlopFor(24, 24)
+const DISMISS_HIT_TARGET = hitTargetProps(24, 24)
 
 /**
  * A toast floats over the page and cannot scroll, so at the largest
@@ -249,7 +249,7 @@ export function Toast({
                   action.onPress()
                   handleDismiss()
                 }}
-                hitSlop={8}
+                {...hitSlopProps(8)}
                 accessibilityRole="button"
                 accessibilityLabel={action.label}
                 style={({ pressed }) => [styles.actionButton, pressed && styles.actionPressed]}
@@ -277,7 +277,7 @@ export function Toast({
         {dismissible && (
           <Pressable
             onPress={handleDismiss}
-            hitSlop={DISMISS_HIT_SLOP}
+            {...DISMISS_HIT_TARGET}
             style={(state) => {
               const { pressed, hovered } = state as typeof state & { hovered?: boolean }
               return [

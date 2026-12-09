@@ -38,6 +38,15 @@ export interface ModalProps {
   closeOnEscapeKey?: boolean
 
   /**
+   * Keep the dialog clear of the on-screen keyboard. On iOS the overlay pads
+   * itself by the keyboard's height, so the dialog re-centres in the space
+   * above it and is never taller than that space. Android resizes the modal
+   * window itself; the web scrolls the focused field into view.
+   * @default true
+   */
+  avoidKeyboard?: boolean
+
+  /**
    * Custom width for the modal
    * @default 520
    */

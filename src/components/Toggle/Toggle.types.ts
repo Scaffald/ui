@@ -8,6 +8,15 @@ export type ToggleState = 'default' | 'hover' | 'focused' | 'disabled'
 
 export interface ToggleProps {
   /**
+   * Draw the control without making it one: no press, no focus, hidden from
+   * assistive technology. For a control shown inside something that is
+   * already the control (a selectable card, a menu row), which owns the role,
+   * the state and the press. `onChange` is not called.
+   * @default false
+   */
+  decorative?: boolean
+
+  /**
    * Whether the toggle is checked (on)
    */
   checked?: boolean

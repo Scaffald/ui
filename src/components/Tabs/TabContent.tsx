@@ -9,6 +9,7 @@ import { useTabItemContext } from './TabItem'
 import { useTabsContext } from './TabsContext'
 import { getTabContentStyles } from './Tabs.styles'
 import { useThemeContext } from '../../theme'
+import { spacing } from '../../tokens/spacing'
 
 export function TabContent({
   children,
@@ -27,7 +28,18 @@ export function TabContent({
   const styles = getTabContentStyles(tabsContext.contentVariant, theme)
 
   return (
-    <View role="tabpanel" {...itemContext.getPanelProps?.()} style={[styles.container, containerStyle]}>
+    <View
+      role="tabpanel"
+      {...itemContext.getPanelProps?.()}
+      style={[
+        styles.container,
+        // Beside a vertical tab list the panel's first line sits level with
+        // the first tab's label.
+        tabsContext.orientation === 'vertical' &&
+          tabsContext.contentVariant !== 'bordered' && { paddingTop: spacing[6] },
+        containerStyle,
+      ]}
+    >
       {typeof children === 'string' ? (
         <Text style={[styles.content, contentStyle]}>
           {children}

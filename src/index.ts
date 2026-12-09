@@ -45,7 +45,7 @@ export { deprecated, invariant, warning } from "./utils/invariant";
 export { extractPlainText, plainTextToTipTap } from "./utils/tiptap";
 
 // Export hooks
-export { useControlScale, useLargeTextLayout, useLayoutWidth, useResponsive, useSidebarState, useWindowDimensions } from "./hooks";
+export { useControlScale, useLargeTextLayout, useLayoutWidth, useResponsive, useSidebarState, useTouchSizing, useWindowDimensions } from "./hooks";
 export {
   DEFAULT_SERVER_VIEWPORT,
   ServerViewportProvider,
@@ -140,8 +140,12 @@ export {
   getFocusRingStyles,
   // Touch targets
   hitSlopFor,
+  hitSlopProps,
+  hitTargetProps,
   LiveRegion,
   MIN_HIT_TARGET,
+  // Dialog names
+  setUnnamedDialogHandler,
   SkipLink,
   // Announcements
   useAnnouncer,
@@ -155,6 +159,7 @@ export {
   // Components
   VisuallyHidden,
 } from "./accessibility";
+export type { HitTargetProps, UnnamedDialogHandler } from "./accessibility";
 // [SC-27 hidden 2026-06-23 — dead export, see UI-KIT-INVENTORY.md]
 // export type {
 //   AccessibilityProps,

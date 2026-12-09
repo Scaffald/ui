@@ -222,7 +222,7 @@ export const Everything: Story = {
  */
 export const Mobile: Story = {
   ...Everything,
-  parameters: { viewport: { defaultViewport: 'mobile' } },
+  parameters: { viewport: { defaultViewport: 'phone' } },
 }
 
 const styles = StyleSheet.create({
@@ -263,6 +263,39 @@ export const WithTabs: Story = {
         searchPlaceholder="Search your postings…"
         resultCount={tab === 'open' ? 3 : tab === 'paused' ? 1 : 12}
         resultNoun="posting"
+      />
+    )
+  },
+}
+
+/**
+ * Five counted tabs at a phone width (the worker's Applications screen): one
+ * scrolling line that stays attached to the toolbar panel, where it used to
+ * wrap onto two rows (Scaffald/SaaS#1534). The filter panel it opens is a
+ * dialog named "Filters and sort" (Scaffald/SaaS#1612).
+ */
+export const WithTabsOnPhone: Story = {
+  parameters: { viewport: { defaultViewport: 'phone' } },
+  render: () => {
+    const [tab, setTab] = useState('review')
+    const [search, setSearch] = useState('')
+    return (
+      <ListToolbar
+        tabs={[
+          { key: 'all', label: 'All', count: 12 },
+          { key: 'submitted', label: 'Submitted', count: 4 },
+          { key: 'review', label: 'In review', count: 3 },
+          { key: 'interview', label: 'Interview', count: 2 },
+          { key: 'completed', label: 'Completed', count: 3 },
+        ]}
+        activeTab={tab}
+        onTabChange={setTab}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search applications"
+        filterContent={<Text style={styles.hint}>Stage, trade and date filters go here.</Text>}
+        resultCount={3}
+        resultNoun="application"
       />
     )
   },

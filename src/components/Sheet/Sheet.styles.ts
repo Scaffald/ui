@@ -65,6 +65,9 @@ export function getSheetStyles(
     container: {
       height: isAutoHeight ? undefined : sheetHeight,
       maxHeight: isAutoHeight ? sheetHeight : undefined,
+      // With the keyboard up the overlay is shorter than the sheet can be:
+      // the sheet gives up height rather than run off the top of the screen.
+      flexShrink: 1,
       // The modal level of the shared surface language, rounded on the edge
       // that faces the content only.
       ...getSurfaceStyle(theme, 'modal'),

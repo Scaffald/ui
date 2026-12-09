@@ -55,6 +55,7 @@ import {
   getFieldTextStyle,
   type FieldSize,
 } from '../Input/field'
+import { usePhoneInputText } from '../Input/usePhoneInputText'
 import { AnchoredOverlay, useListboxNavigation } from '../AnchoredOverlay'
 import type { ListboxOptionProps } from '../AnchoredOverlay'
 
@@ -87,6 +88,7 @@ export function SearchSelect({
   testID,
 }: SearchSelectProps) {
   const { theme } = useThemeContext()
+  const phoneInputText = usePhoneInputText()
 
   const select = useSearchSelect({
     options,
@@ -152,7 +154,7 @@ export function SearchSelect({
         {select.isOpen && searchable ? (
           <TextInput
             ref={select.inputRef}
-            style={styles.searchInput}
+            style={[styles.searchInput, phoneInputText]}
             value={select.searchQuery}
             onChangeText={select.setSearchQuery}
             placeholder={searchPlaceholder}

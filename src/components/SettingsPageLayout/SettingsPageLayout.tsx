@@ -128,6 +128,11 @@ export function SettingsPageLayout({
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
+          // A pixel over the strip's hairline, so the selected tab's 2px
+          // indicator covers the line instead of sitting above it. The
+          // scroller clips, so the tab cannot reach the line with a margin
+          // of its own (Scaffald/SaaS#1497).
+          style={{ marginBottom: -1 }}
           contentContainerStyle={{ paddingHorizontal: spacing[12] }}
         >
           <View

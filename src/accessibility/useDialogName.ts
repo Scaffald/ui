@@ -26,6 +26,38 @@ export interface UseDialogNameReturn extends DialogNameContext {
 
 const warned = new Set<string>()
 
+/** Called with the component name ("Sheet", "Popover") of a dialog that opened with no name. */
+export type UnnamedDialogHandler = (component: string) => void
+
+let unnamedDialogHandler: UnnamedDialogHandler | null = null
+
+/**
+ * Replace what happens when a `Sheet` or `Popover` opens with no accessible
+ * name (Scaffald/SaaS#1612).
+ *
+ * By default a development build warns in the console once per component and
+ * every other build says nothing, which is easy to miss: eight call sites
+ * shipped unnamed after the warning landed. A handler set here is called in
+ * every build, each time an unnamed dialog opens, so a test setup can make
+ * the case fail:
+ *
+ * ```ts
+ * // vitest.setup.ts
+ * import { setUnnamedDialogHandler } from '@scaffald/ui'
+ * setUnnamedDialogHandler((component) => {
+ *   throw new Error(`${component} opened with no accessible name`)
+ * })
+ * ```
+ *
+ * The handler runs from a timer, after the header has had its chance to
+ * register a title, so a throw surfaces as an unhandled error (which fails a
+ * vitest run) rather than inside the render. Pass `null` to restore the
+ * default.
+ */
+export function setUnnamedDialogHandler(handler: UnnamedDialogHandler | null): void {
+  unnamedDialogHandler = handler
+}
+
 export function useDialogName(
   component: string,
   accessibilityLabel: string | undefined,
@@ -42,10 +74,15 @@ export function useDialogName(
   const hasTitle = titles > 0
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== 'development') return
-    if (!open || accessibilityLabel || hasTitle || warned.has(component)) return
+    if (!open || accessibilityLabel || hasTitle) return
+    const handler = unnamedDialogHandler
+    if (!handler && (process.env.NODE_ENV !== 'development' || warned.has(component))) return
     // After the children's effects: a header registers on mount.
     const timer = setTimeout(() => {
+      if (handler) {
+        handler(component)
+        return
+      }
       if (warned.has(component)) return
       warned.add(component)
       console.warn(

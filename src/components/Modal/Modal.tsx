@@ -23,12 +23,13 @@
  */
 
 import { useState, useEffect, useCallback, forwardRef, useRef, useMemo, useId } from 'react'
-import { View, Modal as RNModal, Platform, } from 'react-native'
+import { View, Modal as RNModal, Platform, KeyboardAvoidingView } from 'react-native'
 import type { ModalProps } from './Modal.types'
 import { getModalStyles } from './Modal.styles'
 import { useThemeContext } from '../../theme'
 import { useFocusTrap } from '../../accessibility/useFocusTrap'
 import { ModalContext } from './ModalContext'
+import { getDialogSurfaceProps, getOverlayKeyboardProps } from '../../accessibility/dialogSurface'
 
 const logger = {
   debug: (msg: string, data?: Record<string, unknown>) => {
@@ -45,6 +46,7 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
   onClose,
   closeOnBackdropPress = true,
   closeOnEscapeKey = true,
+  avoidKeyboard = true,
   width = 520,
   style,
   children,
@@ -247,7 +249,10 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
       statusBarTranslucent
       testID={testID}
     >
-      <View
+      {/* The overlay pads itself clear of the keyboard on iOS, so the dialog
+          re-centres in the space above it (Scaffald/SaaS#1543). */}
+      <KeyboardAvoidingView
+        {...getOverlayKeyboardProps(avoidKeyboard)}
         style={styles.overlay}
         onTouchEnd={handleBackdropPress}
         {...(Platform.OS === 'web' && {
@@ -267,17 +272,15 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
               // Prevent click events from bubbling to backdrop handler
               e.stopPropagation()
             },
-            role: 'dialog',
-            'aria-modal': 'true',
             'aria-labelledby': titleId,
           } as Record<string, unknown>)}
-          accessible={true}
-          accessibilityRole="none"
-          accessibilityViewIsModal={true}
+          // Not `accessible`: that would make the dialog one element and hide
+          // its children from VoiceOver and TalkBack (Scaffald/SaaS#1492).
+          {...getDialogSurfaceProps()}
         >
           <ModalContext.Provider value={contextValue}>{children}</ModalContext.Provider>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </RNModal>
   )
 })
