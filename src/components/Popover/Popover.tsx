@@ -96,7 +96,8 @@ interface Position {
   arrowTop?: number
 }
 
-function calculatePosition(
+/** Exported for its test; not part of the package's public API. */
+export function calculatePosition(
   triggerLayout: TriggerLayout,
   popoverSize: { width: number; height: number },
   placement: PopoverPlacement,
@@ -174,8 +175,24 @@ function calculatePosition(
 
   // Clamp to screen bounds
   const padding = 8
+  const wantedLeft = left
+  const wantedTop = top
   left = Math.max(padding, Math.min(left, windowSize.width - popoverSize.width - padding))
   top = Math.max(padding, Math.min(top, windowSize.height - popoverSize.height - padding))
+
+  // The clamp moves the panel, not the trigger: carry the arrow back by the
+  // same distance so it still points at what opened it. On a phone a centred
+  // panel under a left-hand button slid right and left its arrow pointing at
+  // nothing (Scaffald/SaaS#1638). Kept clear of the rounded corners.
+  const corner = 12
+  if (arrowLeft !== undefined && left !== wantedLeft) {
+    const max = popoverSize.width - corner - arrowSize * 2
+    arrowLeft = Math.max(corner, Math.min(arrowLeft + (wantedLeft - left), max))
+  }
+  if (arrowTop !== undefined && top !== wantedTop) {
+    const max = popoverSize.height - corner - arrowSize * 2
+    arrowTop = Math.max(corner, Math.min(arrowTop + (wantedTop - top), max))
+  }
 
   return { top, left, arrowLeft, arrowTop }
 }
