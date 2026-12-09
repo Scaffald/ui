@@ -40,6 +40,7 @@ import { Input } from '../Input'
 import { Popover, PopoverContent } from '../Popover'
 import { Tabs } from '../Tabs'
 import { useLayoutWidth } from '../../hooks/useLayoutWidth'
+import { hitSlopProps } from '../../accessibility/hitTarget'
 import { navA11yState, navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
 import type { ListToolbarFilterChip, ListToolbarProps } from './ListToolbar.types'
 
@@ -143,6 +144,9 @@ export function ListToolbar({
       open={open}
       onOpenChange={setOpen}
       offset={6}
+      // The panel has no header of its own, so the dialog takes the trigger's
+      // name (Scaffald/SaaS#1612).
+      accessibilityLabel="Filters and sort"
       content={<PopoverContent>{filterContent}</PopoverContent>}
     >
       {trigger}
@@ -361,7 +365,7 @@ function FilterChip({ chip }: { chip: ListToolbarFilterChip }) {
           // previous hitSlop of 8 that target was 28px — under the
           // comfortable minimum, on a control whose entire job is to
           // be tapped. The glyph stays small; only the target grows.
-          hitSlop={16}
+          {...hitSlopProps(16)}
           style={[styles.chipClear, navWebBase(), navFocusRing(theme, clear.isFocusVisible)]}
         >
           <X
@@ -384,7 +388,7 @@ function ClearAll({ onPress }: { onPress: () => void }) {
       {...interactiveProps}
       accessibilityRole="button"
       accessibilityLabel="Clear all filters"
-      hitSlop={8}
+      {...hitSlopProps(8)}
       style={[styles.chipLabel, navWebBase(), navFocusRing(theme, isFocusVisible)]}
     >
       <Text

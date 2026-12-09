@@ -82,6 +82,7 @@ import { useReducedMotion } from '../../animation/useReducedMotion'
 import { duration } from '../../tokens/animations'
 import { useStyles } from '../../hooks'
 import { getFieldBorderColor, getFieldPalette } from './field'
+import { usePhoneInputText } from './usePhoneInputText'
 import { useFormFieldA11y } from '../Form/fieldContext'
 
 export const Input = forwardRef<TextInputType, InputProps>(function Input(
@@ -131,6 +132,8 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
   const prefersReducedMotion = useReducedMotion()
   const focusAnimDuration = prefersReducedMotion ? duration.instant : duration.faster
   const { theme } = useThemeContext()
+  // 16px typed text under a phone browser, so iOS Safari does not zoom (#1540).
+  const phoneInputText = usePhoneInputText()
 
   // Resolve error display
   const shouldShowError = showError && error
@@ -366,6 +369,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
             aria-disabled={disabled || undefined}
             style={[
               styles.inputText,
+              phoneInputText,
               // Remove default browser outline on web
               Platform.OS === 'web' && ({ outlineStyle: 'none' } as object),
               contentStyle,

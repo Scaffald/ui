@@ -33,7 +33,8 @@
  */
 
 import { useState } from 'react'
-import { View, Pressable } from 'react-native'
+import { View } from 'react-native'
+import { SelectionRoot } from '../Checkbox/SelectionRoot'
 import type { RadioProps } from './Radio.types'
 import { RadioIcon } from './RadioIcon'
 import { useThemeContext } from '../../theme'
@@ -57,6 +58,7 @@ export function Radio({
   size = 'md',
   color = 'primary',
   disabled = false,
+  decorative = false,
   error = false,
   errorMessage,
   showError = true,
@@ -84,10 +86,11 @@ export function Radio({
   const displayMessage = shouldShowError && errorMessage ? errorMessage : helperText
 
   const handlePress = () => {
-    if (disabled) return
-    const newValue = !checked
-    if (!isControlled) setInternalChecked(newValue)
-    onChange?.(newValue)
+    // A radio is cleared by choosing a sibling, never by pressing it again
+    // (Scaffald/SaaS#1488).
+    if (disabled || checked) return
+    if (!isControlled) setInternalChecked(true)
+    onChange?.(true)
   }
 
   const sizeConfig = getRadioSizeConfig(size)
@@ -95,7 +98,8 @@ export function Radio({
 
   return (
     <View style={[styles.container, style]}>
-      <Pressable
+      <SelectionRoot
+        decorative={decorative}
         onPress={handlePress}
         disabled={disabled}
         accessibilityRole="radio"
@@ -149,7 +153,7 @@ export function Radio({
             </>
           )
         }}
-      </Pressable>
+      </SelectionRoot>
     </View>
   )
 }

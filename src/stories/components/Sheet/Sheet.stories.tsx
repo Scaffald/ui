@@ -153,6 +153,35 @@ function SheetWithFormDemo() {
   )
 }
 
+function SheetKeyboardDemo() {
+  const [visible, setVisible] = useState(false)
+  const [reason, setReason] = useState('')
+
+  return (
+    <View>
+      <Button onPress={() => setVisible(true)}>Report this job</Button>
+      <Sheet visible={visible} onClose={() => setVisible(false)} height="auto">
+        <SheetHeader title="Report this job" onClose={() => setVisible(false)} />
+        <SheetContent>
+          <Input
+            label="What is wrong with it?"
+            placeholder="The pay shown is not what was offered"
+            value={reason}
+            onChangeText={setReason}
+            multiline
+          />
+        </SheetContent>
+        <SheetFooter>
+          <Button variant="outline" onPress={() => setVisible(false)}>
+            Cancel
+          </Button>
+          <Button onPress={() => setVisible(false)}>Send report</Button>
+        </SheetFooter>
+      </Sheet>
+    </View>
+  )
+}
+
 function SheetNoHandleDemo() {
   const [visible, setVisible] = useState(false)
 
@@ -289,6 +318,19 @@ export const HeightVariants: StoryObj = {
 export const FormSheet: StoryObj = {
   name: 'Form Sheet',
   render: () => <SheetWithFormDemo />,
+}
+
+/**
+ * A sheet with a field and a footer (Scaffald/SaaS#1543). On iOS the sheet
+ * rides up on the keyboard, so the field and the footer's actions stay above
+ * it; a sheet taller than the space left shrinks and its content scrolls.
+ * Android resizes the modal window; a browser scrolls the field into view.
+ * Needs a device or simulator to see: a desktop browser has no keyboard.
+ */
+export const KeyboardForm: StoryObj = {
+  name: 'Keyboard: field and footer',
+  parameters: { viewport: { defaultViewport: 'phone' } },
+  render: () => <SheetKeyboardDemo />,
 }
 
 export const ScrollableContent: StoryObj = {

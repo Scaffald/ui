@@ -277,8 +277,10 @@ export const MenuAnatomy: Story = {
               <DropdownItem>Plumber</DropdownItem>
             </DropdownSection>
             <DropdownSection heading="Multi-select">
-              <DropdownItem checked>Weekdays</DropdownItem>
-              <DropdownItem>Weekends</DropdownItem>
+              <DropdownItem checkable checked>
+                Weekdays
+              </DropdownItem>
+              <DropdownItem checkable>Weekends</DropdownItem>
               <DropdownItem showToggle toggleValue>
                 Notify me
               </DropdownItem>

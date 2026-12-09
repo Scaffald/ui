@@ -8,6 +8,15 @@ export type RadioState = 'default' | 'hover' | 'focused' | 'disabled' | 'error'
 
 export interface RadioProps {
   /**
+   * Draw the control without making it one: no press, no focus, hidden from
+   * assistive technology. For a control shown inside something that is
+   * already the control (a selectable card, a menu row), which owns the role,
+   * the state and the press. `onChange` is not called.
+   * @default false
+   */
+  decorative?: boolean
+
+  /**
    * Whether the radio is checked
    */
   checked?: boolean

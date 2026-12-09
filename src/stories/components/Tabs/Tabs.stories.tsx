@@ -178,6 +178,59 @@ export const FolderWithCounts: Story = {
   ),
 }
 
+const APPLICATION_TABS: Array<[string, string]> = [
+  ['all', 'All · 12'],
+  ['submitted', 'Submitted · 4'],
+  ['review', 'In review · 3'],
+  ['interview', 'Interview · 2'],
+  ['completed', 'Completed · 3'],
+]
+
+function FolderOnPanel({ tabs, initial }: { tabs: Array<[string, string]>; initial: string }) {
+  const [value, setValue] = useState(initial)
+  return (
+    <View>
+      <Tabs type="folder" value={value} onValueChange={setValue}>
+        {tabs.map(([key, label]) => (
+          <Tabs.Item key={key} value={key}>
+            <Tabs.Trigger>{label}</Tabs.Trigger>
+          </Tabs.Item>
+        ))}
+      </Tabs>
+      <StoryFrame style={{ borderTopWidth: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0 }}>
+        <StoryText>{tabs.find(([key]) => key === value)?.[1]}</StoryText>
+      </StoryFrame>
+    </View>
+  )
+}
+
+/**
+ * Folder tabs on a phone (Scaffald/SaaS#1534). Below 768px they are one line
+ * that scrolls sideways: the selected tab is kept in view, an edge with more
+ * tabs past it fades, and the hairline stays put so the folder still joins
+ * its panel. They used to wrap 3 + 2, which cut the second row off from the
+ * panel. Each tab is 44px tall here; a scroller clips touch slop.
+ */
+export const FolderOnPhone: Story = {
+  parameters: { viewport: { defaultViewport: 'phone' } },
+  render: () => (
+    <StoryStack>
+      <StorySection title="five tabs" description="The third is selected, so the strip opens scrolled to it.">
+        <FolderOnPanel tabs={APPLICATION_TABS} initial="review" />
+      </StorySection>
+      <StorySection title="eight tabs" description="Selected at the far end.">
+        <FolderOnPanel
+          tabs={[...APPLICATION_TABS, ['offer', 'Offer · 1'], ['hired', 'Hired · 2'], ['withdrawn', 'Withdrawn · 0']]}
+          initial="hired"
+        />
+      </StorySection>
+      <StorySection title="two tabs" description="Nothing to scroll: no fade, and the line still spans the width.">
+        <FolderOnPanel tabs={APPLICATION_TABS.slice(0, 2)} initial="all" />
+      </StorySection>
+    </StoryStack>
+  ),
+}
+
 // Controlled mode
 export const Controlled: Story = {
   render: () => {
@@ -204,17 +257,32 @@ export const Orientations: Story = {
       <StorySection title="horizontal">
         <Strip />
       </StorySection>
-      <StorySection title="vertical" description="Each item's panel opens under its tab.">
+      <StorySection
+        title="vertical"
+        description="The tab column is the list, on a hairline rail the selected indicator covers; the panel opens beside it."
+      >
         <Tabs orientation="vertical" defaultValue="profile">
           <Tabs.Item value="profile">
             <Tabs.Trigger iconStart={User}>Profile</Tabs.Trigger>
+            <Tabs.Content>Name, trade and the photo employers see.</Tabs.Content>
           </Tabs.Item>
           <Tabs.Item value="alerts">
             <Tabs.Trigger iconStart={Bell}>Alerts</Tabs.Trigger>
+            <Tabs.Content>Which changes to an application reach you, and how.</Tabs.Content>
           </Tabs.Item>
           <Tabs.Item value="settings">
             <Tabs.Trigger iconStart={Settings}>Settings</Tabs.Trigger>
+            <Tabs.Content>Sign-in, appearance and your data.</Tabs.Content>
           </Tabs.Item>
+        </Tabs>
+      </StorySection>
+      <StorySection title="vertical, triggers only" description="With no panels the column stands alone.">
+        <Tabs orientation="vertical" color="primary" defaultValue="open">
+          {['Open', 'Paused', 'Closed'].map((label) => (
+            <Tabs.Item key={label} value={label.toLowerCase()}>
+              <Tabs.Trigger>{label}</Tabs.Trigger>
+            </Tabs.Item>
+          ))}
         </Tabs>
       </StorySection>
     </StoryStack>

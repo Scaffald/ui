@@ -17,6 +17,7 @@ import {
 } from '../../../components/Modal'
 import { Button } from '../../../components/Button'
 import { Checkbox } from '../../../components/Checkbox'
+import { Input } from '../../../components/Input'
 import { ThemeProvider } from '../../../theme'
 import { CheckCircle } from 'lucide-react-native'
 import { spacing } from '../../../tokens/spacing'
@@ -258,6 +259,45 @@ export const Shipping: Story = {
           </ModalContent>
           <ModalActions
             primaryAction={{ label: 'Continue', onPress: () => setVisible(false) }}
+            secondaryAction={{ label: 'Cancel', onPress: () => setVisible(false) }}
+          />
+        </Modal>
+      </View>
+    )
+  },
+}
+
+/**
+ * A dialog with a field (Scaffald/SaaS#1543). On iOS the overlay pads itself
+ * by the keyboard, so the dialog re-centres in the space above it and its
+ * actions stay in reach; Android resizes the modal window. With VoiceOver or
+ * TalkBack the title, the field and each action are reachable one by one:
+ * the dialog is no longer a single accessible element (Scaffald/SaaS#1492).
+ * Both need a device or simulator to see.
+ */
+export const FormWithKeyboard: Story = {
+  parameters: { viewport: { defaultViewport: 'phone' } },
+  render: () => {
+    const [visible, setVisible] = useState(false)
+    const [email, setEmail] = useState('')
+    return (
+      <View>
+        <Button onPress={() => setVisible(true)} style={styles.button}>
+          Invite a teammate
+        </Button>
+        <Modal visible={visible} onClose={() => setVisible(false)}>
+          <ModalHeader title="Invite a teammate" onClose={() => setVisible(false)} />
+          <ModalContent>
+            <Input
+              label="Work email"
+              placeholder="name@company.com"
+              value={email}
+              onChangeText={setEmail}
+              helperText="They get a link that lasts seven days."
+            />
+          </ModalContent>
+          <ModalActions
+            primaryAction={{ label: 'Send invite', onPress: () => setVisible(false) }}
             secondaryAction={{ label: 'Cancel', onPress: () => setVisible(false) }}
           />
         </Modal>

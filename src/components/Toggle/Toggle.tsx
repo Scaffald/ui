@@ -10,7 +10,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native'
+import { Animated, Platform, StyleSheet, View } from 'react-native'
+import { SelectionRoot } from '../Checkbox/SelectionRoot'
 import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
@@ -18,7 +19,7 @@ import { lineHeight } from '../../tokens/typography'
 import type { ToggleProps } from './Toggle.types'
 import { useThemeContext } from '../../theme'
 import { a11yState } from '../../accessibility/a11yState'
-import { hitSlopFor } from '../../accessibility/hitTarget'
+import { hitTargetProps } from '../../accessibility/hitTarget'
 import {
   controlWebBase,
   focusRingStyle,
@@ -53,6 +54,7 @@ export function Toggle({
   size = 'md',
   color = 'primary',
   disabled = false,
+  decorative = false,
   error = false,
   errorMessage,
   showError = true,
@@ -150,7 +152,8 @@ export function Toggle({
 
   return (
     <View style={[styles.container, style]}>
-      <Pressable
+      <SelectionRoot
+        decorative={decorative}
         onPress={handlePress}
         disabled={disabled}
         accessibilityRole="switch"
@@ -158,7 +161,7 @@ export function Toggle({
         {...a11yState({ checked, disabled })}
         {...interactiveProps}
         // The track is 20 or 24px tall; the switch takes a 44pt touch (#1540).
-        hitSlop={hitSlopFor(sizeConfig.trackHeight)}
+        {...hitTargetProps(sizeConfig.trackHeight)}
         style={[styles.pressable, { gap }, controlWebBase(disabled)]}
       >
         {({ pressed }) => {
@@ -209,7 +212,7 @@ export function Toggle({
             </>
           )
         }}
-      </Pressable>
+      </SelectionRoot>
     </View>
   )
 }

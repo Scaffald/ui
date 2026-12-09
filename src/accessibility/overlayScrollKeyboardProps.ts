@@ -12,8 +12,10 @@ import type { ScrollViewProps } from 'react-native'
  * - `keyboardDismissMode="interactive"`: dragging the content down takes the
  *   keyboard with it.
  *
- * This covers content that scrolls. It does not move the overlay itself, so a
- * sheet shorter than the keyboard is still covered by it.
+ * This covers content that scrolls. The overlay itself is moved clear of the
+ * keyboard by `getOverlayKeyboardProps` (`dialogSurface.ts`); the two work
+ * together: the overlay rides up, and a field that is still below the fold
+ * of a squeezed sheet can be scrolled to.
  */
 export const overlayScrollKeyboardProps = {
   automaticallyAdjustKeyboardInsets: true,

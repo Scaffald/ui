@@ -9,6 +9,7 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { colors } from '../../tokens/colors'
+import { MIN_HIT_TARGET } from '../../accessibility/hitTarget'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
 import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
@@ -32,7 +33,20 @@ export interface SegmentedControlStyleConfig {
   selectedLabel: TextStyle
 }
 
-export function getSegmentedControlStyles(theme: ResolvedThemeMode): SegmentedControlStyleConfig {
+/** A segment's height on a desktop browser. */
+export const SEGMENT_HEIGHT = 32
+
+/**
+ * `touch`: draw the segments at the 44px touch target (native, and the web
+ * below 800px). The box clips its segments (`overflow: 'hidden'` rounds the
+ * corners), so slop on a segment cannot reach outside it and the 32px box was
+ * the whole target; here the box itself has to be tall enough
+ * (Scaffald/SaaS#1540).
+ */
+export function getSegmentedControlStyles(
+  theme: ResolvedThemeMode,
+  touch = false
+): SegmentedControlStyleConfig {
   const accent = colors.text[theme].emphasis
   const hairline = colors.border[theme].default
 
@@ -57,7 +71,7 @@ export function getSegmentedControlStyles(theme: ResolvedThemeMode): SegmentedCo
     flexBasis: 'auto',
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 32,
+    minHeight: touch ? MIN_HIT_TARGET : SEGMENT_HEIGHT,
     paddingVertical: spacing[6],
     paddingHorizontal: spacing[12],
     position: 'relative',

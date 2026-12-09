@@ -35,6 +35,7 @@ import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
 import { navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
+import { hitSlopProps } from '../../accessibility/hitTarget'
 
 /** Column widths on a wide screen; the name column takes the rest. */
 const COL = { select: 44, date: 140, role: 128, actions: 84 } as const
@@ -353,7 +354,7 @@ function ActionButton({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={6}
+      {...hitSlopProps(6)}
       {...interactiveProps}
       style={({ pressed }) => [
         {

@@ -22,6 +22,7 @@ import { colors } from '../../tokens/colors'
 import type { ToolbarSearchBarProps } from './ToolbarSearchBar.types'
 import { getToolbarSearchBarStyles } from './ToolbarSearchBar.styles'
 import { useStyles, useControlScale } from '../../hooks'
+import { usePhoneInputText } from '../Input/usePhoneInputText'
 import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 
@@ -39,6 +40,7 @@ export function ToolbarSearchBar({
   testID,
 }: ToolbarSearchBarProps): React.ReactElement {
   const { theme } = useThemeContext()
+  const phoneInputText = usePhoneInputText()
   const inputRef = useRef<TextInput>(null)
   const [isFocused, setIsFocused] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
@@ -90,7 +92,7 @@ export function ToolbarSearchBar({
           placeholder={placeholder}
           placeholderTextColor={styles.placeholderColor}
           maxFontSizeMultiplier={maxFontSizeMultiplier.control}
-          style={styles.input}
+          style={[styles.input, phoneInputText]}
           onFocus={handleFocus}
           onBlur={handleBlur}
           autoCapitalize="none"

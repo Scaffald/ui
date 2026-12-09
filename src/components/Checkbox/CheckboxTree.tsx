@@ -35,6 +35,8 @@ import { ArrowDownIcon } from './ArrowDownIcon'
 import { spacing } from '../../tokens/spacing'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
+import { hitTargetProps } from '../../accessibility/hitTarget'
+import { a11yState } from '../../accessibility/a11yState'
 import type {
   CheckboxTreeProps,
   CheckboxTreeNodeProps,
@@ -101,7 +103,21 @@ function TreeNode({
         ]}
       >
         {/* Expand/collapse arrow */}
-        <Pressable onPress={handleExpandToggle} style={styles.arrowButton} disabled={!hasChildren}>
+        <Pressable
+          onPress={handleExpandToggle}
+          style={styles.arrowButton}
+          disabled={!hasChildren}
+          // A 16px arrow takes a 44px touch (#1540). A leaf's spacer is not a
+          // control: it is hidden from assistive technology and takes no slop.
+          {...(hasChildren
+            ? {
+                ...hitTargetProps(16, 16),
+                accessibilityRole: 'button' as const,
+                accessibilityLabel: `${isExpanded ? 'Collapse' : 'Expand'} ${node.label}`,
+                ...a11yState({ expanded: isExpanded }),
+              }
+            : { accessible: false, focusable: false, 'aria-hidden': true })}
+        >
           {hasChildren ? (
             isExpanded ? (
               <ArrowDownIcon size={16} color={colors.text[theme].primary} />

@@ -22,16 +22,12 @@ import { Platform, Pressable, View } from 'react-native'
 import { Text } from '../Typography'
 import type { SegmentedControlProps } from './SegmentedControl.types'
 import { getSegmentedControlStyles } from './SegmentedControl.styles'
-import { useStyles } from '../../hooks'
+import { useStyles, useTouchSizing } from '../../hooks'
 import { useThemeContext } from '../../theme'
 import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { a11yState } from '../../accessibility/a11yState'
-import { hitSlopFor } from '../../accessibility/hitTarget'
 import { controlWebBase } from '../Button/interaction'
 import { useFocusVisible } from '../../platform/web/useFocusVisible'
-
-/** A segment is 32px tall at its smallest and takes a 44pt touch (#1540). */
-const SEGMENT_HIT_SLOP = hitSlopFor(32)
 
 export function SegmentedControl({
   segments,
@@ -42,7 +38,9 @@ export function SegmentedControl({
   testID,
 }: SegmentedControlProps): React.ReactElement {
   const { theme } = useThemeContext()
-  const styles = useStyles(getSegmentedControlStyles, [theme] as const)
+  // 44px tall where a finger is the pointer, 32px on a desktop browser (#1540).
+  const touch = useTouchSizing()
+  const styles = useStyles(getSegmentedControlStyles, [theme, touch] as const)
   const refs = useRef<Array<View | null>>([])
   const { isFocusVisible, focusVisibleProps } = useFocusVisible()
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
@@ -87,7 +85,6 @@ export function SegmentedControl({
         return (
           <Pressable
             key={`${label}-${index}`}
-            hitSlop={SEGMENT_HIT_SLOP}
             ref={(node) => {
               refs.current[index] = node
             }}

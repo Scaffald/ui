@@ -27,6 +27,7 @@ import {
   PanResponder,
   ScrollView,
   StyleSheet,
+  KeyboardAvoidingView,
   type View as RNView,
   type ViewStyle,
 } from 'react-native'
@@ -46,13 +47,14 @@ import {
   getSheetFooterStyles,
 } from './Sheet.styles'
 import { overlayScrollKeyboardProps } from '../../accessibility/overlayScrollKeyboardProps'
-import { hitSlopFor } from '../../accessibility/hitTarget'
+import { hitTargetProps } from '../../accessibility/hitTarget'
 import { useFocusTrap } from '../../accessibility/useFocusTrap'
 import { pushEscapeLayer } from '../../accessibility/escapeLayers'
 import { useDialogName, useDialogTitleId } from '../../accessibility/useDialogName'
+import { getDialogSurfaceProps, getOverlayKeyboardProps } from '../../accessibility/dialogSurface'
 
 /** The nav-bar circle buttons are drawn at 30px and take a 44pt touch (#1540). */
-const NAV_BUTTON_HIT_SLOP = hitSlopFor(30, 30)
+const NAV_BUTTON_HIT_TARGET = hitTargetProps(30, 30)
 
 /** Under reduced motion the sheet crossfades in place for this long instead of sliding. */
 const REDUCED_MOTION_FADE = duration.faster
@@ -73,6 +75,11 @@ const USE_NATIVE_DRIVER = Platform.OS !== 'web'
  */
 function useBottomInset(): number {
   return useContext(SafeAreaInsetsContext)?.bottom ?? 0
+}
+
+/** The top safe-area inset (status bar, Dynamic Island); 0 without a provider. */
+function useTopInset(): number {
+  return useContext(SafeAreaInsetsContext)?.top ?? 0
 }
 
 interface SheetContextValue {
@@ -141,6 +148,7 @@ export function Sheet({
   animation = 'slide',
   animationDuration = 300,
   showHandle = true,
+  avoidKeyboard = true,
   style,
   children,
   accessibilityLabel,
@@ -191,6 +199,9 @@ export function Sheet({
   )
   // Bare children, no SheetContent or SheetFooter: the container clears the bar.
   const bottomInset = useBottomInset()
+  // Only matters once the keyboard has squeezed the sheet: it stops below the
+  // status bar instead of running under it.
+  const topInset = useTopInset()
   const containerInset = footerCount === 0 && contentCount === 0 ? bottomInset : 0
 
   // Handle close
@@ -387,7 +398,12 @@ export function Sheet({
       statusBarTranslucent
       testID={testID}
     >
-      <View style={styles.overlay}>
+      {/* The overlay pads itself clear of the keyboard on iOS, so the sheet
+          rides up on it (Scaffald/SaaS#1543). */}
+      <KeyboardAvoidingView
+        {...getOverlayKeyboardProps(avoidKeyboard)}
+        style={[styles.overlay, topInset > 0 && { paddingTop: topInset }]}
+      >
         {/* Backdrop */}
         <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]}>
           <Pressable
@@ -415,14 +431,11 @@ export function Sheet({
             Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as ViewStyle),
           ]}
           {...panResponder.panHandlers}
-          {...(Platform.OS === 'web' && {
-            role: 'dialog',
-            'aria-modal': 'true',
-            tabIndex: -1,
-          } as object)}
+          {...(Platform.OS === 'web' && ({ tabIndex: -1 } as object))}
           {...dialogName.nameProps}
-          accessible={true}
-          accessibilityViewIsModal={true}
+          // Not `accessible`: that would make the sheet one element and hide
+          // its children from VoiceOver and TalkBack (Scaffald/SaaS#1492).
+          {...getDialogSurfaceProps()}
         >
           {/* Drag handle */}
           {showHandle && (
@@ -433,7 +446,7 @@ export function Sheet({
 
           <SheetContext.Provider value={sheetContext}>{children}</SheetContext.Provider>
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </RNModal>
   )
 }
@@ -474,7 +487,7 @@ export function SheetHeader({
               <Pressable
                 onPress={closeButton.onPress}
                 style={[styles.navBarCircleButton, { backgroundColor: colors.fills[theme].secondary }]}
-                hitSlop={NAV_BUTTON_HIT_SLOP}
+                {...NAV_BUTTON_HIT_TARGET}
                 accessibilityRole="button"
                 accessibilityLabel="Close sheet"
               >
@@ -505,7 +518,7 @@ export function SheetHeader({
               <Pressable
                 onPress={actionButton.onPress}
                 style={[styles.navBarCircleButton, { backgroundColor: colors.accents[theme].blue }]}
-                hitSlop={NAV_BUTTON_HIT_SLOP}
+                {...NAV_BUTTON_HIT_TARGET}
                 accessibilityRole="button"
                 accessibilityLabel="Action"
               >

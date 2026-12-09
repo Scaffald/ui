@@ -74,6 +74,7 @@ export function DropdownItem({
   type = 'menu-item',
   state: controlledState,
   checked = false,
+  checkable = false,
   selected = false,
   disabled = false,
   icon: Icon,
@@ -129,6 +130,9 @@ export function DropdownItem({
     if (Icon) {
       return <Icon size={16} color={isDisabled ? colors.icon[theme].disabled : styles.iconColor} />
     }
+    if (checkable && !checked) {
+      return <View style={[styles.checkbox, isDisabled && { borderColor: colors.border[theme].disabled }]} />
+    }
     if (checked) {
       return (
         <View style={[styles.checkbox, styles.checkboxChecked]}>
@@ -180,12 +184,19 @@ export function DropdownItem({
       onPress={onPress}
       disabled={isDisabled}
       accessibilityRole="menuitem"
-      accessibilityState={{ disabled: isDisabled, selected: isSelected, checked: checked || undefined }}
+      accessibilityState={{
+        disabled: isDisabled,
+        selected: checkable ? undefined : isSelected,
+        checked: checkable ? checked : checked || undefined,
+      }}
+      {...(checkable &&
+        Platform.OS === 'web' &&
+        ({ role: 'menuitemcheckbox', 'aria-checked': checked } as object))}
       {...(menu && {
         id: rowId,
         // One stop for the whole menu: the arrow keys reach the rows.
         tabIndex: -1 as const,
-        role: menu.role === 'listbox' ? ('option' as const) : ('menuitem' as const),
+        role: (menu.role === 'listbox' ? 'option' : checkable ? 'menuitemcheckbox' : 'menuitem') as 'menuitem',
         ...(menu.role === 'listbox' && { 'aria-selected': isSelected }),
       })}
       onHoverIn={(event) => {
@@ -205,7 +216,7 @@ export function DropdownItem({
           (actualState === 'hover' ||
             ((menu ? isKeyboardActive : hovered || focused) || pressed) && !isDisabled) &&
             styles.itemHover,
-          isSelected && type === 'menu-item' && checked && styles.itemActive,
+          isSelected && type === 'menu-item' && checked && !checkable && styles.itemActive,
           isDisabled && Platform.OS === 'web' && ({ cursor: 'not-allowed' } as unknown as ViewStyle),
           style,
         ]

@@ -35,6 +35,7 @@ import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { borderWidth } from '../../tokens/borders'
+import { hitSlopProps } from '../../accessibility/hitTarget'
 
 /**
  * TableCell component
@@ -359,6 +360,8 @@ export function TableCell(props: TableCellProps) {
             <Pressable
               key={index}
               onPress={action.onPress}
+              // A 16px glyph in a 28px box: 8px of slop makes the 44px target (#1540).
+              {...hitSlopProps(8)}
               style={({ pressed }) => ({
                 padding: spacing[6],
                 borderRadius: borderRadius.l,

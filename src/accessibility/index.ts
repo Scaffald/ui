@@ -96,4 +96,13 @@ export { VisuallyHidden, type VisuallyHiddenProps } from './VisuallyHidden'
 export { LiveRegion, type LiveRegionProps } from './LiveRegion'
 export { SkipLink, type SkipLinkProps } from './SkipLink'
 export { FocusGuard, type FocusGuardProps } from './FocusGuard'
-export { hitSlopFor, MIN_HIT_TARGET } from './hitTarget'
+export {
+  hitSlopFor,
+  hitSlopProps,
+  hitTargetProps,
+  getHitTargetCss,
+  MIN_HIT_TARGET,
+  type HitTargetProps,
+} from './hitTarget'
+export { getDialogSurfaceProps, getOverlayKeyboardProps } from './dialogSurface'
+export { setUnnamedDialogHandler, type UnnamedDialogHandler } from './useDialogName'

@@ -95,6 +95,15 @@ export interface SheetProps {
   children?: React.ReactNode
 
   /**
+   * Keep the sheet clear of the on-screen keyboard. On iOS the sheet rides up
+   * on the keyboard, and shrinks when the two together are taller than the
+   * screen. Android resizes the modal window itself; the web scrolls the
+   * focused field into view.
+   * @default true
+   */
+  avoidKeyboard?: boolean
+
+  /**
    * The dialog's accessible name, for a sheet with no `SheetHeader` title.
    * With a header title the sheet is named by it and this is not needed.
    */

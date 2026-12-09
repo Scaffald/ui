@@ -32,7 +32,8 @@
  */
 
 import { useState } from 'react'
-import { View, Pressable } from 'react-native'
+import { View } from 'react-native'
+import { SelectionRoot } from './SelectionRoot'
 import type { CheckboxProps } from './Checkbox.types'
 import { CheckIcon } from './CheckIcon'
 import { MinusIcon } from './MinusIcon'
@@ -54,6 +55,7 @@ export function Checkbox({
   size = 'md',
   color = 'primary',
   disabled = false,
+  decorative = false,
   accessibilityLabel,
   testID,
   error = false,
@@ -94,7 +96,8 @@ export function Checkbox({
 
   return (
     <View style={[styles.container, style]}>
-      <Pressable
+      <SelectionRoot
+        decorative={decorative}
         onPress={handlePress}
         disabled={disabled}
         testID={testID}
@@ -154,7 +157,7 @@ export function Checkbox({
             </>
           )
         }}
-      </Pressable>
+      </SelectionRoot>
     </View>
   )
 }
