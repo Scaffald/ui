@@ -25,8 +25,8 @@ The **style factory pattern** is the standard way to create styles in Beyond-UI.
 ```typescript
 // Component.styles.ts
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
-import type { ThemeMode } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export interface ComponentStyleConfig {
   container: ViewStyle
@@ -36,8 +36,13 @@ export interface ComponentStyleConfig {
 export function getComponentStyles(
   variant: Variant,
   size: Size,
-  theme: ThemeMode
+  theme: ResolvedThemeMode,
+  // Colours and typefaces come from the theme, never from an import of
+  // `tokens/colors`: that is what lets a brand (`createTheme`) reach the
+  // component. Sizes, weights and spacing are still plain token imports.
+  tokens: Theme = defaultTheme
 ): ComponentStyleConfig {
+  const { colors, typography } = tokens
   const container: ViewStyle = {
     padding: spacing[16],
     backgroundColor: colors.bg[theme].default,
@@ -63,8 +68,8 @@ import { getComponentStyles } from './Component.styles'
 import { useThemeContext } from '../../theme'
 
 export function Component({ variant, size }: ComponentProps) {
-  const { theme } = useThemeContext()
-  const styles = getComponentStyles(variant, size, theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = getComponentStyles(variant, size, theme, tokens)
 
   return (
     <View style={styles.container}>
