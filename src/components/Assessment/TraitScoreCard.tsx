@@ -20,10 +20,8 @@
 import { useMemo } from 'react'
 import { View, Text } from 'react-native'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { AssessmentProgressBar } from './AssessmentProgressBar'
 import type { TraitScoreCardProps } from './TraitScoreCard.types'
 
@@ -34,7 +32,8 @@ export function TraitScoreCard({
   color,
   style,
 }: TraitScoreCardProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, fontSize } = tokens
   const accentColor = color ?? colors.primary[500]
 
   const styles = useMemo(
@@ -77,7 +76,7 @@ export function TraitScoreCard({
         color: colors.text[theme].primary,
       },
     }),
-    [theme, accentColor]
+    [theme, accentColor, colors, borderRadius, fontSize]
   )
 
   return (
