@@ -122,6 +122,7 @@ export function Lane({
   accessibilityRole = 'link',
   accessibilityLabel,
   stackBelow = 768,
+  identityShare = 0.36,
   selected = false,
   style,
   testID,
@@ -142,7 +143,11 @@ export function Lane({
       <View
         style={[
           styles.identity,
-          !stacked && visibleColumns.length > 0 && styles.identityBesideColumns,
+          !stacked &&
+            visibleColumns.length > 0 && [
+              styles.identityBesideColumns,
+              { flexBasis: `${Math.round(identityShare * 100)}%` },
+            ],
           stacked && styles.identityStacked,
         ]}
       >
@@ -359,7 +364,6 @@ const styles = StyleSheet.create({
   // columns right and a short one let them slide left, so on a wide window
   // no column lined up with the row above it.
   identityBesideColumns: {
-    flexBasis: '36%',
     flexGrow: 0,
   },
   identityStacked: {

@@ -90,6 +90,14 @@ export interface LaneProps {
    * sidebar stacks when the column is narrow (Scaffald/SaaS#1602, #1603).
    */
   stackBelow?: number
+
+  /**
+   * The share of the row (0–1) the identity — age, title, subtitle — takes
+   * when it sits beside columns. A fixed share is what lines the columns up
+   * down a list. Raise it where the title is the long part of the row.
+   * @default 0.36
+   */
+  identityShare?: number
   selected?: boolean
   style?: ViewStyle
   /** On the row; the pressable area, when there is one, is `${testID}-open`. */
