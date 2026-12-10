@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { createTheme, defaultTheme } from '../createTheme'
 import { colors } from '../../tokens/colors'
 import { focusRing } from '../../tokens/shadows'
-import { typography } from '../../tokens/typography'
+import { borderRadius, radiusScale } from '../../tokens/borders'
+import { fontScale, fontSize, lineHeight, typography } from '../../tokens/typography'
 
 const brandPrimary = {
   50: '#e6f4f2',
@@ -139,6 +140,50 @@ describe('createTheme', () => {
       const theme = createTheme({ fonts: { body: 'Inter' } })
       expect(theme.typographyVariants.h1Serif.fontFamily).toBe(defaultTheme.fontFamily.serif)
       expect(theme.typography.h1.fontFamily).toBe(defaultTheme.fontFamily.heading)
+    })
+  })
+
+  describe('sizes', () => {
+    it('moves what is set on a type step, and keeps its leading', () => {
+      const theme = createTheme({ fontScale: { step3: 17 } })
+      // 14 is step3; the body styles and the named size follow.
+      expect(fontScale.step3).toBe(14)
+      expect(theme.fontScale.step3).toBe(17)
+      expect(theme.fontSize.md).toBe(17)
+      expect(theme.typography.body.fontSize).toBe(17)
+      const ratio = typography.body.lineHeight / typography.body.fontSize
+      expect(theme.typography.body.lineHeight).toBe(Math.round(17 * ratio))
+      expect(theme.lineHeight.md).toBe(Math.round((lineHeight.md * 17) / 14))
+      // A style on another step is untouched.
+      expect(theme.typography.h1).toEqual(typography.h1)
+      expect(theme.fontSize.xxs).toBe(fontSize.xxs)
+    })
+
+    it('does not chain: a step moved onto another step\'s old value stays put', () => {
+      const theme = createTheme({ fontScale: { step2: 14, step3: 17 } })
+      expect(theme.fontSize.xs).toBe(14)
+      expect(theme.fontSize.md).toBe(17)
+    })
+
+    it('moves the named radii with the corner steps, and leaves pills alone', () => {
+      const theme = createTheme({ radii: { md: 6, lg: 12 } })
+      expect(theme.radiusScale).toEqual({ ...radiusScale, md: 6, lg: 12 })
+      expect(theme.borderRadius.xs).toBe(6)
+      expect(theme.borderRadius.l).toBe(12)
+      expect(theme.radius.lg).toBe(12)
+      expect(theme.borderRadius.xxs).toBe(borderRadius.xxs)
+      expect(theme.borderRadius.max).toBe(borderRadius.max)
+      expect(theme.borderRadius.sheet).toBe(borderRadius.sheet)
+    })
+
+    it('sets one text style outright, after everything else', () => {
+      const theme = createTheme({ fontScale: { step3: 17 }, typography: { body: { lineHeight: 28 } } })
+      expect(theme.typography.body.fontSize).toBe(17)
+      expect(theme.typography.body.lineHeight).toBe(28)
+    })
+
+    it('is the kit itself when the sizes named are the kit\'s own', () => {
+      expect(createTheme({ fontScale: { step3: 14 }, radii: { md: 4 } })).toBe(defaultTheme)
     })
   })
 })

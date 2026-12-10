@@ -16,7 +16,7 @@
 
 import { useMemo } from 'react'
 import { spacing, namedSpacing } from '../tokens/spacing'
-import { borderRadius, borders } from '../tokens/borders'
+import { borders } from '../tokens/borders'
 import type { Theme } from './createTheme'
 import { glassVibrantColors, type GlassMaterial } from '../tokens/glass'
 import { useThemeContext } from './ThemeProvider'
@@ -40,7 +40,12 @@ export interface ThemeObject {
   spacing: typeof spacing
   namedSpacing: typeof namedSpacing
   typography: Theme['typography']
-  borderRadius: typeof borderRadius
+  borderRadius: Theme['borderRadius']
+  /** The corner steps themselves: sm, md, lg, full */
+  radiusScale: Theme['radiusScale']
+  /** Named type sizes and their line heights, on the theme's scale */
+  fontSize: Theme['fontSize']
+  lineHeight: Theme['lineHeight']
   borders: typeof borders
   shadows: Theme['shadows']
   boxShadows: Theme['boxShadows']
@@ -73,7 +78,10 @@ export function useTheme(): ThemeObject {
       spacing,
       namedSpacing,
       typography: tokens.typography,
-      borderRadius,
+      borderRadius: tokens.borderRadius,
+      radiusScale: tokens.radiusScale,
+      fontSize: tokens.fontSize,
+      lineHeight: tokens.lineHeight,
       borders,
       shadows: tokens.shadows,
       boxShadows: tokens.boxShadows,

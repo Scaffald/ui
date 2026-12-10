@@ -8,8 +8,7 @@ import { Platform } from 'react-native'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import type { ButtonColor, ButtonVariant, ButtonSize, ButtonStyleConfig } from './Button.types'
 import { glassVibrantColors } from '../../tokens/glass'
 import { accentFill, neutralStates } from './interaction'
@@ -35,8 +34,7 @@ const sizeConfig = {
     paddingVertical: spacing[0],
     gap: spacing[6],
     iconSize: 16,
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
+    text: 'sm',
   },
   md: {
     height: 44,
@@ -46,8 +44,7 @@ const sizeConfig = {
     paddingVertical: spacing[0],
     gap: spacing[8],
     iconSize: 18,
-    fontSize: fontSize.md,
-    lineHeight: lineHeight.md,
+    text: 'md',
   },
   lg: {
     height: 52,
@@ -57,8 +54,7 @@ const sizeConfig = {
     paddingVertical: spacing[0],
     gap: spacing[8],
     iconSize: 20,
-    fontSize: fontSize.md,
-    lineHeight: lineHeight.md,
+    text: 'md',
   },
 } as const
 
@@ -190,7 +186,7 @@ export function getButtonStyles(
     width: iconOnly ? sizeStyles.height * controlScale : undefined,
     paddingHorizontal: iconOnly ? 0 : sizeStyles.paddingHorizontal,
     paddingVertical: sizeStyles.paddingVertical,
-    borderRadius: borderRadius.xs,
+    borderRadius: tokens.borderRadius.xs,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -205,8 +201,9 @@ export function getButtonStyles(
   // Base text styles
   const baseText: TextStyle = {
     ...tokens.font('body', fontWeight.medium),
-    fontSize: sizeStyles.fontSize,
-    lineHeight: sizeStyles.lineHeight,
+    // The label's size is a name on the theme's scale, so a brand's sizes reach it.
+    fontSize: tokens.fontSize[sizeStyles.text],
+    lineHeight: tokens.lineHeight[sizeStyles.text],
     letterSpacing: 0,
     textAlign: 'center',
   }
