@@ -84,6 +84,18 @@ import { useStyles } from '../../hooks'
 import { getFieldBorderColor, getFieldPalette } from './field'
 import { usePhoneInputText } from './usePhoneInputText'
 import { useFormFieldA11y } from '../Form/fieldContext'
+import { useLabelFor } from '../Form/labelRegistry'
+
+/**
+ * The wrapper style `fullWidth` adds (exported for the layout test). No
+ * `minWidth`, no `flexShrink: 0`: see the note where it is applied.
+ */
+export const FULL_WIDTH_STYLE = {
+  width: '100%',
+  maxWidth: '100%',
+  alignSelf: 'stretch',
+  flexGrow: 1,
+} as const
 
 export const Input = forwardRef<TextInputType, InputProps>(function Input(
   {
@@ -181,6 +193,9 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
   const labelId = `input-label-${fieldId}`
   // Inside a FormField that drew the label, name the input from it (#1556).
   const field = useFormFieldA11y()
+  // A standalone `<Label htmlFor>` whose target is this field's `id` (#1485).
+  const ownId = textInputProps.id ?? textInputProps.nativeID
+  const labelFor = useLabelFor(typeof ownId === 'string' ? ownId : undefined)
   const helperId = `input-helper-${fieldId}`
 
   const handleFocus = useCallback((e: Parameters<NonNullable<RNTextInputProps['onFocus']>>[0]) => {
@@ -266,14 +281,13 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
     <View
       style={[
         styles.container,
-        fullWidth && {
-          width: '100%',
-          minWidth: '100%',
-          maxWidth: '100%',
-          alignSelf: 'stretch',
-          flexShrink: 0,
-          flexGrow: 1,
-        },
+        // Fill the column, but as a width, not a floor. This used to add
+        // `minWidth: '100%'` and `flexShrink: 0`, which undid what
+        // `getInputStyles` documents: an Input beside a Button claimed the
+        // whole row and pushed the button out, and `style={{ flex: 1 }}`
+        // could not shrink it (Scaffald/SaaS#1491). `styles.container` keeps
+        // `flexShrink: 1`, so the field gives way to a sibling in a row.
+        fullWidth && FULL_WIDTH_STYLE,
         style,
       ]}
     >
@@ -359,9 +373,18 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
             }
             value={value}
             editable={!disabled}
-            accessibilityLabel={textInputProps.accessibilityLabel ?? label ?? field.label}
+            accessibilityLabel={
+              textInputProps.accessibilityLabel ?? label ?? field.label ?? labelFor?.text
+            }
             aria-labelledby={
-              Platform.OS === 'web' ? (label ? labelId : textInputProps.accessibilityLabel ? undefined : field.labelId) : undefined
+              Platform.OS === 'web'
+                ? (textInputProps['aria-labelledby'] ??
+                  (label
+                    ? labelId
+                    : textInputProps.accessibilityLabel
+                      ? undefined
+                      : (field.labelId ?? labelFor?.id)))
+                : undefined
             }
             aria-describedby={describedBy ?? field.descriptionId}
             aria-invalid={isError || undefined}

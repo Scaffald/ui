@@ -16,6 +16,7 @@ import {
 } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 import { getFontFamily, resolveTypographyColor } from './Typography.styles'
+import { labelIdFor, useRegisterLabel } from '../Form/labelRegistry'
 
 /**
  * Get typography values for label size
@@ -45,8 +46,27 @@ const getLabelStyle = (
   }
 }
 
+/** The label's text when it is plain text: what a native field announces. */
+function plainText(children: unknown): string | undefined {
+  if (typeof children === 'string') return children
+  if (typeof children === 'number') return String(children)
+  if (Array.isArray(children) && children.every((c) => typeof c === 'string' || typeof c === 'number')) {
+    return children.join('')
+  }
+  return undefined
+}
+
 /**
  * Label component
+ *
+ * `htmlFor` names the field this label is for: give the field the same `id`
+ * and it is named by this label (`aria-labelledby` on web, the label's text as
+ * `accessibilityLabel` on native). The label's own id is `${htmlFor}-label`.
+ *
+ * @example
+ * // A label and its field
+ * <Label htmlFor="email">Email Address</Label>
+ * <Input id="email" value={email} onChangeText={setEmail} />
  *
  * @example
  * // Basic form label
@@ -88,18 +108,18 @@ export function Label({
     ? resolveTypographyColor('disabled', theme)
     : resolveTypographyColor('error', theme)
 
-  // On web, we add nativeID to associate with form elements
-  const webProps =
-    Platform.OS === 'web'
-      ? {
-          nativeID: htmlFor,
-          // Add accessibilityRole for screen readers
-          accessibilityRole: 'text' as const,
-        }
-      : {}
+  // The label has its own id, never the field's: `htmlFor="email"` used to be
+  // stamped on the label itself, so the label and the `id="email"` field shared
+  // an id and nothing was associated (Scaffald/SaaS#1485). The field with that
+  // id finds this label through the registry and names itself from it.
+  const labelId = textProps.nativeID ?? textProps.id ?? (htmlFor ? labelIdFor(htmlFor) : undefined)
+  useRegisterLabel(htmlFor, labelId, plainText(children))
+
+  // Add accessibilityRole for screen readers on web.
+  const webProps = Platform.OS === 'web' ? { accessibilityRole: 'text' as const } : {}
 
   return (
-    <Text style={[computedStyle, style]} {...webProps} {...textProps}>
+    <Text style={[computedStyle, style]} {...webProps} {...textProps} id={undefined} nativeID={labelId}>
       {children}
       {required && (
         <Text style={{ color: requiredColor }} aria-hidden>
