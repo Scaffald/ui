@@ -5,12 +5,9 @@
 
 import { View, Text, StyleSheet } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { accentFill } from '../Button/interaction'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
 import type { SliderColor, SliderIndicatorPosition } from './Slider.types'
 
 export interface SliderTooltipProps {
@@ -53,11 +50,12 @@ export function SliderTooltip({
   style,
   textStyle,
 }: SliderTooltipProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, typography } = tokens
   if (position === 'none') return null
 
   const getBackgroundColor = (): string => {
-    if (color === 'primary') return accentFill(theme).fill
+    if (color === 'primary') return accentFill(theme, tokens).fill
     // Gray variant: inverted neutral, so it reads on either ground.
     return theme === 'dark' ? colors.gray[100] : colors.gray[900]
   }
@@ -88,13 +86,29 @@ export function SliderTooltip({
         styles.container,
         {
           backgroundColor: getBackgroundColor(),
+          borderRadius: tokens.borderRadius.xs,
         },
         tooltipPosition,
         { pointerEvents: 'none' },
         style,
       ]}
     >
-      <Text style={[styles.text, { color: ink }, textStyle]} numberOfLines={1}>{getDisplayText()}</Text>
+      <Text
+        style={[
+          styles.text,
+          {
+            fontFamily: typography.caption.fontFamily,
+            fontSize: typography.caption.fontSize,
+            fontWeight: typography.caption.fontWeight as TextStyle['fontWeight'],
+            lineHeight: typography.caption.lineHeight,
+            color: ink,
+          },
+          textStyle,
+        ]}
+        numberOfLines={1}
+      >
+        {getDisplayText()}
+      </Text>
     </View>
   )
 }
@@ -109,14 +123,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing[6],
     paddingVertical: spacing[2],
-    borderRadius: borderRadius.xs,
     minWidth: 24,
   },
+  // The typeface and size are added by the component, from the theme.
   text: {
-    fontFamily: typography.caption.fontFamily,
-    fontSize: typography.caption.fontSize,
-    fontWeight: typography.caption.fontWeight,
-    lineHeight: typography.caption.lineHeight,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
   },

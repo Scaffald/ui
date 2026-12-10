@@ -4,8 +4,7 @@
  */
 
 import type { ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
 export interface PageControlStyleConfig {
@@ -20,7 +19,9 @@ export interface PageControlStyleConfig {
 
 export function getPageControlStyles(
   theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
 ): PageControlStyleConfig {
+  const { colors, borderRadius } = tokens
   const dotColor = colors.text[theme].primary
 
   const container: ViewStyle = {

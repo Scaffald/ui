@@ -13,12 +13,10 @@ import { useCallback } from 'react'
 import { View, Text, Pressable, Platform, type ViewStyle } from 'react-native'
 import { Minus, Plus } from 'lucide-react-native'
 import type { NumericStepperProps } from './NumericStepper.types'
-import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
+import { useThemeContext, useThemeTokens } from '../../theme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import { spacing } from '../../tokens/spacing'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { webStyle } from '../../utils/webStyles'
 import { a11yState } from '../../accessibility/a11yState'
 import { controlWebBase, neutralStates, useControlInteraction } from '../Button/interaction'
@@ -44,6 +42,8 @@ function StepButton({
   label: string
 }) {
   const { isFocusVisible, interactiveProps } = useControlInteraction(!enabled)
+  const tokens = useThemeTokens()
+  const { colors } = tokens
   const cfg = SIZES[size]
   const ink = enabled ? colors.icon[theme].default : colors.icon[theme].disabled
   const Icon = kind === 'minus' ? Minus : Plus
@@ -63,8 +63,8 @@ function StepButton({
           justifyContent: 'center',
         } as ViewStyle,
         controlWebBase(!enabled),
-        enabled && hovered && { backgroundColor: neutralStates(theme).hover },
-        enabled && pressed && { backgroundColor: neutralStates(theme).pressed },
+        enabled && hovered && { backgroundColor: neutralStates(theme, tokens).hover },
+        enabled && pressed && { backgroundColor: neutralStates(theme, tokens).pressed },
         isFocusVisible && webStyle({ boxShadow: `inset 0 0 0 2px ${colors.border[theme].focus}` }),
       ]}
     >
@@ -86,7 +86,8 @@ export function NumericStepper({
   size = 'sm',
   accessibilityLabel,
 }: NumericStepperProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, fontSize, lineHeight } = tokens
   const cfg = SIZES[size]
 
   const canDecrement = !disabled && value - step >= min
@@ -135,10 +136,9 @@ export function NumericStepper({
               minWidth: cfg.valueMin,
               paddingHorizontal: spacing[8],
               textAlign: 'center',
-              fontFamily: typography.bodyMedium.fontFamily,
+              ...tokens.font('body', fontWeight.medium),
               fontSize: size === 'md' ? fontSize.md : fontSize.sm,
               lineHeight: size === 'md' ? lineHeight.md : lineHeight.sm,
-              fontWeight: fontWeight.medium,
               fontVariant: ['tabular-nums'],
               color: colors.text[theme].primary,
             }}

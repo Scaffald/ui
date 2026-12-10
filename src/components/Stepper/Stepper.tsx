@@ -23,7 +23,6 @@ import { spacing } from '../../tokens/spacing'
 import type { StepperProps, StepStatus } from './Stepper.types'
 import { Step } from './Step'
 import { ArrowRightIcon } from './StepperIcons'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { useLargeTextLayout } from '../../hooks/useLargeTextLayout'
 
@@ -37,7 +36,7 @@ export function Stepper({
   style,
   stepStyle,
 }: StepperProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   // At the accessibility text sizes a row of steps runs off the screen edge
   // (#1580): one step per line, labels free to wrap, no arrows between them.
   const vertical = useLargeTextLayout()
@@ -59,7 +58,7 @@ export function Stepper({
     }
   }
 
-  const arrowColor = colors.icon[theme].muted
+  const arrowColor = tokens.colors.icon[theme].muted
 
   return (
     <View style={[styles.container, vertical && styles.containerVertical, style]}>

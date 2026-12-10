@@ -33,7 +33,6 @@ import { Checkbox } from './Checkbox'
 import { ArrowRightIcon } from './ArrowRightIcon'
 import { ArrowDownIcon } from './ArrowDownIcon'
 import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { hitTargetProps } from '../../accessibility/hitTarget'
 import { a11yState } from '../../accessibility/a11yState'
@@ -78,7 +77,8 @@ function TreeNode({
   getNodeState,
   expandedIds,
 }: CheckboxTreeNodeProps & { expandedIds: Set<string> }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const hasChildren = node.children && node.children.length > 0
   const { checked, indeterminate } = getNodeState(node)
 

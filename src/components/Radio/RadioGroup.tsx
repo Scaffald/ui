@@ -21,11 +21,9 @@
  * ```
  */
 
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet, type TextStyle } from 'react-native'
 import { Radio } from './Radio'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { a11yState } from '../../accessibility/a11yState'
 import type { RadioGroupProps } from './RadioGroup.types'
@@ -44,7 +42,8 @@ export function RadioGroup({
   gap = 12,
   containerStyle,
 }: RadioGroupProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, typography } = tokens
 
   const handleChange = (optionValue: string | number) => {
     if (disabled) return
@@ -63,6 +62,10 @@ export function RadioGroup({
           style={[
             styles.groupLabel,
             {
+              fontFamily: typography.bodyMedium.fontFamily,
+              fontSize: typography.body.fontSize,
+              fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+              lineHeight: typography.body.lineHeight,
               color: disabled ? colors.text[theme].disabled : colors.text[theme].primary,
             },
           ]}
@@ -102,11 +105,8 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'column',
   },
+  // The typeface and size are added by RadioGroup, from the theme.
   groupLabel: {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: typography.body.lineHeight,
     marginBottom: spacing[10],
   },
   radioContainer: {

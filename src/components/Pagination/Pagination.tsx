@@ -36,22 +36,16 @@
 
 import { useState } from 'react'
 import { View, Text, Pressable, StyleSheet } from 'react-native'
-import type { ViewStyle } from 'react-native'
+import type { TextStyle, ViewStyle } from 'react-native'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import type { PaginationProps } from './Pagination.types'
 import { generatePageItems } from './Pagination.utils'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
+import type { Theme } from '../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius, borderWidth } from '../../tokens/borders'
-import {
-  fontFamily,
-  fontSize,
-  fontWeight,
-  lineHeight,
-  maxFontSizeMultiplier,
-} from '../../tokens/typography'
+import { borderWidth } from '../../tokens/borders'
+import { fontWeight, maxFontSizeMultiplier } from '../../tokens/typography'
 import { useControlScale } from '../../hooks/useControlScale'
 import {
   focusRing,
@@ -71,7 +65,8 @@ import {
  */
 function buttonColors(
   theme: ResolvedThemeMode,
-  { active = false, disabled = false, hovered = false, pressed = false }
+  { active = false, disabled = false, hovered = false, pressed = false },
+  { colors }: Theme
 ) {
   if (active) {
     return {
@@ -107,7 +102,8 @@ function PaginationNavButton({
   showBorder = false,
   style,
 }: PaginationNavButtonProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(disabled)
 
   const size = BUTTON_SIZE * useControlScale()
@@ -121,10 +117,10 @@ function PaginationNavButton({
       disabled={disabled}
       {...interactiveProps}
       style={({ pressed }) => {
-        const c = buttonColors(theme, { disabled, hovered: isHovered, pressed: pressed && !disabled })
+        const c = buttonColors(theme, { disabled, hovered: isHovered, pressed: pressed && !disabled }, tokens)
         return [
           styles.navButton,
-          { height: size, minWidth: size },
+          { height: size, minWidth: size, borderRadius: tokens.borderRadius.l },
           showText && (direction === 'prev' ? styles.navButtonTextPrev : styles.navButtonTextNext),
           { backgroundColor: c.bg },
           showBorder && {
@@ -142,7 +138,7 @@ function PaginationNavButton({
     >
       {direction === 'next' && showText && (
         <Text
-          style={[styles.navButtonText, { color: buttonColors(theme, { disabled }).fg }]}
+          style={[styles.navButtonText, labelType(tokens), { color: buttonColors(theme, { disabled }, tokens).fg }]}
           maxFontSizeMultiplier={maxFontSizeMultiplier.control}
         >
           {label}
@@ -155,7 +151,7 @@ function PaginationNavButton({
       />
       {direction === 'prev' && showText && (
         <Text
-          style={[styles.navButtonText, { color: buttonColors(theme, { disabled }).fg }]}
+          style={[styles.navButtonText, labelType(tokens), { color: buttonColors(theme, { disabled }, tokens).fg }]}
           maxFontSizeMultiplier={maxFontSizeMultiplier.control}
         >
           {label}
@@ -185,7 +181,7 @@ function PaginationPageButton({
   onPress,
   style,
 }: PaginationPageButtonProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(disabled)
   const size = BUTTON_SIZE * useControlScale()
 
@@ -200,13 +196,13 @@ function PaginationPageButton({
           disabled,
           hovered: isHovered,
           pressed: pressed && !disabled,
-        })
+        }, tokens)
         return [
           styles.pageButton,
           {
             height: size,
             minWidth: size,
-            borderRadius: radius === 'square' ? borderRadius.l : borderRadius.max,
+            borderRadius: radius === 'square' ? tokens.borderRadius.l : tokens.borderRadius.max,
             backgroundColor: c.bg,
             borderColor: c.border,
           },
@@ -225,8 +221,10 @@ function PaginationPageButton({
         style={[
           styles.pageButtonText,
           {
-            color: buttonColors(theme, { active, disabled }).fg,
-            fontWeight: active ? fontWeight.semibold : fontWeight.medium,
+            ...tokens.font('body', active ? fontWeight.semibold : fontWeight.medium),
+            fontSize: tokens.fontSize.sm,
+            lineHeight: tokens.lineHeight.sm,
+            color: buttonColors(theme, { active, disabled }, tokens).fg,
           },
         ]}
       >
@@ -261,7 +259,8 @@ export function Pagination({
   const [internalPage, setInternalPage] = useState(defaultPage)
   const currentPageValue = currentPage !== undefined ? currentPage : internalPage
 
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
 
   // Handle page change
   const handlePageChange = (page: number) => {
@@ -328,7 +327,10 @@ export function Pagination({
                   aria-hidden
                 >
                   <Text
-                    style={[styles.ellipsisText, { color: ellipsisTextColor }]}
+                    style={[
+                      styles.ellipsisText,
+                      { fontFamily: tokens.fontFamily.body, fontSize: tokens.fontSize.sm, color: ellipsisTextColor },
+                    ]}
                     maxFontSizeMultiplier={maxFontSizeMultiplier.control}
                   >
                     …
@@ -375,7 +377,7 @@ export function Pagination({
           {/* Label */}
           <Text
             maxFontSizeMultiplier={maxFontSizeMultiplier.control}
-            style={[styles.label, { color: labelTextColor }]}
+            style={[styles.label, labelType(tokens), { color: labelTextColor }]}
             accessibilityLiveRegion="polite"
             aria-live="polite"
           >
@@ -400,6 +402,15 @@ export function Pagination({
 /** 32px targets: the kit's compact control height, on the 4px grid. */
 const BUTTON_SIZE = 32
 
+/** "Previous", "Next" and "Page 2 of 9": the theme's body face, medium, small. */
+function labelType(tokens: Theme): TextStyle {
+  return {
+    ...tokens.font('body', fontWeight.medium),
+    fontSize: tokens.fontSize.sm,
+    lineHeight: tokens.lineHeight.sm,
+  }
+}
+
 const styles = StyleSheet.create({
   container: {
     // Position is dynamic via getPositionStyle()
@@ -415,7 +426,8 @@ const styles = StyleSheet.create({
     gap: spacing[12],
   },
 
-  // Navigation buttons
+  // Navigation buttons. Corners, typefaces and type sizes are added by the
+  // components, from the theme.
   navButton: {
     height: BUTTON_SIZE,
     minWidth: BUTTON_SIZE,
@@ -424,18 +436,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing[4],
-    borderRadius: borderRadius.l,
   },
   // With a label the chevron sits on the outer edge; trim that side so the
   // glyph and the text are optically centred in the button.
   navButtonTextPrev: { paddingLeft: spacing[6], paddingRight: spacing[10] },
   navButtonTextNext: { paddingLeft: spacing[10], paddingRight: spacing[6] },
-  navButtonText: {
-    fontFamily: fontFamily.body,
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
-    lineHeight: lineHeight.sm,
-  },
+  navButtonText: {},
 
   // Page buttons
   pageButton: {
@@ -448,9 +454,6 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   pageButtonText: {
-    fontFamily: fontFamily.body,
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
     ...tabularNums,
   },
 
@@ -461,17 +464,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  ellipsisText: {
-    fontFamily: fontFamily.body,
-    fontSize: fontSize.sm,
-  },
+  ellipsisText: {},
 
   // Label type
   label: {
-    fontFamily: fontFamily.body,
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
-    lineHeight: lineHeight.sm,
     ...tabularNums,
   },
 })

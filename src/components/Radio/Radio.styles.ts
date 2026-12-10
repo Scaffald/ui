@@ -1,8 +1,6 @@
-import { StyleSheet } from 'react-native'
-import { colors } from '../../tokens/colors'
+import { StyleSheet, type TextStyle } from 'react-native'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import type { RadioColor, RadioSize } from './Radio.types'
 
@@ -24,7 +22,7 @@ export const staticStyles = StyleSheet.create({
   },
   radioCircle: {
     borderWidth: 1.5,
-    borderRadius: borderRadius.max, // Fully circular
+    // Fully circular: Radio adds `borderRadius.max` from the theme.
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -38,17 +36,23 @@ export const staticStyles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'wrap',
   },
+  // The label, "(optional)" and helper line are drawn by SelectionLabel and
+  // HelperText, which read the theme. These three are no longer used by the
+  // kit; they stay for direct importers, in the kit's own typeface.
+  /** @deprecated Unused: SelectionLabel sets the label from the theme. */
   label: {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontWeight: typography.bodyMedium.fontWeight,
+    fontFamily: defaultTheme.typography.bodyMedium.fontFamily,
+    fontWeight: defaultTheme.typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
   },
+  /** @deprecated Unused: SelectionLabel sets the label from the theme. */
   optionalText: {
-    fontFamily: typography.body.fontFamily,
-    fontWeight: typography.body.fontWeight,
+    fontFamily: defaultTheme.typography.body.fontFamily,
+    fontWeight: defaultTheme.typography.body.fontWeight as TextStyle['fontWeight'],
   },
+  /** @deprecated Unused: HelperText sets the helper line from the theme. */
   helperText: {
-    fontFamily: typography.body.fontFamily,
-    fontWeight: typography.body.fontWeight,
+    fontFamily: defaultTheme.typography.body.fontFamily,
+    fontWeight: defaultTheme.typography.body.fontWeight as TextStyle['fontWeight'],
   },
   disabled: {
     opacity: 0.5,
@@ -79,8 +83,10 @@ export function getRadioColorConfig(
   checked: boolean,
   color: RadioColor,
   disabled: boolean,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
 ) {
+  const { colors } = tokens
   // Error state overrides color choice
   if (error) {
     return {
