@@ -58,6 +58,9 @@ export function setUnnamedDialogHandler(handler: UnnamedDialogHandler | null): v
   unnamedDialogHandler = handler
 }
 
+/** How long an open dialog has to register a titled header before it counts as unnamed. */
+const NAME_CHECK_DELAY = 500
+
 export function useDialogName(
   component: string,
   accessibilityLabel: string | undefined,
@@ -77,7 +80,11 @@ export function useDialogName(
     if (!open || accessibilityLabel || hasTitle) return
     const handler = unnamedDialogHandler
     if (!handler && (process.env.NODE_ENV !== 'development' || warned.has(component))) return
-    // After the children's effects: a header registers on mount.
+    // Well after the children's effects. A header registers on mount, but a
+    // Sheet's content mounts inside a Modal, which on web portals it a tick
+    // or more after this effect: at a 0ms timer the titled Search and Filters
+    // sheets were reported as unnamed. A header that registers in the
+    // meantime flips `hasTitle` and the cleanup below cancels this timer.
     const timer = setTimeout(() => {
       if (handler) {
         handler(component)
@@ -88,7 +95,7 @@ export function useDialogName(
       console.warn(
         `[${component}] This dialog has no accessible name. Give it a ${component}Header with a title, or pass accessibilityLabel.`
       )
-    }, 0)
+    }, NAME_CHECK_DELAY)
     return () => clearTimeout(timer)
   }, [open, accessibilityLabel, hasTitle, component])
 
