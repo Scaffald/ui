@@ -60,6 +60,7 @@ export function useSearchSheet(options: UseSearchSheetOptions = {}) {
           value={searchValue}
           onChangeText={setSearchValue}
           placeholder={placeholder}
+          autoFocus
         />
       </SheetContent>
     </Sheet>

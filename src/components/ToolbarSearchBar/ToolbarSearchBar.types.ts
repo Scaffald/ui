@@ -25,6 +25,13 @@ export interface ToolbarSearchBarProps {
   /** Whether the search bar is focused/active */
   active?: boolean
   /** Additional styles */
+  /**
+   * Focus the field shortly after it mounts. For a field that is the only
+   * reason its sheet opened.
+   * @default false
+   */
+  autoFocus?: boolean
+
   style?: StyleProp<ViewStyle>
   /** Test ID */
   testID?: string

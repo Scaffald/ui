@@ -14,7 +14,7 @@
  * ```
  */
 
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import type React from 'react'
 import { View, TextInput, Pressable, Platform } from 'react-native'
 import { Search, X, Mic } from 'lucide-react-native'
@@ -26,6 +26,9 @@ import { usePhoneInputText } from '../Input/usePhoneInputText'
 import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 
+/** Just past the Sheet's 300ms open animation. */
+const AUTO_FOCUS_DELAY = 350
+
 export function ToolbarSearchBar({
   value = '',
   onChangeText,
@@ -36,6 +39,7 @@ export function ToolbarSearchBar({
   showMicrophone = true,
   showClear = true,
   active,
+  autoFocus = false,
   style,
   testID,
 }: ToolbarSearchBarProps): React.ReactElement {
@@ -43,6 +47,16 @@ export function ToolbarSearchBar({
   const phoneInputText = usePhoneInputText()
   const inputRef = useRef<TextInput>(null)
   const [isFocused, setIsFocused] = useState(false)
+
+  // Focus on mount, a beat late. The field's usual host is a Sheet, and a
+  // focus call made while the sheet is still sliding in is dropped on web
+  // (the modal layer takes focus back) and opens the keyboard under a moving
+  // panel on a phone. `autoFocus` on the TextInput fires too early for both.
+  useEffect(() => {
+    if (!autoFocus) return
+    const timer = setTimeout(() => inputRef.current?.focus(), AUTO_FOCUS_DELAY)
+    return () => clearTimeout(timer)
+  }, [autoFocus])
   const [isHovered, setIsHovered] = useState(false)
   // A one-line field in a toolbar: its text stops at the control ceiling and
   // the box grows with it, or the value is cut off at large text sizes.

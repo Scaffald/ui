@@ -139,7 +139,13 @@ export function Lane({
   // Everything but the actions: the part of the row that opens it.
   const main = (
     <>
-      <View style={[styles.identity, stacked && styles.identityStacked]}>
+      <View
+        style={[
+          styles.identity,
+          !stacked && visibleColumns.length > 0 && styles.identityBesideColumns,
+          stacked && styles.identityStacked,
+        ]}
+      >
         {age ? (
           <View style={[styles.age, stacked && styles.ageStacked]}>
             <Text
@@ -348,7 +354,16 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     minWidth: 200,
   },
+  // Beside columns the identity takes a fixed share of the row rather than
+  // its content's width. Sized to content, a long subtitle pushed that row's
+  // columns right and a short one let them slide left, so on a wide window
+  // no column lined up with the row above it.
+  identityBesideColumns: {
+    flexBasis: '36%',
+    flexGrow: 0,
+  },
   identityStacked: {
+    flexBasis: 'auto',
     justifyContent: 'space-between',
     // Name first, age to its right.
     //
