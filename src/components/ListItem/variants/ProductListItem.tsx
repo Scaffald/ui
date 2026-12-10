@@ -16,16 +16,14 @@
  * ```
  */
 
+import type { TextStyle } from 'react-native'
 import { View, Text, Pressable, Image } from 'react-native'
 import { ArrowUpRight } from 'lucide-react-native'
 import type { ProductProps } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
 import { Chip } from '../../Chip'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { borderRadius } from '../../../tokens/borders'
-import { typographyVariants } from '../../../tokens/typography'
 
 export function ProductListItem({
   logo,
@@ -38,8 +36,9 @@ export function ProductListItem({
   style,
   accessibilityLabel,
 }: Omit<ProductProps, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('product', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, typographyVariants } = tokens
+  const styles = getListItemStyles('product', theme, tokens)
 
   return (
     <View style={[styles.container, style]}>
@@ -99,7 +98,7 @@ export function ProductListItem({
                 style={{
                   fontFamily: typographyVariants.paragraphSSemiBold.fontFamily,
                   fontSize: typographyVariants.paragraphSSemiBold.fontSize,
-                  fontWeight: typographyVariants.paragraphSSemiBold.fontWeight,
+                  fontWeight: typographyVariants.paragraphSSemiBold.fontWeight as TextStyle['fontWeight'],
                   lineHeight: typographyVariants.paragraphSSemiBold.lineHeight,
                   letterSpacing: typographyVariants.paragraphSSemiBold.letterSpacing,
                   color: colors.text[theme].primary,

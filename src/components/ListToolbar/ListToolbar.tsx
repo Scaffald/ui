@@ -31,10 +31,8 @@ import { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Filter, Search, X } from 'lucide-react-native'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
-import { radius } from '../../tokens/borders'
 import { Text } from '../Typography/Text'
 import { Input } from '../Input'
 import { Popover, PopoverContent } from '../Popover'
@@ -44,6 +42,8 @@ import { hitSlopProps } from '../../accessibility/hitTarget'
 import { navA11yState, navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
 import type { ListToolbarFilterChip, ListToolbarProps } from './ListToolbar.types'
 
+// Corners are the theme's, so they are set where each piece is drawn; the
+// stylesheet below keeps the layout.
 export function ListToolbar({
   tabs,
   activeTab,
@@ -65,7 +65,8 @@ export function ListToolbar({
   style,
   testID,
 }: ListToolbarProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, radius } = tokens
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
 
   const isControlled = filtersOpen != null
@@ -174,7 +175,12 @@ export function ListToolbar({
         styles.rows,
         hasTabs && [
           styles.panel,
-          { backgroundColor: colors.bg[theme].default, borderColor: colors.border[theme].default },
+          {
+            backgroundColor: colors.bg[theme].default,
+            borderColor: colors.border[theme].default,
+            borderBottomLeftRadius: radius.lg,
+            borderBottomRightRadius: radius.lg,
+          },
         ],
       ]}
     >
@@ -259,7 +265,8 @@ function FilterTrigger({
   activeFilterCount: number
   onPress: () => void
 }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, lineHeight, radius } = tokens
   const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction()
   const engaged = open || activeFilterCount > 0
   return (
@@ -275,6 +282,7 @@ function FilterTrigger({
         styles.filterTrigger,
         navWebBase(),
         {
+          borderRadius: radius.lg,
           borderColor: engaged
             ? colors.border[theme].focus
             : isHovered
@@ -320,7 +328,8 @@ function FilterTrigger({
 
 /** An applied filter: tap the label to edit it, the X to drop it. */
 function FilterChip({ chip }: { chip: ListToolbarFilterChip }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, lineHeight, radius } = tokens
   const label = useNavInteraction()
   const clear = useNavInteraction()
   return (
@@ -328,6 +337,7 @@ function FilterChip({ chip }: { chip: ListToolbarFilterChip }) {
       style={[
         styles.chip,
         {
+          borderRadius: radius.md,
           borderColor: chip.active ? colors.border[theme].attention : colors.border[theme].default,
           backgroundColor: chip.active
             ? colors.bg[theme].attention
@@ -341,7 +351,7 @@ function FilterChip({ chip }: { chip: ListToolbarFilterChip }) {
         onPress={chip.onPress}
         {...label.interactiveProps}
         accessibilityRole="button"
-        style={[styles.chipLabel, navWebBase(), navFocusRing(theme, label.isFocusVisible)]}
+        style={[styles.chipLabel, { borderRadius: radius.xs }, navWebBase(), navFocusRing(theme, label.isFocusVisible)]}
       >
         <Text
           numberOfLines={1}
@@ -366,7 +376,7 @@ function FilterChip({ chip }: { chip: ListToolbarFilterChip }) {
           // comfortable minimum, on a control whose entire job is to
           // be tapped. The glyph stays small; only the target grows.
           {...hitSlopProps(16)}
-          style={[styles.chipClear, navWebBase(), navFocusRing(theme, clear.isFocusVisible)]}
+          style={[styles.chipClear, { borderRadius: radius.xs }, navWebBase(), navFocusRing(theme, clear.isFocusVisible)]}
         >
           <X
             size={12}
@@ -380,7 +390,8 @@ function FilterChip({ chip }: { chip: ListToolbarFilterChip }) {
 }
 
 function ClearAll({ onPress }: { onPress: () => void }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, lineHeight, radius } = tokens
   const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction()
   return (
     <Pressable
@@ -389,7 +400,7 @@ function ClearAll({ onPress }: { onPress: () => void }) {
       accessibilityRole="button"
       accessibilityLabel="Clear all filters"
       {...hitSlopProps(8)}
-      style={[styles.chipLabel, navWebBase(), navFocusRing(theme, isFocusVisible)]}
+      style={[styles.chipLabel, { borderRadius: radius.xs }, navWebBase(), navFocusRing(theme, isFocusVisible)]}
     >
       <Text
         style={{
@@ -426,8 +437,6 @@ const styles = StyleSheet.create({
   panel: {
     borderWidth: 1,
     borderTopWidth: 0,
-    borderBottomLeftRadius: radius.lg,
-    borderBottomRightRadius: radius.lg,
     padding: spacing[12],
   },
   // Never wraps: on native, Yoga sized a wrapping row to its first line and
@@ -461,7 +470,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[8],
     paddingHorizontal: spacing[12],
     borderWidth: 1,
-    borderRadius: radius.lg,
   },
   spacer: {
     flexGrow: 1,
@@ -485,18 +493,15 @@ const styles = StyleSheet.create({
     paddingLeft: spacing[10],
     paddingRight: spacing[8],
     borderWidth: 1,
-    borderRadius: radius.md,
     maxWidth: '100%',
   },
   chipLabel: {
     flexShrink: 1,
-    borderRadius: radius.xs,
   },
   chipClear: {
     alignItems: 'center',
     justifyContent: 'center',
     width: 16,
     height: 16,
-    borderRadius: radius.xs,
   },
 })

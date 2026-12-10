@@ -1,13 +1,13 @@
 import { Stack } from '../Layout'
 import { Paragraph } from '../Typography'
 import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 import type { ChecklistHeaderProps } from './Checklist.types'
 
 export function ChecklistHeader({ title, subtitle }: ChecklistHeaderProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, lineHeight } = tokens
   if (!title && !subtitle) return null
 
   return (

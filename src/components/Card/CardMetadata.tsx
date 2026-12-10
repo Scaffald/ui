@@ -7,7 +7,6 @@ import type React from 'react'
 import { Row } from '../Layout'
 import { Text } from '../Typography'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens'
 
 export interface MetadataItem {
   key: string
@@ -46,7 +45,8 @@ export function CardMetadata({
   wrap = true,
   gap = 12,
 }: CardMetadataProps): React.ReactElement {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
 
   return (
     <Row gap={gap} wrap={wrap}>

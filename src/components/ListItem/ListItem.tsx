@@ -27,6 +27,7 @@
  * ```
  */
 
+import type { TextStyle } from 'react-native'
 import { View, Text, Pressable, Image, Platform } from 'react-native'
 import { focusRing, interactiveWebBase, rowSurface, useDataInteraction } from '../List/dataInteraction'
 import { ChevronRight, ArrowUpRight, Check } from 'lucide-react-native'
@@ -39,15 +40,13 @@ import { UserProfile01ListItem } from './variants/UserProfile01ListItem'
 import { UserProfile02ListItem } from './variants/UserProfile02ListItem'
 import { Chip } from '../Chip'
 import { Breadcrumb } from '../Breadcrumb'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typographyVariants } from '../../tokens/typography'
 
 export function ListItem(props: ListItemProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, typographyVariants } = tokens
   const { variant, onPress, style, accessibilityLabel } = props
-  const styles = useStyles(getListItemStyles, [variant, theme] as const)
+  const styles = useStyles(getListItemStyles, [variant, theme, tokens] as const)
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
 
   // Render based on variant
@@ -126,7 +125,7 @@ export function ListItem(props: ListItemProps) {
                       style={{
                         fontFamily: typographyVariants.paragraphSSemiBold.fontFamily,
                         fontSize: typographyVariants.paragraphSSemiBold.fontSize,
-                        fontWeight: typographyVariants.paragraphSSemiBold.fontWeight,
+                        fontWeight: typographyVariants.paragraphSSemiBold.fontWeight as TextStyle['fontWeight'],
                         lineHeight: typographyVariants.paragraphSSemiBold.lineHeight,
                         letterSpacing: typographyVariants.paragraphSSemiBold.letterSpacing,
                         color: colors.text[theme].primary,
@@ -172,7 +171,7 @@ export function ListItem(props: ListItemProps) {
                         color: colors.text[theme].emphasis,
                         fontFamily: typographyVariants.paragraphSRegular.fontFamily,
                         fontSize: typographyVariants.paragraphSRegular.fontSize,
-                        fontWeight: typographyVariants.paragraphSRegular.fontWeight,
+                        fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
                         lineHeight: typographyVariants.paragraphSRegular.lineHeight,
                       }}
                       onPress={onReadMorePress}
@@ -208,7 +207,7 @@ export function ListItem(props: ListItemProps) {
                     style={{
                       fontFamily: typographyVariants.paragraphMSemiBold.fontFamily,
                       fontSize: typographyVariants.paragraphMSemiBold.fontSize,
-                      fontWeight: typographyVariants.paragraphMSemiBold.fontWeight,
+                      fontWeight: typographyVariants.paragraphMSemiBold.fontWeight as TextStyle['fontWeight'],
                       lineHeight: typographyVariants.paragraphMSemiBold.lineHeight,
                       letterSpacing: typographyVariants.paragraphMSemiBold.letterSpacing,
                       color: colors.text[theme].primary,
@@ -221,7 +220,7 @@ export function ListItem(props: ListItemProps) {
                       style={{
                         fontFamily: typographyVariants.paragraphSRegular.fontFamily,
                         fontSize: typographyVariants.paragraphSRegular.fontSize,
-                        fontWeight: typographyVariants.paragraphSRegular.fontWeight,
+                        fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
                         lineHeight: typographyVariants.paragraphSRegular.lineHeight,
                         letterSpacing: typographyVariants.paragraphSRegular.letterSpacing,
                         color: colors.text[theme].tertiary,
@@ -548,9 +547,9 @@ export function ListItem(props: ListItemProps) {
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         style={({ pressed }) => [
-          { borderRadius: borderRadius.l, backgroundColor: rowSurface(theme, { hovered: isHovered, pressed }) },
+          { borderRadius: borderRadius.l, backgroundColor: rowSurface(theme, { hovered: isHovered, pressed }, tokens) },
           interactiveWebBase(),
-          isFocusVisible && focusRing(theme),
+          isFocusVisible && focusRing(theme, undefined, tokens),
         ]}
       >
         {content}

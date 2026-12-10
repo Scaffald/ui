@@ -16,16 +16,14 @@
  * ```
  */
 
+import type { TextStyle } from 'react-native'
 import { View, Text, Pressable } from 'react-native'
 import type { UserProfile02Props } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
 import { Avatar } from '../../Avatar'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
 import { useLargeTextLayout } from '../../../hooks/useLargeTextLayout'
-import { borderRadius } from '../../../tokens/borders'
-import { typographyVariants } from '../../../tokens/typography'
 
 export function UserProfile02ListItem({
   avatarSrc,
@@ -38,8 +36,9 @@ export function UserProfile02ListItem({
   style,
   accessibilityLabel,
 }: Omit<UserProfile02Props, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('user-profile-02', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, typographyVariants } = tokens
+  const styles = getListItemStyles('user-profile-02', theme, tokens)
   // At the accessibility text sizes the text column beside the avatar and the
   // button was one character wide (#1580). Stack: avatar, text, action.
   const stacked = useLargeTextLayout()
@@ -95,7 +94,7 @@ export function UserProfile02ListItem({
               style={{
                 fontFamily: typographyVariants.paragraphSMedium.fontFamily,
                 fontSize: typographyVariants.paragraphSMedium.fontSize,
-                fontWeight: typographyVariants.paragraphSMedium.fontWeight,
+                fontWeight: typographyVariants.paragraphSMedium.fontWeight as TextStyle['fontWeight'],
                 lineHeight: typographyVariants.paragraphSMedium.lineHeight,
                 color: colors.text[theme].secondary,
               }}

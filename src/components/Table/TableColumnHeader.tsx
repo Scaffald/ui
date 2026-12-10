@@ -30,7 +30,6 @@ import type { TableColumnHeaderProps, SortDirection } from './TableColumnHeader.
 import { getTableColumnHeaderStyles } from './TableColumnHeader.styles'
 import { useThemeContext } from '../../theme'
 import { Checkbox } from '../Checkbox'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { focusRing, interactiveWebBase, useDataInteraction } from '../List/dataInteraction'
 
@@ -54,12 +53,13 @@ export function TableColumnHeader({
   children,
   ...pressableProps
 }: TableColumnHeaderProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const pressable = sortable && !!onSort
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!pressable)
 
   // Get styles for current state, alignment, and theme
-  const styles = getTableColumnHeaderStyles(state, align, theme, width)
+  const styles = getTableColumnHeaderStyles(state, align, theme, width, tokens)
 
   // Handle sort click
   const handleSort = () => {
@@ -128,7 +128,7 @@ export function TableColumnHeader({
               styles.container,
               pressed && { backgroundColor: colors.bg[theme].muted },
               interactiveWebBase(),
-              isFocusVisible && focusRing(theme, { inset: true }),
+              isFocusVisible && focusRing(theme, { inset: true }, tokens),
               style,
             ]
           : [styles.container, style]

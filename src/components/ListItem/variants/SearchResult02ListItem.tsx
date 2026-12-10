@@ -16,14 +16,13 @@
  * ```
  */
 
+import type { TextStyle } from 'react-native'
 import { View, Text } from 'react-native'
 import type { SearchResult02Props } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
 import { Avatar } from '../../Avatar'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { typographyVariants } from '../../../tokens/typography'
 
 export function SearchResult02ListItem({
   title,
@@ -36,8 +35,9 @@ export function SearchResult02ListItem({
   style,
   accessibilityLabel,
 }: Omit<SearchResult02Props, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('search-result-02', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, typographyVariants } = tokens
+  const styles = getListItemStyles('search-result-02', theme, tokens)
 
   return (
     <View style={[styles.container, style]}>
@@ -56,7 +56,7 @@ export function SearchResult02ListItem({
               style={{
                 fontFamily: typographyVariants.paragraphMSemiBold.fontFamily,
                 fontSize: typographyVariants.paragraphMSemiBold.fontSize,
-                fontWeight: typographyVariants.paragraphMSemiBold.fontWeight,
+                fontWeight: typographyVariants.paragraphMSemiBold.fontWeight as TextStyle['fontWeight'],
                 lineHeight: typographyVariants.paragraphMSemiBold.lineHeight,
                 letterSpacing: typographyVariants.paragraphMSemiBold.letterSpacing,
                 color: colors.text[theme].primary,
@@ -69,7 +69,7 @@ export function SearchResult02ListItem({
                 style={{
                   fontFamily: typographyVariants.paragraphSRegular.fontFamily,
                   fontSize: typographyVariants.paragraphSRegular.fontSize,
-                  fontWeight: typographyVariants.paragraphSRegular.fontWeight,
+                  fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
                   lineHeight: typographyVariants.paragraphSRegular.lineHeight,
                   letterSpacing: typographyVariants.paragraphSRegular.letterSpacing,
                   color: colors.text[theme].tertiary,

@@ -4,11 +4,10 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderWidth } from '../../tokens/borders'
-import { typographyVariants } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ExpandedTableRowVariant } from './ExpandedTableRow.types'
 
 /**
@@ -29,7 +28,9 @@ export interface ExpandedTableRowStyleConfig {
  */
 export function getExpandedTableRowStyles(
   variant: ExpandedTableRowVariant = 'default',
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  /** From `useThemeTokens()`: the brand's colours and typefaces. */
+  { colors, typographyVariants }: Theme = defaultTheme
 ): ExpandedTableRowStyleConfig {
   // Base container - always has gray background
   const baseContainer: ViewStyle = {
@@ -54,7 +55,7 @@ export function getExpandedTableRowStyles(
   const title: TextStyle = {
     fontFamily: typographyVariants.paragraphMMedium.fontFamily,
     fontSize: typographyVariants.paragraphMMedium.fontSize,
-    fontWeight: typographyVariants.paragraphMMedium.fontWeight,
+    fontWeight: typographyVariants.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
     lineHeight: typographyVariants.paragraphMMedium.lineHeight,
     color: colors.text[theme].primary,
     marginBottom: spacing[20], // Gap between title and info items
@@ -64,7 +65,7 @@ export function getExpandedTableRowStyles(
   const fieldLabel: TextStyle = {
     fontFamily: typographyVariants.paragraphSMedium.fontFamily,
     fontSize: typographyVariants.paragraphSMedium.fontSize,
-    fontWeight: typographyVariants.paragraphSMedium.fontWeight,
+    fontWeight: typographyVariants.paragraphSMedium.fontWeight as TextStyle['fontWeight'],
     lineHeight: typographyVariants.paragraphSMedium.lineHeight,
     color: colors.text[theme].primary,
     marginBottom: spacing[4],
@@ -74,7 +75,7 @@ export function getExpandedTableRowStyles(
   const fieldValue: TextStyle = {
     fontFamily: typographyVariants.paragraphMMedium.fontFamily,
     fontSize: typographyVariants.paragraphMMedium.fontSize,
-    fontWeight: typographyVariants.paragraphMMedium.fontWeight,
+    fontWeight: typographyVariants.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
     lineHeight: typographyVariants.paragraphMMedium.lineHeight,
     color: colors.text[theme].secondary,
   }
@@ -83,7 +84,7 @@ export function getExpandedTableRowStyles(
   const infoLabel: TextStyle = {
     fontFamily: typographyVariants.paragraphSRegular.fontFamily,
     fontSize: typographyVariants.paragraphSRegular.fontSize,
-    fontWeight: typographyVariants.paragraphSRegular.fontWeight,
+    fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
     lineHeight: typographyVariants.paragraphSRegular.lineHeight,
     color: colors.text[theme].tertiary,
     marginBottom: spacing[4],
@@ -93,7 +94,7 @@ export function getExpandedTableRowStyles(
   const infoValue: TextStyle = {
     fontFamily: typographyVariants.paragraphMMedium.fontFamily,
     fontSize: typographyVariants.paragraphMMedium.fontSize,
-    fontWeight: typographyVariants.paragraphMMedium.fontWeight,
+    fontWeight: typographyVariants.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
     lineHeight: typographyVariants.paragraphMMedium.lineHeight,
     color: colors.text[theme].secondary,
   }

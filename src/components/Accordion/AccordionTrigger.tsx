@@ -3,14 +3,12 @@
  * Clickable header for accordion items
  */
 
-import { View, Pressable, Text, StyleSheet } from 'react-native'
+import { useMemo } from 'react'
+import { View, Pressable, Text, StyleSheet, type TextStyle } from 'react-native'
 import type { AccordionTriggerProps } from './Accordion.types'
 import { useAccordionItemContext } from './AccordionItem'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
 import { getStateTransition, getSurfaceHoverFill, getSurfacePressedFill } from '../Card/surface'
-import { typography } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 import { ChevronIcon } from './ChevronIcon'
 
@@ -25,7 +23,24 @@ export function AccordionTrigger({
   hintStyle,
 }: AccordionTriggerProps) {
   const itemContext = useAccordionItemContext()
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const text = useMemo(() => {
+    const { typography } = tokens
+    const title: TextStyle = {
+      fontFamily: typography.bodyMedium.fontFamily,
+      fontSize: typography.body.fontSize,
+      fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+      lineHeight: typography.body.lineHeight,
+    }
+    const hint: TextStyle = {
+      fontFamily: typography.body.fontFamily,
+      fontSize: typography.small.fontSize,
+      fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+      lineHeight: typography.small.lineHeight,
+    }
+    return { title, hint }
+  }, [tokens])
 
   return (
     <Pressable
@@ -34,11 +49,12 @@ export function AccordionTrigger({
         styles.trigger,
         getStateTransition(),
         {
+          borderRadius: tokens.borderRadius.l,
           backgroundColor:
             pressed && !itemContext.disabled
-              ? getSurfacePressedFill(theme)
+              ? getSurfacePressedFill(theme, tokens)
               : itemContext.isHovered && !itemContext.disabled
-                ? getSurfaceHoverFill(theme)
+                ? getSurfaceHoverFill(theme, tokens)
                 : 'transparent',
         },
         containerStyle,
@@ -54,7 +70,7 @@ export function AccordionTrigger({
           {/* Title */}
           <Text
             style={[
-              styles.title,
+              text.title,
               {
                 color: itemContext.disabled
                   ? colors.text[theme].disabled
@@ -72,7 +88,7 @@ export function AccordionTrigger({
               {hintIcon && <View style={styles.hintIconContainer}>{hintIcon}</View>}
               <Text
                 style={[
-                  styles.hintText,
+                  text.hint,
                   {
                     color: hintColor || colors.text[theme].tertiary,
                   },
@@ -104,7 +120,6 @@ const styles = StyleSheet.create({
     marginVertical: -spacing[10],
     paddingHorizontal: spacing[16],
     paddingVertical: spacing[10],
-    borderRadius: borderRadius.l,
   },
   leftContainer: {
     flexDirection: 'row',
@@ -121,12 +136,6 @@ const styles = StyleSheet.create({
     gap: spacing[2],
     flex: 1,
   },
-  title: {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: typography.body.lineHeight,
-  },
   hintContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -136,11 +145,5 @@ const styles = StyleSheet.create({
   hintIconContainer: {
     width: 16,
     height: 16,
-  },
-  hintText: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.body.fontWeight,
-    lineHeight: typography.small.lineHeight,
   },
 })
