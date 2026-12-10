@@ -3,14 +3,17 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import type { SettingsSectionHeaderStyleConfig } from './SettingsSectionHeader.types'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
-export function getSettingsSectionHeaderStyles(theme: ResolvedThemeMode): SettingsSectionHeaderStyleConfig {
+export function getSettingsSectionHeaderStyles(
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
+): SettingsSectionHeaderStyleConfig {
+  const { colors, borderRadius, fontSize, lineHeight, typography } = tokens
   const container: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
@@ -47,7 +50,7 @@ export function getSettingsSectionHeaderStyles(theme: ResolvedThemeMode): Settin
   const description: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: fontSize.md,
-    fontWeight: typography.body.fontWeight,
+    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
     lineHeight: lineHeight.sm,
     color: colors.text[theme].tertiary,
   }

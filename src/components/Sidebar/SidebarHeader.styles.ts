@@ -4,11 +4,9 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export interface SidebarHeaderStyleConfig {
   container: ViewStyle
@@ -20,8 +18,11 @@ export interface SidebarHeaderStyleConfig {
 
 export function getSidebarHeaderStyles(
   theme: ResolvedThemeMode,
-  collapsed: boolean
+  collapsed: boolean,
+  /** From `useThemeTokens()`: the brand's tokens. */
+  tokens: Theme = defaultTheme
 ): SidebarHeaderStyleConfig {
+  const { colors, borderRadius, typography } = tokens
   const isLight = theme === 'light'
 
   const container: ViewStyle = {
@@ -48,7 +49,7 @@ export function getSidebarHeaderStyles(
   const title: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
+    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
     lineHeight: typography.body.lineHeight,
     color: isLight ? colors.text.light.primary : colors.text.dark.primary,
   }

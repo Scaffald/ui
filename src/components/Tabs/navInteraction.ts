@@ -17,11 +17,11 @@
 
 import { useMemo } from 'react'
 import { Platform, type AccessibilityState, type ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { duration, easing } from '../../tokens/animations'
 import { useInteractiveState } from '../../hooks/useInteractiveState'
 import { useFocusVisible } from '../../platform/web/useFocusVisible'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 const isWeb = Platform.OS === 'web'
 
@@ -80,7 +80,9 @@ export function useNavInteraction(disabled = false): NavInteraction {
 export function navFocusRing(
   theme: ResolvedThemeMode,
   visible: boolean,
-  options?: { inset?: boolean }
+  options?: { inset?: boolean },
+  /** From `useThemeContext().tokens`: the brand's colours. */
+  { colors }: Theme = defaultTheme
 ): ViewStyle {
   if (!isWeb || !visible) return {}
   return {

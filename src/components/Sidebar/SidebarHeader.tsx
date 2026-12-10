@@ -19,6 +19,7 @@
 import { View, Text, Pressable } from 'react-native'
 import type { SidebarHeaderProps } from './Sidebar.types'
 import { useSidebarContext } from './Sidebar'
+import { useThemeTokens } from '../../theme'
 import { getSidebarHeaderStyles } from './SidebarHeader.styles'
 import { Menu, X } from 'lucide-react-native'
 
@@ -34,9 +35,10 @@ export function SidebarHeader({
   style,
 }: SidebarHeaderProps) {
   const { collapsed: contextCollapsed, theme } = useSidebarContext()
+  const tokens = useThemeTokens()
   const collapsed = collapsedProp ?? contextCollapsed
 
-  const styles = getSidebarHeaderStyles(theme, collapsed)
+  const styles = getSidebarHeaderStyles(theme, collapsed, tokens)
   const iconSize = 24
 
   return (

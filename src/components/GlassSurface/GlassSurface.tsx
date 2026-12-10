@@ -37,11 +37,11 @@ export function GlassSurface({
   style,
   testID,
 }: GlassSurfaceProps): React.ReactElement {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   const styles = useStyles(
     getGlassSurfaceStyles,
-    [material, variant, padding, radius, elevated, specularBorder, insetShadow, theme] as const,
+    [material, variant, padding, radius, elevated, specularBorder, insetShadow, theme, tokens] as const,
   )
 
   // Native: simple single-container rendering

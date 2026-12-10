@@ -29,13 +29,12 @@ import { useResponsive } from '../../hooks/useResponsive'
 import { Checkbox } from '../Checkbox'
 import { Avatar } from '../Avatar'
 import { Edit2, Trash2 } from 'lucide-react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
 import { hitSlopProps } from '../../accessibility/hitTarget'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 /** Column widths on a wide screen; the name column takes the rest. */
 const COL = { select: 44, date: 140, role: 128, actions: 84 } as const
@@ -45,7 +44,7 @@ const COL = { select: 44, date: 140, role: 128, actions: 84 } as const
  * it used to wear said the wrong thing. Admins and owners take the teal
  * selection tint (they hold the keys); everyone else is neutral.
  */
-function roleTone(role: string, theme: ResolvedThemeMode) {
+function roleTone(role: string, theme: ResolvedThemeMode, { colors }: Theme = defaultTheme) {
   const r = role.toLowerCase()
   if (r.includes('admin') || r.includes('owner')) {
     return { bg: colors.bg[theme].selected, fg: colors.text[theme].emphasis }
@@ -74,7 +73,8 @@ export function SettingsTeamTable({
   onDelete,
   style,
 }: SettingsTeamTableProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, typography, fontSize, lineHeight, borderRadius } = tokens
   const { width } = useResponsive()
   const compact = width > 0 && width < 640
 
@@ -109,7 +109,7 @@ export function SettingsTeamTable({
   const hasActions = onEdit != null || onDelete != null
 
   const roleTag = (member: TeamMember) => {
-    const tone = roleTone(member.role, theme)
+    const tone = roleTone(member.role, theme, tokens)
     return (
       <View
         style={{
@@ -341,7 +341,8 @@ function ActionButton({
   label: string
   destructive?: boolean
 }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
   const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction()
   const color = isHovered
     ? destructive
@@ -370,7 +371,7 @@ function ActionButton({
               : 'transparent',
         },
         navWebBase(),
-        navFocusRing(theme, isFocusVisible),
+        navFocusRing(theme, isFocusVisible, undefined, tokens),
       ]}
     >
       <Icon size={16} strokeWidth={2} color={color} />

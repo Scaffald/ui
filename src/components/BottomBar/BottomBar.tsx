@@ -40,7 +40,7 @@ function BottomBarInner({
   id,
   testID,
 }: BottomBarProps): React.ReactElement | null {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const resolvedTheme = theme === 'dark' ? 'dark' : 'light'
   const insets = useSafeAreaInsets()
   const { globalBarHidden, navBarHeight } = useBottomBarContext()
@@ -63,6 +63,7 @@ function BottomBarInner({
     resolvedTheme,
     level,
     insets.bottom + stackOffset,
+    tokens,
   )
 
   return (

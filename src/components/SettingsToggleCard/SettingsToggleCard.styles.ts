@@ -3,21 +3,21 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
-import { fontSize, lineHeight, typography } from '../../tokens/typography'
 import type { SettingsToggleCardStyleConfig } from './SettingsToggleCard.types'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export function getSettingsToggleCardStyles(
   theme: ResolvedThemeMode,
   enabled: boolean,
   disabled: boolean,
   /** Stack the icon, text and switch: the text has outgrown a row (#1580). */
-  stacked = false
+  stacked = false,
+  /** From `useThemeContext().tokens`: the brand's tokens. */
+  tokens: Theme = defaultTheme
 ): SettingsToggleCardStyleConfig {
+  const { colors, borderRadius, shadows, fontSize, lineHeight, typography } = tokens
   const isLight = theme === 'light'
 
   const container: ViewStyle = {
@@ -70,7 +70,7 @@ export function getSettingsToggleCardStyles(
   const title: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: fontSize.md,
-    fontWeight: typography.bodyMedium.fontWeight,
+    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
     lineHeight: lineHeight.sm,
     color: isLight ? colors.text.light.primary : colors.text.dark.primary,
   }
@@ -78,7 +78,7 @@ export function getSettingsToggleCardStyles(
   const description: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: fontSize.sm,
-    fontWeight: typography.body.fontWeight,
+    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
     lineHeight: lineHeight.sm,
     color: colors.text[theme].tertiary,
   }

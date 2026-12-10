@@ -16,20 +16,20 @@
  * ```
  */
 
+import { useMemo } from 'react'
 import { useLink } from '../../navigation/link'
 import { View, Text, Pressable, StyleSheet } from 'react-native'
 import type { BreadcrumbItemProps } from './Breadcrumb.types'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
-import { radius } from '../../tokens/borders'
 import { spacing } from '../../tokens/spacing'
-import { fontWeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import {
   navA11yState,
   navFocusRing,
   navWebBase,
   useNavInteraction,
 } from '../Tabs/navInteraction'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 /**
  * Text colour for a crumb. Ancestors sit at `secondary` (tertiary at 12.5px
@@ -39,7 +39,8 @@ import {
  */
 export function getBreadcrumbTextColor(
   theme: 'light' | 'dark',
-  state: { active: boolean; hovered: boolean; disabled: boolean }
+  state: { active: boolean; hovered: boolean; disabled: boolean },
+  { colors }: Theme = defaultTheme
 ): string {
   if (state.disabled) return colors.text[theme].tertiary
   if (state.active || state.hovered) return colors.text[theme].primary
@@ -60,7 +61,7 @@ export function BreadcrumbItem({
   style,
   labelStyle,
 }: BreadcrumbItemProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   const isActive = state === 'active'
   // Determine if item should be interactive
@@ -72,7 +73,8 @@ export function BreadcrumbItem({
     active: isActive,
     hovered: isHovered,
     disabled,
-  })
+  }, tokens)
+  const themed = useMemo(() => getThemedStyles(tokens), [tokens])
 
   // Handle press
   const handlePress = () => {
@@ -92,7 +94,7 @@ export function BreadcrumbItem({
         numberOfLines={1}
         ellipsizeMode="tail"
         style={[
-          styles.label,
+          themed.label,
           { flexShrink: 1 },
           {
             color: textColor,
@@ -127,10 +129,10 @@ export function BreadcrumbItem({
       {...interactiveProps}
       style={({ pressed }) => [
         styles.wrapper,
-        styles.link,
+        themed.link,
         navWebBase(),
         pressed && { opacity: 0.72 },
-        navFocusRing(theme, isFocusVisible),
+        navFocusRing(theme, isFocusVisible, undefined, tokens),
       ]}
       role="link"
       accessibilityRole="link"
@@ -149,10 +151,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     minWidth: 0,
   },
-  link: {
-    // Room for the focus ring to clear the label.
-    borderRadius: radius.xs,
-  },
   container: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -167,9 +165,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: {
-    fontFamily: typography.small.fontFamily,
-    fontSize: typography.small.fontSize,
-    lineHeight: typography.small.lineHeight,
-  },
 })
+
+/** The parts of the crumb a brand can change: its corner and its text style. */
+function getThemedStyles({ radius, typography }: Theme) {
+  return StyleSheet.create({
+    link: {
+      // Room for the focus ring to clear the label.
+      borderRadius: radius.xs,
+    },
+    label: {
+      fontFamily: typography.small.fontFamily,
+      fontSize: typography.small.fontSize,
+      lineHeight: typography.small.lineHeight,
+    },
+  })
+}

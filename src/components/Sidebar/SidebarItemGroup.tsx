@@ -16,6 +16,7 @@
 import { View } from 'react-native'
 import type { SidebarItemGroupProps } from './Sidebar.types'
 import { useSidebarContext } from './Sidebar'
+import { useThemeTokens } from '../../theme'
 import { SidebarMenuItem } from './SidebarMenuItem'
 import { getSidebarItemGroupStyles } from './SidebarItemGroup.styles'
 
@@ -30,9 +31,10 @@ export function SidebarItemGroup({
   style,
 }: SidebarItemGroupProps) {
   const { collapsed: contextCollapsed, theme } = useSidebarContext()
+  const tokens = useThemeTokens()
   const collapsed = collapsedProp ?? contextCollapsed
 
-  const styles = getSidebarItemGroupStyles(theme)
+  const styles = getSidebarItemGroupStyles(theme, tokens)
 
   return (
     <View style={[styles.container, style]}>

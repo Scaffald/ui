@@ -31,8 +31,8 @@ import type {
 } from 'react-native'
 import type { ScrollAreaProps } from './ScrollArea.types'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 import { webStyle } from '../../utils/webStyles'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export function ScrollArea({
   children,
@@ -55,7 +55,7 @@ export function ScrollArea({
   contentContainerStyle,
   testID,
 }: ScrollAreaProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const internalRef = useRef<RNScrollView>(null)
   const ref = scrollRef || internalRef
 
@@ -112,7 +112,8 @@ export function ScrollArea({
     padding,
     contentGap,
     isHorizontal,
-    centerContent
+    centerContent,
+    tokens
   )
 
   return (
@@ -151,7 +152,8 @@ function getStyles(
   padding?: number,
   contentGap?: number,
   isHorizontal?: boolean,
-  centerContent?: boolean
+  centerContent?: boolean,
+  { colors }: Theme = defaultTheme
 ) {
   return StyleSheet.create({
     container: {

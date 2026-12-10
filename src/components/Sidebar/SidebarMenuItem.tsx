@@ -28,6 +28,7 @@ import { useState } from 'react'
 import { View, Text, Pressable, Platform } from 'react-native'
 import type { SidebarMenuItemProps, SidebarItemType } from './Sidebar.types'
 import { useSidebarContext } from './Sidebar'
+import { useThemeTokens } from '../../theme'
 import { getSidebarMenuItemStyles, getIconColor } from './SidebarMenuItem.styles'
 import { Toggle } from '../Toggle'
 import { ChevronRight } from 'lucide-react-native'
@@ -62,6 +63,7 @@ export function SidebarMenuItem({
   value,
 }: SidebarMenuItemProps) {
   const { collapsed, theme, activeColor, variant } = useSidebarContext()
+  const tokens = useThemeTokens()
   const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction(disabled)
   const [isPressed, setIsPressed] = useState(false)
   const activeTone = variant === 'main' ? 'tint' : 'solid'
@@ -80,7 +82,8 @@ export function SidebarMenuItem({
     theme,
     collapsed,
     activeBackgroundColor,
-    activeTone
+    activeTone,
+    tokens
   )
 
   // Handle item types that don't need interactive rendering
@@ -108,7 +111,7 @@ export function SidebarMenuItem({
       return <View style={{ width: iconSize, height: iconSize }}>{avatar}</View>
     }
     if (IconComponent) {
-      const iconColor = getIconColor(actualState, theme, activeTone)
+      const iconColor = getIconColor(actualState, theme, activeTone, tokens)
       return (
         <View style={{ width: iconSize, height: iconSize }}>
           <IconComponent size={iconSize} strokeWidth={2} color={iconColor} />
@@ -157,7 +160,7 @@ export function SidebarMenuItem({
     }
 
     if (showExpandIcon && !collapsed) {
-      const iconColor = getIconColor(actualState, theme, activeTone)
+      const iconColor = getIconColor(actualState, theme, activeTone, tokens)
       trailingItems.push(
         <View
           key="expand"
@@ -184,7 +187,7 @@ export function SidebarMenuItem({
   }
 
   const itemContent = (
-    <View style={[styles.item, navFocusRing(theme, isFocusVisible), style]}>
+    <View style={[styles.item, navFocusRing(theme, isFocusVisible, undefined, tokens), style]}>
       {/* Leading content */}
       {renderLeading()}
 

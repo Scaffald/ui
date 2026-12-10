@@ -18,7 +18,6 @@ import { useStableComponent } from './useStableComponent'
 import type { ToolbarButtonConfig } from '../../ToolbarButton'
 import { ActionSheet } from '../../ActionSheet'
 import { useThemeContext } from '../../../theme'
-import { colors } from '../../../tokens/colors'
 import type { SortOption } from '../BottomBar.types'
 
 export interface UseSortSheetOptions<T extends string = string> {
@@ -34,7 +33,8 @@ export interface UseSortSheetOptions<T extends string = string> {
 
 export function useSortSheet<T extends string = string>(options: UseSortSheetOptions<T>) {
   const { title = 'Sort', options: sortOptions, defaultValue } = options
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const t = theme === 'dark' ? 'dark' : 'light'
 
   const fallback = defaultValue ?? sortOptions[0]?.value ?? ('' as T)
@@ -54,7 +54,7 @@ export function useSortSheet<T extends string = string>(options: UseSortSheetOpt
     variant: 'icon',
     onPress: open,
     accessibilityLabel: 'Sort options',
-  }), [t, open])
+  }), [t, open, colors])
 
   // One component for the life of the host: see useStableComponent.
   const SortSheet = useStableComponent(() => (

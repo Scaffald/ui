@@ -7,15 +7,10 @@
 import { useMemo } from 'react'
 import { Text as RNText, type TextStyle } from 'react-native'
 import type { TextProps, TextSize, TextWeight } from './Typography.types'
-import {
-  fontSize,
-  lineHeight,
-  letterSpacing,
-  fontFamily,
-  fontWeight as fontWeightTokens,
-} from '../../tokens/typography'
+import { letterSpacing } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { useThemeContext } from '../../theme'
-import { getFontFamily, resolveTypographyColor } from './Typography.styles'
+import { getTypographyFont, resolveTypographyColor } from './Typography.styles'
 
 /**
  * Get typography values for text size
@@ -24,8 +19,10 @@ const getTextStyle = (
   size: TextSize = 'md',
   weight: TextWeight = 'regular',
   serif?: boolean,
-  mono?: boolean
+  mono?: boolean,
+  tokens: Theme = defaultTheme
 ): TextStyle => {
+  const { fontSize, lineHeight } = tokens
   const sizes: Record<TextSize, number> = {
     xxs: fontSize.xxs,
     xs: fontSize.xs,
@@ -56,13 +53,10 @@ const getTextStyle = (
     '2xl': letterSpacing.title2,
   }
 
-  // For mono, fall back to the token directly (not loaded as a custom font yet)
-  const fontFamilyValue = mono ? fontFamily.mono : getFontFamily(weight, serif)
-
   return {
-    fontFamily: fontFamilyValue,
+    // For mono, the theme's family as named (not loaded as a custom font yet)
+    ...getTypographyFont(weight, { serif, mono }, tokens),
     fontSize: sizes[size],
-    fontWeight: fontWeightTokens[weight],
     lineHeight: lineHeights[size],
     letterSpacing: letterSpacings[size],
   }
@@ -96,17 +90,17 @@ export function Text({
   children,
   ...textProps
 }: TextProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   const computedStyle = useMemo<TextStyle>(() => {
-    const baseStyle = getTextStyle(size, weight, serif, mono)
+    const baseStyle = getTextStyle(size, weight, serif, mono, tokens)
 
     return {
       ...baseStyle,
-      color: resolveTypographyColor(color, theme),
+      color: resolveTypographyColor(color, theme, undefined, tokens),
       textAlign: align,
     }
-  }, [size, weight, serif, mono, color, align, theme])
+  }, [size, weight, serif, mono, color, align, theme, tokens])
 
   return (
     <RNText style={[computedStyle, style]} selectable={selectable} {...textProps}>

@@ -4,11 +4,9 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, typography } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export interface SidebarFooterStyleConfig {
   container: ViewStyle
@@ -28,8 +26,11 @@ export interface SidebarFooterStyleConfig {
 
 export function getSidebarFooterStyles(
   theme: ResolvedThemeMode,
-  collapsed: boolean
+  collapsed: boolean,
+  /** From `useThemeTokens()`: the brand's tokens. */
+  tokens: Theme = defaultTheme
 ): SidebarFooterStyleConfig {
+  const { colors, borderRadius, fontSize, typography } = tokens
   const isLight = theme === 'light'
 
   const container: ViewStyle = {
@@ -84,7 +85,7 @@ export function getSidebarFooterStyles(
     fontFamily: typography.caption.fontFamily,
     // 11 is the floor of the type scale; it was 8 in a 12px dot (#1538).
     fontSize: fontSize.xxs,
-    fontWeight: typography.bodyMedium.fontWeight,
+    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
     color: colors.white,
     lineHeight: 14,
   }
@@ -116,7 +117,7 @@ export function getSidebarFooterStyles(
   const userName: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
+    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
     lineHeight: typography.body.lineHeight,
     color: isLight ? colors.text.light.primary : colors.text.dark.primary,
   }
@@ -124,7 +125,7 @@ export function getSidebarFooterStyles(
   const userEmail: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.caption.fontSize,
-    fontWeight: typography.body.fontWeight,
+    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
     lineHeight: typography.caption.lineHeight,
     color: isLight ? colors.text.light.secondary : colors.text.dark.secondary,
   }
