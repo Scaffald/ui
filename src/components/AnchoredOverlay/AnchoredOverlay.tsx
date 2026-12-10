@@ -236,7 +236,7 @@ export function AnchoredOverlay({
   testID,
   zIndex = ANCHORED_OVERLAY_Z_INDEX,
 }: AnchoredOverlayProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const overlayRef = useRef<View>(null)
   const [placement, setPlacement] = useState<AnchoredPlacement | null>(null)
   const [offscreen, setOffscreen] = useState(false)
@@ -432,7 +432,7 @@ export function AnchoredOverlay({
 
   const effectiveMaxHeight = (isPortal || isNative) && placement ? placement.maxHeight : maxHeight
   const side: PlacementSide = placement?.side ?? 'below'
-  const surfaceStyle = surface ? getMenuSurfaceStyle(theme) : null
+  const surfaceStyle = surface ? getMenuSurfaceStyle(theme, tokens) : null
   const innerMaxHeight = Math.max(0, effectiveMaxHeight - (surface ? borderWidth.thin * 2 : 0))
 
   let positionStyle: ViewStyle

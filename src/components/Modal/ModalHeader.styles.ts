@@ -3,11 +3,10 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius, borderWidth } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { borderWidth } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { getSurfaceDivider, getSurfaceFill, getSurfaceHairline } from '../Card/surface'
 import type { ModalHeaderOrientation } from './ModalHeader.types'
 
@@ -23,8 +22,10 @@ export interface ModalHeaderStyleConfig {
 
 export function getModalHeaderStyles(
   orientation: ModalHeaderOrientation = 'left',
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
 ): ModalHeaderStyleConfig {
+  const { colors, borderRadius, typography } = tokens
   // Header, content and actions share a 24px side inset so every edge in the
   // dialog lines up. The right inset leaves room for the 32px close target.
   const baseContainer: ViewStyle = {
@@ -64,7 +65,7 @@ export function getModalHeaderStyles(
   const title: TextStyle = {
     fontFamily: typography.subtitleMedium.fontFamily,
     fontSize: typography.subtitleMedium.fontSize,
-    fontWeight: typography.subtitleMedium.fontWeight,
+    fontWeight: typography.subtitleMedium.fontWeight as TextStyle['fontWeight'],
     lineHeight: typography.subtitleMedium.lineHeight,
     color: colors.text[theme].primary,
     textAlign: orientation === 'center' ? 'center' : 'left',
@@ -74,7 +75,7 @@ export function getModalHeaderStyles(
   const description: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
+    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
     lineHeight: typography.body.lineHeight,
     color: colors.text[theme].secondary,
     textAlign: orientation === 'center' ? 'center' : 'left',

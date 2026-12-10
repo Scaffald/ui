@@ -4,7 +4,8 @@
  */
 
 import type { ViewStyle, } from 'react-native'
-import { borderRadius, borderWidth } from '../../tokens/borders'
+import { borderWidth } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { getSurfaceDivider, getSurfaceStyle } from '../Card/surface'
 import { spacing } from '../../tokens/spacing'
 import type { ResolvedThemeMode } from '../../tokens/colors'
@@ -36,6 +37,7 @@ export function getPopoverStyles(
   width?: number | 'auto' | 'trigger',
   triggerWidth?: number,
   variant: 'default' | 'glass' = 'default',
+  { borderRadius }: Theme = defaultTheme
 ): PopoverStyleConfig {
 
   let popoverWidth: number | 'auto' | undefined

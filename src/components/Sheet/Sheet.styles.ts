@@ -5,8 +5,8 @@
 
 import { StyleSheet } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius, borderWidth } from '../../tokens/borders'
+import { borderWidth } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { getScrimColor, getSurfaceDivider, getSurfaceStyle } from '../Card/surface'
 import { spacing } from '../../tokens/spacing'
 import type { ResolvedThemeMode } from '../../tokens/colors'
@@ -50,7 +50,8 @@ export interface SheetFooterStyleConfig {
 export function getSheetStyles(
   theme: ResolvedThemeMode,
   sheetHeight: number,
-  isAutoHeight: boolean
+  isAutoHeight: boolean,
+  { colors, borderRadius }: Theme = defaultTheme
 ): SheetStyleConfig {
   return {
     overlay: {
@@ -94,7 +95,10 @@ export function getSheetStyles(
 /**
  * Get sheet header styles
  */
-export function getSheetHeaderStyles(theme: ResolvedThemeMode): SheetHeaderStyleConfig {
+export function getSheetHeaderStyles(
+  theme: ResolvedThemeMode,
+  { colors, borderRadius }: Theme = defaultTheme
+): SheetHeaderStyleConfig {
   return {
     header: {
       paddingHorizontal: spacing[16],

@@ -5,7 +5,6 @@
 import { View, ActivityIndicator, Platform } from 'react-native'
 import { Spinner } from '../Spinner'
 import { CheckIcon } from '../Stepper/StepperIcons'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 
 interface SpinnerIconProps {
@@ -17,7 +16,8 @@ interface SpinnerIconProps {
  * Spinner icon (loading indicator)
  */
 export function SpinnerIcon({ size = 24, color }: SpinnerIconProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const spinnerColor = color || colors.fg[theme].muted
 
   // The kit's ring on web, sized to the glyph slot; ActivityIndicator on
@@ -37,7 +37,8 @@ interface CheckCircleIconProps {
  * Check circle icon (success)
  */
 export function CheckCircleIcon({ size = 24, color }: CheckCircleIconProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const fill = color ?? colors.fg[theme].success
   // Simple check circle using View borders for now
   // This should ideally be an SVG, but for React Native compatibility we'll use a simple implementation
@@ -66,7 +67,8 @@ interface CancelIconProps {
  * Cancel/X icon
  */
 export function CancelIcon({ size = 24, color }: CancelIconProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const iconColor = color || colors.icon[theme].muted
 
   // Simple X icon using View borders

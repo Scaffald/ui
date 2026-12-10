@@ -11,11 +11,10 @@
 import { View } from 'react-native'
 import { Button } from '../Button'
 import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import type { EmptyStateProps } from './States.types'
 import {
-  STATE_METRICS,
+  getStateMetrics,
   StateDescription,
   StateTile,
   StateTitle,
@@ -33,8 +32,9 @@ export function EmptyState({
   style,
   testID,
 }: EmptyStateProps) {
-  const { theme } = useThemeContext()
-  const m = STATE_METRICS[size]
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const m = getStateMetrics(tokens)[size]
   const buttonSize = size === 'sm' ? 'sm' : 'md'
 
   return (

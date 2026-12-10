@@ -8,7 +8,7 @@ import { Paragraph, Caption } from '../Typography'
 import { CancelIcon } from '../Icon'
 import { Stack } from '../Layout'
 import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
+import { useThemeTokens } from '../../theme'
 import type { SavingModalProps } from './SaveStatusIndicator.types'
 
 export function SavingModal({
@@ -18,6 +18,7 @@ export function SavingModal({
   errorMessage,
   onRetry,
 }: SavingModalProps) {
+  const { colors } = useThemeTokens()
   return (
     <Modal
       visible={open}

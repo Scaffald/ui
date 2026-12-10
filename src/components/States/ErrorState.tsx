@@ -13,14 +13,12 @@ import { Text, View } from 'react-native'
 import { AlertCircle, RotateCw } from 'lucide-react-native'
 import { Button } from '../Button'
 import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
-import { borderRadius, borderWidth } from '../../tokens/borders'
-import { fontFamily, fontSize, lineHeight } from '../../tokens/typography'
+import { borderWidth } from '../../tokens/borders'
 import { useThemeContext } from '../../theme'
 import { getStatusTone } from '../StatusIndicator/statusTone'
 import type { ErrorStateProps } from './States.types'
 import {
-  STATE_METRICS,
+  getStateMetrics,
   StateDescription,
   StateTile,
   StateTitle,
@@ -38,9 +36,10 @@ export function ErrorState({
   style,
   testID,
 }: ErrorStateProps) {
-  const { theme } = useThemeContext()
-  const tone = getStatusTone('error', theme)
-  const m = STATE_METRICS[size]
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, fontFamily, fontSize, lineHeight } = tokens
+  const tone = getStatusTone('error', theme, tokens)
+  const m = getStateMetrics(tokens)[size]
   const errorMessage = error instanceof Error ? error.message : (error as string | undefined)
 
   return (

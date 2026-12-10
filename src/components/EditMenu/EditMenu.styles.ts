@@ -5,13 +5,16 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { getSurfaceHairline } from '../Card/surface'
 
-export function getEditMenuStyles(theme: ResolvedThemeMode, controlScale = 1) {
+export function getEditMenuStyles(
+  theme: ResolvedThemeMode,
+  controlScale = 1,
+  tokens: Theme = defaultTheme
+) {
+  const { colors, borderRadius, shadows } = tokens
   const container: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',

@@ -4,12 +4,11 @@
  */
 
 import type { TooltipStyleConfig, TooltipColor, TooltipType } from './Tooltip.types'
-import { colors } from '../../tokens/colors'
 import { spacing, padding } from '../../tokens/spacing'
-import { borderRadius, borderWidth } from '../../tokens/borders'
+import { borderWidth } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { getShadowStyle } from '../Card/surface'
-import { typographyVariants } from '../../tokens/typography'
 import type { ViewStyle, TextStyle } from 'react-native'
 
 /**
@@ -25,7 +24,8 @@ import type { ViewStyle, TextStyle } from 'react-native'
  */
 export function getTooltipColors(
   color: TooltipColor,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  { colors }: Theme = defaultTheme
 ): { background: string; text: string; secondaryText: string; action: string; border?: string } {
   if (color === 'primary') {
     return theme === 'dark'
@@ -63,10 +63,12 @@ export function getTooltipColors(
 export function getTooltipStyles(
   type: TooltipType,
   color: TooltipColor,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
 ): TooltipStyleConfig {
+  const { borderRadius, typographyVariants } = tokens
   const isRich = type === 'rich'
-  const tone = getTooltipColors(color, theme)
+  const tone = getTooltipColors(color, theme, tokens)
 
   // Color tokens
   const backgroundColor = tone.background
@@ -117,7 +119,7 @@ export function getTooltipStyles(
   const richTitle: TextStyle = {
     fontFamily: typographyVariants.paragraphSMedium.fontFamily,
     fontSize: typographyVariants.paragraphSMedium.fontSize,
-    fontWeight: typographyVariants.paragraphSMedium.fontWeight,
+    fontWeight: typographyVariants.paragraphSMedium.fontWeight as TextStyle['fontWeight'],
     lineHeight: typographyVariants.paragraphSMedium.lineHeight,
     letterSpacing: 0, // Convert string to number for React Native
     color: textColor,
@@ -125,7 +127,7 @@ export function getTooltipStyles(
 
   // Rich description text style
   const richDescription: TextStyle = {
-    ...typographyVariants.captionRegular,
+    ...(typographyVariants.captionRegular as TextStyle),
     color: tone.secondaryText,
   }
 
@@ -149,7 +151,7 @@ export function getTooltipStyles(
 
   // Action button text style
   const actionButtonText: TextStyle = {
-    ...typographyVariants.paragraphSMedium, // 14px, 20px line-height, medium weight
+    ...(typographyVariants.paragraphSMedium as TextStyle), // 14px, 20px line-height, medium weight
     color: actionButtonTextColor,
     textAlign: 'center',
   }
@@ -183,12 +185,14 @@ export function getTooltipStyles(
  */
 export function getDefaultTooltipTextStyle(
   color: TooltipColor,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
 ): TextStyle {
-  const textColor = getTooltipColors(color, theme).text
+  const { typographyVariants } = tokens
+  const textColor = getTooltipColors(color, theme, tokens).text
 
   return {
-    ...typographyVariants.captionRegular, // 12px, 16px line-height, regular weight
+    ...(typographyVariants.captionRegular as TextStyle), // 12px, 16px line-height, regular weight
     color: textColor,
     flex: 1,
     flexShrink: 1,
