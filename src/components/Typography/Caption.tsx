@@ -7,14 +7,9 @@
 import { useMemo } from 'react'
 import { Text, type TextStyle } from 'react-native'
 import type { CaptionProps, } from './Typography.types'
-import {
-  fontSize,
-  lineHeight,
-  letterSpacing,
-  fontWeight as fontWeightTokens,
-} from '../../tokens/typography'
+import { letterSpacing } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
-import { getFontFamily, resolveTypographyColor } from './Typography.styles'
+import { getTypographyFont, resolveTypographyColor } from './Typography.styles'
 
 /**
  * Caption component
@@ -45,24 +40,24 @@ export function Caption({
   children,
   ...textProps
 }: CaptionProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const computedStyle = useMemo<TextStyle>(() => {
     // A kicker is the 11px uppercase eyebrow; a caption is 12.5px sentence case.
     const resolvedWeight = weight ?? (kicker ? 'semibold' : 'regular')
+    const { fontSize, lineHeight } = tokens
     return {
-      fontFamily: getFontFamily(resolvedWeight),
+      ...getTypographyFont(resolvedWeight, undefined, tokens),
       fontSize: kicker ? fontSize.xxs : fontSize.xs, // 11 / 12.5
-      fontWeight: fontWeightTokens[resolvedWeight],
       lineHeight: kicker ? lineHeight.h6 : lineHeight.xs, // 16 / 19
       letterSpacing: kicker ? letterSpacing.kicker : letterSpacing.caption1,
       ...(kicker ? { textTransform: 'uppercase' as const } : null),
       // Muted by default: tertiary is gray[500] / gray[400], 5.57:1 / 6.50:1 on
       // the page. It was `secondary`, which is body-paragraph colour, so a
       // caption did not read as secondary to the text it annotated.
-      color: resolveTypographyColor(color, theme, 'tertiary'),
+      color: resolveTypographyColor(color, theme, 'tertiary', tokens),
       textAlign: align,
     }
-  }, [weight, kicker, color, align, theme])
+  }, [weight, kicker, color, align, theme, tokens])
 
   return (
     <Text style={[computedStyle, style]} selectable={selectable} {...textProps}>

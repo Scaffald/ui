@@ -8,14 +8,10 @@
 import { useMemo } from 'react'
 import { Text, Platform, type TextStyle } from 'react-native'
 import type { LabelProps, TextWeight } from './Typography.types'
-import {
-  fontSize,
-  lineHeight,
-  letterSpacing,
-  fontWeight as fontWeightTokens,
-} from '../../tokens/typography'
+import { letterSpacing } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { useThemeContext } from '../../theme'
-import { getFontFamily, resolveTypographyColor } from './Typography.styles'
+import { getTypographyFont, resolveTypographyColor } from './Typography.styles'
 import { labelIdFor, useRegisterLabel } from '../Form/labelRegistry'
 
 /**
@@ -23,8 +19,10 @@ import { labelIdFor, useRegisterLabel } from '../Form/labelRegistry'
  */
 const getLabelStyle = (
   size: 'sm' | 'md' | 'lg' = 'md',
-  weight: TextWeight = 'medium'
+  weight: TextWeight = 'medium',
+  tokens: Theme = defaultTheme
 ): TextStyle => {
+  const { fontSize, lineHeight } = tokens
   const sizes = {
     sm: fontSize.xs,
     md: fontSize.sm,
@@ -38,9 +36,8 @@ const getLabelStyle = (
   }
 
   return {
-    fontFamily: getFontFamily(weight),
+    ...getTypographyFont(weight, undefined, tokens),
     fontSize: sizes[size],
-    fontWeight: fontWeightTokens[weight],
     lineHeight: lineHeights[size],
     letterSpacing: letterSpacing.normal,
   }
@@ -90,23 +87,23 @@ export function Label({
   children,
   ...textProps
 }: LabelProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const computedStyle = useMemo<TextStyle>(() => {
-    const baseStyle = getLabelStyle(size, weight)
+    const baseStyle = getLabelStyle(size, weight, tokens)
 
     return {
       ...baseStyle,
-      color: resolveTypographyColor(disabled ? 'disabled' : color, theme),
+      color: resolveTypographyColor(disabled ? 'disabled' : color, theme, undefined, tokens),
       textAlign: align,
     }
-  }, [size, weight, color, disabled, align, theme])
+  }, [size, weight, color, disabled, align, theme, tokens])
 
   // The asterisk follows the theme (it was a fixed error[500], 3.77:1 on the
   // dark page) and is hidden from assistive tech: "star" is noise. The field
   // itself should carry aria-required.
   const requiredColor = disabled
-    ? resolveTypographyColor('disabled', theme)
-    : resolveTypographyColor('error', theme)
+    ? resolveTypographyColor('disabled', theme, undefined, tokens)
+    : resolveTypographyColor('error', theme, undefined, tokens)
 
   // The label has its own id, never the field's: `htmlFor="email"` used to be
   // stamped on the label itself, so the label and the `id="email"` field shared
