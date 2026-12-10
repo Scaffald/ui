@@ -62,8 +62,8 @@ export function ActivityView({
   onEditActions,
   style,
 }: ActivityViewProps) {
-  const { theme } = useThemeContext()
-  const styles = useMemo(() => getActivityViewStyles(theme), [theme])
+  const { theme, tokens } = useThemeContext()
+  const styles = useMemo(() => getActivityViewStyles(theme, tokens), [theme, tokens])
   const slideAnim = useRef(new Animated.Value(0)).current
   const fadeAnim = useRef(new Animated.Value(0)).current
   const prefersReducedMotion = useReducedMotion()

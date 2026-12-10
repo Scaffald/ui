@@ -99,11 +99,11 @@ export function getSidebarMenuItemStyles(
   // Heading text styles
   // A section heading in the sidebar is a kicker — the one place besides the
   // eyebrow over a title or a figure (Scaffald/SaaS#1538).
-  const headingText: TextStyle = {
+  const headingText = {
     fontFamily: typography.caption.fontFamily,
-    ...(typography.kicker as TextStyle),
+    ...typography.kicker,
     color: colors.text[theme].tertiary,
-  }
+  } as TextStyle
 
   // Divider container styles
   const dividerContainer: ViewStyle = {

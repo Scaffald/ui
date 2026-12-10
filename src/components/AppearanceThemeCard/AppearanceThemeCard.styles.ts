@@ -3,9 +3,6 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, lineHeight, typography } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
 import { Platform } from 'react-native'
 import {
@@ -19,12 +16,16 @@ import type {
   AppearanceThemeCardVariant,
 } from './AppearanceThemeCard.types'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export function getAppearanceThemeCardStyles(
   theme: ResolvedThemeMode,
   _variant: AppearanceThemeCardVariant,
-  selected: boolean
+  selected: boolean,
+  /** From `useThemeContext().tokens`: the brand's tokens. */
+  tokens: Theme = defaultTheme
 ): AppearanceThemeCardStyleConfig {
+  const { colors, borderRadius, fontSize, lineHeight, typography } = tokens
   // The card corner and hairline of every other surface. Selected is the
   // interactive teal (#983): a teal edge, doubled by a 1px ring on web so the
   // border width never changes and nothing shifts. Native has no ring, so it
@@ -67,7 +68,7 @@ export function getAppearanceThemeCardStyles(
   const label: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: fontSize.md,
-    fontWeight: typography.bodyMedium.fontWeight,
+    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
     lineHeight: lineHeight.md,
     // The label sat flush against the card's left and bottom edges (#1090).
     paddingHorizontal: spacing[12],

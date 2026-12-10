@@ -42,7 +42,6 @@
 
 import { View, Text, StyleSheet } from 'react-native'
 import type { SaaSSectionHeaderProps } from './SaaSSectionHeader.types'
-import { colors } from '../../tokens/colors'
 import {
   getContainerStyles,
   getHeaderRowStyles,
@@ -82,22 +81,23 @@ export function SaaSSectionHeader({
   titleStyle,
   descriptionStyle,
 }: SaaSSectionHeaderProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
 
   const containerStyles = getContainerStyles(tabsBelow, theme)
   const headerRowStyles = getHeaderRowStyles()
   const leftSectionStyles = getLeftSectionStyles()
-  const featuredIconStyles = getFeaturedIconStyles(theme)
+  const featuredIconStyles = getFeaturedIconStyles(theme, tokens)
   const textContainerStyles = getTextContainerStyles()
-  const titleStyles = getTitleStyles(theme)
-  const descriptionStyles = getDescriptionStyles(theme)
+  const titleStyles = getTitleStyles(theme, tokens)
+  const descriptionStyles = getDescriptionStyles(theme, tokens)
 
   // Render sub-header variant (simpler, smaller)
   if (variant === 'sub-header') {
     return (
       <View style={[containerStyles, { minHeight: 48 }, style]}>
         <View style={headerRowStyles}>
-          <Text role="heading" aria-level={3} style={[getSubHeaderTextStyles(theme), titleStyle]}>
+          <Text role="heading" aria-level={3} style={[getSubHeaderTextStyles(theme, tokens), titleStyle]}>
             {title}
           </Text>
         </View>
