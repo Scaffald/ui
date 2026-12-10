@@ -106,6 +106,16 @@ For a server-rendered or statically exported page, control the mode as above (`t
 
 A component follows the brand once it reads its tokens from the theme instead of importing them. Button does. The rest are being moved one family at a time; `src/theme/staticTokenImports.json` lists the files still to do, and a test keeps that list from growing.
 
+## In an app that splits its code by route
+
+Mount the providers from `@scaffald/ui/theme`, not from the main entry:
+
+```tsx
+import { ThemeProvider, LinkProvider, createTheme } from '@scaffald/ui/theme'
+```
+
+The providers sit at the root of an app, in the bundle every page loads. Imported from `@scaffald/ui` they bring the package's main entry into that bundle, and a bundler that splits by route then puts every component any page uses beside it. The theme entry brings only the tokens. It hands out the same context the components read, so pages go on importing components from `@scaffald/ui`.
+
 ## Using the Theme
 
 Access the current theme in any component:
