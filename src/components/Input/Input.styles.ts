@@ -9,17 +9,16 @@ import { Platform } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { shadows, boxShadows } from '../../tokens/shadows'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import {
-  fieldRadius,
-  fieldSizes,
   fieldStackGap,
   getFieldBoxStyle,
   getFieldFocusRing,
   getFieldHelperStyle,
   getFieldLabelStyle,
   getFieldPalette,
+  getFieldRadius,
+  getFieldSizes,
   getFieldTextStyle,
   type FieldSize,
 } from './field'
@@ -40,13 +39,17 @@ export function getInputStyles(
   /** The field has focus whatever `state` says (an errored field keeps its error border and gains an error-tinted ring). */
   alsoFocused = false,
   /** The field is in error whatever `state` says. */
-  alsoError = false
+  alsoError = false,
+  /** From `useThemeContext()`: the brand's colours, typeface, sizes and corners. */
+  tokens: Theme = defaultTheme
 ): InputStyleConfig {
+  const { borderRadius, shadows, boxShadows } = tokens
+  const fieldRadius = getFieldRadius(tokens)
   const isError = state === 'error' || alsoError
   const isFocused = state === 'focused' || alsoFocused
   const isHover = state === 'hover'
-  const palette = getFieldPalette(theme)
-  const sizeConfig = fieldSizes[size]
+  const palette = getFieldPalette(theme, tokens)
+  const sizeConfig = getFieldSizes(tokens)[size]
 
   // `width: '100%'` is what makes an Input fill its column, which is the common
   // case. It must NOT be paired with `minWidth: '100%'` / `flexShrink: 0`: those
@@ -66,7 +69,8 @@ export function getInputStyles(
     theme,
     size,
     { focused: isFocused, hovered: isHover, error: isError, disabled },
-    { multiline }
+    { multiline },
+    tokens
   )
 
   // Classic carries the hairline button shadow so a field sits slightly proud
@@ -109,7 +113,7 @@ export function getInputStyles(
   const anyAddonForShadow = hasExternalAddon || hasExternalAddonEnd
   const webBoxShadow =
     isFocused && !disabled
-      ? getFieldFocusRing(theme, isError)
+      ? getFieldFocusRing(theme, isError, tokens)
       : theme === 'light' && !disabled
         ? boxShadows.button
         : 'none'
@@ -145,7 +149,7 @@ export function getInputStyles(
   }
 
   const inputText: TextStyle = {
-    ...getFieldTextStyle(theme, size, { disabled }),
+    ...getFieldTextStyle(theme, size, { disabled }, tokens),
     flex: 1,
     padding: 0,
     margin: 0,
@@ -191,7 +195,7 @@ export function getInputStyles(
 
   const externalAddonText: TextStyle | undefined = anyAddon
     ? {
-        ...getFieldTextStyle(theme, size),
+        ...getFieldTextStyle(theme, size, {}, tokens),
         color: palette.addonText,
       }
     : undefined
@@ -200,8 +204,8 @@ export function getInputStyles(
     container: baseContainer,
     input: inputContainer,
     inputText,
-    label: getFieldLabelStyle(theme, disabled),
-    helperText: getFieldHelperStyle(theme, isError ? 'error' : disabled ? 'disabled' : 'default'),
+    label: getFieldLabelStyle(theme, disabled, tokens),
+    helperText: getFieldHelperStyle(theme, isError ? 'error' : disabled ? 'disabled' : 'default', tokens),
     iconColor: disabled ? palette.iconDisabled : isError ? palette.error : palette.icon,
     iconSize: sizeConfig.iconSize,
     externalAddonContainer,
@@ -228,10 +232,11 @@ export function getFocusShadowStyle(_state: InputState): ViewStyle | undefined {
  */
 export function getFocusBoxShadow(
   state: InputState,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
 ): string | undefined {
   if (state === 'focused') {
-    return getFieldFocusRing(theme)
+    return getFieldFocusRing(theme, false, tokens)
   }
   return undefined
 }

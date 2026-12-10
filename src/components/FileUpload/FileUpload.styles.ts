@@ -4,11 +4,9 @@
  */
 
 import { Platform, type ViewStyle, type TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export interface FileUploadStyleConfig {
   container: ViewStyle
@@ -22,7 +20,8 @@ export interface FileUploadStyleConfig {
  */
 export function getFileUploadStyles(
   theme: ResolvedThemeMode,
-  disabled: boolean
+  disabled: boolean,
+  { colors, typography }: Theme = defaultTheme
 ): FileUploadStyleConfig {
   const labelColor = disabled ? colors.text[theme].disabled : colors.text[theme].secondary
 
@@ -76,7 +75,11 @@ export interface DropZoneState {
  * step firmer on hover, and the interactive teal while a file is held over it
  * (#983). Shared by the native and web drop zones.
  */
-export function getDropZoneStyle(theme: ResolvedThemeMode, state: DropZoneState) {
+export function getDropZoneStyle(
+  theme: ResolvedThemeMode,
+  state: DropZoneState,
+  { colors, borderRadius }: Theme = defaultTheme
+) {
   const dark = theme === 'dark'
   const border = state.disabled
     ? colors.border[theme].disabled
@@ -137,5 +140,30 @@ export function getDropZoneStyle(theme: ResolvedThemeMode, state: DropZoneState)
         : colors.icon[theme].muted,
     messageColor: state.disabled ? colors.text[theme].disabled : colors.text[theme].primary,
     helperColor: state.disabled ? colors.text[theme].disabled : colors.text[theme].tertiary,
+  }
+}
+
+/**
+ * The drop zone's two lines of text, in the theme's type. Shared by the native
+ * and web drop zones.
+ */
+export function getDropZoneTextStyles({ typography }: Theme = defaultTheme): {
+  message: TextStyle
+  helperText: TextStyle
+} {
+  return {
+    message: {
+      fontFamily: typography.smallMedium.fontFamily,
+      fontSize: typography.body.fontSize,
+      fontWeight: typography.smallMedium.fontWeight as TextStyle['fontWeight'],
+      lineHeight: typography.body.lineHeight,
+      textAlign: 'center',
+    },
+    helperText: {
+      fontFamily: typography.small.fontFamily,
+      fontSize: typography.small.fontSize,
+      lineHeight: typography.small.lineHeight,
+      textAlign: 'center',
+    },
   }
 }

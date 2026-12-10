@@ -6,19 +6,22 @@
  * white panel opened over the dark page.
  */
 
-import { Platform, type ViewStyle } from 'react-native'
-import { colors, type ResolvedThemeMode } from '../../tokens/colors'
+import { Platform, type TextStyle, type ViewStyle } from 'react-native'
+import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
-import { shadows, boxShadows } from '../../tokens/shadows'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { DropdownStyleConfig } from './Dropdown.types'
 
 /**
  * Get dropdown styles for a theme.
  * @param theme resolved theme; defaults to light for older callers
  */
-export function getDropdownStyles(theme: ResolvedThemeMode = 'light'): DropdownStyleConfig {
+export function getDropdownStyles(
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
+): DropdownStyleConfig {
+  const { colors, borderRadius, shadows, boxShadows } = tokens
+  const typography = tokens.typography as Record<keyof Theme['typography'], TextStyle>
   const dark = theme === 'dark'
   return {
     // Trigger: the solid menu button ("Actions ▾"). Inverts with the theme so
@@ -166,6 +169,6 @@ export function getDropdownStyles(theme: ResolvedThemeMode = 'light'): DropdownS
  * Get dark mode dropdown styles
  * @deprecated Use `getDropdownStyles('dark')`.
  */
-export function getDropdownDarkStyles(): DropdownStyleConfig {
-  return getDropdownStyles('dark')
+export function getDropdownDarkStyles(tokens: Theme = defaultTheme): DropdownStyleConfig {
+  return getDropdownStyles('dark', tokens)
 }

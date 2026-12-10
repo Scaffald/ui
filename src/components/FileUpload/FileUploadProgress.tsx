@@ -13,8 +13,6 @@
 
 import { View, StyleSheet } from 'react-native'
 import type { FileUploadProgressProps } from './FileUpload.types'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import { useThemeContext } from '../../theme'
 
 /**
@@ -26,7 +24,8 @@ export function FileUploadProgress({
   height = 4,
   style,
 }: FileUploadProgressProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
   // The interactive teal, tuned per theme (#983)
   const fill = color ?? colors.fg[theme].selected
   // Clamp progress between 0 and 100
@@ -40,6 +39,7 @@ export function FileUploadProgress({
         styles.container,
         {
           height,
+          borderRadius: borderRadius.max,
           backgroundColor: colors.bg[theme].emphasis,
         },
         style,
@@ -50,6 +50,7 @@ export function FileUploadProgress({
           styles.progress,
           {
             width: `${clampedProgress}%`,
+            borderRadius: borderRadius.max,
             backgroundColor: fill,
           },
         ]}
@@ -61,11 +62,9 @@ export function FileUploadProgress({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    borderRadius: borderRadius.max,
     overflow: 'hidden',
   },
   progress: {
     height: '100%',
-    borderRadius: borderRadius.max,
   },
 })

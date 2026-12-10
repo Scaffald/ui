@@ -15,8 +15,6 @@ import { useAddressAutocomplete } from './useAddressAutocomplete'
 import type { AddressAutocompleteProps, AddressResult } from './Address.types'
 import { useHoverState } from '../../platform/web/useHoverState'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
-import { fontSize } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
 
 function ResultItem({
@@ -30,7 +28,8 @@ function ResultItem({
   active: boolean
   optionProps: ReturnType<ReturnType<typeof useListboxNavigation>['getOptionProps']>
 }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize } = tokens
   const { isHovered, hoverProps } = useHoverState()
   return (
     <Pressable

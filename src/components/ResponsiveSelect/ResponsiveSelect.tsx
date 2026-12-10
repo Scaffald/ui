@@ -14,16 +14,13 @@ import { InputLabel } from '../Input/InputLabel'
 import { HelperText } from '../HelperText'
 import { FieldError } from '../FieldError'
 import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import {
-  fieldSizes,
   fieldStackGap,
   getFieldBoxStyle,
   getFieldPalette,
+  getFieldSizes,
   getFieldTextStyle,
 } from '../Input/field'
-import { typography } from '../../tokens/typography'
 import { AdaptiveSelectSheet } from './AdaptiveSelectSheet'
 import type { ResponsiveSelectProps, ResponsiveSelectOption } from './ResponsiveSelect.types'
 
@@ -47,10 +44,11 @@ export function ResponsiveSelect({
   helperText,
 }: ResponsiveSelectProps) {
   const { width } = useWindowDimensions()
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, typography } = tokens
   const isMobile = width < MOBILE_BREAKPOINT
   const [isOpen, setIsOpen] = useState(false)
-  const palette = getFieldPalette(theme)
+  const palette = getFieldPalette(theme, tokens)
   const hasError = !!error
   const labelId = `select-label-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
@@ -97,7 +95,7 @@ export function ResponsiveSelect({
                 focused: focused || isOpen,
                 error: hasError,
                 disabled,
-              }),
+              }, {}, tokens),
               { justifyContent: 'space-between', width: '100%' },
               Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as ViewStyle),
               triggerStyle,
@@ -106,7 +104,7 @@ export function ResponsiveSelect({
         >
           <Text
             style={[
-              getFieldTextStyle(theme, size, { disabled, placeholder: isPlaceholder }),
+              getFieldTextStyle(theme, size, { disabled, placeholder: isPlaceholder }, tokens),
               { flexShrink: 1 },
               triggerTextStyle,
             ]}
@@ -115,7 +113,7 @@ export function ResponsiveSelect({
             {displayValue}
           </Text>
           <ChevronDown
-            size={fieldSizes[size].iconSize}
+            size={getFieldSizes(tokens)[size].iconSize}
             color={disabled ? palette.iconDisabled : palette.icon}
           />
         </Pressable>
@@ -153,7 +151,7 @@ export function ResponsiveSelect({
                   <Text
                     style={{
                       flex: 1,
-                      fontFamily: typography.body.fontFamily,
+                      ...tokens.font('body', isSelected ? '600' : '400'),
                       fontSize: typography.large.fontSize,
                       lineHeight: typography.large.lineHeight,
                       color: opt.disabled
@@ -161,7 +159,6 @@ export function ResponsiveSelect({
                         : isSelected
                           ? colors.text[theme].emphasis
                           : colors.text[theme].primary,
-                      fontWeight: isSelected ? '600' : '400',
                     }}
                     numberOfLines={1}
                   >

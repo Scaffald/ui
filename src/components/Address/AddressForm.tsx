@@ -4,15 +4,13 @@
  */
 
 import { useCallback, useEffect, useState } from 'react'
-import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
+import { Platform, Pressable, Text, View, type TextStyle, type ViewStyle } from 'react-native'
 import { Stack } from '../Layout'
 import { Input } from '../Input'
 import { InputLabel } from '../Input/InputLabel'
 import { fieldStackGap } from '../Input/field'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
 import { ResponsiveSelect } from '../ResponsiveSelect'
 import { AddressAutocomplete } from './AddressAutocomplete'
 import type { AddressFormProps, AddressResult } from './Address.types'
@@ -35,11 +33,12 @@ export function AddressForm({
   ...autocompleteProps
 }: AddressFormProps) {
   const [manualExpanded, setManualExpanded] = useState(false)
-  const { theme } = useThemeContext()
-  const linkText = {
+  const { theme, tokens } = useThemeContext()
+  const { colors, typography } = tokens
+  const linkText: TextStyle = {
     fontFamily: typography.smallMedium.fontFamily,
     fontSize: typography.smallMedium.fontSize,
-    fontWeight: typography.smallMedium.fontWeight,
+    fontWeight: typography.smallMedium.fontWeight as TextStyle['fontWeight'],
     lineHeight: typography.smallMedium.lineHeight,
   }
   const linkWeb = (focused?: boolean, hovered?: boolean) =>

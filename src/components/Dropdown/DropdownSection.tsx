@@ -16,8 +16,8 @@ export function DropdownSection({
   style,
   headingStyle,
 }: DropdownSectionProps) {
-  const { theme } = useThemeContext()
-  const styles = getDropdownStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = getDropdownStyles(theme, tokens)
 
   return (
     <View style={[styles.section, style]}>

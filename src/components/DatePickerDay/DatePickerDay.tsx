@@ -23,8 +23,6 @@
 
 import { useState } from 'react'
 import { View, Text, Pressable, StyleSheet, Platform, type ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import type { DatePickerDayProps, DatePickerDayState } from './DatePickerDay.types'
 import {
   getContainerStyles,
@@ -45,7 +43,8 @@ export function DatePickerDay({
   textStyle,
   accessibilityLabel,
 }: DatePickerDayProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
   const [internalHovered, setInternalHovered] = useState(false)
 
   // Determine current state
@@ -63,8 +62,8 @@ export function DatePickerDay({
 
   const isLabel = Boolean(label)
   const displayText = label || (day !== undefined ? String(day) : '')
-  const containerStyles = getContainerStyles(currentState, disabled, theme)
-  const textStyles = getTextStyles(currentState, disabled, isLabel, theme)
+  const containerStyles = getContainerStyles(currentState, disabled, theme, tokens)
+  const textStyles = getTextStyles(currentState, disabled, isLabel, theme, tokens)
 
   const dayContent = (
     <View style={[containerStyles, style, { pointerEvents: 'box-none' }]}>
@@ -78,7 +77,8 @@ export function DatePickerDay({
             theme,
             currentState === 'selected' ||
               currentState === 'selected-left' ||
-              currentState === 'selected-right'
+              currentState === 'selected-right',
+            tokens
           )}
         />
       )}
