@@ -4,10 +4,9 @@
  */
 
 import type { ImageStyle, ViewStyle } from "react-native";
-import { colors } from "../../tokens/colors";
 import { spacing } from "../../tokens/spacing";
-import { borderRadius, borderWidth } from "../../tokens/borders";
-import { boxShadows } from "../../tokens/shadows";
+import { borderWidth } from "../../tokens/borders";
+import { defaultTheme, type Theme } from "../../theme/createTheme";
 import {
   getFocusRingStyle,
   getShadowStyle,
@@ -75,18 +74,18 @@ const PADDING_MAP: Record<CardPadding, number> = {
 // `3xl` are kept for the callers that pass them and all resolve to 7; there is
 // no rounder card, on purpose. The iOS sheet radii in `borders.ts` are not for
 // cards.
-const RADIUS_MAP: Record<CardRadius, number> = {
-  sm: borderRadius.m, // 4
-  md: borderRadius.l, // 7
-  lg: borderRadius.l, // 7
-  xl: borderRadius.l, // 7
-  '2xl': borderRadius.l, // 7
-  '3xl': borderRadius.l, // 7
+const RADIUS_STEP: Record<CardRadius, "m" | "l"> = {
+  sm: "m", // 4
+  md: "l", // 7
+  lg: "l", // 7
+  xl: "l", // 7
+  '2xl': "l", // 7
+  '3xl': "l", // 7
 };
 
 /** The radius a card radius name resolves to. */
-export function getCardRadius(radius: CardRadius): number {
-  return RADIUS_MAP[radius];
+export function getCardRadius(radius: CardRadius, tokens: Theme = defaultTheme): number {
+  return tokens.borderRadius[RADIUS_STEP[radius]];
 }
 
 // Elevation names onto the shadow scale. `soft` and `glass` are kept for their
@@ -132,11 +131,14 @@ export function getCardStyles(
   theme: ResolvedThemeMode = 'light',
   glassMaterial?: GlassMaterial,
   interaction: CardInteractionState = {},
+  /** From `useThemeTokens()`: the brand's colours, corners and shadows. */
+  tokens: Theme = defaultTheme,
 ): CardStyleConfig {
   void glassMaterial;
+  const { colors, boxShadows } = tokens;
   const baseStyle: ViewStyle = {
-    backgroundColor: getSurfaceFill(theme),
-    borderRadius: RADIUS_MAP[radius],
+    backgroundColor: getSurfaceFill(theme, tokens),
+    borderRadius: getCardRadius(radius, tokens),
     padding: PADDING_MAP[padding],
     overflow: "hidden",
   };
@@ -152,7 +154,7 @@ export function getCardStyles(
         ...baseStyle,
         borderWidth: borderWidth.thin,
         borderColor: colors.border[theme].subtle,
-        ...getShadowStyle(key),
+        ...getShadowStyle(key, tokens),
       };
       break;
     }
@@ -160,7 +162,7 @@ export function getCardStyles(
       container = {
         ...baseStyle,
         borderWidth: borderWidth.thin,
-        borderColor: getSurfaceHairline(theme),
+        borderColor: getSurfaceHairline(theme, tokens),
       };
       break;
     case "filled":
@@ -178,7 +180,7 @@ export function getCardStyles(
         ...baseStyle,
         backgroundColor: theme === "dark" ? colors.bg.dark.glassFallback : colors.bg.light.glassThick,
         borderWidth: borderWidth.thin,
-        borderColor: getSurfaceHairline(theme),
+        borderColor: getSurfaceHairline(theme, tokens),
       };
       break;
     }
@@ -191,18 +193,18 @@ export function getCardStyles(
   const interactive = !disabled;
   if (interactive && interaction.hovered && !isPressed) {
     container.backgroundColor =
-      variant === "filled" ? colors.bg[theme].muted : getSurfaceHoverFill(theme);
+      variant === "filled" ? colors.bg[theme].muted : getSurfaceHoverFill(theme, tokens);
     if (container.borderWidth) container.borderColor = colors.border[theme].emphasis;
   }
 
   const pressed: ViewStyle | undefined = isPressed && interactive
     ? {
-      backgroundColor: getSurfacePressedFill(theme),
+      backgroundColor: getSurfacePressedFill(theme, tokens),
       ...(container.borderWidth ? { borderColor: colors.border[theme].emphasis } : null),
     }
     : undefined;
 
-  const focus = getFocusRingStyle(theme, !!interaction.focusVisible && interactive, baseShadow);
+  const focus = getFocusRingStyle(theme, !!interaction.focusVisible && interactive, baseShadow, tokens);
   if (interaction.focusVisible && interactive) Object.assign(container, focus);
 
   const disabledStyle: ViewStyle | undefined = disabled
@@ -261,6 +263,7 @@ export function getCardContentStyles(
 export function getCardFooterStyles(
   align: "left" | "center" | "right" | "space-between",
   theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme,
 ): CardFooterStyleConfig {
   const alignMap: Record<string, ViewStyle["justifyContent"]> = {
     left: "flex-start",
@@ -274,7 +277,7 @@ export function getCardFooterStyles(
       paddingHorizontal: spacing[16],
       paddingVertical: spacing[12],
       borderTopWidth: borderWidth.thin,
-      borderTopColor: getSurfaceDivider(theme),
+      borderTopColor: getSurfaceDivider(theme, tokens),
     },
     footerInner: {
       flexDirection: "row",

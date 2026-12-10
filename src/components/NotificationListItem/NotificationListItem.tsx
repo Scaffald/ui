@@ -37,6 +37,7 @@
  * ```
  */
 
+import type { TextStyle } from 'react-native'
 import { View, Text, Pressable, StyleSheet } from 'react-native'
 import type { NotificationListItemProps } from './NotificationListItem.types'
 import {
@@ -55,9 +56,7 @@ import {
 } from './NotificationListItem.styles'
 import { useThemeContext } from '../../theme'
 import { Avatar } from '../Avatar'
-import { typography } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
 import { focusRing, interactiveWebBase, useDataInteraction } from '../List/dataInteraction'
 
 export function NotificationListItem({
@@ -76,19 +75,20 @@ export function NotificationListItem({
   contentStyle,
   accessibilityLabel,
 }: NotificationListItemProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, typography } = tokens
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(disabled || !onPress)
 
   // Determine current state
   const currentState = stateProp === 'read' && isHovered ? 'hover' : stateProp
   const unread = stateProp === 'new'
 
-  const containerStyles = getContainerStyles(currentState, disabled, theme)
+  const containerStyles = getContainerStyles(currentState, disabled, theme, tokens)
   const avatarContainerStyles = getAvatarContainerStyles()
   const contentContainerStyles = getContentContainerStyles(variant)
   const textContainerStyles = getTextContainerStyles()
-  const contentTextStyles = getContentTextStyles(currentState, theme)
-  const timestampTextStyles = getTimestampTextStyles(theme)
+  const contentTextStyles = getContentTextStyles(currentState, theme, tokens)
+  const timestampTextStyles = getTimestampTextStyles(theme, tokens)
 
   const itemContent = (
     <View style={[containerStyles, style, { pointerEvents: 'box-none' }]}>
@@ -97,7 +97,7 @@ export function NotificationListItem({
         <View style={avatarContainerStyles}>
           <Avatar src={avatarSrc} size={36} />
           {avatarIndicatorColor && (
-            <View style={getAvatarIndicatorStyles(avatarIndicatorColor, theme)} />
+            <View style={getAvatarIndicatorStyles(avatarIndicatorColor, theme, tokens)} />
           )}
         </View>
       )}
@@ -118,14 +118,14 @@ export function NotificationListItem({
                 key={action.label}
                 onPress={action.onPress}
                 style={({ pressed }) => [
-                  getActionButtonStyles(action.variant || 'secondary', theme),
+                  getActionButtonStyles(action.variant || 'secondary', theme, tokens),
                   pressed && styles.buttonPressed,
                   interactiveWebBase(),
                 ]}
                 accessibilityRole="button"
                 accessibilityLabel={action.label}
               >
-                <Text style={getActionButtonTextStyles(action.variant || 'secondary', theme)}>
+                <Text style={getActionButtonTextStyles(action.variant || 'secondary', theme, tokens)}>
                   {action.label}
                 </Text>
               </Pressable>
@@ -138,14 +138,14 @@ export function NotificationListItem({
             <Pressable
               onPress={actions[0].onPress}
               style={({ pressed }) => [
-                getActionButtonStyles(actions[0].variant || 'primary', theme),
+                getActionButtonStyles(actions[0].variant || 'primary', theme, tokens),
                 pressed && styles.buttonPressed,
                 interactiveWebBase(),
               ]}
               accessibilityRole="button"
               accessibilityLabel={actions[0].label}
             >
-              <Text style={getActionButtonTextStyles(actions[0].variant || 'primary', theme)}>
+              <Text style={getActionButtonTextStyles(actions[0].variant || 'primary', theme, tokens)}>
                 {actions[0].label}
               </Text>
             </Pressable>
@@ -165,7 +165,7 @@ export function NotificationListItem({
                 accessibilityRole="link"
                 accessibilityLabel={link.label}
               >
-                <Text style={getLinkTextStyles(currentState, theme)}>{link.label}</Text>
+                <Text style={getLinkTextStyles(currentState, theme, tokens)}>{link.label}</Text>
               </Pressable>
             ))}
           </View>
@@ -175,7 +175,7 @@ export function NotificationListItem({
           <View style={styles.fileContainer}>
             {file.icon && <View style={styles.fileIcon}>{file.icon}</View>}
             <View style={styles.fileInfo}>
-              <Text style={[contentTextStyles, { fontFamily: typography.paragraphSMedium.fontFamily, fontWeight: typography.paragraphSMedium.fontWeight }]}>
+              <Text style={[contentTextStyles, { fontFamily: typography.paragraphSMedium.fontFamily, fontWeight: typography.paragraphSMedium.fontWeight as TextStyle['fontWeight'] }]}>
                 {file.name}
               </Text>
               {file.size && (
@@ -216,7 +216,7 @@ export function NotificationListItem({
       style={({ pressed }) => [
         pressed && !disabled && { backgroundColor: colors.bg[theme].muted },
         interactiveWebBase(disabled),
-        isFocusVisible && focusRing(theme, { inset: true }),
+        isFocusVisible && focusRing(theme, { inset: true }, tokens),
       ]}
       accessibilityRole="button"
       accessibilityLabel={

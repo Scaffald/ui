@@ -6,9 +6,9 @@
 import { useState, useMemo, useCallback } from 'react'
 import { View, Text, Image, Pressable, StyleSheet, Platform } from 'react-native'
 import type { AvatarColor, AvatarProps } from './Avatar.types'
-import { colors } from '../../tokens/colors'
-import { fontFamily, fontWeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 // Avatar size to dimensions mapping.
 //
@@ -33,13 +33,15 @@ const SIZE_DIMENSIONS = {
 }
 
 // Status colors
-const STATUS_COLORS = {
-  // The kit's moss, not a stray Tailwind green; status keeps the same hue
-  // family as every other success signal.
-  online: colors.success[400],
-  offline: colors.gray[400],
-  busy: colors.error[500],
-  away: colors.warning[500],
+function getStatusColors({ colors }: Theme) {
+  return {
+    // The kit's moss, not a stray Tailwind green; status keeps the same hue
+    // family as every other success signal.
+    online: colors.success[400],
+    offline: colors.gray[400],
+    busy: colors.error[500],
+    away: colors.warning[500],
+  }
 }
 
 // Fill, initials and ring per colour, per theme. The fills were the light
@@ -47,7 +49,11 @@ const STATUS_COLORS = {
 // object on a dark screen (Scaffald/SaaS#1088). In dark the tint inverts: the
 // ramp's 900 step under its 300 step, as Chip does. The neutral disc reads the
 // semantic tokens, which resolve to the same gray[100]/gray[700] in light.
-export function getAvatarColors(color: AvatarColor, t: 'light' | 'dark') {
+export function getAvatarColors(
+  color: AvatarColor,
+  t: 'light' | 'dark',
+  { colors }: Theme = defaultTheme
+) {
   const ramp =
     color === 'primary'
       ? colors.primary
@@ -94,7 +100,8 @@ export function Avatar({
   onPress,
   onError,
 }: AvatarProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const [imageError, setImageError] = useState(false)
 
   // Enhanced image error handler
@@ -142,8 +149,8 @@ export function Avatar({
   const hasIcon = !!icon
 
   const { backgroundColor, textColor, ringColor } = useMemo(
-    () => getAvatarColors(color, theme === 'dark' ? 'dark' : 'light'),
-    [color, theme]
+    () => getAvatarColors(color, theme === 'dark' ? 'dark' : 'light', tokens),
+    [color, theme, tokens]
   )
 
   const avatarContent = (
@@ -231,8 +238,7 @@ export function Avatar({
               {
                 fontSize: dimensions.fontSize,
                 color: textColor,
-                fontFamily: fontFamily.body,
-                fontWeight: fontWeight.medium,
+                ...tokens.font('body', fontWeight.medium),
               },
             ]}
           >
@@ -261,7 +267,7 @@ export function Avatar({
               width: dimensions.statusSize,
               height: dimensions.statusSize,
               borderRadius: dimensions.statusSize / 2,
-              backgroundColor: STATUS_COLORS[status],
+              backgroundColor: getStatusColors(tokens)[status],
               borderWidth: dimensions.statusSize > 10 ? 2 : 1.5,
               borderColor: colors.bg[theme].default,
               bottom: 0,

@@ -18,8 +18,8 @@
 
 import { useMemo } from 'react'
 import { Platform, type TextStyle, type ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { duration, easing } from '../../tokens/animations'
 import { useInteractiveState } from '../../hooks/useInteractiveState'
 import { useFocusVisible } from '../../platform/web/useFocusVisible'
@@ -36,14 +36,15 @@ const MOTION = ['background-color', 'border-color', 'color', 'box-shadow']
 export const tabularNums: TextStyle = { fontVariant: ['lining-nums', 'tabular-nums'] }
 
 /** The hairline under a ruled row. */
-export function ruleColor(theme: ResolvedThemeMode): string {
+export function ruleColor(theme: ResolvedThemeMode, { colors }: Theme = defaultTheme): string {
   return theme === 'dark' ? colors.border.dark.subtle : colors.border.light.default
 }
 
 /** Row washes: resting, hovered (web), pressed, selected. */
 export function rowSurface(
   theme: ResolvedThemeMode,
-  { hovered = false, pressed = false, selected = false }: { hovered?: boolean; pressed?: boolean; selected?: boolean } = {}
+  { hovered = false, pressed = false, selected = false }: { hovered?: boolean; pressed?: boolean; selected?: boolean } = {},
+  { colors }: Theme = defaultTheme
 ): string {
   if (selected) return colors.bg[theme].selected
   if (pressed) return colors.bg[theme].muted
@@ -91,7 +92,11 @@ export function useDataInteraction(disabled = false): DataInteraction {
 }
 
 /** 2px of ground, then 2px of teal. Web only. `inset` keeps it inside a row. */
-export function focusRing(theme: ResolvedThemeMode, { inset = false, ground }: { inset?: boolean; ground?: string } = {}): ViewStyle {
+export function focusRing(
+  theme: ResolvedThemeMode,
+  { inset = false, ground }: { inset?: boolean; ground?: string } = {},
+  { colors }: Theme = defaultTheme
+): ViewStyle {
   if (!isWeb) return {}
   const focus = colors.border[theme].focus
   if (inset) return { boxShadow: `inset 0 0 0 2px ${focus}` } as ViewStyle

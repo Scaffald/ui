@@ -20,9 +20,7 @@ import { View, Text, Image } from 'react-native'
 import type { SongTitleProps } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { borderRadius } from '../../../tokens/borders'
 
 export function SongTitleListItem({
   imageSrc,
@@ -35,8 +33,9 @@ export function SongTitleListItem({
   style,
   accessibilityLabel,
 }: Omit<SongTitleProps, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('song-title', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
+  const styles = getListItemStyles('song-title', theme, tokens)
 
   return (
     <View style={[styles.container, style]}>

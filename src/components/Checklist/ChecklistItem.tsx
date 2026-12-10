@@ -1,8 +1,7 @@
 import { View, Text, Pressable } from 'react-native'
 import { Check } from 'lucide-react-native'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 import {
   focusRing,
@@ -20,7 +19,8 @@ import type { ChecklistItemProps } from './Checklist.types'
  * ink beside a moss check; an open one is a hollow ring.
  */
 export function ChecklistItem({ item, onPress }: ChecklistItemProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontFamily, fontSize, lineHeight } = tokens
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
   const done = Boolean(item.complete)
 
@@ -40,11 +40,11 @@ export function ChecklistItem({ item, onPress }: ChecklistItemProps) {
           paddingVertical: spacing[12],
           paddingHorizontal: spacing[4],
           borderBottomWidth: 1,
-          borderBottomColor: ruleColor(theme),
-          backgroundColor: rowSurface(theme, { hovered: isHovered, pressed: pressed && !!onPress }),
+          borderBottomColor: ruleColor(theme, tokens),
+          backgroundColor: rowSurface(theme, { hovered: isHovered, pressed: pressed && !!onPress }, tokens),
         },
         onPress ? interactiveWebBase() : null,
-        isFocusVisible && focusRing(theme, { inset: true }),
+        isFocusVisible && focusRing(theme, { inset: true }, tokens),
       ]}
     >
       <View
@@ -66,10 +66,9 @@ export function ChecklistItem({ item, onPress }: ChecklistItemProps) {
       <View style={{ flex: 1, gap: spacing[2] }}>
         <Text
           style={{
-            fontFamily: fontFamily.body,
+            ...tokens.font('body', fontWeight.medium),
             fontSize: fontSize.md,
             lineHeight: lineHeight.md,
-            fontWeight: fontWeight.medium,
             color: done ? colors.text[theme].tertiary : colors.text[theme].primary,
           }}
         >

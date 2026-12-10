@@ -20,7 +20,6 @@ import { Check } from 'lucide-react-native'
 import type { TaskProps } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
 
 export function TaskListItem({
@@ -33,8 +32,9 @@ export function TaskListItem({
   style,
   accessibilityLabel,
 }: Omit<TaskProps, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('task', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const styles = getListItemStyles('task', theme, tokens)
 
   const iconColors = {
     success: colors.success[500],

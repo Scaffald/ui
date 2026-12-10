@@ -4,10 +4,9 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { typographyVariants } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ListItemVariant } from './ListItem.types'
 
 /**
@@ -29,7 +28,9 @@ export interface ListItemStyleConfig {
  */
 export function getListItemStyles(
   variant: ListItemVariant,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  /** From `useThemeTokens()`: the brand's colours and typefaces. */
+  { colors, typographyVariants }: Theme = defaultTheme
 ): ListItemStyleConfig {
   // Base container styles (common across all variants)
   const baseContainer: ViewStyle = {
@@ -52,7 +53,7 @@ export function getListItemStyles(
   const baseTitle: TextStyle = {
     fontFamily: typographyVariants.paragraphMSemiBold.fontFamily,
     fontSize: typographyVariants.paragraphMSemiBold.fontSize,
-    fontWeight: typographyVariants.paragraphMSemiBold.fontWeight,
+    fontWeight: typographyVariants.paragraphMSemiBold.fontWeight as TextStyle['fontWeight'],
     lineHeight: typographyVariants.paragraphMSemiBold.lineHeight,
     letterSpacing: typographyVariants.paragraphMSemiBold.letterSpacing,
     color: colors.text[theme].primary,
@@ -62,7 +63,7 @@ export function getListItemStyles(
   const baseSubtitle: TextStyle = {
     fontFamily: typographyVariants.paragraphSRegular.fontFamily,
     fontSize: typographyVariants.paragraphSRegular.fontSize,
-    fontWeight: typographyVariants.paragraphSRegular.fontWeight,
+    fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
     lineHeight: typographyVariants.paragraphSRegular.lineHeight,
     letterSpacing: typographyVariants.paragraphSRegular.letterSpacing,
     color: colors.text[theme].tertiary,
@@ -72,7 +73,7 @@ export function getListItemStyles(
   const baseDescription: TextStyle = {
     fontFamily: typographyVariants.paragraphSRegular.fontFamily,
     fontSize: typographyVariants.paragraphSRegular.fontSize,
-    fontWeight: typographyVariants.paragraphSRegular.fontWeight,
+    fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
     lineHeight: typographyVariants.paragraphSRegular.lineHeight,
     letterSpacing: typographyVariants.paragraphSRegular.letterSpacing,
     color: colors.text[theme].secondary,
@@ -82,7 +83,7 @@ export function getListItemStyles(
   const baseMetadata: TextStyle = {
     fontFamily: typographyVariants.captionRegular.fontFamily,
     fontSize: typographyVariants.captionRegular.fontSize,
-    fontWeight: typographyVariants.captionRegular.fontWeight,
+    fontWeight: typographyVariants.captionRegular.fontWeight as TextStyle['fontWeight'],
     lineHeight: typographyVariants.captionRegular.lineHeight,
     letterSpacing: typographyVariants.captionRegular.letterSpacing,
     color: colors.text[theme].tertiary,
@@ -104,7 +105,7 @@ export function getListItemStyles(
         title: {
           fontFamily: typographyVariants.paragraphMSemiBold.fontFamily,
           fontSize: typographyVariants.paragraphMSemiBold.fontSize,
-          fontWeight: typographyVariants.paragraphMSemiBold.fontWeight,
+          fontWeight: typographyVariants.paragraphMSemiBold.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphMSemiBold.lineHeight,
           letterSpacing: typographyVariants.paragraphMSemiBold.letterSpacing,
           color: colors.text[theme].primary,
@@ -127,7 +128,7 @@ export function getListItemStyles(
         title: {
           fontFamily: typographyVariants.paragraphLSemiBold.fontFamily,
           fontSize: typographyVariants.paragraphLSemiBold.fontSize,
-          fontWeight: typographyVariants.paragraphLSemiBold.fontWeight,
+          fontWeight: typographyVariants.paragraphLSemiBold.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphLSemiBold.lineHeight,
           letterSpacing: typographyVariants.paragraphLSemiBold.letterSpacing,
           color: colors.text[theme].primary,
@@ -155,7 +156,7 @@ export function getListItemStyles(
         title: {
           fontFamily: typographyVariants.paragraphLSemiBold.fontFamily,
           fontSize: typographyVariants.paragraphLSemiBold.fontSize,
-          fontWeight: typographyVariants.paragraphLSemiBold.fontWeight,
+          fontWeight: typographyVariants.paragraphLSemiBold.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphLSemiBold.lineHeight,
           letterSpacing: typographyVariants.paragraphLSemiBold.letterSpacing,
           color: colors.text[theme].primary,
@@ -163,7 +164,7 @@ export function getListItemStyles(
         subtitle: {
           fontFamily: typographyVariants.paragraphSRegular.fontFamily,
           fontSize: typographyVariants.paragraphSRegular.fontSize,
-          fontWeight: typographyVariants.paragraphSRegular.fontWeight,
+          fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphSRegular.lineHeight,
           letterSpacing: typographyVariants.paragraphSRegular.letterSpacing,
           color: colors.text[theme].secondary,
@@ -186,7 +187,7 @@ export function getListItemStyles(
         title: {
           fontFamily: typographyVariants.paragraphLSemiBold.fontFamily,
           fontSize: typographyVariants.paragraphLSemiBold.fontSize,
-          fontWeight: typographyVariants.paragraphLSemiBold.fontWeight,
+          fontWeight: typographyVariants.paragraphLSemiBold.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphLSemiBold.lineHeight,
           letterSpacing: typographyVariants.paragraphLSemiBold.letterSpacing,
           color: colors.text[theme].primary,
@@ -208,7 +209,7 @@ export function getListItemStyles(
         title: {
           fontFamily: typographyVariants.paragraphLSemiBold.fontFamily,
           fontSize: typographyVariants.paragraphLSemiBold.fontSize,
-          fontWeight: typographyVariants.paragraphLSemiBold.fontWeight,
+          fontWeight: typographyVariants.paragraphLSemiBold.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphLSemiBold.lineHeight,
           letterSpacing: typographyVariants.paragraphLSemiBold.letterSpacing,
           color: colors.text[theme].primary,
@@ -230,7 +231,7 @@ export function getListItemStyles(
         title: {
           fontFamily: typographyVariants.paragraphSSemiBold.fontFamily,
           fontSize: typographyVariants.paragraphSSemiBold.fontSize,
-          fontWeight: typographyVariants.paragraphSSemiBold.fontWeight,
+          fontWeight: typographyVariants.paragraphSSemiBold.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphSSemiBold.lineHeight,
           letterSpacing: typographyVariants.paragraphSSemiBold.letterSpacing,
           color: colors.text[theme].primary,
@@ -252,7 +253,7 @@ export function getListItemStyles(
         title: {
           fontFamily: typographyVariants.paragraphMMedium.fontFamily,
           fontSize: typographyVariants.paragraphMMedium.fontSize,
-          fontWeight: typographyVariants.paragraphMMedium.fontWeight,
+          fontWeight: typographyVariants.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphMMedium.lineHeight,
           letterSpacing: typographyVariants.paragraphMMedium.letterSpacing,
           color: colors.text[theme].primary,
@@ -274,7 +275,7 @@ export function getListItemStyles(
         title: {
           fontFamily: typographyVariants.paragraphMMedium.fontFamily,
           fontSize: typographyVariants.paragraphMMedium.fontSize,
-          fontWeight: typographyVariants.paragraphMMedium.fontWeight,
+          fontWeight: typographyVariants.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphMMedium.lineHeight,
           letterSpacing: typographyVariants.paragraphMMedium.letterSpacing,
           color: colors.text[theme].primary,
@@ -298,7 +299,7 @@ export function getListItemStyles(
         title: {
           fontFamily: typographyVariants.paragraphSMedium.fontFamily,
           fontSize: typographyVariants.paragraphSMedium.fontSize,
-          fontWeight: typographyVariants.paragraphSMedium.fontWeight,
+          fontWeight: typographyVariants.paragraphSMedium.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphSMedium.lineHeight,
           letterSpacing: typographyVariants.paragraphSMedium.letterSpacing,
           color: colors.text[theme].tertiary,
@@ -306,7 +307,7 @@ export function getListItemStyles(
         subtitle: {
           fontFamily: typographyVariants.paragraphSMedium.fontFamily,
           fontSize: typographyVariants.paragraphSMedium.fontSize,
-          fontWeight: typographyVariants.paragraphSMedium.fontWeight,
+          fontWeight: typographyVariants.paragraphSMedium.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphSMedium.lineHeight,
           letterSpacing: typographyVariants.paragraphSMedium.letterSpacing,
           color: colors.text[theme].primary,
@@ -327,7 +328,7 @@ export function getListItemStyles(
         title: {
           fontFamily: typographyVariants.paragraphSMedium.fontFamily,
           fontSize: typographyVariants.paragraphSMedium.fontSize,
-          fontWeight: typographyVariants.paragraphSMedium.fontWeight,
+          fontWeight: typographyVariants.paragraphSMedium.fontWeight as TextStyle['fontWeight'],
           lineHeight: typographyVariants.paragraphSMedium.lineHeight,
           letterSpacing: typographyVariants.paragraphSMedium.letterSpacing,
           color: colors.text[theme].primary,

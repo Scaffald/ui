@@ -88,7 +88,7 @@ export function Card({
   const [isPressed, setIsPressed] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
   const [focusVisible, setFocusVisible] = useState(false)
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   // Map deprecated props to variant
   const variant =
@@ -110,7 +110,7 @@ export function Card({
     () => ({ hovered: interactive && isHovered, focusVisible: interactive && focusVisible }),
     [interactive, isHovered, focusVisible],
   )
-  const styles = useStyles(getCardStyles, [variant, padding, radius, elevation, isPressed, disabled, theme, glassMaterial, interaction] as const)
+  const styles = useStyles(getCardStyles, [variant, padding, radius, elevation, isPressed, disabled, theme, glassMaterial, interaction, tokens] as const)
   const deprecatedStyle = [
     backgroundColor !== undefined && { backgroundColor },
     borderColor !== undefined && { borderColor },
@@ -241,8 +241,8 @@ export function CardFooter({
   align = 'right',
   style,
 }: CardFooterProps): React.ReactElement {
-  const { theme } = useThemeContext()
-  const styles = useStyles(getCardFooterStyles, [align, theme] as const)
+  const { theme, tokens } = useThemeContext()
+  const styles = useStyles(getCardFooterStyles, [align, theme, tokens] as const)
   return (
     <View style={[styles.footer, style]}>
       <View style={styles.footerInner}>{children}</View>

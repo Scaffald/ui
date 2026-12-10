@@ -19,9 +19,7 @@ import { View, Text, Image, Platform } from 'react-native'
 import type { CloudFileProps } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { borderRadius } from '../../../tokens/borders'
 
 export function CloudFileListItem({
   icon,
@@ -33,8 +31,9 @@ export function CloudFileListItem({
   style,
   accessibilityLabel,
 }: Omit<CloudFileProps, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('cloud-file', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
+  const styles = getListItemStyles('cloud-file', theme, tokens)
 
   return (
     <View style={[styles.container, style]}>
