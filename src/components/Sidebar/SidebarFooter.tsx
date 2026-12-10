@@ -26,8 +26,8 @@
 import { View, Text, Pressable } from 'react-native'
 import type { SidebarFooterProps } from './Sidebar.types'
 import { useSidebarContext } from './Sidebar'
+import { useThemeTokens } from '../../theme'
 import { getSidebarFooterStyles } from './SidebarFooter.styles'
-import { colors } from '../../tokens/colors'
 import { Tooltip } from '../Tooltip/Tooltip'
 
 /**
@@ -40,9 +40,11 @@ export function SidebarFooter({
   style,
 }: SidebarFooterProps) {
   const { collapsed: contextCollapsed, theme } = useSidebarContext()
+  const tokens = useThemeTokens()
+  const { colors } = tokens
   const collapsed = collapsedProp ?? contextCollapsed
 
-  const styles = getSidebarFooterStyles(theme, collapsed)
+  const styles = getSidebarFooterStyles(theme, collapsed, tokens)
   const actionIconSize = 20
 
   return (

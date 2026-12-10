@@ -22,8 +22,8 @@
 import { Platform, View } from 'react-native'
 import type { IconCircleProps, IconCircleTone } from './IconCircle.types'
 import { useThemeContext } from '../../theme'
-import { colors, type ResolvedThemeMode } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
+import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 const DEFAULT_SIZE = 40
 const ICON_SIZE_RATIO = 0.5
@@ -35,7 +35,11 @@ interface ToneColors {
 }
 
 /** Exported for stories and tests; not part of the package API. */
-export function getIconCircleColors(tone: IconCircleTone, theme: ResolvedThemeMode): ToneColors {
+export function getIconCircleColors(
+  tone: IconCircleTone,
+  theme: ResolvedThemeMode,
+  { colors }: Theme = defaultTheme
+): ToneColors {
   const light = theme === 'light'
   if (tone === 'neutral') {
     return light
@@ -62,8 +66,9 @@ export function IconCircle({
   accessibilityLabel,
   style,
 }: IconCircleProps) {
-  const { theme } = useThemeContext()
-  const palette = getIconCircleColors(tone, theme)
+  const { theme, tokens } = useThemeContext()
+  const { borderRadius } = tokens
+  const palette = getIconCircleColors(tone, theme, tokens)
   const iconSize = Math.round(size * ICON_SIZE_RATIO)
 
   const a11y = accessibilityLabel

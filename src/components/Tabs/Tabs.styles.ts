@@ -5,13 +5,11 @@
 
 import { Platform } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import { spacing } from '../../tokens/spacing'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
-import { boxShadows } from '../../tokens/shadows'
+import { fontWeight } from '../../tokens/typography'
 import type { TabType, TabColor, TabSize, TabOrientation, TabStyleConfig } from './Tabs.types'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 /**
  * The size matrix. Height steps 32 / 36 / 44 (44 is the touch-comfortable
@@ -27,8 +25,8 @@ const sizeConfig = {
     paddingVertical: spacing[6],
     gap: spacing[6],
     iconSize: 14,
-    fontSize: fontSize.sm, // 12.5
-    lineHeight: lineHeight.sm, // 19
+    text: 'sm', // 12.5
+    leading: 'sm', // 19
     fontWeight: fontWeight.medium,
   },
   md: {
@@ -38,8 +36,8 @@ const sizeConfig = {
     paddingVertical: spacing[6],
     gap: spacing[6],
     iconSize: 16,
-    fontSize: fontSize.md, // 14
-    lineHeight: lineHeight.sm, // 19 — a tab label is one line; the body 22 leaves it floating
+    text: 'md', // 14
+    leading: 'sm', // 19 — a tab label is one line; the body 22 leaves it floating
     fontWeight: fontWeight.medium,
   },
   lg: {
@@ -49,8 +47,8 @@ const sizeConfig = {
     paddingVertical: spacing[10],
     gap: spacing[8],
     iconSize: 18,
-    fontSize: fontSize.md, // 14
-    lineHeight: lineHeight.md, // 22
+    text: 'md', // 14
+    leading: 'md', // 22
     fontWeight: fontWeight.medium,
   },
 } as const
@@ -89,8 +87,11 @@ export function getTabsStyles(
 export function getTabListStyles(
   orientation: TabOrientation,
   theme: ResolvedThemeMode = 'light',
-  options?: { gap?: number; wrap?: boolean; type?: TabType }
+  options?: { gap?: number; wrap?: boolean; type?: TabType },
+  /** From `useThemeContext().tokens`: the brand's colours and corners. */
+  tokens: Theme = defaultTheme
 ): ViewStyle {
+  const { colors, borderRadius } = tokens
   const isHorizontal = orientation === 'horizontal'
   const type = options?.type ?? 'default'
   const folder = type === 'folder' && isHorizontal
@@ -143,11 +144,17 @@ export function getTabTriggerStyles(
   theme: ResolvedThemeMode = 'light',
   triggerSizing: 'auto' | 'equal' | 'fixed' = 'auto',
   /** From `useControlScale()`: grows the height with the system text size. */
-  controlScale: number = 1
+  controlScale: number = 1,
+  /** From `useThemeContext().tokens`: the brand's colours, type and corners. */
+  tokens: Theme = defaultTheme
 ): TabStyleConfig {
+  const { colors, borderRadius, typography, boxShadows } = tokens
   const sizeStyles = {
     ...sizeConfig[size],
     height: sizeConfig[size].height * controlScale,
+    // The label's size is a name on the theme's scale, so a brand's sizes reach it.
+    fontSize: tokens.fontSize[sizeConfig[size].text],
+    lineHeight: tokens.lineHeight[sizeConfig[size].leading],
   }
   const isHorizontal = orientation === 'horizontal'
   const selected = isSelected && !isDisabled
@@ -341,8 +348,10 @@ export interface TabContentStyleConfig {
 
 export function getTabContentStyles(
   contentVariant: 'default' | 'bordered',
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
 ): TabContentStyleConfig {
+  const { colors, borderRadius, typography } = tokens
   const container: ViewStyle = {
     paddingTop: spacing[12],
     gap: spacing[12],
@@ -360,7 +369,7 @@ export function getTabContentStyles(
   const content: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
+    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
     lineHeight: typography.body.lineHeight,
     color: colors.text[theme].secondary,
   }

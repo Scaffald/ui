@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { Image, Pressable, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Box, Stack, Row } from '../Layout'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import type { OnboardingProps } from './Onboarding.types'
 import { OnboardingControls } from './OnboardingControls'
@@ -18,7 +17,8 @@ export function Onboarding({ onOnboarded, autoSwipe, steps, staticMode = false, 
   const [key, setKey] = useState(0)
   const { height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
-  const { theme = 'light' } = useThemeContext()
+  const { theme = 'light', tokens } = useThemeContext()
+  const { colors } = tokens
   const stepsCount = steps.length
   const currentStep = steps[stepIdx] || steps[0]
   const isDark = theme === 'dark'

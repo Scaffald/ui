@@ -15,13 +15,13 @@ import { View, StyleSheet } from 'react-native'
 import type { BreadcrumbSeparatorProps } from './Breadcrumb.types'
 import { ChevronIcon } from './BreadcrumbIcons'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 
 /**
  * BreadcrumbSeparator component
  */
 export function BreadcrumbSeparator({ separator, style }: BreadcrumbSeparatorProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   // A quiet glyph: the trail's words carry it, the chevron only spaces them.
   const separatorColor = colors.icon[theme].emphasis
 

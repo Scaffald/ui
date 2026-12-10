@@ -26,8 +26,6 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import { useThemeContext } from '../../theme'
 import { focusRing, interactiveWebBase, useDataInteraction } from '../List/dataInteraction'
 import { hitSlopProps } from '../../accessibility/hitTarget'
@@ -67,7 +65,8 @@ function ArrowButton({
   color?: string
   direction: 'prev' | 'next'
 }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!enabled)
   const ink = !enabled ? colors.icon[theme].disabled : (color ?? colors.icon[theme].default)
   const Icon = direction === 'prev' ? ChevronLeft : ChevronRight
@@ -177,7 +176,8 @@ export function CarouselDots({
   activeColor,
   inactiveColor,
 }: CarouselDotsProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const on = activeColor ?? (theme === 'dark' ? colors.primary[300] : colors.primary[500])
   const off = inactiveColor ?? colors.border[theme].default
 

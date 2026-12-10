@@ -3,10 +3,10 @@
  */
 
 import type { ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderWidth } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export interface SidebarItemGroupStyleConfig {
   container: ViewStyle
@@ -14,7 +14,10 @@ export interface SidebarItemGroupStyleConfig {
   content: ViewStyle
 }
 
-export function getSidebarItemGroupStyles(theme: ResolvedThemeMode): SidebarItemGroupStyleConfig {
+export function getSidebarItemGroupStyles(
+  theme: ResolvedThemeMode,
+  { colors }: Theme = defaultTheme
+): SidebarItemGroupStyleConfig {
   const isLight = theme === 'light'
 
   const container: ViewStyle = {
