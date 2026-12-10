@@ -38,7 +38,7 @@ import type {
   FormActionsProps,
 } from './Form.types'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
+import type { Theme } from '../../theme/createTheme'
 import { spacing } from '../../tokens/spacing'
 import { Text, H4 } from '../Typography'
 import { InputLabel } from '../Input/InputLabel'
@@ -218,8 +218,8 @@ export function FormActions({
   style,
   testID,
 }: FormActionsProps) {
-  const { theme } = useThemeContext()
-  const styles = getFormActionsStyles(theme, align, gap)
+  const { theme, tokens } = useThemeContext()
+  const styles = getFormActionsStyles(theme, align, gap, tokens)
 
   return (
     <View style={[styles.actions, style]} testID={testID}>
@@ -314,7 +314,8 @@ function getFormRowStyles(
 function getFormActionsStyles(
   theme: 'light' | 'dark',
   align: 'left' | 'center' | 'right' | 'space-between',
-  gap: number
+  gap: number,
+  { colors }: Theme
 ) {
   const justifyMap = {
     left: 'flex-start',

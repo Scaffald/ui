@@ -47,8 +47,8 @@ import {
 } from './DatePickerHeader.styles'
 import { useThemeContext } from '../../theme'
 import { maxFontSizeMultiplier } from '../../tokens/typography'
-import { colors, type ResolvedThemeMode } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
+import type { ResolvedThemeMode } from '../../tokens/colors'
+import type { Theme } from '../../theme/createTheme'
 
 const MONTH_NAMES = [
   'January',
@@ -77,14 +77,14 @@ export function DatePickerHeader({
   style,
   accessibilityLabel,
 }: DatePickerHeaderProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   const monthName = MONTH_NAMES[month] || ''
   const monthYearText = `${monthName} ${year}`
   const containerStyles = getContainerStyles(type, position, theme)
-  const textStyles = getMonthYearTextStyles(theme)
+  const textStyles = getMonthYearTextStyles(theme, tokens)
   const iconSize = getIconSize()
-  const iconColor = getIconColor(disabled, theme)
+  const iconColor = getIconColor(disabled, theme, tokens)
 
   // For dropdown variant, we'll use a simple text display for now
   // Full dropdown implementation would require Dropdown component integration
@@ -116,7 +116,7 @@ export function DatePickerHeader({
           <Pressable
             disabled={disabled}
             onPress={onPreviousMonth}
-            style={(state) => navButtonStyle(state, theme, disabled)}
+            style={(state) => navButtonStyle(state, theme, disabled, tokens)}
             accessibilityRole="button"
             accessibilityLabel="Previous month"
             accessibilityState={{ disabled }}
@@ -129,7 +129,7 @@ export function DatePickerHeader({
           <Pressable
             disabled={disabled}
             onPress={onNextMonth}
-            style={(state) => navButtonStyle(state, theme, disabled)}
+            style={(state) => navButtonStyle(state, theme, disabled, tokens)}
             accessibilityRole="button"
             accessibilityLabel="Next month"
             accessibilityState={{ disabled }}
@@ -149,7 +149,8 @@ export function DatePickerHeader({
 function navButtonStyle(
   state: PressableStateCallbackType,
   theme: ResolvedThemeMode,
-  disabled: boolean
+  disabled: boolean,
+  { colors, borderRadius }: Theme
 ): StyleProp<ViewStyle> {
   const { pressed, hovered, focused } = state as PressableStateCallbackType & {
     hovered?: boolean
@@ -157,6 +158,7 @@ function navButtonStyle(
   }
   return [
     styles.iconButton,
+    { borderRadius: borderRadius.m },
     !disabled && (hovered || pressed) && { backgroundColor: colors.bg[theme].muted },
     Platform.OS === 'web' &&
       ({
@@ -172,7 +174,6 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 28,
     height: 28,
-    borderRadius: borderRadius.m,
     alignItems: 'center',
     justifyContent: 'center',
   },
