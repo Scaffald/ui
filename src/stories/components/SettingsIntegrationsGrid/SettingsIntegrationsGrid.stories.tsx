@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { SettingsIntegrationsGrid } from '../../../components/SettingsIntegrationsGrid'
 import type { Integration } from '../../../components/SettingsIntegrationsGrid'
-import { Figma, Github, Notion, Slack, Mail, Zap } from 'lucide-react-native'
+import { Figma, Github, BookOpen, Slack, Mail, Zap } from 'lucide-react-native'
 import { useState } from 'react'
 
 const meta: Meta<typeof SettingsIntegrationsGrid> = {
@@ -37,7 +37,7 @@ const sampleIntegrations: Integration[] = [
   },
   {
     id: '3',
-    icon: Notion,
+    icon: BookOpen,
     title: 'Notion',
     description: 'Centralize workspace tasks',
     enabled: false,

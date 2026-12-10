@@ -5,7 +5,7 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { SettingsToggleCard } from '../../../components/SettingsToggleCard'
 import { Stack } from '../../../components/Layout'
-import { MessageSquare, Shield, Figma, Github, Notion, Slack, Mail } from 'lucide-react-native'
+import { MessageSquare, Shield, Figma, Github, BookOpen, Slack, Mail } from 'lucide-react-native'
 import { useState } from 'react'
 
 const meta: Meta<typeof SettingsToggleCard> = {
@@ -99,7 +99,7 @@ export const Integrations: Story = {
           onToggleChange={setGithub}
         />
         <SettingsToggleCard
-          icon={Notion}
+          icon={BookOpen}
           title="Notion"
           description="Centralize workspace tasks"
           enabled={notion}
