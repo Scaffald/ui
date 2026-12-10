@@ -162,6 +162,7 @@ export function Breadcrumb({
               interactive={interactive && !item.disabled}
               disabled={item.disabled}
               onPress={() => handleItemPress(sourceIndex)}
+              href={item.href}
               style={itemStyle}
             />
             {separatorEl}

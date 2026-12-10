@@ -100,6 +100,8 @@ export interface BreadcrumbItemProps {
   /** Disable interaction */
   disabled?: boolean
   /** Click handler */
+  /** Where the crumb goes. With it the crumb is a real link (see `LinkProvider`). */
+  href?: string
   onPress?: () => void
   /** Custom style */
   style?: ViewStyle

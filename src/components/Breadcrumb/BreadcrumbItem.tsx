@@ -16,6 +16,7 @@
  * ```
  */
 
+import { useLink } from '../../navigation/link'
 import { View, Text, Pressable, StyleSheet } from 'react-native'
 import type { BreadcrumbItemProps } from './Breadcrumb.types'
 import { useThemeContext } from '../../theme'
@@ -55,6 +56,7 @@ export function BreadcrumbItem({
   interactive = true,
   disabled = false,
   onPress,
+  href,
   style,
   labelStyle,
 }: BreadcrumbItemProps) {
@@ -64,6 +66,7 @@ export function BreadcrumbItem({
   // Determine if item should be interactive
   const shouldBeInteractive = interactive && !disabled && !isActive
   const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction(!shouldBeInteractive)
+  const link = useLink({ href, disabled: !shouldBeInteractive, onPress })
 
   const textColor = getBreadcrumbTextColor(theme, {
     active: isActive,
@@ -118,7 +121,7 @@ export function BreadcrumbItem({
   }
 
   // Interactive breadcrumb item
-  return (
+  return link.wrap(
     <Pressable
       onPress={handlePress}
       {...interactiveProps}
@@ -132,6 +135,7 @@ export function BreadcrumbItem({
       role="link"
       accessibilityRole="link"
       accessibilityLabel={label}
+      {...link.linkProps}
     >
       {content}
     </Pressable>

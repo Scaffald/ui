@@ -8,7 +8,7 @@
  *
  * @example
  * ```tsx
- * <TextLink onPress={() => router.push(ROUTES.JOBS.path)}>See all</TextLink>
+ * <TextLink href="/jobs">See all</TextLink>
  * ```
  */
 
@@ -26,6 +26,7 @@ import { controlWebBase, focusRingStyle, useControlInteraction } from '../Button
 import { Text } from '../Typography/Text'
 import type { TextLinkProps } from './TextLink.types'
 import { hitSlopProps } from '../../accessibility/hitTarget'
+import { useLink } from '../../navigation/link'
 
 // The arrow's one move: 2px forward on hover, colour-speed. Web only.
 const arrowMotion = webStyle({ transition: `transform ${duration.faster}ms ${easing.easeOut}` })
@@ -39,11 +40,15 @@ export function TextLink({
   textStyle,
   accessibilityLabel,
   disabled = false,
+  href,
+  target,
+  rel,
   ...pressableProps
 }: TextLinkProps) {
   const { theme } = useThemeContext()
   const isDisabled = !!disabled
   const { isFocusVisible, interactiveProps } = useControlInteraction(isDisabled)
+  const link = useLink({ href, target, rel, disabled: isDisabled, onPress: pressableProps.onPress })
   const rest = tone === 'muted' ? colors.text[theme].secondary : colors.text[theme].emphasis
   // Hover/press deepen the ink rather than fading it.
   const active =
@@ -54,7 +59,7 @@ export function TextLink({
         : colors.primary[700]
   const iconSize = size === 'md' ? 16 : 14
 
-  return (
+  return link.wrap(
     <Pressable
       accessibilityRole="link"
       accessibilityLabel={accessibilityLabel ?? (typeof children === 'string' ? children : undefined)}
@@ -70,6 +75,7 @@ export function TextLink({
         style,
       ]}
       {...pressableProps}
+      {...link.linkProps}
     >
       {({ hovered, pressed }: PressableStateCallbackType & { hovered?: boolean }) => {
         const engaged = !isDisabled && (hovered || pressed)

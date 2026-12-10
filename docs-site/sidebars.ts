@@ -12,6 +12,7 @@ const sidebars: SidebarsConfig = {
         'guide/installation',
         'guide/quick-start',
         'guide/theming',
+        'guide/links',
       ],
     },
     {

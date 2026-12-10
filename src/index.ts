@@ -1627,6 +1627,16 @@ export {
 // Phase 3: Feedback components (Alert ✅, Toast)
 // Phase 4+: Complex components (Dialog, Popover, Select, Tooltip ✅, etc.)
 
+// Links: a control with `href` is a real link, through the app's router
+export { LinkProvider, useLink } from "./navigation";
+export type {
+	LinkComponent,
+	LinkComponentProps,
+	LinkProps,
+	LinkProviderProps,
+	LinkTarget,
+} from "./navigation";
+
 // Theme system
 export {
 	createTheme,

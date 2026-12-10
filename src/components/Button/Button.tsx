@@ -45,6 +45,7 @@ import { a11yState } from '../../accessibility/a11yState'
 import { hitTargetProps } from '../../accessibility/hitTarget'
 import { webStyle } from '../../utils/webStyles'
 import { controlWebBase, focusRingStyle, useControlInteraction } from './interaction'
+import { useLink } from '../../navigation/link'
 
 const isWeb = Platform.OS === 'web'
 
@@ -73,6 +74,9 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
     textStyle,
     iconColor: iconColorOverride,
     onPress,
+    href,
+    target,
+    rel,
     ...pressableProps
   },
   ref
@@ -86,6 +90,8 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   // Outline and text buttons keep the neutral default.
   const color = colorProp ?? (variant === 'filled' ? 'primary' : 'gray')
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(isDisabled)
+  // With `href` the button is a link that looks like a button.
+  const link = useLink({ href, target, rel, disabled: isDisabled, onPress })
 
   // A loading button keeps its own colours: it is busy, not unavailable, and
   // a filled CTA that greys out mid-save reads as an error (#471). Only an
@@ -166,7 +172,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
     justifyContent: 'center',
   }
 
-  return (
+  return link.wrap(
     <Pressable
       ref={ref}
       disabled={isDisabled}
@@ -189,6 +195,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
         style,
       ]}
       {...pressableProps}
+      {...link.linkProps}
     >
       {loading ? (
         <View style={iconBox}>
