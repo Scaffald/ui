@@ -29,9 +29,9 @@ export function LinearChart({
   colors: customColors,
   style,
 }: LinearChartWidgetProps) {
-  const { theme } = useThemeContext()
-  const accent = chartAccent(theme)
-  const palette = chartSeriesColors(theme, 6)
+  const { theme, tokens } = useThemeContext()
+  const accent = chartAccent(theme, tokens)
+  const palette = chartSeriesColors(theme, 6, tokens)
   // Convert data to ChartDataPoint format
   const chartData: ChartDataPoint[] = Array.isArray(data) && typeof data[0] === 'number'
     ? (data as number[]).map((value, index) => ({ x: index, y: value }))

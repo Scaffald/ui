@@ -17,13 +17,11 @@
  * ```
  */
 
-import { View, Text } from 'react-native'
+import { View, Text, type TextStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import type { DonutChartProps } from './Chart.types'
 import { getChartSize, calculatePieAngles, getChartColors, getArcPath } from './Chart.utils'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
-import { typography } from '../../tokens/typography'
 
 export function DonutChart({
   data,
@@ -33,7 +31,8 @@ export function DonutChart({
   showPercentage = false,
   style,
 }: DonutChartProps) {
-  const { theme: __theme } = useThemeContext()
+  const { theme: __theme, tokens } = useThemeContext()
+  const { colors, typography } = tokens
   const t = __theme === 'dark' ? 'dark' : 'light'
   if (data.length === 0) {
     return <View style={[{ width: 120, height: 120 }, style]} />
@@ -47,13 +46,13 @@ export function DonutChart({
   const innerRadius = outerRadius * 0.6 // 60% of outer radius for donut hole
 
   // Calculate angles and colors
-  const defaultColors = getChartColors(colorScheme, data.length, t)
+  const defaultColors = getChartColors(colorScheme, data.length, t, tokens)
   const dataWithColors = data.map((item, index) => ({
     ...item,
     color: item.color || defaultColors[index],
   }))
 
-  const angles = calculatePieAngles(dataWithColors)
+  const angles = calculatePieAngles(dataWithColors, tokens)
 
   return (
     <View style={[{ width, height }, style]}>
@@ -92,7 +91,7 @@ export function DonutChart({
                   {
                     fontFamily: typography.caption.fontFamily,
                     fontSize: typography.caption.fontSize,
-                    fontWeight: typography.caption.fontWeight,
+                    fontWeight: typography.caption.fontWeight as TextStyle['fontWeight'],
                     lineHeight: typography.caption.lineHeight,
                     letterSpacing: typeof typography.caption.letterSpacing === 'string' ? parseFloat(typography.caption.letterSpacing) || 0 : typography.caption.letterSpacing,
                   },

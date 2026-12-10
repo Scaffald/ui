@@ -16,14 +16,14 @@
  * ```
  */
 
-import { View, Text, StyleSheet } from 'react-native'
+import { useMemo } from 'react'
+import { View, Text, StyleSheet, type TextStyle } from 'react-native'
 import type { CryptoStockWidgetProps } from './CryptoWidget.types'
 import { MiniLinearChart } from '../../Chart'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { typographyVariants } from '../../../tokens/typography'
 import { useThemeContext } from '../../../theme'
 import type { ResolvedThemeMode } from '../../../tokens/colors'
+import type { Theme } from '../../../theme/createTheme'
 
 export function CryptoStockWidget({
   variant = 'Crypto Stock 01',
@@ -35,8 +35,9 @@ export function CryptoStockWidget({
   chartData,
   style,
 }: CryptoStockWidgetProps) {
-  const { theme } = useThemeContext()
-  const styles = getStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const styles = useMemo(() => getStyles(theme, tokens), [theme, tokens])
   const priceValue = typeof price === 'number' ? `$${price.toLocaleString()}` : price
   const isCompact = variant === 'Crypto Stock 02'
 
@@ -73,7 +74,9 @@ export function CryptoStockWidget({
   )
 }
 
-function getStyles(theme: ResolvedThemeMode) {
+function getStyles(theme: ResolvedThemeMode, tokens: Theme) {
+  const { colors } = tokens
+  const typographyVariants = tokens.typographyVariants as Record<keyof Theme['typographyVariants'], TextStyle>
   return StyleSheet.create({
   container: {
     flexDirection: 'column',

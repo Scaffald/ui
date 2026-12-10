@@ -6,13 +6,12 @@ import { Text, View } from 'react-native'
 import { MapPin as MapPinGlyph } from 'lucide-react-native'
 import type { MapFallbackProps } from './Maps.types'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 
 export function MapFallback({ message, pinsCount, style }: MapFallbackProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, fontSize, lineHeight } = tokens
   return (
     <View
       accessibilityRole="summary"

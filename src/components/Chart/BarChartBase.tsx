@@ -26,7 +26,7 @@ export function BarChartBase({
   width: widthProp = 229,
   style,
 }: BarChartBaseProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   // Normalize width to number for calculations
   const width = typeof widthProp === 'string' ? parseFloat(widthProp) || 229 : widthProp
 
@@ -34,7 +34,7 @@ export function BarChartBase({
     return <View style={[{ width: width as number, height }, style]} />
   }
 
-  const chartColors = customColors || [chartAccent(theme)]
+  const chartColors = customColors || [chartAccent(theme, tokens)]
   const normalizedData = barHeights(data, height)
   const barWidth = width / data.length
   const gap = barWidth * 0.2 // 20% gap between bars

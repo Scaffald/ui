@@ -34,8 +34,8 @@ export function Chart({
   children,
   style,
 }: ChartProps) {
-  const { theme } = useThemeContext()
-  const styles = getChartStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = getChartStyles(theme, tokens)
 
   // Normalize width to number for calculations
   const width = typeof widthProp === 'string' ? parseFloat(widthProp) || 847 : widthProp
@@ -82,7 +82,7 @@ export function Chart({
                   left: 0,
                   right: 0,
                   height: 1,
-                  backgroundColor: chartGrid(theme),
+                  backgroundColor: chartGrid(theme, tokens),
                 }}
               />
             ))}

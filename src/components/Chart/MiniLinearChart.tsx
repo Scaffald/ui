@@ -40,9 +40,9 @@ export function MiniLinearChart({
   width = 112,
   style,
 }: MiniLinearChartProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const gradientId = `mini-area-${useId().replace(/:/g, '')}`
-  const color = colorProp ?? chartAccent(theme)
+  const color = colorProp ?? chartAccent(theme, tokens)
   // Inset by half the stroke so the line's caps are not clipped at the edges.
   const pad = 2
 
@@ -55,7 +55,7 @@ export function MiniLinearChart({
             x2={width - pad}
             y1={height - pad}
             y2={height - pad}
-            stroke={chartGrid(theme)}
+            stroke={chartGrid(theme, tokens)}
             strokeWidth={1.5}
             strokeDasharray="3 3"
             strokeLinecap="round"

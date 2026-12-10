@@ -4,12 +4,15 @@
 
 import type { ViewStyle } from 'react-native'
 import { StyleSheet } from 'react-native'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
-export function getContainerStyles(theme: ResolvedThemeMode = 'light'): ViewStyle {
+export function getContainerStyles(
+  theme: ResolvedThemeMode = 'light',
+  /** From `useThemeTokens()`: the brand's colours and corners. */
+  { colors, borderRadius }: Theme = defaultTheme
+): ViewStyle {
   return {
     flexDirection: 'column',
     gap: spacing[16],
@@ -26,7 +29,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: spacing[16],
     padding: spacing[24],
-    borderRadius: borderRadius.l,
+    // The corner radius is the theme's: see getContainerStyles.
     borderWidth: 1,
   },
   header: {

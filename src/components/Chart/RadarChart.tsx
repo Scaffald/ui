@@ -25,10 +25,9 @@
 import { View, Text } from 'react-native'
 import Svg, { Polygon, Line, Circle, Path, Defs, LinearGradient, Stop } from 'react-native-svg'
 import type { RadarChartProps } from './Chart.types'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { chartAccent, chartGrid, chartSeriesColors } from './chartPalette'
-import { chartFontSize, fontSize, typography } from '../../tokens/typography'
+import { chartFontSize } from '../../tokens/typography'
 import { degreesToRadians } from './Chart.utils'
 
 const RADAR_SIZES = {
@@ -90,7 +89,8 @@ export function RadarChart({
   showValues = false,
   style,
 }: RadarChartProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, typography } = tokens
   if (!axes || axes.length < 3) return null
 
   const config = RADAR_SIZES[size]
@@ -104,10 +104,10 @@ export function RadarChart({
 
   // Teal for the subject, slate for the comparison: the data palette's first
   // two steps (it was blue / orange from outside the kit's hues).
-  const [seriesA, seriesB] = chartSeriesColors(theme, 2)
-  const primaryColor = colorScheme === 'primary' ? chartAccent(theme) : seriesA
+  const [seriesA, seriesB] = chartSeriesColors(theme, 2, tokens)
+  const primaryColor = colorScheme === 'primary' ? chartAccent(theme, tokens) : seriesA
   const comparisonColor = seriesB
-  const gridColor = chartGrid(theme)
+  const gridColor = chartGrid(theme, tokens)
   const labelColor = colors.text[theme].primary
 
   const primaryValues = axes.map((a) => a.value)
@@ -245,9 +245,8 @@ export function RadarChart({
             >
               <Text
                 style={{
-                  fontFamily: typography.caption.fontFamily,
+                  ...tokens.font('body', '600'),
                   fontSize: size === 'sm' ? chartFontSize.axisCompact : fontSize.xxs,
-                  fontWeight: '600',
                   color: labelColor,
                   textAlign: isLeft ? 'right' : isRight ? 'left' : 'center',
                 }}

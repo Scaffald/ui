@@ -14,13 +14,13 @@
  * ```
  */
 
-import { View, Text, TextInput, StyleSheet } from 'react-native'
+import { useMemo } from 'react'
+import { View, Text, TextInput, StyleSheet, type TextStyle } from 'react-native'
 import type { CryptoConverterWidgetProps } from './CryptoWidget.types'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { typographyVariants } from '../../../tokens/typography'
 import { useThemeContext } from '../../../theme'
 import type { ResolvedThemeMode } from '../../../tokens/colors'
+import type { Theme } from '../../../theme/createTheme'
 
 export function CryptoConverterWidget({
   fromSymbol = 'BTC',
@@ -31,8 +31,8 @@ export function CryptoConverterWidget({
   onAmountChange,
   style,
 }: CryptoConverterWidgetProps) {
-  const { theme } = useThemeContext()
-  const styles = getStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = useMemo(() => getStyles(theme, tokens), [theme, tokens])
   const amountValue = amount !== undefined ? (typeof amount === 'number' ? amount.toString() : amount) : ''
   const convertedValue =
     convertedAmount !== undefined
@@ -76,7 +76,9 @@ export function CryptoConverterWidget({
   )
 }
 
-function getStyles(theme: ResolvedThemeMode) {
+function getStyles(theme: ResolvedThemeMode, tokens: Theme) {
+  const { colors } = tokens
+  const typographyVariants = tokens.typographyVariants as Record<keyof Theme['typographyVariants'], TextStyle>
   return StyleSheet.create({
   container: {
     flexDirection: 'column',
