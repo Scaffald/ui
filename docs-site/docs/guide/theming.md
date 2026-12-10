@@ -90,6 +90,18 @@ Create the theme once, outside render.
 
 Inside a component, `useTheme()` returns the brand's tokens for the current mode, plus `font(role, weight)` for text set by hand. Style builders that pick the mode themselves use `useThemeTokens()`.
 
+### Inside a page you already have
+
+By default the provider wraps its children in a `flex: 1` view painted with the theme's ground, and on web sets the page's background and `color-scheme`. That suits an app the kit owns. For a site adopting the kit a section at a time, or a widget on someone else's page, pass `embedded`: the provider then supplies the theme and nothing else. It adds no element and leaves the page's background and scheme alone.
+
+```tsx
+<ThemeProvider embedded brand={brand} theme="light" onThemeChange={() => {}}>
+  <App />
+</ThemeProvider>
+```
+
+For a server-rendered or statically exported page, control the mode as above (`theme` with `onThemeChange`). An uncontrolled provider starts from the device's colour scheme and a saved preference, which the server cannot know, so its first client render can differ from the HTML.
+
 ### Which components follow a brand
 
 A component follows the brand once it reads its tokens from the theme instead of importing them. Button does. The rest are being moved one family at a time; `src/theme/staticTokenImports.json` lists the files still to do, and a test keeps that list from growing.
