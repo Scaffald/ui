@@ -140,7 +140,7 @@ export const Platform = {
   supportsHover: (): boolean => {
     if (RNPlatform.OS !== 'web') return false
     if (typeof window === 'undefined') return false
-    return window.matchMedia?.('(hover: hover)').matches ?? true
+    return window.matchMedia?.('(hover: hover)')?.matches ?? true
   },
 
   /**

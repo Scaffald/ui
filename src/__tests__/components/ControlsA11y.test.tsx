@@ -114,6 +114,28 @@ describe('Button disabled ink (#1000)', () => {
     },
   )
 
+  it.each(['primary', 'success', 'error', 'gray'] as const)(
+    'a disabled filled %s label clears 3:1 on its ground in both themes',
+    (color) => {
+      const luminance = (hex: string) => {
+        const [r, g, b] = [1, 3, 5].map((i) => {
+          const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      for (const theme of ['light', 'dark'] as const) {
+        const styles = getButtonStyles(color, 'filled', 'md', true, false, theme)
+        const ink = String(styles.text.color)
+        const ground = String(styles.container.backgroundColor)
+        expect(ink).toMatch(/^#[0-9a-f]{6}$/i)
+        expect(ground).toMatch(/^#[0-9a-f]{6}$/i)
+        const [hi, lo] = [luminance(ink), luminance(ground)].sort((a, b) => b - a)
+        expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(3)
+      }
+    },
+  )
+
   it('a loading filled button keeps its enabled colours', () => {
     // Button passes `disabled` (not `disabled || loading`) to the style factory.
     const styles = getButtonStyles('primary', 'filled', 'md', false, false, 'light')

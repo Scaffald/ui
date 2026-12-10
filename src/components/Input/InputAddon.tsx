@@ -28,6 +28,7 @@ import { View, Text, Pressable, Platform, type ViewStyle, type TextStyle } from 
 import { useThemeContext } from '../../theme'
 import { borderRadius } from '../../tokens/borders'
 import type { IconComponent } from '../types'
+import { hitTargetProps } from '../../accessibility/hitTarget'
 import {
   fieldRadius,
   fieldSizes,
@@ -248,7 +249,7 @@ export function InputRightSide({
         onPress={onPress}
         accessibilityLabel={accessibilityLabel ?? 'Toggle'}
         accessibilityRole="button"
-        hitSlop={8}
+        {...hitTargetProps(28, 28)}
         style={(state) => {
           const { pressed, hovered, focused } = state as {
             pressed: boolean

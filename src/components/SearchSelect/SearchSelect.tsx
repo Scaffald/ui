@@ -58,6 +58,7 @@ import {
 import { usePhoneInputText } from '../Input/usePhoneInputText'
 import { AnchoredOverlay, useListboxNavigation } from '../AnchoredOverlay'
 import type { ListboxOptionProps } from '../AnchoredOverlay'
+import { hitTargetProps } from '../../accessibility/hitTarget'
 
 // ============================================================================
 // SearchSelect Component
@@ -177,7 +178,7 @@ export function SearchSelect({
           {clearable && select.selectedValues.length > 0 && !disabled && (
             <Pressable
               onPress={select.handleClear}
-              hitSlop={8}
+              {...hitTargetProps(20, 20)}
               accessibilityRole="button"
               accessibilityLabel="Clear selection"
               style={({ pressed }) => [styles.clearButton, pressed && styles.clearButtonPressed]}

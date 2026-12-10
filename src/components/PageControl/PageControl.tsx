@@ -18,6 +18,7 @@ import type { PageControlProps } from './PageControl.types'
 import { getPageControlStyles } from './PageControl.styles'
 import { useStyles } from '../../hooks'
 import { useThemeContext } from '../../theme'
+import { hitSlopProps } from '../../accessibility/hitTarget'
 
 /**
  * Get the dot style based on distance from the active dot
@@ -69,7 +70,7 @@ export function PageControl({
             <Pressable
               key={index}
               onPress={() => onPageChange(index)}
-              hitSlop={8}
+              {...hitSlopProps(8)}
               accessibilityRole="button"
               accessibilityLabel={`Page ${index + 1} of ${totalPages}`}
               accessibilityState={{ selected: isActive }}

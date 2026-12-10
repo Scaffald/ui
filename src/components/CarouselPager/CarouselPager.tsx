@@ -30,6 +30,7 @@ import { colors } from '../../tokens/colors'
 import { borderRadius } from '../../tokens/borders'
 import { useThemeContext } from '../../theme'
 import { focusRing, interactiveWebBase, useDataInteraction } from '../List/dataInteraction'
+import { hitSlopProps } from '../../accessibility/hitTarget'
 
 const ARROW_ICON_SIZE = 16
 const ARROW_HIT_SLOP = 8
@@ -74,7 +75,7 @@ function ArrowButton({
     <Pressable
       onPress={onPress}
       disabled={!enabled}
-      hitSlop={ARROW_HIT_SLOP}
+      {...hitSlopProps(ARROW_HIT_SLOP)}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: !enabled }}
@@ -149,7 +150,7 @@ function Dot({
     <Pressable
       onPress={onPress ? () => onPress(index) : undefined}
       disabled={!onPress}
-      hitSlop={6}
+      {...hitSlopProps(6)}
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={`${index + 1} of ${count}`}
       accessibilityState={{ selected: active }}

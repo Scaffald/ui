@@ -25,6 +25,7 @@ import { a11yState } from '../../accessibility/a11yState'
 import { controlWebBase, focusRingStyle, useControlInteraction } from '../Button/interaction'
 import { Text } from '../Typography/Text'
 import type { TextLinkProps } from './TextLink.types'
+import { hitSlopProps } from '../../accessibility/hitTarget'
 
 // The arrow's one move: 2px forward on hover, colour-speed. Web only.
 const arrowMotion = webStyle({ transition: `transform ${duration.faster}ms ${easing.easeOut}` })
@@ -58,7 +59,7 @@ export function TextLink({
       accessibilityRole="link"
       accessibilityLabel={accessibilityLabel ?? (typeof children === 'string' ? children : undefined)}
       {...a11yState({ disabled: isDisabled || undefined })}
-      hitSlop={6}
+      {...hitSlopProps(6)}
       disabled={isDisabled}
       {...interactiveProps}
       style={[
