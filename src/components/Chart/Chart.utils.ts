@@ -11,8 +11,8 @@ import type {
   ChartColorScheme,
   ChartPeriod,
 } from './Chart.types'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { chartAccentRamp, chartSeriesColors } from './chartPalette'
 
 /**
@@ -59,9 +59,12 @@ export function barHeights(data: number[], height: number): number[] {
 export function getChartColors(
   scheme: ChartColorScheme,
   count: number,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
 ): string[] {
-  return scheme === 'primary' ? chartAccentRamp(theme, count) : chartSeriesColors(theme, count)
+  return scheme === 'primary'
+    ? chartAccentRamp(theme, count, tokens)
+    : chartSeriesColors(theme, count, tokens)
 }
 
 /**
@@ -141,7 +144,10 @@ export function calculatePercentage(
 /**
  * Calculate angles for pie/donut chart segments
  */
-export function calculatePieAngles(data: DonutChartData[]): Array<{
+export function calculatePieAngles(
+  data: DonutChartData[],
+  { colors }: Theme = defaultTheme
+): Array<{
   startAngle: number
   endAngle: number
   value: number
@@ -248,10 +254,11 @@ export function getSmallCircleChartSize(size: ChartSize): {
  */
 export function getBarChartColors(
   _variant: '1' | '2' | '3',
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
 ): string[] {
   // Teal, slate, amber: the first three steps of the data palette.
-  return chartSeriesColors(theme, 3)
+  return chartSeriesColors(theme, 3, tokens)
 }
 
 /**

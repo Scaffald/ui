@@ -13,13 +13,11 @@
  * ```
  */
 
-import { View, Text } from 'react-native'
+import { View, Text, type TextStyle } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import type { CircleChartProps } from './Chart.types'
 import { getCircleChartSize } from './Chart.utils'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
-import { typography } from '../../tokens/typography'
 import { chartAccent, chartTrack } from './chartPalette'
 
 export function CircleChart({
@@ -30,9 +28,10 @@ export function CircleChart({
   showLabel = false,
   style,
 }: CircleChartProps) {
-  const { theme: __theme } = useThemeContext()
+  const { theme: __theme, tokens } = useThemeContext()
+  const { colors, typography } = tokens
   const t = __theme === 'dark' ? 'dark' : 'light'
-  const color = colorProp ?? chartAccent(t)
+  const color = colorProp ?? chartAccent(t, tokens)
   const clampedValue = Math.max(0, Math.min(100, value))
   const dimensions = getCircleChartSize(size)
   const { width, height, radius } = dimensions
@@ -55,7 +54,7 @@ export function CircleChart({
           cy={center}
           r={radius - actualStrokeWidth / 2}
           fill="none"
-          stroke={chartTrack(t)}
+          stroke={chartTrack(t, tokens)}
           strokeWidth={actualStrokeWidth}
         />
 
@@ -82,7 +81,7 @@ export function CircleChart({
               {
                 fontFamily: typography.body.fontFamily,
                 fontSize: typography.body.fontSize,
-                fontWeight: typography.body.fontWeight,
+                fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
                 lineHeight: typography.body.lineHeight,
                 letterSpacing: typeof typography.body.letterSpacing === 'string' ? parseFloat(typography.body.letterSpacing) || 0 : typography.body.letterSpacing,
               },

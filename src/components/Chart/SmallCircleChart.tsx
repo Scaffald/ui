@@ -26,8 +26,8 @@ export function SmallCircleChart({
   strokeWidth,
   style,
 }: SmallCircleChartProps) {
-  const { theme } = useThemeContext()
-  const color = colorProp ?? chartAccent(theme)
+  const { theme, tokens } = useThemeContext()
+  const color = colorProp ?? chartAccent(theme, tokens)
   const clampedValue = Math.max(0, Math.min(100, value))
   const dimensions = getSmallCircleChartSize(size)
   const { width, height, radius } = dimensions
@@ -50,7 +50,7 @@ export function SmallCircleChart({
           cy={center}
           r={radius - actualStrokeWidth / 2}
           fill="none"
-          stroke={chartTrack(theme)}
+          stroke={chartTrack(theme, tokens)}
           strokeWidth={actualStrokeWidth}
         />
 

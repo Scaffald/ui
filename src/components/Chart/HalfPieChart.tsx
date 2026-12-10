@@ -12,13 +12,11 @@
  * ```
  */
 
-import { View, Text } from 'react-native'
+import { View, Text, type TextStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import type { HalfPieChartProps } from './Chart.types'
 import { useThemeContext } from '../../theme'
 import { getHalfPieChartSize, calculatePieAngles, getChartColors, getArcPath } from './Chart.utils'
-import { colors } from '../../tokens/colors'
-import { typography } from '../../tokens/typography'
 
 export function HalfPieChart({
   data,
@@ -27,7 +25,8 @@ export function HalfPieChart({
   showLabel = false,
   style,
 }: HalfPieChartProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, typography } = tokens
   if (data.length === 0) {
     return <View style={[{ width: 124, height: 62 }, style]} />
   }
@@ -37,7 +36,7 @@ export function HalfPieChart({
   const centerX = width / 2
   const centerY = height // Center at bottom for half pie
 
-  const chartColors = customColors || getChartColors('colorful', data.length, theme)
+  const chartColors = customColors || getChartColors('colorful', data.length, theme, tokens)
 
   // Convert data to DonutChartData format
   const donutData = data.map((value, index) => ({
@@ -46,7 +45,7 @@ export function HalfPieChart({
     color: chartColors[index],
   }))
 
-  const angles = calculatePieAngles(donutData)
+  const angles = calculatePieAngles(donutData, tokens)
 
   // Filter angles to only show top half (0 to 180 degrees)
   const halfAngles = angles.map((angle) => {
@@ -104,7 +103,7 @@ export function HalfPieChart({
                   {
                     fontFamily: typography.caption.fontFamily,
                     fontSize: typography.caption.fontSize,
-                    fontWeight: typography.caption.fontWeight,
+                    fontWeight: typography.caption.fontWeight as TextStyle['fontWeight'],
                     lineHeight: typography.caption.lineHeight,
                     letterSpacing: typeof typography.caption.letterSpacing === 'string' ? parseFloat(typography.caption.letterSpacing) || 0 : typography.caption.letterSpacing,
                   },
