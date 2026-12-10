@@ -78,7 +78,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   ref
 ) {
   const isDisabled = disabled || loading
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   // A solid fill is reserved for the one CTA a screen leads with, which is
   // always the primary action — so an unspecified colour on a filled button
   // means primary. It used to default to gray for every variant, and each
@@ -94,8 +94,18 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   const controlScale = useControlScale()
   const styles = useMemo(
     () =>
-      getButtonStyles(color, variant, size, disabled, iconOnly, theme, destructive, controlScale),
-    [color, variant, size, disabled, iconOnly, theme, destructive, controlScale]
+      getButtonStyles(
+        color,
+        variant,
+        size,
+        disabled,
+        iconOnly,
+        theme,
+        destructive,
+        controlScale,
+        tokens
+      ),
+    [color, variant, size, disabled, iconOnly, theme, destructive, controlScale, tokens]
   )
 
   const iconSize = getButtonIconSize(size)
@@ -175,7 +185,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
         // Hover (web) and pressed shift the ground, never the opacity.
         isHovered && !isDisabled && styles.hover,
         pressed && !isDisabled && styles.pressed,
-        isFocusVisible && focusRingStyle(theme),
+        isFocusVisible && focusRingStyle(theme, undefined, tokens),
         style,
       ]}
       {...pressableProps}

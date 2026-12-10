@@ -15,11 +15,9 @@
  */
 
 import { useMemo } from 'react'
-import { colors } from '../tokens/colors'
 import { spacing, namedSpacing } from '../tokens/spacing'
-import { typography } from '../tokens/typography'
 import { borderRadius, borders } from '../tokens/borders'
-import { shadows, boxShadows, themedBoxShadows, focusRing } from '../tokens/shadows'
+import type { Theme } from './createTheme'
 import { glassVibrantColors, type GlassMaterial } from '../tokens/glass'
 import { useThemeContext } from './ThemeProvider'
 import type { ResolvedThemeMode } from '../tokens/colors'
@@ -29,11 +27,11 @@ import {
 } from '../utils/glassStyles'
 
 export type ThemeColors = {
-  text: (typeof colors.text)[ResolvedThemeMode]
-  bg: (typeof colors.bg)[ResolvedThemeMode]
-  border: (typeof colors.border)[ResolvedThemeMode]
-  fg: (typeof colors.fg)[ResolvedThemeMode]
-  icon: (typeof colors.icon)[ResolvedThemeMode]
+  text: Theme['colors']['text'][ResolvedThemeMode]
+  bg: Theme['colors']['bg'][ResolvedThemeMode]
+  border: Theme['colors']['border'][ResolvedThemeMode]
+  fg: Theme['colors']['fg'][ResolvedThemeMode]
+  icon: Theme['colors']['icon'][ResolvedThemeMode]
 }
 
 export interface ThemeObject {
@@ -41,15 +39,18 @@ export interface ThemeObject {
   colors: ThemeColors
   spacing: typeof spacing
   namedSpacing: typeof namedSpacing
-  typography: typeof typography
+  typography: Theme['typography']
   borderRadius: typeof borderRadius
   borders: typeof borders
-  shadows: typeof shadows
-  boxShadows: typeof boxShadows
+  shadows: Theme['shadows']
+  boxShadows: Theme['boxShadows']
   /** Elevation for the current theme — a hairline + deeper shadow in dark */
-  elevation: (typeof themedBoxShadows)[ResolvedThemeMode]
+  elevation: Theme['themedBoxShadows'][ResolvedThemeMode]
   /** Keyboard focus ring for the current theme (colour, gap, boxShadow, outline) */
-  focusRing: (typeof focusRing)[ResolvedThemeMode]
+  focusRing: Theme['focusRing'][ResolvedThemeMode]
+  /** The brand's typefaces by role, and `font(role, weight)` for text set by hand */
+  fontFamily: Theme['fontFamily']
+  font: Theme['font']
   /** Vibrant text/fill colors for glass surfaces (current theme) */
   vibrantText: (typeof glassVibrantColors)[ResolvedThemeMode]
   /** Get glass material styles for current theme */
@@ -57,31 +58,33 @@ export interface ThemeObject {
 }
 
 export function useTheme(): ThemeObject {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   return useMemo(
     () => ({
       theme,
       colors: {
-        text: colors.text[theme],
-        bg: colors.bg[theme],
-        border: colors.border[theme],
-        fg: colors.fg[theme],
-        icon: colors.icon[theme],
+        text: tokens.colors.text[theme],
+        bg: tokens.colors.bg[theme],
+        border: tokens.colors.border[theme],
+        fg: tokens.colors.fg[theme],
+        icon: tokens.colors.icon[theme],
       },
       spacing,
       namedSpacing,
-      typography,
+      typography: tokens.typography,
       borderRadius,
       borders,
-      shadows,
-      boxShadows,
-      elevation: themedBoxShadows[theme],
-      focusRing: focusRing[theme],
+      shadows: tokens.shadows,
+      boxShadows: tokens.boxShadows,
+      elevation: tokens.themedBoxShadows[theme],
+      focusRing: tokens.focusRing[theme],
+      fontFamily: tokens.fontFamily,
+      font: tokens.font,
       vibrantText: glassVibrantColors[theme],
       glassMaterial: (material: GlassMaterial) =>
         getGlassMaterialStyles(material, theme),
     }),
-    [theme]
+    [theme, tokens]
   )
 }

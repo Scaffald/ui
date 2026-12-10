@@ -5,12 +5,11 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { typography, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
-import { shadows } from '../../tokens/shadows'
+import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
 import type { ButtonColor, ButtonVariant, ButtonSize, ButtonStyleConfig } from './Button.types'
 import { glassVibrantColors } from '../../tokens/glass'
 import { accentFill, neutralStates } from './interaction'
@@ -147,7 +146,9 @@ export function getButtonStyles(
   theme: ResolvedThemeMode = 'light',
   destructive: boolean = false,
   /** From `useControlScale()`: grows the height with the system text size. */
-  controlScale: number = 1
+  controlScale: number = 1,
+  /** From `useThemeTokens()`: the brand's colours and typefaces. */
+  tokens: Theme = defaultTheme
 ): ButtonStyleConfig {
   // Use iOS size config for iOS variants
   if (isIOSVariant(variant)) {
@@ -168,15 +169,14 @@ export function getButtonStyles(
     }
 
     const baseText: TextStyle = {
-      fontFamily: typography.bodyMedium.fontFamily,
+      ...tokens.font('body', '400'), // SF Pro Regular for iOS buttons
       fontSize: sizeStyles.fontSize,
-      fontWeight: '400', // SF Pro Regular for iOS buttons
       lineHeight: sizeStyles.lineHeight,
       letterSpacing: size === 'lg' ? -0.43 : -0.23,
       textAlign: 'center',
     }
 
-    return getIOSVariantStyles(variant, disabled, destructive, baseContainer, baseText, sizeStyles.iconSize, theme)
+    return getIOSVariantStyles(variant, disabled, destructive, baseContainer, baseText, sizeStyles.iconSize, theme, tokens)
   }
 
   // Safety check: ensure size is valid, fallback to 'md' if invalid
@@ -204,9 +204,8 @@ export function getButtonStyles(
 
   // Base text styles
   const baseText: TextStyle = {
-    fontFamily: typography.bodyMedium.fontFamily,
+    ...tokens.font('body', fontWeight.medium),
     fontSize: sizeStyles.fontSize,
-    fontWeight: fontWeight.medium,
     lineHeight: sizeStyles.lineHeight,
     letterSpacing: 0,
     textAlign: 'center',
@@ -215,7 +214,7 @@ export function getButtonStyles(
   // `destructive` is the error colour on every classic variant.
   const resolvedColor: ButtonColor = destructive ? 'error' : color
 
-  return getVariantStyles(resolvedColor, variant, disabled, baseContainer, baseText, sizeStyles.iconSize, theme)
+  return getVariantStyles(resolvedColor, variant, disabled, baseContainer, baseText, sizeStyles.iconSize, theme, tokens)
 }
 
 /**
@@ -228,13 +227,15 @@ function getVariantStyles(
   baseContainer: ViewStyle,
   baseText: TextStyle,
   iconSize: number,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  tokens: Theme
 ): ButtonStyleConfig {
+  const { colors, shadows } = tokens
   if (variant === 'glass') {
-    return getGlassStyles(disabled, baseContainer, baseText, iconSize, theme)
+    return getGlassStyles(disabled, baseContainer, baseText, iconSize, theme, tokens)
   }
 
-  const palette = getClassicPalette(color, variant, theme)
+  const palette = getClassicPalette(color, variant, theme, tokens)
 
   if (disabled) {
     // Disabled reads as "flat and quiet", not as a faded colour (#1000): the
@@ -243,7 +244,7 @@ function getVariantStyles(
     const filled = variant === 'filled'
     const subtle = variant === 'light' || variant === 'subtle'
     const ground = filled || subtle ? colors.bg[theme].emphasis : 'transparent'
-    const ink = filled || subtle ? colors.text[theme].tertiary : disabledInk(theme)
+    const ink = filled || subtle ? colors.text[theme].tertiary : disabledInk(theme, tokens)
     return {
       container: {
         ...baseContainer,
@@ -272,7 +273,7 @@ function getVariantStyles(
 }
 
 /** Ink for a disabled outline/ghost label: legible, plainly inactive. */
-function disabledInk(theme: ResolvedThemeMode): string {
+function disabledInk(theme: ResolvedThemeMode, { colors }: Theme): string {
   return theme === 'dark' ? colors.gray[500] : colors.gray[400]
 }
 
@@ -308,11 +309,13 @@ function resolveButtonColor(color: ButtonColor): ButtonColor {
 function getClassicPalette(
   colorProp: ButtonColor,
   variant: ButtonVariant,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  tokens: Theme
 ): ClassicPalette {
+  const { colors } = tokens
   const color = resolveButtonColor(colorProp)
   const dark = theme === 'dark'
-  const neutral = neutralStates(theme)
+  const neutral = neutralStates(theme, tokens)
 
   // Tinted ramps for the colour variants. `ink` is the text step that clears
   // 4.5:1 on the page ground; `tint*` are the washes for subtle/hover states.
@@ -331,7 +334,7 @@ function getClassicPalette(
         : { bg: colors.gray[900], border: 'transparent', ink: colors.white, hoverBg: colors.gray[800], pressedBg: colors.gray[700] }
     }
     if (color === 'primary') {
-      const accent = accentFill(theme)
+      const accent = accentFill(theme, tokens)
       return { bg: accent.fill, border: 'transparent', ink: accent.on, hoverBg: accent.hover, pressedBg: accent.pressed }
     }
     const ramp = ramps[color]
@@ -428,7 +431,8 @@ function getGlassStyles(
   baseContainer: ViewStyle,
   baseText: TextStyle,
   _iconSize: number,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  { colors }: Theme
 ): ButtonStyleConfig {
   const vibrant = glassVibrantColors[theme]
   const container: ViewStyle = {
@@ -478,7 +482,8 @@ function getIOSVariantStyles(
   baseContainer: ViewStyle,
   baseText: TextStyle,
   _iconSize: number,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  { colors }: Theme
 ): ButtonStyleConfig {
   const accent = destructive
     ? colors.accents[theme].red

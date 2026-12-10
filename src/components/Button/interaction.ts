@@ -17,7 +17,7 @@
 
 import { useMemo } from 'react'
 import { Platform, type ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { duration, easing } from '../../tokens/animations'
 import { useInteractiveState } from '../../hooks/useInteractiveState'
@@ -81,7 +81,11 @@ export function useControlInteraction(disabled = false): ControlInteraction {
 }
 
 /** The family's focus ring: 2px of ground, then 2px of teal. Web only. */
-export function focusRingStyle(theme: ResolvedThemeMode, ground?: string): ViewStyle {
+export function focusRingStyle(
+  theme: ResolvedThemeMode,
+  ground?: string,
+  { colors }: Theme = defaultTheme
+): ViewStyle {
   if (!isWeb) return {}
   const gap = ground ?? colors.bg[theme].default
   return {
@@ -114,7 +118,7 @@ export interface AccentFill {
 }
 
 /** The solid teal a checked/on/filled control wears, per theme. */
-export function accentFill(theme: ResolvedThemeMode): AccentFill {
+export function accentFill(theme: ResolvedThemeMode, { colors }: Theme = defaultTheme): AccentFill {
   return theme === 'dark'
     ? { fill: colors.primary[500], hover: colors.primary[400], pressed: colors.primary[600], on: colors.white }
     : { fill: colors.primary[600], hover: colors.primary[700], pressed: colors.primary[800], on: colors.white }
@@ -124,7 +128,10 @@ export function accentFill(theme: ResolvedThemeMode): AccentFill {
  * Neutral surface states for quiet controls (outline, ghost, segments):
  * the ground a hovered and a pressed control sits on.
  */
-export function neutralStates(theme: ResolvedThemeMode): { hover: string; pressed: string } {
+export function neutralStates(
+  theme: ResolvedThemeMode,
+  { colors }: Theme = defaultTheme
+): { hover: string; pressed: string } {
   return { hover: colors.bg[theme].muted, pressed: colors.bg[theme].emphasis }
 }
 
@@ -161,8 +168,10 @@ export function selectionColors(
     disabled?: boolean
     hovered?: boolean
     pressed?: boolean
-  }
+  },
+  tokens: Theme = defaultTheme
 ): SelectionColors {
+  const { colors } = tokens
   const dark = theme === 'dark'
   const resolvedTone: SelectionTone = error ? 'error' : tone
 
@@ -181,13 +190,13 @@ export function selectionColors(
     const active = error ? rest : dark ? colors.gray[400] : colors.gray[500]
     return {
       border: hovered || pressed ? active : rest,
-      fill: pressed ? neutralStates(theme).hover : dark ? 'transparent' : colors.white,
+      fill: pressed ? neutralStates(theme, tokens).hover : dark ? 'transparent' : colors.white,
       ink: 'transparent',
     }
   }
 
   if (resolvedTone === 'primary') {
-    const accent = accentFill(theme)
+    const accent = accentFill(theme, tokens)
     const fill = pressed ? accent.pressed : hovered ? accent.hover : accent.fill
     return { border: fill, fill, ink: accent.on }
   }

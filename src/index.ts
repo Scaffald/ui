@@ -1628,7 +1628,22 @@ export {
 // Phase 4+: Complex components (Dialog, Popover, Select, Tooltip ✅, etc.)
 
 // Theme system
-export { ThemeContext, ThemeProvider, useThemeContext } from "./theme";
+export {
+	createTheme,
+	defaultTheme,
+	ThemeContext,
+	ThemeProvider,
+	useThemeContext,
+	useThemeTokens,
+} from "./theme";
+export type {
+	FontRole,
+	Theme,
+	ThemeColorTokens,
+	ThemeFont,
+	ThemeOverrides,
+	ThemeProviderProps,
+} from "./theme";
 // [SC-27 hidden 2026-06-23 — dead export, see UI-KIT-INVENTORY.md]
 // export type { ThemeContextValue } from "./theme";
 
