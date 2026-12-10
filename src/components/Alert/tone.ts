@@ -17,7 +17,8 @@
  * informational banner is not interactive (#983).
  */
 
-import { colors, type ResolvedThemeMode } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export type StatusTone = 'info' | 'success' | 'warning' | 'error' | 'ai' | 'neutral'
 
@@ -32,7 +33,12 @@ export interface StatusToneColors {
 
 type Ramp = Record<50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900, string>
 
-function fromRamp(theme: ResolvedThemeMode, ramp: Ramp, amber = false): StatusToneColors {
+function fromRamp(
+  theme: ResolvedThemeMode,
+  ramp: Ramp,
+  amber = false,
+  { colors }: Theme = defaultTheme
+): StatusToneColors {
   if (theme === 'dark') {
     return {
       surface: ramp[900],
@@ -53,14 +59,19 @@ function fromRamp(theme: ResolvedThemeMode, ramp: Ramp, amber = false): StatusTo
   }
 }
 
-export function getStatusTone(theme: ResolvedThemeMode, tone: StatusTone): StatusToneColors {
+export function getStatusTone(
+  theme: ResolvedThemeMode,
+  tone: StatusTone,
+  tokens: Theme = defaultTheme
+): StatusToneColors {
+  const { colors } = tokens
   switch (tone) {
     case 'success':
-      return fromRamp(theme, colors.success as Ramp)
+      return fromRamp(theme, colors.success as Ramp, false, tokens)
     case 'warning':
-      return fromRamp(theme, colors.warning as Ramp, true)
+      return fromRamp(theme, colors.warning as Ramp, true, tokens)
     case 'error':
-      return fromRamp(theme, colors.error as Ramp)
+      return fromRamp(theme, colors.error as Ramp, false, tokens)
     case 'ai': {
       const purple = colors.purple as Ramp
       // Purple's 900 is a saturated violet, not a dark wash, so the dark AI
@@ -74,7 +85,7 @@ export function getStatusTone(theme: ResolvedThemeMode, tone: StatusTone): Statu
             solid: purple[700],
             onSolid: colors.white,
           }
-        : fromRamp(theme, purple)
+        : fromRamp(theme, purple, false, tokens)
     }
     case 'neutral':
       return {
@@ -86,6 +97,6 @@ export function getStatusTone(theme: ResolvedThemeMode, tone: StatusTone): Statu
         onSolid: theme === 'dark' ? colors.gray[900] : colors.white,
       }
     default:
-      return fromRamp(theme, colors.info as Ramp)
+      return fromRamp(theme, colors.info as Ramp, false, tokens)
   }
 }

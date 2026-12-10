@@ -19,11 +19,10 @@ import { View, Text, StyleSheet, Platform, type ViewStyle, type TextStyle } from
 import { CheckCircle } from 'lucide-react-native'
 import type { ConfirmationModalProps } from './ConfirmationModal.types'
 import { useThemeContext } from '../../../theme'
+import type { Theme } from '../../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../../tokens/colors'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { borderRadius, borderWidth } from '../../../tokens/borders'
-import { typography } from '../../../tokens/typography'
+import { borderWidth } from '../../../tokens/borders'
 
 export function ConfirmationModal({
   message,
@@ -32,16 +31,16 @@ export function ConfirmationModal({
   iconStyle,
   messageStyle,
 }: ConfirmationModalProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   // Default icon: CheckCircle with success color
   const defaultIcon =
     icon || (
-      <CheckCircle size={24} color={colors.success[500]} fill={colors.success[500]} />
+      <CheckCircle size={24} color={tokens.colors.success[500]} fill={tokens.colors.success[500]} />
     )
 
-  const iconContainerStyle = useMemo(() => getIconContainerStyle(theme), [theme])
-  const messageTextStyle = useMemo(() => getMessageStyle(theme), [theme])
+  const iconContainerStyle = useMemo(() => getIconContainerStyle(theme, tokens), [theme, tokens])
+  const messageTextStyle = useMemo(() => getMessageStyle(theme, tokens), [theme, tokens])
 
   return (
     <View style={[localStyles.container, style]}>
@@ -60,23 +59,23 @@ export function ConfirmationModal({
   )
 }
 
-function getIconContainerStyle(_theme: ResolvedThemeMode): ViewStyle {
+function getIconContainerStyle(_theme: ResolvedThemeMode, tokens: Theme): ViewStyle {
   return {
     width: spacing[48],
     height: spacing[48],
-    borderRadius: borderRadius.max, // Fully rounded
+    borderRadius: tokens.borderRadius.max, // Fully rounded
     borderWidth: borderWidth.thin,
-    borderColor: colors.success[100],
+    borderColor: tokens.colors.success[100],
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.success[50],
+    backgroundColor: tokens.colors.success[50],
     // Shadow for icon container (double border effect via shadow)
     ...(Platform.OS === 'web'
       ? {
-          boxShadow: `0 0 0 2px ${colors.white}, 0 0 0 3px ${colors.success[100]}`,
+          boxShadow: `0 0 0 2px ${tokens.colors.white}, 0 0 0 3px ${tokens.colors.success[100]}`,
         }
       : {
-          shadowColor: colors.success[100],
+          shadowColor: tokens.colors.success[100],
           shadowOffset: { width: 0, height: 0 },
           shadowOpacity: 0.3,
           shadowRadius: 3,
@@ -85,13 +84,13 @@ function getIconContainerStyle(_theme: ResolvedThemeMode): ViewStyle {
   }
 }
 
-function getMessageStyle(theme: ResolvedThemeMode): TextStyle {
+function getMessageStyle(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.paragraphLMedium.fontFamily,
-    fontSize: typography.paragraphLMedium.fontSize,
-    fontWeight: typography.paragraphLMedium.fontWeight,
-    lineHeight: typography.paragraphLMedium.lineHeight,
-    color: colors.text[theme].primary,
+    fontFamily: tokens.typography.paragraphLMedium.fontFamily,
+    fontSize: tokens.typography.paragraphLMedium.fontSize,
+    fontWeight: tokens.typography.paragraphLMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.paragraphLMedium.lineHeight,
+    color: tokens.colors.text[theme].primary,
     textAlign: 'center',
   }
 }

@@ -32,11 +32,10 @@ import { View, Text, Image, Pressable, StyleSheet, type ViewStyle, type TextStyl
 import { Minus, Plus } from 'lucide-react-native'
 import type { EcommerceCartPreviewModalProps } from './EcommerceCartPreviewModal.types'
 import { useThemeContext } from '../../../theme'
+import type { Theme } from '../../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../../tokens/colors'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { borderRadius, borderWidth } from '../../../tokens/borders'
-import { typography } from '../../../tokens/typography'
+import { borderWidth } from '../../../tokens/borders'
 import { Button } from '../../Button'
 
 export function EcommerceCartPreviewModal({
@@ -49,22 +48,22 @@ export function EcommerceCartPreviewModal({
   total,
   style,
 }: EcommerceCartPreviewModalProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   // Memoized styles
-  const productItemBorderStyle = useMemo(() => getProductItemBorder(theme), [theme])
-  const productTitleStyle = useMemo(() => getProductTitle(theme), [theme])
-  const productDescriptionStyle = useMemo(() => getProductDescription(theme), [theme])
-  const quantityControlsStyle = useMemo(() => getQuantityControls(theme), [theme])
-  const quantityButtonStyle = useMemo(() => getQuantityButton(theme), [theme])
-  const quantityValueStyle = useMemo(() => getQuantityValue(theme), [theme])
-  const quantityTextStyle = useMemo(() => getQuantityText(theme), [theme])
-  const productPriceStyle = useMemo(() => getProductPrice(theme), [theme])
-  const priceLabelStyle = useMemo(() => getPriceLabel(theme), [theme])
-  const priceValueStyle = useMemo(() => getPriceValue(theme), [theme])
-  const totalRowStyle = useMemo(() => getTotalRow(theme), [theme])
-  const totalLabelStyle = useMemo(() => getTotalLabel(theme), [theme])
-  const totalValueStyle = useMemo(() => getTotalValue(theme), [theme])
+  const productItemBorderStyle = useMemo(() => getProductItemBorder(theme, tokens), [theme, tokens])
+  const productTitleStyle = useMemo(() => getProductTitle(theme, tokens), [theme, tokens])
+  const productDescriptionStyle = useMemo(() => getProductDescription(theme, tokens), [theme, tokens])
+  const quantityControlsStyle = useMemo(() => getQuantityControls(theme, tokens), [theme, tokens])
+  const quantityButtonStyle = useMemo(() => getQuantityButton(theme, tokens), [theme, tokens])
+  const quantityValueStyle = useMemo(() => getQuantityValue(theme, tokens), [theme, tokens])
+  const quantityTextStyle = useMemo(() => getQuantityText(theme, tokens), [theme, tokens])
+  const productPriceStyle = useMemo(() => getProductPrice(theme, tokens), [theme, tokens])
+  const priceLabelStyle = useMemo(() => getPriceLabel(theme, tokens), [theme, tokens])
+  const priceValueStyle = useMemo(() => getPriceValue(theme, tokens), [theme, tokens])
+  const totalRowStyle = useMemo(() => getTotalRow(theme, tokens), [theme, tokens])
+  const totalLabelStyle = useMemo(() => getTotalLabel(theme, tokens), [theme, tokens])
+  const totalValueStyle = useMemo(() => getTotalValue(theme, tokens), [theme, tokens])
 
   // Format price for display
   const formatPrice = (amount: number) => {
@@ -93,7 +92,7 @@ export function EcommerceCartPreviewModal({
               {/* Product Info */}
               <View style={localStyles.productInfo}>
                 {/* Product Image */}
-                <View style={localStyles.productImage}>
+                <View style={[localStyles.productImage, { borderRadius: tokens.borderRadius.s }]}>
                   {item.image ? (
                     <Image
                       source={{ uri: item.image }}
@@ -104,7 +103,7 @@ export function EcommerceCartPreviewModal({
                     <View
                       style={[
                         localStyles.productImagePlaceholder,
-                        { backgroundColor: colors.gray[300] },
+                        { backgroundColor: tokens.colors.gray[300] },
                       ]}
                     />
                   )}
@@ -131,7 +130,7 @@ export function EcommerceCartPreviewModal({
                         }
                       }}
                     >
-                      <Minus size={20} color={colors.text[theme].primary} />
+                      <Minus size={20} color={tokens.colors.text[theme].primary} />
                     </Pressable>
                     <View style={quantityValueStyle}>
                       <Text style={quantityTextStyle}>
@@ -142,7 +141,7 @@ export function EcommerceCartPreviewModal({
                       style={[quantityButtonStyle, { borderRightWidth: 0 }]}
                       onPress={() => onQuantityChange(item.id, item.quantity + 1)}
                     >
-                      <Plus size={20} color={colors.text[theme].primary} />
+                      <Plus size={20} color={tokens.colors.text[theme].primary} />
                     </Pressable>
                   </View>
                 </View>
@@ -199,141 +198,141 @@ export function EcommerceCartPreviewModal({
 }
 
 // Helper style functions
-function getProductItemBorder(theme: ResolvedThemeMode): ViewStyle {
+function getProductItemBorder(theme: ResolvedThemeMode, tokens: Theme): ViewStyle {
   return {
     borderBottomWidth: borderWidth.thin,
-    borderBottomColor: colors.border[theme].default,
+    borderBottomColor: tokens.colors.border[theme].default,
     paddingBottom: spacing[16],
   }
 }
 
-function getProductTitle(theme: ResolvedThemeMode): TextStyle {
+function getProductTitle(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.paragraphMMedium.fontFamily,
-    fontSize: typography.paragraphMMedium.fontSize,
-    fontWeight: typography.paragraphMMedium.fontWeight,
-    lineHeight: typography.paragraphMMedium.lineHeight,
-    color: colors.text[theme].primary,
+    fontFamily: tokens.typography.paragraphMMedium.fontFamily,
+    fontSize: tokens.typography.paragraphMMedium.fontSize,
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.paragraphMMedium.lineHeight,
+    color: tokens.colors.text[theme].primary,
   }
 }
 
-function getProductDescription(theme: ResolvedThemeMode): TextStyle {
+function getProductDescription(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
-    lineHeight: typography.body.lineHeight,
-    color: colors.text[theme].secondary,
+    fontFamily: tokens.typography.body.fontFamily,
+    fontSize: tokens.typography.body.fontSize,
+    fontWeight: tokens.typography.body.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.body.lineHeight,
+    color: tokens.colors.text[theme].secondary,
   }
 }
 
-function getQuantityControls(theme: ResolvedThemeMode): ViewStyle {
+function getQuantityControls(theme: ResolvedThemeMode, tokens: Theme): ViewStyle {
   return {
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: spacing[8],
     borderWidth: borderWidth.thin,
-    borderColor: colors.border[theme].default,
-    borderRadius: borderRadius.l,
+    borderColor: tokens.colors.border[theme].default,
+    borderRadius: tokens.borderRadius.l,
     overflow: 'hidden',
   }
 }
 
-function getQuantityButton(theme: ResolvedThemeMode): ViewStyle {
+function getQuantityButton(theme: ResolvedThemeMode, tokens: Theme): ViewStyle {
   return {
     width: spacing[32],
     height: spacing[32],
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.bg[theme].default,
+    backgroundColor: tokens.colors.bg[theme].default,
     borderRightWidth: borderWidth.thin,
-    borderRightColor: colors.border[theme].default,
+    borderRightColor: tokens.colors.border[theme].default,
   }
 }
 
-function getQuantityValue(theme: ResolvedThemeMode): ViewStyle {
+function getQuantityValue(theme: ResolvedThemeMode, tokens: Theme): ViewStyle {
   return {
     minWidth: spacing[48],
     height: spacing[32],
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.bg[theme].default,
+    backgroundColor: tokens.colors.bg[theme].default,
     paddingHorizontal: spacing[12],
     borderRightWidth: borderWidth.thin,
-    borderRightColor: colors.border[theme].default,
+    borderRightColor: tokens.colors.border[theme].default,
   }
 }
 
-function getQuantityText(theme: ResolvedThemeMode): TextStyle {
+function getQuantityText(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.paragraphMMedium.fontFamily,
-    fontSize: typography.paragraphMMedium.fontSize,
-    fontWeight: typography.paragraphMMedium.fontWeight,
-    lineHeight: typography.paragraphMMedium.lineHeight,
-    color: colors.text[theme].primary,
+    fontFamily: tokens.typography.paragraphMMedium.fontFamily,
+    fontSize: tokens.typography.paragraphMMedium.fontSize,
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.paragraphMMedium.lineHeight,
+    color: tokens.colors.text[theme].primary,
     textAlign: 'center',
   }
 }
 
-function getProductPrice(theme: ResolvedThemeMode): TextStyle {
+function getProductPrice(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.paragraphMMedium.fontFamily,
-    fontSize: typography.paragraphMMedium.fontSize,
-    fontWeight: typography.paragraphMMedium.fontWeight,
-    lineHeight: typography.paragraphMMedium.lineHeight,
-    color: colors.text[theme].primary,
+    fontFamily: tokens.typography.paragraphMMedium.fontFamily,
+    fontSize: tokens.typography.paragraphMMedium.fontSize,
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.paragraphMMedium.lineHeight,
+    color: tokens.colors.text[theme].primary,
     textAlign: 'right',
     width: 78,
   }
 }
 
-function getPriceLabel(theme: ResolvedThemeMode): TextStyle {
+function getPriceLabel(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.paragraphMMedium.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.paragraphMMedium.fontWeight,
-    lineHeight: typography.body.lineHeight,
-    color: colors.text[theme].secondary,
+    fontFamily: tokens.typography.paragraphMMedium.fontFamily,
+    fontSize: tokens.typography.body.fontSize,
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.body.lineHeight,
+    color: tokens.colors.text[theme].secondary,
   }
 }
 
-function getPriceValue(theme: ResolvedThemeMode): TextStyle {
+function getPriceValue(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.paragraphMMedium.fontFamily,
-    fontSize: typography.paragraphMMedium.fontSize,
-    fontWeight: typography.paragraphMMedium.fontWeight,
-    lineHeight: typography.paragraphMMedium.lineHeight,
-    color: colors.text[theme].primary,
+    fontFamily: tokens.typography.paragraphMMedium.fontFamily,
+    fontSize: tokens.typography.paragraphMMedium.fontSize,
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.paragraphMMedium.lineHeight,
+    color: tokens.colors.text[theme].primary,
   }
 }
 
-function getTotalRow(theme: ResolvedThemeMode): ViewStyle {
+function getTotalRow(theme: ResolvedThemeMode, tokens: Theme): ViewStyle {
   return {
     borderTopWidth: borderWidth.thin,
-    borderTopColor: colors.border[theme].default,
+    borderTopColor: tokens.colors.border[theme].default,
     borderStyle: 'dashed',
     paddingTop: spacing[16],
     marginTop: spacing[12],
   }
 }
 
-function getTotalLabel(theme: ResolvedThemeMode): TextStyle {
+function getTotalLabel(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.paragraphMMedium.fontFamily,
-    fontSize: typography.paragraphMMedium.fontSize,
-    fontWeight: typography.paragraphMMedium.fontWeight,
-    lineHeight: typography.paragraphMMedium.lineHeight,
-    color: colors.text[theme].secondary,
+    fontFamily: tokens.typography.paragraphMMedium.fontFamily,
+    fontSize: tokens.typography.paragraphMMedium.fontSize,
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.paragraphMMedium.lineHeight,
+    color: tokens.colors.text[theme].secondary,
   }
 }
 
-function getTotalValue(theme: ResolvedThemeMode): TextStyle {
+function getTotalValue(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.paragraphLMedium.fontFamily,
-    fontSize: typography.paragraphLMedium.fontSize,
-    fontWeight: typography.paragraphLMedium.fontWeight,
-    lineHeight: typography.paragraphLMedium.lineHeight,
-    color: colors.text[theme].primary,
+    fontFamily: tokens.typography.paragraphLMedium.fontFamily,
+    fontSize: tokens.typography.paragraphLMedium.fontSize,
+    fontWeight: tokens.typography.paragraphLMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.paragraphLMedium.lineHeight,
+    color: tokens.colors.text[theme].primary,
   }
 }
 
@@ -362,7 +361,6 @@ const localStyles = StyleSheet.create({
   productImage: {
     width: 82,
     height: 82,
-    borderRadius: borderRadius.s,
     overflow: 'hidden',
   },
   productImageContent: {

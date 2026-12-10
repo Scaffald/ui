@@ -39,7 +39,6 @@ import { useReducedMotion } from '../../animation/useReducedMotion'
 import { duration } from '../../tokens/animations'
 import { Text, H4 } from '../Typography'
 import { Button } from '../Button'
-import { colors } from '../../tokens/colors'
 import {
   getSheetStyles,
   getSheetHeaderStyles,
@@ -155,7 +154,7 @@ export function Sheet({
   accessibilityLabel,
   testID,
 }: SheetProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   // The live window, from the shared store: a module-level
   // `Dimensions.get('window')` is read once at import and keeps the old height
   // after a resize or a rotation (Scaffald/SaaS#1549).
@@ -392,7 +391,7 @@ export function Sheet({
     return null
   }
 
-  const styles = getSheetStyles(theme, sheetHeight, height === 'auto')
+  const styles = getSheetStyles(theme, sheetHeight, height === 'auto', tokens)
 
   return (
     <RNModal
@@ -472,8 +471,9 @@ export function SheetHeader({
   style,
   testID,
 }: SheetHeaderProps) {
-  const { theme } = useThemeContext()
-  const styles = getSheetHeaderStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const styles = getSheetHeaderStyles(theme, tokens)
 
   // iOS 26 nav bar pattern: when closeButton or actionButton is provided
   const useNavBarLayout = closeButton || actionButton

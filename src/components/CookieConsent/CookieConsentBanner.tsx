@@ -6,9 +6,8 @@ import { Button } from '../Button'
 import { Paragraph } from '../Typography'
 import { useCookieConsent } from './CookieConsentProvider'
 import { useBottomBarContext } from '../BottomBar/BottomBarProvider'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { getSurfaceStyle } from '../Card/surface'
 import { useThemeContext } from '../../theme'
 
@@ -26,7 +25,8 @@ export function CookieConsentBanner({
   const { shouldShowBanner, acceptAll, rejectAll, openPreferences, isReady, reportBannerHeight } =
     useCookieConsent()
   const [pendingAction, setPendingAction] = useState<'accept' | 'reject' | null>(null)
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, lineHeight } = tokens
   // The phone tab bar is absolutely positioned at the bottom too, and this
   // banner's zIndex 1000 puts it on top — so on mobile the consent card sat
   // squarely over the primary navigation until somebody dismissed it. The bar

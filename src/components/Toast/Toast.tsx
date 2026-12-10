@@ -7,17 +7,12 @@ import type React from 'react'
 import { useEffect, useRef, useMemo, useCallback } from 'react'
 import { View, Pressable, Animated, Easing, StyleSheet, Platform, type ViewStyle } from 'react-native'
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react-native'
-import { colors, type ResolvedThemeMode } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius, borderWidth } from '../../tokens/borders'
-import {
-  fontFamily,
-  fontSize,
-  fontWeight,
-  lineHeight,
-  maxFontSizeMultiplier,
-} from '../../tokens/typography'
+import { borderWidth } from '../../tokens/borders'
+import { fontWeight, maxFontSizeMultiplier } from '../../tokens/typography'
 import { getStatusTone } from '../Alert/tone'
 import { getShadowStyle, getStateTransition, surfaceMotion } from '../Card/surface'
 import { Text } from '../Typography'
@@ -50,8 +45,12 @@ type VariantColors = { bg: string; border: string; icon: string }
  * (Scaffald/SaaS#1466). `icon` is the outline glyph's colour, drawn on the
  * surface: 3:1 or better in both themes.
  */
-export function getToastColors(theme: ResolvedThemeMode, variant: ToastVariant): VariantColors {
-  const tone = getStatusTone(theme, variant)
+export function getToastColors(
+  theme: ResolvedThemeMode,
+  variant: ToastVariant,
+  tokens: Theme = defaultTheme
+): VariantColors {
+  const tone = getStatusTone(theme, variant, tokens)
   return { bg: tone.surface, border: tone.border, icon: tone.accent }
 }
 
@@ -166,21 +165,23 @@ export function Toast({
     }
   }, [duration, handleDismiss])
 
-  const { theme } = useThemeContext()
-  const variantColors = getToastColors(theme, variant)
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const themed = useMemo(() => themedStyles(tokens), [tokens])
+  const variantColors = getToastColors(theme, variant, tokens)
 
   const containerStyle = useMemo<ViewStyle>(
     () => ({
       backgroundColor: variantColors.bg,
       borderColor: variantColors.border,
       borderWidth: borderWidth.thin,
-      borderRadius: borderRadius.l,
+      borderRadius: tokens.borderRadius.l,
       paddingVertical: spacing[12],
       paddingLeft: spacing[12],
       paddingRight: spacing[8],
       ...getShadowStyle('l'),
     }),
-    [variantColors]
+    [variantColors, tokens]
   )
 
   const renderIcon = () => {
@@ -221,7 +222,7 @@ export function Toast({
             <Text
               weight="semibold"
               size="md"
-              style={styles.title}
+              style={themed.title}
               maxFontSizeMultiplier={TOAST_TEXT_CEILING}
             >
               {title}
@@ -231,7 +232,7 @@ export function Toast({
             <Text
               size="sm"
               color="secondary"
-              style={styles.message}
+              style={themed.message}
               maxFontSizeMultiplier={TOAST_TEXT_CEILING}
             >
               {message}
@@ -252,7 +253,7 @@ export function Toast({
                 {...hitSlopProps(8)}
                 accessibilityRole="button"
                 accessibilityLabel={action.label}
-                style={({ pressed }) => [styles.actionButton, pressed && styles.actionPressed]}
+                style={({ pressed }) => [themed.actionButton, pressed && styles.actionPressed]}
               >
                 {(state) => {
                   const { hovered } = state as typeof state & { hovered?: boolean }
@@ -260,8 +261,8 @@ export function Toast({
                     <Text
                       maxFontSizeMultiplier={TOAST_TEXT_CEILING}
                       style={{
-                        ...styles.actionText,
-                        color: getStatusTone(theme, variant).text,
+                        ...themed.actionText,
+                        color: getStatusTone(theme, variant, tokens).text,
                         textDecorationLine: hovered ? 'underline' : 'none',
                       }}
                     >
@@ -282,6 +283,7 @@ export function Toast({
               const { pressed, hovered } = state as typeof state & { hovered?: boolean }
               return [
                 styles.dismissButton,
+                themed.dismissButton,
                 getStateTransition(),
                 (hovered || pressed) && { backgroundColor: colors.fills[theme].tertiary },
               ]
@@ -314,33 +316,41 @@ const styles = StyleSheet.create({
     gap: spacing[2],
     paddingTop: 1,
   },
-  title: {
-    lineHeight: lineHeight.md,
-  },
-  message: {
-    lineHeight: lineHeight.sm,
-  },
   actionContainer: {
     marginTop: spacing[6],
     alignItems: 'flex-start',
   },
-  actionButton: {
-    borderRadius: borderRadius.s,
-  },
   actionPressed: {
     opacity: 0.7,
-  },
-  actionText: {
-    fontFamily: fontFamily.body,
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.semibold,
-    lineHeight: lineHeight.md,
   },
   dismissButton: {
     width: 24,
     height: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: borderRadius.m,
   },
 })
+
+/** The parts a brand can change: corners, typeface and type size. */
+function themedStyles(tokens: Theme) {
+  const { borderRadius, fontSize, lineHeight } = tokens
+  return StyleSheet.create({
+    title: {
+      lineHeight: lineHeight.md,
+    },
+    message: {
+      lineHeight: lineHeight.sm,
+    },
+    actionButton: {
+      borderRadius: borderRadius.s,
+    },
+    actionText: {
+      ...tokens.font('body', fontWeight.semibold),
+      fontSize: fontSize.md,
+      lineHeight: lineHeight.md,
+    },
+    dismissButton: {
+      borderRadius: borderRadius.m,
+    },
+  })
+}

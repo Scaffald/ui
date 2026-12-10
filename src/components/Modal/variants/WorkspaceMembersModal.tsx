@@ -31,20 +31,17 @@ import { View, Text, Pressable, StyleSheet, Platform, type ViewStyle, type TextS
 import { Search } from 'lucide-react-native'
 import type { WorkspaceMembersModalProps } from './WorkspaceMembersModal.types'
 import { useThemeContext } from '../../../theme'
-import { colors } from '../../../tokens/colors'
+import type { Theme } from '../../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { borderRadius, } from '../../../tokens/borders'
-import { typography } from '../../../tokens/typography'
-import { boxShadows } from '../../../tokens/shadows'
 import { Input } from '../../Input'
 import { Avatar, AddAvatar } from '../../Avatar'
 
 // Helper functions for theme-dependent styles
-function getTabsContainer(theme: ResolvedThemeMode): ViewStyle {
+function getTabsContainer(theme: ResolvedThemeMode, tokens: Theme): ViewStyle {
   return {
-    backgroundColor: colors.bg[theme].subtle,
-    borderRadius: borderRadius.s, // 8px
+    backgroundColor: tokens.colors.bg[theme].subtle,
+    borderRadius: tokens.borderRadius.s, // 8px
     padding: spacing[4],
     gap: spacing[6],
     flexDirection: 'row',
@@ -52,16 +49,16 @@ function getTabsContainer(theme: ResolvedThemeMode): ViewStyle {
   }
 }
 
-function getTab(theme: ResolvedThemeMode, isSelected: boolean): ViewStyle {
+function getTab(theme: ResolvedThemeMode, isSelected: boolean, tokens: Theme): ViewStyle {
   return {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing[16],
     paddingVertical: spacing[4],
-    borderRadius: borderRadius.xs, // 6px
-    backgroundColor: isSelected ? colors.bg[theme].default : 'transparent',
-    ...(isSelected && Platform.OS === 'web' ? { boxShadow: boxShadows.tabs } : {}),
+    borderRadius: tokens.borderRadius.xs, // 6px
+    backgroundColor: isSelected ? tokens.colors.bg[theme].default : 'transparent',
+    ...(isSelected && Platform.OS === 'web' ? { boxShadow: tokens.boxShadows.tabs } : {}),
     ...(isSelected && Platform.OS !== 'web'
       ? {
           shadowColor: '#000',
@@ -74,21 +71,21 @@ function getTab(theme: ResolvedThemeMode, isSelected: boolean): ViewStyle {
   }
 }
 
-function getTabText(theme: ResolvedThemeMode, isSelected: boolean): TextStyle {
+function getTabText(theme: ResolvedThemeMode, isSelected: boolean, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.paragraphMMedium.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.paragraphMMedium.fontWeight,
-    lineHeight: typography.body.lineHeight,
-    color: isSelected ? colors.text[theme].primary : colors.text[theme].tertiary,
+    fontFamily: tokens.typography.paragraphMMedium.fontFamily,
+    fontSize: tokens.typography.body.fontSize,
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.body.lineHeight,
+    color: isSelected ? tokens.colors.text[theme].primary : tokens.colors.text[theme].tertiary,
     textAlign: 'center',
   }
 }
 
-function getBadge(_theme: ResolvedThemeMode): ViewStyle {
+function getBadge(_theme: ResolvedThemeMode, tokens: Theme): ViewStyle {
   return {
-    backgroundColor: colors.gray[900], // foreground-01
-    borderRadius: borderRadius.max, // Fully rounded
+    backgroundColor: tokens.colors.gray[900], // foreground-01
+    borderRadius: tokens.borderRadius.max, // Fully rounded
     paddingHorizontal: spacing[8],
     paddingVertical: spacing[2],
     minWidth: spacing[20],
@@ -98,13 +95,13 @@ function getBadge(_theme: ResolvedThemeMode): ViewStyle {
   }
 }
 
-function getBadgeText(_theme: ResolvedThemeMode): TextStyle {
+function getBadgeText(_theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.captionMedium.fontFamily,
-    fontSize: typography.captionMedium.fontSize,
-    fontWeight: typography.captionMedium.fontWeight,
-    lineHeight: typography.captionMedium.lineHeight,
-    color: colors.white,
+    fontFamily: tokens.typography.captionMedium.fontFamily,
+    fontSize: tokens.typography.captionMedium.fontSize,
+    fontWeight: tokens.typography.captionMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.captionMedium.lineHeight,
+    color: tokens.colors.white,
     textAlign: 'center',
   }
 }
@@ -118,13 +115,13 @@ function getAddMemberButton(_theme: ResolvedThemeMode): ViewStyle {
   }
 }
 
-function getAddMemberText(theme: ResolvedThemeMode): TextStyle {
+function getAddMemberText(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.paragraphMMedium.fontFamily,
-    fontSize: typography.paragraphMMedium.fontSize,
-    fontWeight: typography.paragraphMMedium.fontWeight,
-    lineHeight: typography.paragraphMMedium.lineHeight,
-    color: colors.text[theme].primary,
+    fontFamily: tokens.typography.paragraphMMedium.fontFamily,
+    fontSize: tokens.typography.paragraphMMedium.fontSize,
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.paragraphMMedium.lineHeight,
+    color: tokens.colors.text[theme].primary,
   }
 }
 
@@ -137,23 +134,23 @@ function getMemberItem(_theme: ResolvedThemeMode): ViewStyle {
   }
 }
 
-function getMemberName(theme: ResolvedThemeMode): TextStyle {
+function getMemberName(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.paragraphMMedium.fontFamily,
-    fontSize: typography.paragraphMMedium.fontSize,
-    fontWeight: typography.paragraphMMedium.fontWeight,
-    lineHeight: typography.paragraphMMedium.lineHeight,
-    color: colors.text[theme].primary,
+    fontFamily: tokens.typography.paragraphMMedium.fontFamily,
+    fontSize: tokens.typography.paragraphMMedium.fontSize,
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.paragraphMMedium.lineHeight,
+    color: tokens.colors.text[theme].primary,
   }
 }
 
-function getMemberUsername(theme: ResolvedThemeMode): TextStyle {
+function getMemberUsername(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight,
-    lineHeight: typography.body.lineHeight,
-    color: colors.text[theme].secondary,
+    fontFamily: tokens.typography.body.fontFamily,
+    fontSize: tokens.typography.body.fontSize,
+    fontWeight: tokens.typography.body.fontWeight as TextStyle['fontWeight'],
+    lineHeight: tokens.typography.body.lineHeight,
+    color: tokens.colors.text[theme].secondary,
   }
 }
 
@@ -167,18 +164,18 @@ export function WorkspaceMembersModal({
   searchHelperText = 'Helper text',
   style,
 }: WorkspaceMembersModalProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const [searchQuery, setSearchQuery] = useState('')
 
   // Memoize theme-dependent styles
-  const tabsContainerStyle = useMemo(() => getTabsContainer(theme), [theme])
-  const badgeStyle = useMemo(() => getBadge(theme), [theme])
-  const badgeTextStyle = useMemo(() => getBadgeText(theme), [theme])
+  const tabsContainerStyle = useMemo(() => getTabsContainer(theme, tokens), [theme, tokens])
+  const badgeStyle = useMemo(() => getBadge(theme, tokens), [theme, tokens])
+  const badgeTextStyle = useMemo(() => getBadgeText(theme, tokens), [theme, tokens])
   const addMemberButtonStyle = useMemo(() => getAddMemberButton(theme), [theme])
-  const addMemberTextStyle = useMemo(() => getAddMemberText(theme), [theme])
+  const addMemberTextStyle = useMemo(() => getAddMemberText(theme, tokens), [theme, tokens])
   const memberItemStyle = useMemo(() => getMemberItem(theme), [theme])
-  const memberNameStyle = useMemo(() => getMemberName(theme), [theme])
-  const memberUsernameStyle = useMemo(() => getMemberUsername(theme), [theme])
+  const memberNameStyle = useMemo(() => getMemberName(theme, tokens), [theme, tokens])
+  const memberUsernameStyle = useMemo(() => getMemberUsername(theme, tokens), [theme, tokens])
 
   // Handle search
   const handleSearch = (query: string) => {
@@ -206,8 +203,8 @@ export function WorkspaceMembersModal({
             tabValue === 'orders' ? 'Orders History' : tabValue.charAt(0).toUpperCase() + tabValue.slice(1)
 
           // Memoize tab styles per tab
-          const tabStyle = getTab(theme, isSelected)
-          const tabTextStyle = getTabText(theme, isSelected)
+          const tabStyle = getTab(theme, isSelected, tokens)
+          const tabTextStyle = getTabText(theme, isSelected, tokens)
 
           return (
             <Pressable

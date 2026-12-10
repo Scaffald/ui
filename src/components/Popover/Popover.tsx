@@ -311,7 +311,7 @@ export function Popover({
   accessibilityLabel,
   testID,
 }: PopoverProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const { width: windowWidth, height: windowHeight } = useResponsive()
   const triggerRef = useRef<View>(null)
   const surfaceRef = useRef<View>(null)
@@ -427,7 +427,7 @@ export function Popover({
       })
     : children
 
-  const styles = getPopoverStyles(theme, maxWidth, width, triggerLayout?.width, variant)
+  const styles = getPopoverStyles(theme, maxWidth, width, triggerLayout?.width, variant, tokens)
   // The arrow is two triangles: the hairline, then the fill 1px inside it, so
   // the panel's edge runs unbroken round the point.
   const arrowStyle = showArrow
