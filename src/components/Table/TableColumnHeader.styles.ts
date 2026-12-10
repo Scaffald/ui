@@ -4,11 +4,10 @@
  */
 
 import type { ViewStyle, TextStyle, DimensionValue } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderWidth } from '../../tokens/borders'
-import { typographyVariants } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { TableColumnHeaderState, TableColumnHeaderAlign } from './TableColumnHeader.types'
 
 /**
@@ -37,7 +36,9 @@ export function getTableColumnHeaderStyles(
   state: TableColumnHeaderState = 'default',
   align: TableColumnHeaderAlign = 'left',
   theme: ResolvedThemeMode = 'light',
-  width?: number | string
+  width?: number | string,
+  /** From `useThemeTokens()`: the brand's colours and typefaces. */
+  { colors, typographyVariants }: Theme = defaultTheme
 ): TableColumnHeaderStyleConfig {
   // Base container styles
   const baseContainer: ViewStyle = {
@@ -58,7 +59,7 @@ export function getTableColumnHeaderStyles(
   const baseText: TextStyle = {
     fontFamily: typographyVariants.paragraphSMedium.fontFamily,
     fontSize: typographyVariants.paragraphSMedium.fontSize,
-    fontWeight: typographyVariants.paragraphSMedium.fontWeight,
+    fontWeight: typographyVariants.paragraphSMedium.fontWeight as TextStyle['fontWeight'],
     lineHeight: typographyVariants.paragraphSMedium.lineHeight,
     color: colors.text[theme].tertiary,
     textAlign: align,

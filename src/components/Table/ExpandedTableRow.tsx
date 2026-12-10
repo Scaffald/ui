@@ -36,8 +36,8 @@ export function ExpandedTableRow({
   contentStyle,
   columns = 3,
 }: ExpandedTableRowProps) {
-  const { theme } = useThemeContext()
-  const styles = getExpandedTableRowStyles(variant, theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = getExpandedTableRowStyles(variant, theme, tokens)
 
   if (children) {
     return (
