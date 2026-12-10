@@ -186,8 +186,8 @@ export function Tooltip({
   const [triggerLayout, setTriggerLayout] = useState<TriggerLayout>()
 
   const triggerRef = useRef<View>(null)
-  const enterTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  const leaveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const enterTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const leaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const isHoveringTrigger = useRef(false)
   const isHoveringTooltip = useRef(false)
   const isControlled = controlledVisible !== undefined
