@@ -84,6 +84,7 @@ Create the theme once, outside render.
 - **Ramps reach the semantic tokens.** `text.emphasis`, `fg.active`, `border.focus`, the focus ring and the filled-button ground are each a step of a ramp. In a theme they are the same step of your ramp, in light and in dark. Tokens that are not on a ramp (white, the glass materials) do not change.
 - **To set one token outright, name it:** `createTheme({ colors: { bg: { light: { subtle: '#f6f4ef' } } } })`. That wins over the ramp.
 - **Fonts.** A string is a family with its own weights: the kit keeps asking for `fontWeight`. A map is one face per weight: the kit picks the nearest face and sets `fontWeight: '400'`, so a bold face is not emboldened again. Roles are `heading`, `body`, `serif` and `mono`. The kit does not load fonts; register them as you already do.
+- **Sizes.** `fontScale` sets the seven steps the kit's type is set on (`step1` 11 to `display` 42), and `radii` the three corner steps (`sm` 2, `md` 4, `lg` 7). Every named size is one of those steps, so it follows: `createTheme({ fontScale: { step3: 16 }, radii: { md: 6 } })` makes body text 16 and every control corner 6. A text style keeps its leading: its line height changes in proportion. To set one style outright, name it under `typography`; that is applied last.
 - **A nested provider inherits the brand** unless it is given its own.
 - `createTheme()` with nothing to change returns `defaultTheme`, the kit's own tokens.
 

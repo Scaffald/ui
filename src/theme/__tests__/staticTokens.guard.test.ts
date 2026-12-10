@@ -42,7 +42,10 @@ describe('staticTokenImports', () => {
     expect(staticTokenImports(`import { colors } from '../../tokens/colors'`)).toEqual(['colors'])
     expect(
       staticTokenImports(`import {\n  typography,\n  fontSize,\n} from '../../tokens/typography'`)
-    ).toEqual(['typography'])
+    ).toEqual(['fontSize', 'typography'])
+    expect(staticTokenImports(`import { borderRadius, borderWidth } from '../../tokens/borders'`)).toEqual([
+      'borderRadius',
+    ])
     expect(staticTokenImports(`import { colors as c, spacing } from '../../tokens'`)).toEqual(['colors'])
     expect(staticTokenImports(`import { focusRing, shadows } from '../tokens/shadows'`)).toEqual([
       'focusRing',
@@ -50,10 +53,10 @@ describe('staticTokenImports', () => {
     ])
   })
 
-  it('ignores types, sizes and other modules', () => {
+  it('ignores types, weights, spacing and other modules', () => {
     expect(staticTokenImports(`import type { ResolvedThemeMode } from '../../tokens/colors'`)).toEqual([])
     expect(staticTokenImports(`import { type ColorToken } from '../../tokens/colors'`)).toEqual([])
-    expect(staticTokenImports(`import { fontSize, fontWeight } from '../../tokens/typography'`)).toEqual([])
+    expect(staticTokenImports(`import { fontWeight, letterSpacing } from '../../tokens/typography'`)).toEqual([])
     expect(staticTokenImports(`import { spacing } from '../../tokens/spacing'`)).toEqual([])
     expect(staticTokenImports(`import { colors } from './chartColors'`)).toEqual([])
   })

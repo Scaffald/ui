@@ -29,6 +29,15 @@
  * createTheme({ colors: { bg: { light: { subtle: '#f6f4ef' } } } })
  * ```
  *
+ * Sizes work the same way. The kit sets all its type on seven steps
+ * (`fontScale`) and rounds its corners on three (`radiusScale`); every named
+ * size is one of those steps. Change a step and what was written on it
+ * follows, with each text style's line height kept in proportion:
+ *
+ * ```ts
+ * createTheme({ fontScale: { step3: 15, step4: 17 }, radii: { md: 6, lg: 12 } })
+ * ```
+ *
  * `createTheme()` with nothing to change returns `defaultTheme`, whose members
  * are the token modules themselves.
  */
@@ -36,6 +45,9 @@
 import { colors as baseColors } from '../tokens/colors'
 import {
   fontFamily as baseFontFamily,
+  fontScale as baseFontScale,
+  fontSize as baseFontSize,
+  lineHeight as baseLineHeight,
   typography as baseTypography,
   typographyVariants as baseTypographyVariants,
 } from '../tokens/typography'
@@ -45,6 +57,11 @@ import {
   themedBoxShadows as baseThemedBoxShadows,
   focusRing as baseFocusRing,
 } from '../tokens/shadows'
+import {
+  borderRadius as baseBorderRadius,
+  radius as baseRadius,
+  radiusScale as baseRadiusScale,
+} from '../tokens/borders'
 
 /** The same shape with every literal widened, so a brand's values fit. */
 export type Widen<T> = T extends string
@@ -90,6 +107,21 @@ export interface ThemeOverrides {
    */
   colors?: DeepPartial<ThemeColorTokens>
   fonts?: Partial<Record<FontRole, ThemeFont>>
+  /**
+   * The type scale, by step. A text style set on a step takes the new size and
+   * keeps its leading: its line height changes by the same proportion.
+   */
+  fontScale?: Partial<Record<keyof typeof baseFontScale, number>>
+  /**
+   * The corner scale, by step (`sm` small controls' insides, `md` controls,
+   * `lg` fields and surfaces). `full` is a pill at any size and is not a step.
+   */
+  radii?: Partial<Record<Exclude<keyof typeof baseRadiusScale, 'full'>, number>>
+  /**
+   * Any named text style, set outright; applied last. For one style that the
+   * scale cannot express (`{ body: { lineHeight: 28 } }`).
+   */
+  typography?: DeepPartial<Widen<typeof baseTypography>>
 }
 
 export interface Theme {
@@ -99,6 +131,14 @@ export interface Theme {
   fontFamily: Widen<typeof baseFontFamily>
   typography: Widen<typeof baseTypography>
   typographyVariants: Widen<typeof baseTypographyVariants>
+  /** The seven type steps, and the named sizes and line heights set on them. */
+  fontScale: Widen<typeof baseFontScale>
+  fontSize: Widen<typeof baseFontSize>
+  lineHeight: Widen<typeof baseLineHeight>
+  /** The corner steps, and the named radii set on them. */
+  radiusScale: Widen<typeof baseRadiusScale>
+  borderRadius: Widen<typeof baseBorderRadius>
+  radius: Widen<typeof baseRadius>
   shadows: Widen<typeof baseShadows>
   boxShadows: Widen<typeof baseBoxShadows>
   themedBoxShadows: Widen<typeof baseThemedBoxShadows>
@@ -208,11 +248,53 @@ function normalizeWeight(weight: unknown): FontWeightValue {
   return (WEIGHTS as string[]).includes(value) ? (value as FontWeightValue) : '400'
 }
 
-/** Copy a token tree, recolouring every string and re-facing every text style. */
+/** Which default number (a type step, a corner step) becomes which brand value. */
+function stepSubstitutions(
+  base: Record<string, number>,
+  overrides: Record<string, number | undefined> | undefined
+): Map<number, number> {
+  const swaps = new Map<number, number>()
+  for (const [step, value] of Object.entries(base)) {
+    const next = overrides?.[step]
+    if (typeof next === 'number' && next !== value) swaps.set(value, next)
+  }
+  return swaps
+}
+
+/** A flat table of numbers with each one that is a step moved to the brand's. */
+function restep<T extends Record<string, number>>(table: T, swaps: Map<number, number>): Widen<T> {
+  const out: Record<string, number> = {}
+  for (const [key, value] of Object.entries(table)) out[key] = swaps.get(value) ?? value
+  return out as Widen<T>
+}
+
+/**
+ * The named line heights. Each shares its name with the size it leads
+ * (`lineHeight.md` goes with `fontSize.md`), so it moves in proportion when
+ * that size does.
+ */
+function releaded(sizes: Map<number, number>): Theme['lineHeight'] {
+  const out: Record<string, number> = {}
+  const sizeOf = baseFontSize as Record<string, number | undefined>
+  for (const [name, height] of Object.entries(baseLineHeight as Record<string, number>)) {
+    const size = sizeOf[name]
+    const next = size === undefined ? undefined : sizes.get(size)
+    out[name] = next === undefined || size === undefined ? height : Math.round((height * next) / size)
+  }
+  return out as Theme['lineHeight']
+}
+
+const NO_SIZES = new Map<number, number>()
+
+/**
+ * Copy a token tree, recolouring every string, re-facing every text style and
+ * moving every text style set on a changed type step.
+ */
 function rebrand<T>(
   value: T,
   swaps: Map<string, string>,
-  fontFor: (family: string) => ResolvedFont | undefined
+  fontFor: (family: string) => ResolvedFont | undefined,
+  sizes: Map<number, number> = NO_SIZES
 ): Widen<T> {
   const visit = (node: unknown): unknown => {
     if (typeof node === 'string') return recolor(node, swaps)
@@ -220,6 +302,15 @@ function rebrand<T>(
     if (!isObject(node)) return node
     const out: Dict = {}
     for (const [key, child] of Object.entries(node)) out[key] = visit(child)
+    if (typeof node.fontSize === 'number') {
+      const size = sizes.get(node.fontSize)
+      if (size !== undefined) {
+        out.fontSize = size
+        if (typeof node.lineHeight === 'number') {
+          out.lineHeight = Math.round((node.lineHeight * size) / node.fontSize)
+        }
+      }
+    }
     if (typeof node.fontFamily === 'string') {
       const font = fontFor(node.fontFamily)
       if (font) {
@@ -274,6 +365,12 @@ export const defaultTheme: Theme = {
   fontFamily: baseFontFamily,
   typography: baseTypography as Theme['typography'],
   typographyVariants: baseTypographyVariants as Theme['typographyVariants'],
+  fontScale: baseFontScale,
+  fontSize: baseFontSize,
+  lineHeight: baseLineHeight,
+  radiusScale: baseRadiusScale,
+  borderRadius: baseBorderRadius,
+  radius: baseRadius,
   shadows: baseShadows as Theme['shadows'],
   boxShadows: baseBoxShadows as Theme['boxShadows'],
   themedBoxShadows: baseThemedBoxShadows as Theme['themedBoxShadows'],
@@ -284,7 +381,15 @@ export const defaultTheme: Theme = {
 export function createTheme(overrides: ThemeOverrides = {}): Theme {
   const colorOverrides = (overrides.colors ?? {}) as Dict
   const fontOverrides = overrides.fonts ?? {}
-  if (!hasEntries(colorOverrides) && !hasEntries(fontOverrides)) {
+  const sizes = stepSubstitutions(baseFontScale, overrides.fontScale)
+  const corners = stepSubstitutions(baseRadiusScale, overrides.radii)
+  const unchanged =
+    !hasEntries(colorOverrides) &&
+    !hasEntries(fontOverrides) &&
+    !hasEntries(overrides.typography) &&
+    sizes.size === 0 &&
+    corners.size === 0
+  if (unchanged) {
     return overrides.name ? { ...defaultTheme, name: overrides.name } : defaultTheme
   }
 
@@ -324,8 +429,17 @@ export function createTheme(overrides: ThemeOverrides = {}): Theme {
       mono: fonts.mono.family,
       sans: fonts.body.family,
     },
-    typography: rebrand(baseTypography, swaps, fontFor),
-    typographyVariants: rebrand(baseTypographyVariants, swaps, fontFor),
+    typography: merge(
+      rebrand(baseTypography, swaps, fontFor, sizes),
+      overrides.typography
+    ) as Theme['typography'],
+    typographyVariants: rebrand(baseTypographyVariants, swaps, fontFor, sizes),
+    fontScale: restep(baseFontScale, sizes),
+    fontSize: restep(baseFontSize, sizes),
+    lineHeight: releaded(sizes),
+    radiusScale: restep(baseRadiusScale, corners),
+    borderRadius: restep(baseBorderRadius, corners),
+    radius: restep(baseRadius, corners),
     shadows: rebrand(baseShadows, swaps, fontFor),
     boxShadows: rebrand(baseBoxShadows, swaps, fontFor),
     themedBoxShadows: rebrand(baseThemedBoxShadows, swaps, fontFor),

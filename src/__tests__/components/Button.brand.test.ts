@@ -61,4 +61,15 @@ describe('Button and a brand', () => {
     expect(brand.colors.border.light.focus).toBe(brand.colors.primary[step as keyof typeof colors.primary])
     expect(brand.colors.border.light.focus).not.toBe(colors.border.light.focus)
   })
+
+  it('takes its label size and corners from the theme', () => {
+    const roomy = createTheme({ fontScale: { step3: 17 }, radii: { md: 8 } })
+    const base = styles('light')
+    const next = styles('light', roomy)
+    expect(base.text.fontSize).toBe(defaultTheme.fontSize.md)
+    expect(next.text.fontSize).toBe(17)
+    expect(next.text.lineHeight).toBe(roomy.lineHeight.md)
+    expect(next.container.borderRadius).toBe(8)
+    expect(base.container.borderRadius).toBe(defaultTheme.borderRadius.xs)
+  })
 })

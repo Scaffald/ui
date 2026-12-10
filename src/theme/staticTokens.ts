@@ -2,7 +2,8 @@
  * Which component files still read brandable tokens straight from the token
  * modules instead of from the theme.
  *
- * A component that imports `colors` (or `typography`, `shadows`, `focusRing`)
+ * A component that imports `colors` (or `typography`, `shadows`, `focusRing`,
+ * `fontSize`, `borderRadius`)
  * as a value is fixed to the kit's own look: a `brand` on the provider cannot
  * reach it, and in the past the same shortcut is how components ended up
  * reading the light palette in dark mode. The fix is to take the tokens from
@@ -14,12 +15,18 @@
  * file stops (so the list only ever shrinks, and says what is left).
  */
 
-/** Names that carry a brand's colours or typefaces. Sizes, weights and spacing do not. */
+/** Names a brand can change: colours, typefaces, type sizes and corners. Weights and spacing are not. */
 const BRANDABLE = new Set([
   'colors',
   'typography',
   'typographyVariants',
   'fontFamily',
+  'fontScale',
+  'fontSize',
+  'lineHeight',
+  'radiusScale',
+  'borderRadius',
+  'radius',
   'shadows',
   'boxShadows',
   'themedBoxShadows',
@@ -29,7 +36,7 @@ const BRANDABLE = new Set([
 /** Modules where every value export is brandable. */
 const BRANDABLE_MODULES = /(^|\/)tokens\/(colors|shadows)$/
 /** Modules that mix brandable names with ones that are not. */
-const MIXED_MODULES = /(^|\/)tokens(\/(typography|index))?$/
+const MIXED_MODULES = /(^|\/)tokens(\/(typography|borders|index))?$/
 
 const IMPORT = /import\s+(type\s+)?([^;'"]*?)\s+from\s+['"]([^'"]+)['"]/g
 
