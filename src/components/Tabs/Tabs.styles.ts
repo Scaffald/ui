@@ -107,7 +107,7 @@ export function getTabListStyles(
     ...(isHorizontal && track && { alignSelf: 'flex-start' as const }),
     // Folder tabs sit on a hairline; the selected tab paints over it so it
     // reads as attached to the panel beneath.
-    ...(folder && { borderBottomWidth: 1, borderBottomColor: colors.border[theme].default }),
+    ...(folder && { borderBottomWidth: 1, borderBottomColor: colors.border[theme].muted }),
     ...(ruled &&
       (isHorizontal
         ? { borderBottomWidth: 1, borderBottomColor: colors.border[theme].default }
@@ -265,8 +265,8 @@ export function getTabTriggerStyles(
     // label stays flat; the strip draws the hairline (see getTabListStyles),
     // the selected tab overlaps it by a pixel and paints its own bottom edge
     // in the panel colour, so tab and panel read as one surface. Unselected
-    // tabs sit on the ground a step back, with an inset shadow at the foot on
-    // web; hovering lifts one to the panel colour.
+    // tabs sit behind it in the folder's own tint, with an inset shadow at the
+    // foot on web; hovering lifts one to the panel colour.
     //
     // Typography follows the prototype's folder tabs: the heading face at
     // body size, medium weight, accent when selected and the secondary text
@@ -292,13 +292,13 @@ export function getTabTriggerStyles(
           : colors.text[theme].secondary
     backdrop = {
       borderWidth: 1,
-      borderColor: colors.border[theme].default,
+      borderColor: colors.border[theme].muted,
       borderTopLeftRadius: borderRadius.l,
       borderTopRightRadius: borderRadius.l,
       borderBottomWidth: selected ? 1 : 0,
       borderBottomColor: colors.bg[theme].default,
       backgroundColor:
-        selected || (isHovered && !isDisabled) ? colors.bg[theme].default : colors.bg[theme].subtle,
+        selected || (isHovered && !isDisabled) ? colors.bg[theme].default : colors.bg[theme].muted,
       transform: [{ perspective: 12 }, { rotateX: '1.4deg' }],
       transformOrigin: 'bottom',
       ...(Platform.OS === 'web' && {
