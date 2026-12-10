@@ -23,7 +23,7 @@ export function SparkLine({
   color,
   style,
 }: SparkLineProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   if (!data || data.length < 2) return null
 
   const resolvedTrend = trend ?? (() => {
@@ -36,7 +36,7 @@ export function SparkLine({
 
   // Trend colours from the one data palette, read per theme (moss / terracotta
   // / warm grey), instead of a stray Tailwind green and a fixed grey.
-  const resolvedColor = color ?? chartTrendColor(theme, resolvedTrend)
+  const resolvedColor = color ?? chartTrendColor(theme, resolvedTrend, tokens)
 
   // All zeros: a quiet dashed baseline, not a flat coloured line
   // (Scaffald/SaaS#1119).
@@ -46,7 +46,7 @@ export function SparkLine({
         <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
           <Path
             d={`M 2 ${height - 2} L ${width - 2} ${height - 2}`}
-            stroke={chartGrid(theme)}
+            stroke={chartGrid(theme, tokens)}
             strokeWidth={1.5}
             strokeDasharray="3 3"
             strokeLinecap="round"

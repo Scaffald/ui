@@ -1,9 +1,6 @@
 import { View } from 'react-native'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
 import type { KanbanCardProps } from './Kanban.types'
 
 /**
@@ -14,7 +11,8 @@ import type { KanbanCardProps } from './Kanban.types'
  * Dragging lifts it rather than fading it.
  */
 export function KanbanCard({ id, isDragging = false, children }: KanbanCardProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, shadows } = tokens
   const dark = theme === 'dark'
   return (
     <View

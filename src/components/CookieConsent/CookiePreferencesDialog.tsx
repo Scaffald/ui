@@ -9,9 +9,7 @@ import { Heading } from '../Typography'
 import { Paragraph } from '../Typography'
 import { useCookieConsent } from './CookieConsentProvider'
 import type { CookieConsentCategory, CookieConsentSelections } from './CookieConsent.types'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
 import { getSurfaceDivider, getSurfaceStyle } from '../Card/surface'
 import { useThemeContext } from '../../theme'
 import { useModalHostRef } from '../../accessibility/modalHost'
@@ -20,7 +18,8 @@ import { getDialogSurfaceProps } from '../../accessibility/dialogSurface'
 const REQUIRED_COPY = 'Always on — required for the site to work properly.'
 
 function RequiredCategoryRow({ category }: { category: CookieConsentCategory }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
 
   return (
     <View
@@ -53,7 +52,8 @@ function OptionalCategoryRow({
   value: boolean
   onChange: (next: boolean) => void
 }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
   const rowBg = value ? colors.bg[theme].selected : colors.bg[theme].subtle
 
   return (
@@ -87,7 +87,8 @@ function OptionalCategoryRow({
 export function CookiePreferencesDialog() {
   const { categories, selections, isPreferencesOpen, closePreferences, saveSelections, rejectAll } =
     useCookieConsent()
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
 
   const initialDraft = useMemo(() => selections, [selections])
   const [draft, setDraft] = useState<CookieConsentSelections>(initialDraft)
@@ -128,7 +129,7 @@ export function CookiePreferencesDialog() {
 
   if (!isPreferencesOpen) return null
 
-  const borderColor = getSurfaceDivider(theme)
+  const borderColor = getSurfaceDivider(theme, tokens)
 
   return (
     <Modal
@@ -156,7 +157,7 @@ export function CookiePreferencesDialog() {
           <View
             style={{
               // The modal level of the shared surface language.
-              ...getSurfaceStyle(theme, 'modal'),
+              ...getSurfaceStyle(theme, 'modal', tokens),
               padding: spacing[16],
               maxHeight: 600,
             }}

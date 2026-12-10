@@ -42,6 +42,7 @@
  * are the token modules themselves.
  */
 
+import type { TextStyle } from 'react-native'
 import { colors as baseColors } from '../tokens/colors'
 import {
   fontFamily as baseFontFamily,
@@ -63,7 +64,11 @@ import {
   radiusScale as baseRadiusScale,
 } from '../tokens/borders'
 
-/** The same shape with every literal widened, so a brand's values fit. */
+/**
+ * The same shape with every literal widened, so a brand's values fit.
+ * `fontWeight` is the exception: widened to `string` it no longer fits a
+ * React Native text style, and every read needed a cast. It stays a weight.
+ */
 export type Widen<T> = T extends string
   ? string
   : T extends number
@@ -72,7 +77,7 @@ export type Widen<T> = T extends string
       ? boolean
       : T extends (...args: never[]) => unknown
         ? T
-        : { -readonly [K in keyof T]: Widen<T[K]> }
+        : { -readonly [K in keyof T]: K extends 'fontWeight' ? TextStyle['fontWeight'] : Widen<T[K]> }
 
 export type DeepPartial<T> = T extends object ? { [K in keyof T]?: DeepPartial<T[K]> } : T
 

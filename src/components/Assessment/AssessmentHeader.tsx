@@ -22,9 +22,8 @@
 import { useMemo } from 'react'
 import { View, Text } from 'react-native'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { fontSize, fontWeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import type { ViewStyle, TextStyle } from 'react-native'
 
 export interface AssessmentHeaderProps {
@@ -62,7 +61,8 @@ export function AssessmentHeader({
   align = 'left',
   style,
 }: AssessmentHeaderProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize } = tokens
 
   const styles = useMemo(
     () => ({
@@ -90,7 +90,7 @@ export function AssessmentHeader({
         lineHeight: fontSize.md * 1.5,
       } as TextStyle,
     }),
-    [theme, align]
+    [theme, align, colors, fontSize]
   )
 
   return (

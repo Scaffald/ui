@@ -25,13 +25,14 @@
  * ```
  */
 
-import { View, Text, StyleSheet } from 'react-native'
+import { useMemo } from 'react'
+import { View, Text } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
 import { CircleCheck, Circle } from 'lucide-react-native'
-import { colors, type ResolvedThemeMode } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
-import { borderRadius } from '../../tokens/borders'
+import { fontWeight } from '../../tokens/typography'
+import type { Theme } from '../../theme/createTheme'
 import { useThemeContext } from '../../theme'
 import type {
   PasswordStrengthProps,
@@ -44,7 +45,11 @@ import type {
  * warning, then success — `good` and `strong` share the success colour and
  * are told apart by how much of the meter is filled and by the word.
  */
-function getStrengthConfig(strength: PasswordStrengthLevel, theme: ResolvedThemeMode) {
+function getStrengthConfig(
+  strength: PasswordStrengthLevel,
+  theme: ResolvedThemeMode,
+  { colors }: Theme
+) {
   const labelColor = colors.text[theme].tertiary
   switch (strength) {
     case 'too-weak':
@@ -115,8 +120,10 @@ function PasswordStrengthBar({
   textStyle,
   width,
 }: PasswordStrengthBarProps) {
-  const { theme } = useThemeContext()
-  const config = getStrengthConfig(strength, theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
+  const styles = useMemo(() => getTextStyles(tokens), [tokens])
+  const config = getStrengthConfig(strength, theme, tokens)
   const barHeight = 4
   const gap = spacing[4]
 
@@ -175,7 +182,9 @@ function PasswordStrengthChecklist({
   textStyle,
   width,
 }: PasswordStrengthChecklistProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const styles = useMemo(() => getTextStyles(tokens), [tokens])
   const iconSize = 14
   const met = colors.fg[theme].success
   const unmet = colors.text[theme].tertiary
@@ -226,18 +235,19 @@ function PasswordStrengthChecklist({
   )
 }
 
-const styles = StyleSheet.create({
-  label: {
-    fontFamily: typography.small.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.smallMedium.fontWeight,
-    lineHeight: typography.small.lineHeight,
-  },
-  requirementText: {
-    fontFamily: typography.small.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.small.fontWeight,
-    lineHeight: typography.small.lineHeight,
-  },
-})
-
+/** The two text styles, in the theme's type. */
+function getTextStyles({ typography, font }: Theme): { label: TextStyle; requirementText: TextStyle } {
+  return {
+    label: {
+      ...font('body', fontWeight.medium),
+      fontSize: typography.small.fontSize,
+      lineHeight: typography.small.lineHeight,
+    },
+    requirementText: {
+      fontFamily: typography.small.fontFamily,
+      fontSize: typography.small.fontSize,
+      fontWeight: typography.small.fontWeight,
+      lineHeight: typography.small.lineHeight,
+    },
+  }
+}

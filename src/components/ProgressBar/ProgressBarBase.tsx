@@ -5,8 +5,6 @@
 
 import { View, StyleSheet } from 'react-native'
 import type { DimensionValue } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import type { ProgressBarBaseProps } from './ProgressBar.types'
 import { useThemeContext } from '../../theme'
 import { webStyle } from '../../utils/webStyles'
@@ -19,7 +17,8 @@ export function ProgressBarBase({
   style,
   fillStyle,
 }: ProgressBarBaseProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
   const dark = theme === 'dark'
 
   // Clamp value between 0 and 100
@@ -56,12 +55,17 @@ export function ProgressBarBase({
     <View
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clampedValue) }}
-      style={[styles.container, { backgroundColor: getBackgroundColor() }, style]}
+      style={[
+        styles.container,
+        { borderRadius: borderRadius.max, backgroundColor: getBackgroundColor() },
+        style,
+      ]}
     >
       <View
         style={[
           styles.fill,
           {
+            borderRadius: borderRadius.max,
             backgroundColor: getFillColor(),
             width: widthPercentage,
           },
@@ -78,13 +82,11 @@ const styles = StyleSheet.create({
   container: {
     height: 6,
     width: '100%',
-    borderRadius: borderRadius.max,
     overflow: 'hidden',
     position: 'relative',
   },
   fill: {
     height: '100%',
-    borderRadius: borderRadius.max,
   },
 })
 

@@ -5,7 +5,7 @@
 
 import type { StatusIndicatorType, StatusIndicatorStyle } from './StatusIndicator.types'
 import type { ResolvedThemeMode } from '../../tokens/colors'
-import { colors } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { getStatusTone, type StatusTone } from './statusTone'
 
 interface StatusColors {
@@ -35,9 +35,11 @@ export const STATUS_TYPE_TONE: Record<StatusIndicatorType, StatusTone> = {
 export const getStatusColors = (
   type: StatusIndicatorType,
   variant: StatusIndicatorStyle,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
 ): StatusColors => {
-  const tone = getStatusTone(STATUS_TYPE_TONE[type] ?? 'neutral', theme)
+  const { colors } = tokens
+  const tone = getStatusTone(STATUS_TYPE_TONE[type] ?? 'neutral', theme, tokens)
 
   switch (variant) {
     case 'light':

@@ -36,8 +36,7 @@ import {
 } from '../List/dataInteraction'
 import { useThemeContext } from '../../theme'
 import { useLayoutWidth } from '../../hooks/useLayoutWidth'
-import { colors } from '../../tokens/colors'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
 import { Text } from '../Typography/Text'
 import type { LaneGroupProps, LaneProps } from './Lane.types'
@@ -53,7 +52,8 @@ export function LaneGroup({
   style,
   testID,
 }: LaneGroupProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, lineHeight } = tokens
 
   const dot =
     tone === 'attention'
@@ -127,7 +127,8 @@ export function Lane({
   style,
   testID,
 }: LaneProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, lineHeight } = tokens
   // The row's own width, not the window's. On an iPad the sidebar leaves a
   // ~700pt column in a 1032pt window, so a window check drew the wide row
   // there and its cells ran into each other (Scaffald/SaaS#1602, #1603).
@@ -255,10 +256,10 @@ export function Lane({
         styles.row,
         stacked && styles.rowStacked,
         {
-          borderBottomColor: ruleColor(theme),
+          borderBottomColor: ruleColor(theme, tokens),
           // Hover lifts the whole row, actions included, so the row reads as
           // one object; the press itself stays on the main area.
-          backgroundColor: rowSurface(theme, { hovered: isHovered, selected }),
+          backgroundColor: rowSurface(theme, { hovered: isHovered, selected }, tokens),
         },
         style,
       ]}
@@ -276,7 +277,7 @@ export function Lane({
             stacked && styles.mainStacked,
             interactiveWebBase(),
             pressed && !selected && { backgroundColor: colors.bg[theme].muted },
-            isFocusVisible && focusRing(theme, { inset: true }),
+            isFocusVisible && focusRing(theme, { inset: true }, tokens),
           ]}
         >
           {main}

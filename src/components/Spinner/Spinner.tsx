@@ -4,7 +4,6 @@
  */
 
 import { View, ActivityIndicator, StyleSheet, Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { SpinnerProps } from './Spinner.types'
 import { useThemeContext } from '../../theme'
 import { webStyle } from '../../utils/webStyles'
@@ -94,7 +93,8 @@ export function Spinner({
   visible = true,
   accessibilityLabel = 'Loading',
 }: SpinnerProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
 
   if (!visible) return null
 

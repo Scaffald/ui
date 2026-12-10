@@ -18,7 +18,6 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import type React from 'react'
 import { View, TextInput, Pressable, Platform } from 'react-native'
 import { Search, X, Mic } from 'lucide-react-native'
-import { colors } from '../../tokens/colors'
 import type { ToolbarSearchBarProps } from './ToolbarSearchBar.types'
 import { getToolbarSearchBarStyles } from './ToolbarSearchBar.styles'
 import { useStyles, useControlScale } from '../../hooks'
@@ -43,7 +42,8 @@ export function ToolbarSearchBar({
   style,
   testID,
 }: ToolbarSearchBarProps): React.ReactElement {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const phoneInputText = usePhoneInputText()
   const inputRef = useRef<TextInput>(null)
   const [isFocused, setIsFocused] = useState(false)
@@ -61,7 +61,7 @@ export function ToolbarSearchBar({
   // A one-line field in a toolbar: its text stops at the control ceiling and
   // the box grows with it, or the value is cut off at large text sizes.
   const controlScale = useControlScale()
-  const styles = useStyles(getToolbarSearchBarStyles, [theme, isFocused, isHovered, controlScale] as const)
+  const styles = useStyles(getToolbarSearchBarStyles, [theme, isFocused, isHovered, controlScale, tokens] as const)
 
   const _isActive = active ?? isFocused
   const hasValue = value.length > 0

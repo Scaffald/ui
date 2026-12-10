@@ -6,21 +6,22 @@
 import { memo } from 'react'
 import { Pressable, View } from 'react-native'
 import type { MapPinProps } from './Maps.types'
-import { colors } from '../../tokens/colors'
+import { useThemeContext } from '../../theme'
 
 const PIN_SIZE = 40
 const TAIL_HEIGHT = 8
-// Teal, the interactive accent (#983); it was a stray Tailwind blue.
-const DEFAULT_COLOR = colors.primary[500]
 
 function MapPinComponent({
   id,
   title,
   selected = false,
-  color = DEFAULT_COLOR,
+  color: colorProp,
   onPress,
   accessibilityLabel,
 }: MapPinProps) {
+  const { colors } = useThemeContext().tokens
+  // Teal, the interactive accent (#983); it was a stray Tailwind blue.
+  const color = colorProp ?? colors.primary[500]
   const content = (
     <View style={{ alignItems: 'center' }}>
       <View

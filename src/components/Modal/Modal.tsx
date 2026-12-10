@@ -53,8 +53,8 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
   children,
   testID,
 }, ref) {
-  const { theme } = useThemeContext()
-  const styles = getModalStyles(theme, width)
+  const { theme, tokens } = useThemeContext()
+  const styles = getModalStyles(theme, width, tokens)
   const modalContentRef = useRef<View>(null)
   
   // Track when modal was opened to prevent premature onRequestClose calls

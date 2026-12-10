@@ -46,7 +46,7 @@ import {
   useControlInteraction,
 } from '../Button/interaction'
 import { getCheckboxSizeConfig, staticStyles as styles } from './Checkbox.styles'
-import { SelectionLabel, selectionGap, selectionLabelLineHeight } from './SelectionLabel'
+import { SelectionLabel, selectionGap, getSelectionLabelLineHeight } from './SelectionLabel'
 
 export function Checkbox({
   checked: checkedProp,
@@ -75,7 +75,7 @@ export function Checkbox({
   const isControlled = checkedProp !== undefined
   const checked = isControlled ? checkedProp : internalChecked
 
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled)
 
   // Resolve error display
@@ -90,9 +90,9 @@ export function Checkbox({
   }
 
   const isOn = checked || indeterminate
-  const sizeConfig = getCheckboxSizeConfig(size)
+  const sizeConfig = getCheckboxSizeConfig(size, tokens)
   // Centre the box on the label's first line, whatever the label's size.
-  const boxOffset = Math.max(0, (selectionLabelLineHeight[size] - sizeConfig.size) / 2)
+  const boxOffset = Math.max(0, (getSelectionLabelLineHeight(size, tokens) - sizeConfig.size) / 2)
 
   return (
     <View style={[styles.container, style]}>
@@ -115,7 +115,7 @@ export function Checkbox({
             disabled,
             hovered: isHovered,
             pressed: pressed && !disabled,
-          })
+          }, tokens)
           return (
             <>
               <View style={{ paddingTop: label || labelElement ? boxOffset : 0 }}>
@@ -130,7 +130,7 @@ export function Checkbox({
                       borderColor: palette.border,
                       backgroundColor: palette.fill,
                     },
-                    isFocusVisible && focusRingStyle(theme),
+                    isFocusVisible && focusRingStyle(theme, undefined, tokens),
                     contentStyle,
                   ]}
                 >

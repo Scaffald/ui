@@ -5,13 +5,16 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { getSurfaceHairline } from '../Card/surface'
 
-export function getEditMenuStyles(theme: ResolvedThemeMode, controlScale = 1) {
+export function getEditMenuStyles(
+  theme: ResolvedThemeMode,
+  controlScale = 1,
+  tokens: Theme = defaultTheme
+) {
+  const { colors, borderRadius, shadows } = tokens
   const container: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
@@ -24,7 +27,7 @@ export function getEditMenuStyles(theme: ResolvedThemeMode, controlScale = 1) {
     // Glass background: translucent where the blur reads through it (web),
     // near-opaque where it cannot. A hairline edges it in dark.
     backgroundColor: Platform.OS === 'web' ? colors.bg[theme].glassRegular : colors.bg[theme].glassThick,
-    ...(theme === 'dark' ? { borderWidth: 1, borderColor: getSurfaceHairline(theme) } : null),
+    ...(theme === 'dark' ? { borderWidth: 1, borderColor: getSurfaceHairline(theme, tokens) } : null),
   }
 
   // Apply backdrop-filter on web

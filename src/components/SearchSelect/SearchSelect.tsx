@@ -38,20 +38,19 @@ import type { SearchSelectProps, SearchSelectOption } from './SearchSelect.types
 import { useThemeContext } from '../../theme'
 import { useStyles } from '../../hooks'
 import { useSearchSelect } from './useSearchSelect'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
+import type { Theme } from '../../theme/createTheme'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { Text } from '../Typography'
 import { Spinner } from '../Spinner'
 import { webStyle } from '../../utils/webStyles'
 import { InputLabel } from '../Input/InputLabel'
 import { HelperText } from '../HelperText'
 import {
-  fieldSizes,
   fieldStackGap,
   getFieldBoxStyle,
   getFieldPalette,
+  getFieldSizes,
   getFieldTextStyle,
   type FieldSize,
 } from '../Input/field'
@@ -88,7 +87,7 @@ export function SearchSelect({
   style,
   testID,
 }: SearchSelectProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const phoneInputText = usePhoneInputText()
 
   const select = useSearchSelect({
@@ -103,9 +102,9 @@ export function SearchSelect({
 
   const hasError = error || !!errorMessage
   const [hovered, setHovered] = useState(false)
-  const styles = useStyles(getStyles, [theme, size, disabled, hasError, select.isOpen, hovered] as const)
-  const palette = getFieldPalette(theme)
-  const iconSize = fieldSizes[size].iconSize
+  const styles = useStyles(getStyles, [theme, size, disabled, hasError, select.isOpen, hovered, tokens] as const)
+  const palette = getFieldPalette(theme, tokens)
+  const iconSize = getFieldSizes(tokens)[size].iconSize
   const triggerRef = useRef<View>(null)
   const listboxId = `search-select-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
@@ -305,7 +304,9 @@ function OptionItem({
   multiple,
   renderOption,
 }: OptionItemProps) {
-  const styles = useStyles(getOptionStyles, [theme, isSelected, option.disabled] as const)
+  const { tokens } = useThemeContext()
+  const { colors } = tokens
+  const styles = useStyles(getOptionStyles, [theme, isSelected, option.disabled, tokens] as const)
   const rowStyle = [styles.option, isActive && !isSelected && styles.optionActive]
   // In a multi-select each option is a toggle: say so to assistive tech.
   const checkedProps =
@@ -373,10 +374,12 @@ function getStyles(
   disabled: boolean,
   hasError: boolean,
   isOpen: boolean,
-  hovered: boolean
+  hovered: boolean,
+  tokens: Theme
 ) {
-  const palette = getFieldPalette(theme)
-  const text = getFieldTextStyle(theme, size)
+  const { colors, borderRadius } = tokens
+  const palette = getFieldPalette(theme, tokens)
+  const text = getFieldTextStyle(theme, size, {}, tokens)
 
   return StyleSheet.create({
     container: {
@@ -390,11 +393,11 @@ function getStyles(
         hovered,
         error: hasError,
         disabled,
-      }),
+      }, {}, tokens),
       // Web keeps the exact height so the trigger does not move when the
       // value swaps for the search input. Native relies on the box's
       // `minHeight`, so the value still fits at a large text size (#1580).
-      ...(Platform.OS === 'web' ? { height: fieldSizes[size].height } : null),
+      ...(Platform.OS === 'web' ? { height: getFieldSizes(tokens)[size].height } : null),
       justifyContent: 'space-between',
       ...webStyle({ cursor: disabled ? 'not-allowed' : 'pointer', outlineStyle: 'none' }),
     } as ViewStyle,
@@ -457,7 +460,12 @@ function getStyles(
   })
 }
 
-function getOptionStyles(theme: 'light' | 'dark', isSelected: boolean, disabled?: boolean) {
+function getOptionStyles(
+  theme: 'light' | 'dark',
+  isSelected: boolean,
+  disabled: boolean | undefined,
+  { colors }: Theme
+) {
   return StyleSheet.create({
     option: {
       flexDirection: 'row',
@@ -489,7 +497,7 @@ function getOptionStyles(theme: 'light' | 'dark', isSelected: boolean, disabled?
     },
     optionLabelSelected: {
       color: colors.text[theme].emphasis,
-      fontWeight: typography.smallMedium.fontWeight,
+      fontWeight: fontWeight.medium,
     },
     checkmark: {
       marginLeft: spacing[8],

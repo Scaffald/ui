@@ -5,13 +5,12 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { NAV_TRANSITION } from '../Tabs/navInteraction'
 import type { SidebarItemType, SidebarItemState } from './Sidebar.types'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export interface SidebarMenuItemStyleConfig {
   item: ViewStyle
@@ -46,8 +45,11 @@ export function getSidebarMenuItemStyles(
    * screen's nav is louder than the page it sits beside. 'solid': the
    * legacy themed variants keep their brand-coloured fill.
    */
-  activeTone: 'tint' | 'solid' = 'solid'
+  activeTone: 'tint' | 'solid' = 'solid',
+  /** From `useThemeTokens()`: the brand's tokens. */
+  tokens: Theme = defaultTheme
 ): SidebarMenuItemStyleConfig {
+  const { colors, borderRadius, lineHeight, typography } = tokens
   const isLight = theme === 'light'
   const tint = activeTone === 'tint'
 
@@ -97,11 +99,11 @@ export function getSidebarMenuItemStyles(
   // Heading text styles
   // A section heading in the sidebar is a kicker — the one place besides the
   // eyebrow over a title or a figure (Scaffald/SaaS#1538).
-  const headingText: TextStyle = {
+  const headingText = {
     fontFamily: typography.caption.fontFamily,
     ...typography.kicker,
     color: colors.text[theme].tertiary,
-  }
+  } as TextStyle
 
   // Divider container styles
   const dividerContainer: ViewStyle = {
@@ -249,7 +251,8 @@ export function getSidebarMenuItemStyles(
 export function getIconColor(
   state: SidebarItemState,
   theme: ResolvedThemeMode,
-  activeTone: 'tint' | 'solid' = 'solid'
+  activeTone: 'tint' | 'solid' = 'solid',
+  { colors }: Theme = defaultTheme
 ): string {
   if (state === 'disabled') {
     return colors.text[theme].disabled

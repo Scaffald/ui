@@ -4,11 +4,9 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, typography } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export interface SidebarFooterStyleConfig {
   container: ViewStyle
@@ -28,8 +26,11 @@ export interface SidebarFooterStyleConfig {
 
 export function getSidebarFooterStyles(
   theme: ResolvedThemeMode,
-  collapsed: boolean
+  collapsed: boolean,
+  /** From `useThemeTokens()`: the brand's tokens. */
+  tokens: Theme = defaultTheme
 ): SidebarFooterStyleConfig {
+  const { colors, borderRadius, fontSize, typography } = tokens
   const isLight = theme === 'light'
 
   const container: ViewStyle = {

@@ -5,11 +5,11 @@
 
 import type { ViewStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderWidth } from '../../tokens/borders'
 import type { SidebarVariant, SidebarStyleConfig } from './Sidebar.types'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 /**
  * Get sidebar styles based on variant, theme, and collapsed state
@@ -22,8 +22,11 @@ export function getSidebarStyles(
   collapsedWidth: number,
   mode: 'fixed' | 'overlay' = 'fixed',
   animated: boolean = true,
-  animationDuration: number = 200
+  animationDuration: number = 200,
+  /** From `useThemeTokens()`: the brand's tokens. */
+  tokens: Theme = defaultTheme
 ): SidebarStyleConfig {
+  const { colors } = tokens
   const isLight = theme === 'light'
   const width = collapsed ? collapsedWidth : expandedWidth
 
@@ -31,7 +34,7 @@ export function getSidebarStyles(
   const backgroundColor = isLight ? colors.bg.light.default : colors.bg.dark.default
 
   // Get active color based on variant
-  const activeColor = getActiveColor(variant)
+  const activeColor = getActiveColor(variant, tokens)
 
   // Container styles
   const container: ViewStyle = {
@@ -92,7 +95,7 @@ export function getSidebarStyles(
 /**
  * Get active color based on sidebar variant
  */
-function getActiveColor(variant: SidebarVariant): string {
+function getActiveColor(variant: SidebarVariant, { colors }: Theme): string {
   switch (variant) {
     case 'finance':
       return colors.blue[500]

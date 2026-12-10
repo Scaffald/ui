@@ -9,10 +9,9 @@ import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native'
 import { Check, ChevronRight } from 'lucide-react-native'
 import type { DropdownItemProps, DropdownItemState } from './Dropdown.types'
 import { getDropdownStyles } from './Dropdown.styles'
-import { colors, type ResolvedThemeMode } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { useThemeContext } from '../../theme'
+import { useThemeContext, useThemeTokens } from '../../theme'
 import { a11yState } from '../../accessibility/a11yState'
 import { useDropdownMenuContext } from './DropdownMenuContext'
 
@@ -31,6 +30,7 @@ function PlaceholderToggle({
   disabled?: boolean
   theme: ResolvedThemeMode
 }) {
+  const { colors, borderRadius } = useThemeTokens()
   return (
     <Pressable
       onPress={() => !disabled && onValueChange?.(!value)}
@@ -92,8 +92,9 @@ export function DropdownItem({
   textStyle,
   ...pressableProps
 }: DropdownItemProps) {
-  const { theme } = useThemeContext()
-  const styles = getDropdownStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const styles = getDropdownStyles(theme, tokens)
 
   // Inside an open DropdownMenu on web the menu holds focus and lights the
   // row the keyboard is on (Scaffald/SaaS#1546); `menu` is null elsewhere.

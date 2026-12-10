@@ -5,9 +5,9 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { borderRadius } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { spacing } from '../../tokens/spacing'
-import { fieldSizes, getFieldBoxStyle, getFieldPalette, getFieldTextStyle } from '../Input/field'
+import { getFieldBoxStyle, getFieldPalette, getFieldSizes, getFieldTextStyle } from '../Input/field'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
 export interface ToolbarSearchBarStyleConfig {
@@ -27,14 +27,16 @@ export function getToolbarSearchBarStyles(
   focused = false,
   hovered = false,
   /** From `useControlScale()`: the box grows with the system text size. */
-  controlScale = 1
+  controlScale = 1,
+  /** From `useThemeContext()`: the brand's colours, typeface and corners. */
+  tokens: Theme = defaultTheme
 ): ToolbarSearchBarStyleConfig {
   // The field anatomy at size `sm` (36): same radius, border, hover step and
   // focus ring as Input, so a toolbar search reads as the same control.
-  const palette = getFieldPalette(theme)
+  const palette = getFieldPalette(theme, tokens)
   const container: ViewStyle = {
-    ...getFieldBoxStyle(theme, 'sm', { focused, hovered }),
-    height: Math.round(fieldSizes.sm.height * controlScale),
+    ...getFieldBoxStyle(theme, 'sm', { focused, hovered }, {}, tokens),
+    height: Math.round(getFieldSizes(tokens).sm.height * controlScale),
     paddingHorizontal: spacing[8],
     flex: 1,
   }
@@ -54,7 +56,7 @@ export function getToolbarSearchBarStyles(
   }
 
   const input: TextStyle = {
-    ...getFieldTextStyle(theme, 'sm'),
+    ...getFieldTextStyle(theme, 'sm', {}, tokens),
     flex: 1,
     paddingVertical: 0,
     alignSelf: 'stretch',
@@ -77,7 +79,7 @@ export function getToolbarSearchBarStyles(
     marginRight: -spacing[2],
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: borderRadius.m,
+    borderRadius: tokens.borderRadius.m,
   }
 
   return {

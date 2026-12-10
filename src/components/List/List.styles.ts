@@ -4,10 +4,9 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { typographyVariants } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 /**
  * List style configuration interface
@@ -24,7 +23,9 @@ export interface ListStyleConfig {
 export function getListStyles(
   theme: ResolvedThemeMode = 'light',
   gap: number = 12,
-  divided = false
+  divided = false,
+  /** From `useThemeTokens()`: the brand's colours and typefaces. */
+  { colors, typographyVariants }: Theme = defaultTheme
 ): ListStyleConfig {
   return {
     // On the page ground: the list has no surface of its own.

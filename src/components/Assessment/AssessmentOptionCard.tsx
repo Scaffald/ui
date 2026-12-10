@@ -29,11 +29,11 @@ export function AssessmentOptionCard({
   disabled = false,
   style,
 }: AssessmentOptionCardProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   const styles = useMemo(
-    () => getAssessmentOptionCardStyles(isSelected, disabled, theme),
-    [isSelected, disabled, theme]
+    () => getAssessmentOptionCardStyles(isSelected, disabled, theme, tokens),
+    [isSelected, disabled, theme, tokens]
   )
 
   return (

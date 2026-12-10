@@ -17,17 +17,17 @@
 import { View, Text, StyleSheet } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import type { LegendIndicatorProps } from './LegendIndicator.types'
-import { colors } from '../../../tokens/colors'
 import { useThemeContext } from '../../../theme'
 import { spacing } from '../../../tokens/spacing'
-import { fontSize, fontWeight, lineHeight, letterSpacing } from '../../../tokens/typography'
+import { fontWeight, letterSpacing } from '../../../tokens/typography'
 
 export function LegendIndicator({
   items,
   orientation = 'horizontal',
   style,
 }: LegendIndicatorProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, lineHeight } = tokens
   const containerStyle = orientation === 'vertical' ? styles.verticalContainer : styles.horizontalContainer
 
   return (
@@ -42,7 +42,15 @@ export function LegendIndicator({
               <Circle cx={4} cy={4} r={4} fill={item.color} />
             </Svg>
           </View>
-          <Text style={[styles.label, { color: colors.text[theme].secondary }]}>{item.label}</Text>
+          <Text
+            style={[
+              styles.label,
+              // Caption/Regular: 12px, line-height 16px
+              { fontSize: fontSize.xs, lineHeight: lineHeight.xs, color: colors.text[theme].secondary },
+            ]}
+          >
+            {item.label}
+          </Text>
         </View>
       ))}
     </View>
@@ -78,11 +86,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
-    // Caption/Regular: 12px, line-height 16px, Roboto Regular
+    // Roboto Regular; the size and line height come from the theme, in the component
     fontFamily: 'Roboto',
-    fontSize: fontSize.xs, // 12
     fontWeight: fontWeight.regular, // 400
-    lineHeight: lineHeight.xs, // 16
     letterSpacing: letterSpacing.normal, // 0
   },
 })

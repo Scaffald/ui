@@ -14,13 +14,13 @@ import { useThemeContext } from '../../theme'
  * Creates arrow using View borders similar to Dropdown caret
  */
 export function TooltipArrow({ position, color }: TooltipArrowProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   // If no arrow, don't render anything
   if (position === 'none') {
     return null
   }
 
-  const arrowColor = getTooltipColors(color, theme).background
+  const arrowColor = getTooltipColors(color, theme, tokens).background
 
   // Arrow dimensions from design: 6px height, 13px width
   const arrowWidth = 13

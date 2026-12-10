@@ -27,9 +27,12 @@ import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { useControlScale } from '../../hooks/useControlScale'
 
 export function EditMenu({ visible, actions, onMore, style }: EditMenuProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const controlScale = useControlScale()
-  const styles = useMemo(() => getEditMenuStyles(theme, controlScale), [theme, controlScale])
+  const styles = useMemo(
+    () => getEditMenuStyles(theme, controlScale, tokens),
+    [theme, controlScale, tokens]
+  )
 
   if (!visible) return null
 

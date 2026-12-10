@@ -18,14 +18,14 @@ export function TabContent({
 }: TabContentProps) {
   const itemContext = useTabItemContext()
   const tabsContext = useTabsContext()
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   // Don't render if tab is not selected
   if (!itemContext.isSelected) {
     return null
   }
 
-  const styles = getTabContentStyles(tabsContext.contentVariant, theme)
+  const styles = getTabContentStyles(tabsContext.contentVariant, theme, tokens)
 
   return (
     <View

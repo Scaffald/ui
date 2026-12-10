@@ -24,7 +24,6 @@ import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
 import { Avatar } from '../../Avatar'
 import { Button } from '../../Button'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
 import { useLargeTextLayout } from '../../../hooks/useLargeTextLayout'
 
@@ -40,8 +39,9 @@ export function UserProfile01ListItem({
   style,
   accessibilityLabel,
 }: Omit<UserProfile01Props, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('user-profile-01', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const styles = getListItemStyles('user-profile-01', theme, tokens)
   // At the accessibility text sizes the text column beside the avatar and the
   // button was one character wide (#1580). Stack: avatar, text, action.
   const stacked = useLargeTextLayout()

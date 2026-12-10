@@ -5,11 +5,10 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typography, fontWeight } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
+import { fontWeight } from '../../tokens/typography'
 import type { DatePickerDayState } from './DatePickerDay.types'
 
 /**
@@ -31,7 +30,8 @@ const isSelectedState = (state: DatePickerDayState) =>
 export function getContainerStyles(
   state: DatePickerDayState,
   disabled: boolean,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  { colors, borderRadius }: Theme = defaultTheme
 ): ViewStyle {
   const baseContainer: ViewStyle = {
     width: 40,
@@ -101,10 +101,12 @@ export function getTextStyles(
   state: DatePickerDayState,
   disabled: boolean,
   isLabel: boolean,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
 ): TextStyle {
+  const { colors, typography } = tokens
   const baseText: TextStyle = {
-    ...(isLabel ? typography.captionMedium : typography.paragraphSRegular),
+    ...(isLabel ? typography.captionMedium : typography.paragraphSRegular) as TextStyle,
     textAlign: 'center',
     includeFontPadding: false,
     ...(Platform.OS === 'web' && ({ fontVariantNumeric: 'tabular-nums' } as TextStyle)),
@@ -129,7 +131,7 @@ export function getTextStyles(
     return {
       ...baseText,
       color: colors.text[theme].quaternary, // inverse text on the teal fill
-      fontWeight: fontWeight.semibold,
+      ...tokens.font('body', fontWeight.semibold),
     }
   }
 
@@ -137,7 +139,7 @@ export function getTextStyles(
     return {
       ...baseText,
       color: colors.text[theme].emphasis,
-      fontWeight: fontWeight.semibold,
+      ...tokens.font('body', fontWeight.semibold),
     }
   }
 
@@ -145,14 +147,14 @@ export function getTextStyles(
     return {
       ...baseText,
       color: colors.text[theme].primary,
-      fontWeight: fontWeight.regular,
+      ...tokens.font('body', fontWeight.regular),
     }
   }
 
   return {
     ...baseText,
     color: colors.text[theme].secondary,
-    fontWeight: fontWeight.regular,
+    ...tokens.font('body', fontWeight.regular),
   }
 }
 
@@ -162,7 +164,8 @@ export function getTextStyles(
  */
 export function getIndicatorStyles(
   theme: ResolvedThemeMode = 'light',
-  onSelected = false
+  onSelected = false,
+  { colors }: Theme = defaultTheme
 ): ViewStyle {
   return {
     position: 'absolute',

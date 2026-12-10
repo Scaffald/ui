@@ -7,7 +7,6 @@ import { forwardRef } from 'react'
 import { View } from 'react-native'
 import { Card } from '../Card'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 import { Stack } from '../Layout'
 import type { GapValue } from '../Layout'
 
@@ -40,7 +39,8 @@ export const DiscoverCard = forwardRef<React.ComponentRef<typeof View>, Discover
     },
     ref
   ) => {
-    const { theme } = useThemeContext()
+    const { theme, tokens } = useThemeContext()
+    const { colors } = tokens
     const cardVariant = isSelected ? 'elevated' : 'surface'
     const isPressable = interactive && !!onPress
     // Tone edges from the theme, not web-only CSS variables (which did nothing

@@ -29,8 +29,8 @@ export function PieChart({
   size,
   style,
 }: PieChartWidgetProps) {
-  const { theme } = useThemeContext()
-  const palette = chartSeriesColors(theme, data.length)
+  const { theme, tokens } = useThemeContext()
+  const palette = chartSeriesColors(theme, data.length, tokens)
   // Convert to appropriate format
   const chartData: DonutChartData[] = data.map((item) => ({
     label: item.label || '',

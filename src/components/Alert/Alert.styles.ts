@@ -6,13 +6,16 @@
  */
 
 import { StyleSheet, Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { getScrimColor, getSurfaceHairline } from '../Card/surface'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
-export function getAlertStyles(theme: ResolvedThemeMode, controlScale = 1) {
+export function getAlertStyles(
+  theme: ResolvedThemeMode,
+  controlScale = 1,
+  tokens: Theme = defaultTheme
+) {
+  const { colors, borderRadius, shadows } = tokens
   const isLight = theme === 'light'
 
   return StyleSheet.create({
@@ -22,7 +25,7 @@ export function getAlertStyles(theme: ResolvedThemeMode, controlScale = 1) {
       justifyContent: 'center',
       alignItems: 'center',
       // The one scrim every dialog, sheet and alert shares.
-      backgroundColor: getScrimColor(theme),
+      backgroundColor: getScrimColor(theme, tokens),
     },
 
     // ── Glass card container ───────────────────────────────────────
@@ -33,7 +36,7 @@ export function getAlertStyles(theme: ResolvedThemeMode, controlScale = 1) {
       // where it cannot.
       backgroundColor: Platform.OS === 'web' ? colors.bg[theme].glassRegular : colors.bg[theme].glassThick,
       borderWidth: theme === 'dark' ? 1 : 0,
-      borderColor: getSurfaceHairline(theme),
+      borderColor: getSurfaceHairline(theme, tokens),
       padding: 14,
       gap: 10,
       ...shadows.iosSheet,

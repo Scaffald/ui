@@ -29,7 +29,7 @@ export function TabTrigger({
 }: TabTriggerProps) {
   const tabsContext = useTabsContext()
   const itemContext = useTabItemContext()
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const { isFocusVisible, focusVisibleProps } = useFocusVisible()
 
   // Height follows the system text size as far as the label is allowed to (#1548).
@@ -45,7 +45,8 @@ export function TabTrigger({
     iconOnly,
     theme,
     tabsContext.triggerSizing,
-    controlScale
+    controlScale,
+    tokens
   )
 
   const iconSize = getTabIconSize(tabsContext.size)
@@ -108,7 +109,7 @@ export function TabTrigger({
         pressed && !itemContext.disabled && !itemContext.isSelected && { opacity: 0.72 },
         navFocusRing(theme, isFocusVisible && !itemContext.disabled, {
           inset: tabsContext.type !== 'shadow',
-        }),
+        }, tokens),
         containerStyle,
       ]}
       {...pressableProps}

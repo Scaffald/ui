@@ -4,10 +4,9 @@
  */
 
 import type { ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { DatePickerSize } from './DatePicker.types'
 
 /**
@@ -16,7 +15,8 @@ import type { DatePickerSize } from './DatePicker.types'
  */
 export function getContainerStyles(
   size: DatePickerSize,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  { colors, borderRadius }: Theme = defaultTheme
 ): ViewStyle {
   // A raised panel: the page surface with a hairline border, so the calendar
   // reads as one object on any ground (it sat edge-less before, and in dark
@@ -62,7 +62,10 @@ export function getCalendarsContainerStyles(): ViewStyle {
  * Get preset buttons container styles
  * Matches Figma: Vertical layout, 155px width, proper spacing
  */
-export function getPresetButtonsContainerStyles(theme: ResolvedThemeMode = 'light'): ViewStyle {
+export function getPresetButtonsContainerStyles(
+  theme: ResolvedThemeMode = 'light',
+  { colors }: Theme = defaultTheme
+): ViewStyle {
   return {
     flexDirection: 'column',
     gap: spacing[2],
@@ -79,7 +82,10 @@ export function getPresetButtonsContainerStyles(theme: ResolvedThemeMode = 'ligh
  * Get actions container styles
  * Matches Figma: Horizontal layout, 180px width, 12px gap between buttons
  */
-export function getActionsContainerStyles(theme: ResolvedThemeMode = 'light'): ViewStyle {
+export function getActionsContainerStyles(
+  theme: ResolvedThemeMode = 'light',
+  { colors }: Theme = defaultTheme
+): ViewStyle {
   return {
     flexDirection: 'row',
     gap: spacing[8],

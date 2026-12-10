@@ -16,14 +16,13 @@
  * ```
  */
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { View, Text, Pressable, StyleSheet, Platform } from 'react-native'
 import { Upload } from 'lucide-react-native'
 import type { FileUploadDropZoneProps } from './FileUpload.types'
 import { useThemeContext } from '../../theme'
-import { getDropZoneStyle } from './FileUpload.styles'
+import { getDropZoneStyle, getDropZoneTextStyles } from './FileUpload.styles'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
 
 /**
  * FileUploadDropZone component
@@ -42,7 +41,8 @@ export function FileUploadDropZone({
   style,
 }: FileUploadDropZoneProps) {
   const [isHovered, setIsHovered] = useState(false)
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const text = useMemo(() => getDropZoneTextStyles(tokens), [tokens])
 
   // Icon component (custom or default Upload)
   const IconComponent = CustomIcon || Upload
@@ -53,7 +53,7 @@ export function FileUploadDropZone({
     dragging: isDragging,
     hovered: isHovered,
     focused: isFocused,
-  })
+  }, tokens)
 
   // Handle press (for React Native, this would trigger a file picker library)
   const handlePress = () => {
@@ -95,11 +95,11 @@ export function FileUploadDropZone({
         </View>
 
         {/* Message */}
-        <Text style={[styles.message, { color: zone.messageColor }]}>{message}</Text>
+        <Text style={[text.message, { color: zone.messageColor }]}>{message}</Text>
 
         {/* Helper text */}
         {helperText && (
-          <Text style={[styles.helperText, { color: zone.helperColor }]}>{helperText}</Text>
+          <Text style={[text.helperText, { color: zone.helperColor }]}>{helperText}</Text>
         )}
       </View>
     </Pressable>
@@ -114,18 +114,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing[2],
-  },
-  message: {
-    fontFamily: typography.smallMedium.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.smallMedium.fontWeight,
-    lineHeight: typography.body.lineHeight,
-    textAlign: 'center',
-  },
-  helperText: {
-    fontFamily: typography.small.fontFamily,
-    fontSize: typography.small.fontSize,
-    lineHeight: typography.small.lineHeight,
-    textAlign: 'center',
   },
 })

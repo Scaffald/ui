@@ -48,8 +48,8 @@ export function ModalHeader({
   iconStyle,
   closeButtonStyle,
 }: ModalHeaderProps) {
-  const { theme } = useThemeContext()
-  const styles = getModalHeaderStyles(orientation, theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = getModalHeaderStyles(orientation, theme, tokens)
   // Inside a Modal the X closes it even when the caller forgot `onClose` —
   // a drawn close button that does nothing left a phone user with no way out.
   const modal = useModalContext()
@@ -90,7 +90,7 @@ export function ModalHeader({
             return [
               styles.closeButton,
               getStateTransition(),
-              (hovered || pressed) && { backgroundColor: getSurfaceHoverFill(theme) },
+              (hovered || pressed) && { backgroundColor: getSurfaceHoverFill(theme, tokens) },
               closeButtonStyle,
             ]
           }}

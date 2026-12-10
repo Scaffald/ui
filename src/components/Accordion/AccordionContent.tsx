@@ -6,12 +6,11 @@
  * change).
  */
 
-import { StyleSheet, Text, View } from 'react-native'
+import { useMemo } from 'react'
+import { StyleSheet, Text, View, type TextStyle } from 'react-native'
 import type { AccordionContentProps } from './Accordion.types'
 import { useAccordionItemContext } from './AccordionItem'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 
 export function AccordionContent({
@@ -20,7 +19,17 @@ export function AccordionContent({
   contentStyle,
 }: AccordionContentProps) {
   const itemContext = useAccordionItemContext()
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const contentText = useMemo<TextStyle>(
+    () => ({
+      fontFamily: tokens.typography.body.fontFamily,
+      fontSize: tokens.typography.small.fontSize,
+      fontWeight: tokens.typography.body.fontWeight,
+      lineHeight: tokens.typography.small.lineHeight,
+    }),
+    [tokens]
+  )
 
   if (!itemContext.isExpanded) {
     return null
@@ -40,7 +49,7 @@ export function AccordionContent({
       {typeof children === 'string' ? (
         <Text
           style={[
-            styles.content,
+            contentText,
             {
               color: colors.text[theme].secondary,
             },
@@ -64,12 +73,6 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     width: '100%',
-  },
-  content: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.body.fontWeight,
-    lineHeight: typography.small.lineHeight,
   },
   customContent: {},
 })

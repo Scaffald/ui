@@ -26,13 +26,12 @@
 
 import { View, Text, Pressable, Platform, type ViewStyle, type TextStyle } from 'react-native'
 import { useThemeContext } from '../../theme'
-import { borderRadius } from '../../tokens/borders'
 import type { IconComponent } from '../types'
 import { hitTargetProps } from '../../accessibility/hitTarget'
 import {
-  fieldRadius,
-  fieldSizes,
   getFieldPalette,
+  getFieldRadius,
+  getFieldSizes,
   getFieldTextStyle,
   withAlpha,
   type FieldSize,
@@ -94,9 +93,11 @@ export function InputExternalAddon({
   // Read the theme: this was pinned to the light palette, so in dark mode the
   // prefix of a URL field ("scaffald.com/users/") sat on a near-white block
   // (Scaffald/SaaS#1027).
-  const { theme } = useThemeContext()
-  const palette = getFieldPalette(theme)
-  const s = fieldSizes[size]
+  const { theme, tokens } = useThemeContext()
+  const { borderRadius } = tokens
+  const fieldRadius = getFieldRadius(tokens)
+  const palette = getFieldPalette(theme, tokens)
+  const s = getFieldSizes(tokens)[size]
   const isStart = position === 'start'
   const outerRadius = type === 'line' ? borderRadius.none : fieldRadius
 
@@ -122,7 +123,7 @@ export function InputExternalAddon({
   }
 
   const textStyleBase: TextStyle = {
-    ...getFieldTextStyle(theme, size),
+    ...getFieldTextStyle(theme, size, {}, tokens),
     color: palette.addonText,
   }
 
@@ -168,8 +169,8 @@ export interface InputLeftSideProps {
  * Displays icon or text on the left side of the input
  */
 export function InputLeftSide({ icon: Icon, text, color, size = 16, style }: InputLeftSideProps) {
-  const { theme } = useThemeContext()
-  const palette = getFieldPalette(theme)
+  const { theme, tokens } = useThemeContext()
+  const palette = getFieldPalette(theme, tokens)
   const iconColor = color ?? palette.icon
 
   return (
@@ -179,7 +180,7 @@ export function InputLeftSide({ icon: Icon, text, color, size = 16, style }: Inp
           <Icon size={size} color={iconColor} />
         </View>
       )}
-      {text && <Text style={{ ...getFieldTextStyle(theme, 'md'), color: palette.addonText }}>{text}</Text>}
+      {text && <Text style={{ ...getFieldTextStyle(theme, 'md', {}, tokens), color: palette.addonText }}>{text}</Text>}
     </View>
   )
 }
@@ -231,8 +232,8 @@ export function InputRightSide({
   accessibilityLabel,
   style,
 }: InputRightSideProps) {
-  const { theme } = useThemeContext()
-  const palette = getFieldPalette(theme)
+  const { theme, tokens } = useThemeContext()
+  const palette = getFieldPalette(theme, tokens)
   const iconColor = color ?? palette.icon
 
   const iconContent = Icon ? (
@@ -262,7 +263,7 @@ export function InputRightSide({
               width: 28,
               height: 28,
               marginRight: -6,
-              borderRadius: borderRadius.m,
+              borderRadius: tokens.borderRadius.m,
             },
             (hovered || pressed) && { backgroundColor: palette.addonBackground },
             Platform.OS === 'web' &&

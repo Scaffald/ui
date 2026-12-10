@@ -17,8 +17,6 @@ import { Animated, Easing, View } from 'react-native'
 import { useReducedMotion } from '../../animation/useReducedMotion'
 import { timingConfigs } from '../../animation/presets'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import type { AssessmentProgressBarProps } from './AssessmentProgressBar.types'
 
 export function AssessmentProgressBar({
@@ -29,7 +27,8 @@ export function AssessmentProgressBar({
   animated = true,
   style,
 }: AssessmentProgressBarProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
   const prefersReducedMotion = useReducedMotion()
   const clampedValue = Math.max(0, Math.min(100, value))
   const canAnimate = animated && !prefersReducedMotion
@@ -45,7 +44,7 @@ export function AssessmentProgressBar({
       overflow: 'hidden' as const,
       width: '100%' as unknown as number,
     }),
-    [height, bgColor]
+    [height, bgColor, borderRadius]
   )
 
   const fillBaseStyle = useMemo(
@@ -54,7 +53,7 @@ export function AssessmentProgressBar({
       backgroundColor: fillColor,
       borderRadius: borderRadius.max,
     }),
-    [fillColor]
+    [fillColor, borderRadius]
   )
 
   if (canAnimate) {

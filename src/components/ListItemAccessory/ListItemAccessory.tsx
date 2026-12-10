@@ -14,7 +14,6 @@ import { useMemo } from 'react'
 import { View, Text, Switch } from 'react-native'
 import type { ListItemAccessoryProps } from './ListItemAccessory.types'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 import { a11yState } from '../../accessibility/a11yState'
 
 export function ListItemAccessory({
@@ -28,7 +27,8 @@ export function ListItemAccessory({
   selected = false,
   style,
 }: ListItemAccessoryProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
 
   const textColor = selected
     ? colors.labelsVibrant[theme].secondary

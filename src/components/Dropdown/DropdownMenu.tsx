@@ -101,8 +101,8 @@ export function DropdownMenu({
   'aria-labelledby': labelledBy,
   role = 'menu',
 }: DropdownMenuProps) {
-  const { theme } = useThemeContext()
-  const styles = getDropdownStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = getDropdownStyles(theme, tokens)
   const [calculatedLayout, setCalculatedLayout] = useState(triggerLayout)
 
   // --- Keyboard (web, Scaffald/SaaS#1546) ---------------------------------

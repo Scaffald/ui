@@ -14,9 +14,19 @@ import { Platform } from 'react-native'
 import { borderRadius } from './borders'
 import { colors, type ResolvedThemeMode } from './colors'
 import { boxShadows, shadows } from './shadows'
+import type { Theme } from '../theme/createTheme'
+
+/**
+ * The parts of a theme these surfaces read. Without a theme they are the
+ * token modules themselves, which is what `defaultTheme` holds; the default
+ * is spelled out here because a token module cannot import the theme's value.
+ */
+type SurfaceTokens = Pick<Theme, 'colors' | 'borderRadius' | 'boxShadows' | 'shadows'>
+const kitTokens: SurfaceTokens = { colors, borderRadius, boxShadows, shadows }
 
 /** A floating panel: popover, menu, sheet body. */
-export function quietPanel(theme: ResolvedThemeMode): ViewStyle {
+export function quietPanel(theme: ResolvedThemeMode, tokens: SurfaceTokens = kitTokens): ViewStyle {
+  const { colors, borderRadius, boxShadows, shadows } = tokens
   const shadow = shadows.m
   return {
     backgroundColor: colors.bg[theme].default,
@@ -36,7 +46,12 @@ export function quietPanel(theme: ResolvedThemeMode): ViewStyle {
 }
 
 /** An edge-pinned strip: a bar at the top or bottom of the screen. */
-export function quietStrip(theme: ResolvedThemeMode, edge: 'top' | 'bottom'): ViewStyle {
+export function quietStrip(
+  theme: ResolvedThemeMode,
+  edge: 'top' | 'bottom',
+  tokens: Pick<Theme, 'colors'> = kitTokens
+): ViewStyle {
+  const { colors } = tokens
   const hairline = colors.border[theme].subtle
   return {
     backgroundColor: colors.bg[theme].default,

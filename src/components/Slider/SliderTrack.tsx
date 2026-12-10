@@ -5,8 +5,6 @@
 
 import { View, StyleSheet } from 'react-native'
 import type { ViewStyle, LayoutChangeEvent, DimensionValue } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import { useThemeContext } from '../../theme'
 import { accentFill } from '../Button/interaction'
 import type { SliderColor } from './Slider.types'
@@ -75,7 +73,8 @@ export function SliderTrack({
   style,
   fillStyle,
 }: SliderTrackProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
 
   const getBackgroundColor = (): string => colors.bg[theme].emphasis
 
@@ -84,7 +83,7 @@ export function SliderTrack({
     if (color === 'primary') {
       // The brand accent fill, the same teal a checked box or an on switch
       // wears — not iOS system blue.
-      return accentFill(theme).fill
+      return accentFill(theme, tokens).fill
     }
     // Gray variant: the ink colour, inverted per theme.
     return colors.text[theme].primary
@@ -133,6 +132,7 @@ export function SliderTrack({
         {
           backgroundColor: getBackgroundColor(),
           height: TRACK_HEIGHT,
+          borderRadius: tokens.borderRadius.max, // Fully rounded
         },
         style,
       ]}
@@ -143,6 +143,7 @@ export function SliderTrack({
           styles.fill,
           {
             backgroundColor: getFillColor(),
+            borderRadius: tokens.borderRadius.max, // Fully rounded
             left: fill.left as DimensionValue,
             width: fill.width as DimensionValue,
           },
@@ -156,7 +157,6 @@ export function SliderTrack({
 const styles = StyleSheet.create({
   track: {
     width: '100%',
-    borderRadius: borderRadius.max, // Fully rounded
     overflow: 'hidden',
     position: 'relative',
   },
@@ -164,6 +164,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    borderRadius: borderRadius.max, // Fully rounded
   },
 })

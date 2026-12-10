@@ -3,10 +3,10 @@
  * Displays progress percentage with optional icon
  */
 
+import { useMemo } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
+import type { Theme } from '../../theme/createTheme'
 import type { ProgressIndicatorProps } from './ProgressBar.types'
 import { SpinnerIcon, CheckCircleIcon, CancelIcon } from './ProgressIndicatorIcons'
 import { useThemeContext } from '../../theme'
@@ -19,7 +19,9 @@ export function ProgressIndicator({
   style,
   textStyle,
 }: ProgressIndicatorProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const themed = useMemo(() => themedStyles(tokens), [tokens])
 
   // Clamp value between 0 and 100
   const clampedValue = Math.max(0, Math.min(100, value))
@@ -54,7 +56,7 @@ export function ProgressIndicator({
   return (
     <View style={[styles.container, style]}>
       {showText && (
-        <Text style={[styles.text, { color: getTextColor() }, textStyle]} numberOfLines={1}>
+        <Text style={[styles.text, themed.text, { color: getTextColor() }, textStyle]} numberOfLines={1}>
           {getDisplayText()}
         </Text>
       )}
@@ -70,12 +72,20 @@ const styles = StyleSheet.create({
     gap: spacing[4],
   },
   text: {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: typography.small.lineHeight,
     textAlign: 'right',
     fontVariant: ['lining-nums', 'tabular-nums'],
   },
 })
+
+/** The value's type, on the theme's typeface and scale. */
+function themedStyles({ typography }: Theme) {
+  return StyleSheet.create({
+    text: {
+      fontFamily: typography.bodyMedium.fontFamily,
+      fontSize: typography.small.fontSize,
+      fontWeight: typography.bodyMedium.fontWeight,
+      lineHeight: typography.small.lineHeight,
+    },
+  })
+}
 

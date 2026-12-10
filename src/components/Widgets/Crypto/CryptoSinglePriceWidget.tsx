@@ -15,14 +15,14 @@
  * ```
  */
 
-import { View, Text, StyleSheet } from 'react-native'
+import { useMemo } from 'react'
+import { View, Text, StyleSheet, type TextStyle } from 'react-native'
 import type { CryptoSinglePriceWidgetProps } from './CryptoWidget.types'
 import { LinearChart } from '../Charts'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { typographyVariants } from '../../../tokens/typography'
 import { useThemeContext } from '../../../theme'
 import type { ResolvedThemeMode } from '../../../tokens/colors'
+import type { Theme } from '../../../theme/createTheme'
 
 export function CryptoSinglePriceWidget({
   symbol,
@@ -33,8 +33,8 @@ export function CryptoSinglePriceWidget({
   chartData,
   style,
 }: CryptoSinglePriceWidgetProps) {
-  const { theme } = useThemeContext()
-  const styles = getStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = useMemo(() => getStyles(theme, tokens), [theme, tokens])
   const priceValue = typeof price === 'number' ? `$${price.toLocaleString()}` : price
 
   return (
@@ -71,7 +71,9 @@ export function CryptoSinglePriceWidget({
   )
 }
 
-function getStyles(theme: ResolvedThemeMode) {
+function getStyles(theme: ResolvedThemeMode, tokens: Theme) {
+  const { colors } = tokens
+  const typographyVariants = tokens.typographyVariants as Record<keyof Theme['typographyVariants'], TextStyle>
   return StyleSheet.create({
   container: {
     flexDirection: 'column',

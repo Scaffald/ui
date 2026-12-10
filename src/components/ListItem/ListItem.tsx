@@ -39,15 +39,13 @@ import { UserProfile01ListItem } from './variants/UserProfile01ListItem'
 import { UserProfile02ListItem } from './variants/UserProfile02ListItem'
 import { Chip } from '../Chip'
 import { Breadcrumb } from '../Breadcrumb'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typographyVariants } from '../../tokens/typography'
 
 export function ListItem(props: ListItemProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, typographyVariants } = tokens
   const { variant, onPress, style, accessibilityLabel } = props
-  const styles = useStyles(getListItemStyles, [variant, theme] as const)
+  const styles = useStyles(getListItemStyles, [variant, theme, tokens] as const)
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
 
   // Render based on variant
@@ -548,9 +546,9 @@ export function ListItem(props: ListItemProps) {
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         style={({ pressed }) => [
-          { borderRadius: borderRadius.l, backgroundColor: rowSurface(theme, { hovered: isHovered, pressed }) },
+          { borderRadius: borderRadius.l, backgroundColor: rowSurface(theme, { hovered: isHovered, pressed }, tokens) },
           interactiveWebBase(),
-          isFocusVisible && focusRing(theme),
+          isFocusVisible && focusRing(theme, undefined, tokens),
         ]}
       >
         {content}

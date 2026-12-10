@@ -20,7 +20,7 @@ import { Platform, View } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native'
 import type { IconComponent } from '../types'
 import { useThemeContext } from '../../theme'
-import { colors, type IconColorToken } from '../../tokens/colors'
+import type { IconColorToken } from '../../tokens/colors'
 
 /** Named icon sizes, on the 4px grid: 12 · 16 · 20 · 24 · 32 */
 export type IconSizeName = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
@@ -88,7 +88,8 @@ export function Icon({
   accessibilityLabel,
   style,
 }: IconProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const px = typeof size === 'number' ? size : iconSizes[size]
   const resolvedColor = color ?? colors.icon[theme][tone]
 

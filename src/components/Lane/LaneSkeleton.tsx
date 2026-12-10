@@ -18,7 +18,6 @@ import { StyleSheet, View } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { Skeleton } from '../Skeleton'
 
@@ -53,7 +52,8 @@ export function LaneSkeleton({
   style,
   testID,
 }: LaneSkeletonProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const { width } = useResponsive()
   const stacked = width > 0 && width < stackBelow
 

@@ -6,9 +6,7 @@
 import { useEffect, useState } from 'react'
 import { View, Image, Text, Platform } from 'react-native'
 import { Modal, ModalHeader, ModalContent, ModalActions } from '../Modal'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
 import { useThemeContext } from '../../theme'
 import type { AvatarCropModalProps } from './ImagePicker.types'
 
@@ -37,7 +35,8 @@ export function AvatarCropModal({
   onCropComplete,
   onError,
 }: AvatarCropModalProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
   const [loadFailed, setLoadFailed] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
 

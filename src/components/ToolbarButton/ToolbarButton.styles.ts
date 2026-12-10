@@ -4,9 +4,8 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
+import { fontWeight } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
 import { accentFill, neutralStates } from '../Button/interaction'
 import type { ResolvedThemeMode } from '../../tokens/colors'
@@ -43,14 +42,16 @@ export interface ToolbarButtonStyleConfig {
 
 export function getToolbarButtonStyles(
   theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
 ): ToolbarButtonStyleConfig {
+  const { colors, borderRadius, fontSize, lineHeight } = tokens
   // Teal, the interactive accent (Scaffald/SaaS#983) — not iOS system blue.
   const tintColor = colors.text[theme].emphasis
   const iconColor = colors.icon[theme].default
   // The filled pill wears the family's accent fill, not the text tint: white
   // on the dark theme's light teal (primary[300]) was 2.4:1.
-  const accent = accentFill(theme)
-  const neutral = neutralStates(theme)
+  const accent = accentFill(theme, tokens)
+  const neutral = neutralStates(theme, tokens)
 
   const iconButton: ViewStyle = {
     width: 44,

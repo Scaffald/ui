@@ -1,6 +1,7 @@
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { fontWeight as fontWeightTokens } from '../../tokens/typography'
+import { defaultTheme, type FontRole, type Theme } from '../../theme/createTheme'
 
 /**
  * Resolve a Typography `color` prop to a concrete color value.
@@ -25,7 +26,10 @@ export function resolveTypographyColor(
   color: string | undefined,
   theme: ResolvedThemeMode,
   fallback: 'primary' | 'secondary' | 'tertiary' = 'primary',
+  /** From `useThemeContext().tokens`: the brand's colours. */
+  tokens: Theme = defaultTheme,
 ): string | undefined {
+  const { colors } = tokens
   if (color === 'inherit') return undefined
   if (!color) return colors.text[theme][fallback]
   if (color === 'primary') return colors.text[theme].primary
@@ -70,6 +74,17 @@ export function getFontFamily(
    * the serif is proven legible on a real device — see `resolveDisplayFace`.
    */
   heading?: boolean,
+  /** From `useThemeContext().tokens`: a brand's typefaces win over the kit's own. */
+  tokens: Theme = defaultTheme,
+): string {
+  return getTypographyFont(weight, { serif, heading }, tokens).fontFamily
+}
+
+/** The kit's own faces, as the app registers them (see `getFontFamily`). */
+function kitFontFamily(
+  weight: 'regular' | 'medium' | 'semibold' | 'bold',
+  serif?: boolean,
+  heading?: boolean,
 ): string {
   if (Platform.OS === 'web') {
     // A heading that asks for serif gets the DISPLAY serif, not Roboto Serif —
@@ -97,4 +112,41 @@ export function getFontFamily(
   if (weight === 'bold') return 'Roboto-Bold'
   if (weight === 'medium' || weight === 'semibold') return 'Roboto-Medium'
   return 'Roboto'
+}
+
+/**
+ * `fontFamily` and `fontWeight` for a Typography component.
+ *
+ * Without a brand this is the kit's own registration: `getFontFamily`'s family
+ * and the weight token, exactly as before. A role the brand has given a font
+ * (`createTheme({ fonts: { body, heading, serif, mono } })`) takes it from the
+ * theme instead, through `tokens.font`, so a brand whose fonts are one face
+ * per weight gets the right face with `fontWeight: '400'`.
+ *
+ * A heading follows the brand's `heading` font on every platform. Where the
+ * brand names none, native headings stay on the body face, as the kit's do.
+ */
+export function getTypographyFont(
+  weight: 'regular' | 'medium' | 'semibold' | 'bold',
+  { serif, heading, mono }: { serif?: boolean; heading?: boolean; mono?: boolean } = {},
+  tokens: Theme = defaultTheme,
+): { fontFamily: string; fontWeight: '400' | '500' | '600' | '700' } {
+  const fontWeight = fontWeightTokens[weight]
+  // Mono is not loaded as a weight-specific custom font: the family as named.
+  if (mono) return tokens.font('mono', fontWeight)
+
+  const branded = (role: FontRole) => {
+    const font = tokens.font(role, fontWeight)
+    const own = font.fontFamily === defaultTheme.fontFamily[role] && font.fontWeight === fontWeight
+    return own ? null : font
+  }
+
+  if (heading) {
+    const font = branded('heading')
+    if (font) return font
+    if (Platform.OS === 'web') return { fontFamily: kitFontFamily(weight, serif, true), fontWeight }
+  }
+  const font = branded(serif ? 'serif' : 'body')
+  if (font) return font
+  return { fontFamily: kitFontFamily(weight, serif), fontWeight }
 }

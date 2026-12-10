@@ -54,8 +54,8 @@ export function PageControl({
   style,
   testID,
 }: PageControlProps): React.ReactElement {
-  const { theme } = useThemeContext()
-  const styles = useStyles(getPageControlStyles, [theme] as const)
+  const { theme, tokens } = useThemeContext()
+  const styles = useStyles(getPageControlStyles, [theme, tokens] as const)
 
   const dots = Array.from({ length: Math.min(totalPages, 8) }, (_, i) => i)
 
