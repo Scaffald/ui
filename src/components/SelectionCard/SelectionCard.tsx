@@ -37,11 +37,9 @@
  */
 
 import { useState, useMemo } from 'react'
-import { View, Pressable, Text, StyleSheet, Platform, type ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
+import { View, Pressable, Text, StyleSheet, Platform, type TextStyle, type ViewStyle } from 'react-native'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import type { Theme } from '../../theme/createTheme'
 import type { SelectionCardProps } from './SelectionCard.types'
 import { Checkbox } from '../Checkbox'
 import type { CheckboxColor } from '../Checkbox'
@@ -82,7 +80,9 @@ export function SelectionCard({
   const isControlled = selectedProp !== undefined
   const selected = isControlled ? selectedProp : internalSelected
 
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const themed = useMemo(() => themedStyles(tokens), [tokens])
   const { isHovered, isFocused, interactiveProps } = useInteractiveState(disabled)
 
   // The leading disc: a hairline circle one step off the card fill.
@@ -110,7 +110,7 @@ export function SelectionCard({
   // from the keyboard draws the shared ring.
   const [focusVisible, setFocusVisible] = useState(false)
   const cardStyles = useMemo(() => {
-    const baseStyles: ViewStyle[] = [styles.card, getStateTransition()]
+    const baseStyles: ViewStyle[] = [styles.card, themed.card, getStateTransition()]
     const interactive = !disabled
 
     let backgroundColor = getSurfaceFill(theme)
@@ -137,7 +137,7 @@ export function SelectionCard({
     }
 
     return baseStyles
-  }, [theme, isHovered, disabled, isFocused, focusVisible, selected])
+  }, [theme, colors, themed, isHovered, disabled, isFocused, focusVisible, selected])
 
   // Render leading content based on type or custom content
   const renderLeadingContent = () => {
@@ -148,7 +148,7 @@ export function SelectionCard({
     // Default featured icon with delivery truck placeholder
     if (leadingType === 'featured-icon' && Icon) {
       return (
-        <View style={[styles.featuredIcon, featuredIconTheme]}>
+        <View style={[styles.featuredIcon, themed.featuredIcon, featuredIconTheme]}>
           <Icon size={20} color={selected && !disabled ? colors.icon[theme].selected : colors.icon[theme].default} />
         </View>
       )
@@ -156,8 +156,8 @@ export function SelectionCard({
 
     // Placeholder for other types
     return (
-      <View style={[styles.featuredIcon, featuredIconTheme]}>
-        <View style={[styles.iconPlaceholder, { backgroundColor: colors.fg[theme].muted }]} />
+      <View style={[styles.featuredIcon, themed.featuredIcon, featuredIconTheme]}>
+        <View style={[styles.iconPlaceholder, themed.iconPlaceholder, { backgroundColor: colors.fg[theme].muted }]} />
       </View>
     )
   }
@@ -219,7 +219,7 @@ export function SelectionCard({
           <View style={styles.textContent}>
             <Text
               style={[
-                styles.title,
+                themed.title,
                 { color: colors.text[theme].primary },
                 titleStyle,
               ]}
@@ -229,7 +229,7 @@ export function SelectionCard({
             {showDescription && description && (
               <Text
                 style={[
-                  styles.description,
+                  themed.description,
                   { color: colors.text[theme].secondary },
                   descriptionStyle,
                 ]}
@@ -249,6 +249,7 @@ export function SelectionCard({
         <View
           style={[
             styles.expandedContent,
+            themed.expandedContent,
             {
               backgroundColor: getSurfaceFill(theme),
               borderColor: selected && !disabled ? colors.border[theme].selected : getSurfaceHairline(theme),
@@ -262,12 +263,36 @@ export function SelectionCard({
   )
 }
 
+/** The corners and type that follow a brand; layout stays in `styles`. */
+function themedStyles({ borderRadius, typography }: Theme) {
+  return StyleSheet.create({
+    card: { borderRadius: borderRadius.l },
+    expandedContent: {
+      borderBottomLeftRadius: borderRadius.l,
+      borderBottomRightRadius: borderRadius.l,
+    },
+    featuredIcon: { borderRadius: borderRadius.max },
+    iconPlaceholder: { borderRadius: borderRadius.xs },
+    title: {
+      fontFamily: typography.bodyBold.fontFamily,
+      fontSize: typography.body.fontSize,
+      fontWeight: typography.bodyBold.fontWeight as TextStyle['fontWeight'],
+      lineHeight: typography.body.lineHeight,
+    },
+    description: {
+      fontFamily: typography.caption.fontFamily,
+      fontSize: typography.caption.fontSize,
+      fontWeight: typography.caption.fontWeight as TextStyle['fontWeight'],
+      lineHeight: typography.caption.lineHeight,
+    },
+  })
+}
+
 const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
   },
   card: {
-    borderRadius: borderRadius.l,
     paddingVertical: spacing[12],
     paddingHorizontal: spacing[16],
     borderWidth: 1,
@@ -277,8 +302,6 @@ const styles = StyleSheet.create({
   expandedContent: {
     borderWidth: 1,
     borderTopWidth: 0,
-    borderBottomLeftRadius: borderRadius.l,
-    borderBottomRightRadius: borderRadius.l,
     padding: spacing[16],
   },
   content: {
@@ -292,7 +315,6 @@ const styles = StyleSheet.create({
   featuredIcon: {
     width: 40,
     height: 40,
-    borderRadius: borderRadius.max,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -300,23 +322,10 @@ const styles = StyleSheet.create({
   iconPlaceholder: {
     width: 16,
     height: 16,
-    borderRadius: borderRadius.xs,
   },
   textContent: {
     flex: 1,
     gap: spacing[2],
-  },
-  title: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: typography.body.fontSize,
-    fontWeight: typography.bodyBold.fontWeight,
-    lineHeight: typography.body.lineHeight,
-  },
-  description: {
-    fontFamily: typography.caption.fontFamily,
-    fontSize: typography.caption.fontSize,
-    fontWeight: typography.caption.fontWeight,
-    lineHeight: typography.caption.lineHeight,
   },
   controlContainer: {
     flexShrink: 0,

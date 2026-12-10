@@ -12,10 +12,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Platform, StyleSheet, View } from 'react-native'
 import { SelectionRoot } from '../Checkbox/SelectionRoot'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { lineHeight } from '../../tokens/typography'
 import type { ToggleProps } from './Toggle.types'
 import { useThemeContext } from '../../theme'
 import { a11yState } from '../../accessibility/a11yState'
@@ -26,7 +23,7 @@ import {
   selectionColors,
   useControlInteraction,
 } from '../Button/interaction'
-import { SelectionLabel } from '../Checkbox/SelectionLabel'
+import { SelectionLabel, getSelectionLabelLineHeight } from '../Checkbox/SelectionLabel'
 import { useHaptics } from '../../platform/useHaptics'
 import { useReducedMotion } from '../../animation/useReducedMotion'
 import { springConfigs } from '../../animation/presets'
@@ -75,7 +72,8 @@ export function Toggle({
   const shouldShowError = showError && error
   const displayMessage = shouldShowError && errorMessage ? errorMessage : helperText
 
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled)
   const prefersReducedMotion = useReducedMotion()
   const haptics = useHaptics()
@@ -126,7 +124,7 @@ export function Toggle({
         tone: checked ? 'success' : 'error',
         hovered: isHovered,
         pressed,
-      })
+      }, tokens)
       return { track: palette.fill, thumb: colors.white }
     }
     if (checked) {
@@ -135,7 +133,7 @@ export function Toggle({
         tone: color === 'gray' ? 'gray' : 'primary',
         hovered: isHovered,
         pressed,
-      })
+      }, tokens)
       return { track: palette.fill, thumb: color === 'gray' && dark ? colors.gray[900] : colors.white }
     }
     // Off: a neutral track the white thumb still stands out on, in both themes.
@@ -147,7 +145,7 @@ export function Toggle({
 
   const gap = size === 'sm' ? spacing[8] : spacing[10]
   // Centre the track on the label's first line.
-  const labelLineHeight = size === 'sm' ? lineHeight.sm : lineHeight.md
+  const labelLineHeight = getSelectionLabelLineHeight(size, tokens)
   const trackOffset = Math.max(0, (labelLineHeight - sizeConfig.trackHeight) / 2)
 
   return (
@@ -176,9 +174,10 @@ export function Toggle({
                     {
                       width: sizeConfig.trackWidth,
                       height: sizeConfig.trackHeight,
+                      borderRadius: tokens.borderRadius.max,
                       backgroundColor: track,
                     },
-                    isFocusVisible && focusRingStyle(theme),
+                    isFocusVisible && focusRingStyle(theme, undefined, tokens),
                     contentStyle,
                   ]}
                 >
@@ -188,9 +187,12 @@ export function Toggle({
                       {
                         width: sizeConfig.thumbSize,
                         height: sizeConfig.thumbSize,
+                        borderRadius: tokens.borderRadius.max,
                         backgroundColor: thumb,
                         transform: [{ translateX: thumbPosition }],
                       },
+                      // The thumb's shadow is the darkest neutral; native takes a colour here.
+                      Platform.OS !== 'web' && { shadowColor: colors.gray[900] },
                       disabled && styles.thumbFlat,
                     ]}
                   />
@@ -223,16 +225,13 @@ const styles = StyleSheet.create({
   container: { flexDirection: 'row', alignItems: 'flex-start' },
   pressable: { flexDirection: 'row', alignItems: 'flex-start' },
   toggleTrack: {
-    borderRadius: borderRadius.max,
     justifyContent: 'center',
     padding: spacing[2],
   },
   toggleThumb: {
-    borderRadius: borderRadius.max,
     ...Platform.select({
       web: { boxShadow: '0 1px 2px rgba(22, 17, 13, 0.2), 0 1px 1px rgba(22, 17, 13, 0.06)' },
       default: {
-        shadowColor: colors.gray[900],
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.2,
         shadowRadius: 1.5,

@@ -14,12 +14,12 @@
 
 import { ArrowRight } from 'lucide-react-native'
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native'
-import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
+// From the provider module, not the `theme` barrel: TextLink.test.tsx mocks the
+// barrel with a context that has no `tokens`.
+import { useThemeContext } from '../../theme/ThemeProvider'
 import { spacing } from '../../tokens/spacing'
 import { duration, easing } from '../../tokens/animations'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { webStyle } from '../../utils/webStyles'
 import { a11yState } from '../../accessibility/a11yState'
 import { controlWebBase, focusRingStyle, useControlInteraction } from '../Button/interaction'
@@ -45,7 +45,8 @@ export function TextLink({
   rel,
   ...pressableProps
 }: TextLinkProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, lineHeight } = tokens
   const isDisabled = !!disabled
   const { isFocusVisible, interactiveProps } = useControlInteraction(isDisabled)
   const link = useLink({ href, target, rel, disabled: isDisabled, onPress: pressableProps.onPress })
@@ -69,8 +70,9 @@ export function TextLink({
       {...interactiveProps}
       style={[
         styles.root,
+        { borderRadius: tokens.borderRadius.xxs },
         controlWebBase(isDisabled),
-        isFocusVisible && focusRingStyle(theme),
+        isFocusVisible && focusRingStyle(theme, undefined, tokens),
         isDisabled && { opacity: 0.5 },
         style,
       ]}
@@ -84,8 +86,11 @@ export function TextLink({
           <>
             <Text
               style={StyleSheet.flatten([
-                styles.text,
-                size === 'md' && styles.textMd,
+                {
+                  ...tokens.font('body', fontWeight.semibold),
+                  fontSize: size === 'md' ? fontSize.md : fontSize.sm,
+                  lineHeight: size === 'md' ? lineHeight.md : lineHeight.sm,
+                },
                 { color, textDecorationLine: engaged ? 'underline' : 'none' },
                 textStyle,
               ])}
@@ -110,16 +115,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: spacing[4],
-    borderRadius: borderRadius.xxs,
-  },
-  text: {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
-    fontWeight: fontWeight.semibold,
-  },
-  textMd: {
-    fontSize: fontSize.md,
-    lineHeight: lineHeight.md,
+    // The corner and the type are added by TextLink, from the theme.
   },
 })

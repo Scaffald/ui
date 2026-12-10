@@ -5,7 +5,6 @@
 
 import { View, StyleSheet, Platform } from 'react-native'
 import type { ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import type { SliderColor, SliderHandleState } from './Slider.types'
 import { webStyle } from '../../utils/webStyles'
@@ -43,7 +42,8 @@ export function SliderHandle({
   disabled = false,
   style,
 }: SliderHandleProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const active = state === 'active' && !disabled
 
   // A white thumb with a hairline edge (so it holds its shape on the light

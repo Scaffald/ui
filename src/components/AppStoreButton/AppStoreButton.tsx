@@ -16,10 +16,8 @@
 
 import { Pressable, View, Text, StyleSheet } from 'react-native'
 import { Smartphone } from 'lucide-react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import { spacing } from '../../tokens/spacing'
-import { fontSize, fontWeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import type { AppStoreButtonProps, AppStore, StoreConfig } from './AppStoreButton.types'
 import { useThemeContext } from '../../theme'
 import { IconApple } from '../Icons/IconApple'
@@ -63,7 +61,8 @@ export function AppStoreButton({
   ...pressableProps
 }: AppStoreButtonProps) {
   const config = storeConfigs[store]
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const isDisabled = !!disabled
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(isDisabled)
   const filled = variant === 'filled'
@@ -85,6 +84,7 @@ export function AppStoreButton({
         {
           minWidth: config.width,
           height: config.height,
+          borderRadius: tokens.borderRadius.l,
           backgroundColor: filled ? colors.gray[900] : 'transparent',
           borderColor: filled
             ? theme === 'dark' ? colors.border.dark.default : colors.gray[900]
@@ -93,7 +93,7 @@ export function AppStoreButton({
         isHovered && { backgroundColor: filled ? colors.gray[800] : colors.bg[theme].muted },
         pressed && !isDisabled && { backgroundColor: filled ? colors.gray[700] : colors.bg[theme].emphasis },
         isDisabled && { opacity: 0.5 },
-        isFocusVisible && focusRingStyle(theme),
+        isFocusVisible && focusRingStyle(theme, undefined, tokens),
         style,
       ]}
       {...pressableProps}
@@ -101,10 +101,18 @@ export function AppStoreButton({
       <View style={styles.content}>
         <StoreGlyph store={store} color={ink} />
         <View>
-          <Text style={[styles.eyebrow, { color: ink }]} numberOfLines={1}>
+          <Text
+            style={[
+              styles.eyebrow,
+              { ...tokens.font('body', fontWeight.regular), fontSize: tokens.fontSize.xxs, color: ink },
+            ]} numberOfLines={1}>
             {config.eyebrow}
           </Text>
-          <Text style={[styles.name, { color: ink }]} numberOfLines={1}>
+          <Text
+            style={[
+              styles.name,
+              { ...tokens.font('body', fontWeight.semibold), fontSize: tokens.fontSize.md, color: ink },
+            ]} numberOfLines={1}>
             {config.name}
           </Text>
         </View>
@@ -114,8 +122,8 @@ export function AppStoreButton({
 }
 
 const styles = StyleSheet.create({
+  // Corner, typeface and type sizes are added by the component, from the theme.
   container: {
-    borderRadius: borderRadius.l,
     borderWidth: 1,
     overflow: 'hidden',
     justifyContent: 'center',
@@ -130,18 +138,12 @@ const styles = StyleSheet.create({
     gap: spacing[8],
   },
   eyebrow: {
-    fontFamily: typography.body.fontFamily,
     // Badge type is set tighter than body copy: two lines in a 40px badge.
-    fontSize: fontSize.xxs,
     lineHeight: 13,
-    fontWeight: fontWeight.regular,
     letterSpacing: 0.2,
   },
   name: {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: fontSize.md,
     lineHeight: 17,
-    fontWeight: fontWeight.semibold,
     letterSpacing: -0.2,
   },
 })

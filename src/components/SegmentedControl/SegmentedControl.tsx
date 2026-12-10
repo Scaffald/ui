@@ -37,10 +37,10 @@ export function SegmentedControl({
   style,
   testID,
 }: SegmentedControlProps): React.ReactElement {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   // 44px tall where a finger is the pointer, 32px on a desktop browser (#1540).
   const touch = useTouchSizing()
-  const styles = useStyles(getSegmentedControlStyles, [theme, touch] as const)
+  const styles = useStyles(getSegmentedControlStyles, [theme, touch, tokens] as const)
   const refs = useRef<Array<View | null>>([])
   const { isFocusVisible, focusVisibleProps } = useFocusVisible()
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)

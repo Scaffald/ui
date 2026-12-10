@@ -61,14 +61,14 @@ export function Chip({
   textStyle,
   ...pressableProps
 }: ChipProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const interactive = !!onPress
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled || !interactive)
-  const sizeConfig = getChipSizeConfig(size)
+  const sizeConfig = getChipSizeConfig(size, tokens)
   // Height follows the system text size as far as the label is allowed to (#1548).
   const controlScale = useControlScale()
-  const ink = getChipPalette(theme, selected, tone).ink
-  const textStyles = getChipTextStyles(size, theme, selected, disabled, tone)
+  const ink = getChipPalette(theme, selected, tone, tokens).ink
+  const textStyles = getChipTextStyles(size, theme, selected, disabled, tone, tokens)
 
   const handlePress = () => {
     if (disabled) return
@@ -111,8 +111,8 @@ export function Chip({
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
           styles.closeButton,
           controlWebBase(disabled),
-          { width: hit, height: hit },
-          (hovered || pressed) && !disabled && { backgroundColor: neutralStates(theme).pressed },
+          { width: hit, height: hit, borderRadius: tokens.borderRadius.xxs },
+          (hovered || pressed) && !disabled && { backgroundColor: neutralStates(theme, tokens).pressed },
         ]}
       >
         <X size={sizeConfig.iconSize} color={ink} strokeWidth={2} />
@@ -139,7 +139,7 @@ export function Chip({
       {...state}
       {...interactiveProps}
       style={({ pressed }) => {
-        const base = getChipStyles(size, theme, selected, isHovered, isFocusVisible, disabled, tone, pressed && interactive && !disabled, controlScale)
+        const base = getChipStyles(size, theme, selected, isHovered, isFocusVisible, disabled, tone, pressed && interactive && !disabled, controlScale, tokens)
         return [
           ...base,
           interactive ? controlWebBase(disabled) : {},
