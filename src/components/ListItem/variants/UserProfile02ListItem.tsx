@@ -16,7 +16,6 @@
  * ```
  */
 
-import type { TextStyle } from 'react-native'
 import { View, Text, Pressable } from 'react-native'
 import type { UserProfile02Props } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
@@ -94,7 +93,7 @@ export function UserProfile02ListItem({
               style={{
                 fontFamily: typographyVariants.paragraphSMedium.fontFamily,
                 fontSize: typographyVariants.paragraphSMedium.fontSize,
-                fontWeight: typographyVariants.paragraphSMedium.fontWeight as TextStyle['fontWeight'],
+                fontWeight: typographyVariants.paragraphSMedium.fontWeight,
                 lineHeight: typographyVariants.paragraphSMedium.lineHeight,
                 color: colors.text[theme].secondary,
               }}

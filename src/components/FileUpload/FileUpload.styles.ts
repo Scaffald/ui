@@ -35,7 +35,7 @@ export function getFileUploadStyles(
   const label: TextStyle = {
     fontFamily: typography.smallMedium.fontFamily,
     fontSize: typography.smallMedium.fontSize,
-    fontWeight: typography.smallMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.smallMedium.fontWeight,
     lineHeight: typography.smallMedium.lineHeight,
     color: labelColor,
   }
@@ -155,7 +155,7 @@ export function getDropZoneTextStyles({ typography }: Theme = defaultTheme): {
     message: {
       fontFamily: typography.smallMedium.fontFamily,
       fontSize: typography.body.fontSize,
-      fontWeight: typography.smallMedium.fontWeight as TextStyle['fontWeight'],
+      fontWeight: typography.smallMedium.fontWeight,
       lineHeight: typography.body.lineHeight,
       textAlign: 'center',
     },

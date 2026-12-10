@@ -37,7 +37,6 @@
  * ```
  */
 
-import type { TextStyle } from 'react-native'
 import { View, Text, Pressable, StyleSheet } from 'react-native'
 import type { NotificationListItemProps } from './NotificationListItem.types'
 import {
@@ -175,7 +174,7 @@ export function NotificationListItem({
           <View style={styles.fileContainer}>
             {file.icon && <View style={styles.fileIcon}>{file.icon}</View>}
             <View style={styles.fileInfo}>
-              <Text style={[contentTextStyles, { fontFamily: typography.paragraphSMedium.fontFamily, fontWeight: typography.paragraphSMedium.fontWeight as TextStyle['fontWeight'] }]}>
+              <Text style={[contentTextStyles, { fontFamily: typography.paragraphSMedium.fontFamily, fontWeight: typography.paragraphSMedium.fontWeight }]}>
                 {file.name}
               </Text>
               {file.size && (

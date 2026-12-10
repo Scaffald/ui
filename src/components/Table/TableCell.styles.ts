@@ -67,7 +67,7 @@ export function getTableCellStyles(
   const baseText: TextStyle = {
     fontFamily: typographyVariants.paragraphSRegular.fontFamily,
     fontSize: typographyVariants.paragraphSRegular.fontSize,
-    fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typographyVariants.paragraphSRegular.fontWeight,
     lineHeight: typographyVariants.paragraphSRegular.lineHeight,
     color: colors.text[theme].primary,
     textAlign: align,
@@ -78,7 +78,7 @@ export function getTableCellStyles(
   const descriptionText: TextStyle = {
     fontFamily: typographyVariants.paragraphSRegular.fontFamily,
     fontSize: typographyVariants.paragraphSRegular.fontSize,
-    fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typographyVariants.paragraphSRegular.fontWeight,
     lineHeight: typographyVariants.paragraphSRegular.lineHeight,
     color: colors.text[theme].tertiary,
     textAlign: align,
@@ -267,7 +267,7 @@ function getInteractiveCellStyles(
   const interactiveText: TextStyle = {
     fontFamily: typographyVariants.paragraphSRegular.fontFamily,
     fontSize: typographyVariants.paragraphSRegular.fontSize,
-    fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typographyVariants.paragraphSRegular.fontWeight,
     lineHeight: typographyVariants.paragraphSRegular.lineHeight,
     color: colors.text[theme].primary,
     textAlign: 'left',

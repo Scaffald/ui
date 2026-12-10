@@ -20,7 +20,6 @@
  * ```
  */
 
-import type { TextStyle } from 'react-native'
 import { View, Text } from 'react-native'
 import type { SearchResult01Props } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
@@ -69,7 +68,7 @@ export function SearchResult01ListItem({
                   color: colors.text[theme].emphasis,
                   fontFamily: typographyVariants.paragraphSRegular.fontFamily,
                   fontSize: typographyVariants.paragraphSRegular.fontSize,
-                  fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
+                  fontWeight: typographyVariants.paragraphSRegular.fontWeight,
                   lineHeight: typographyVariants.paragraphSRegular.lineHeight,
                 }}
                 onPress={onReadMorePress}

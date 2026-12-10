@@ -30,13 +30,13 @@ export function AccordionTrigger({
     const title: TextStyle = {
       fontFamily: typography.bodyMedium.fontFamily,
       fontSize: typography.body.fontSize,
-      fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+      fontWeight: typography.bodyMedium.fontWeight,
       lineHeight: typography.body.lineHeight,
     }
     const hint: TextStyle = {
       fontFamily: typography.body.fontFamily,
       fontSize: typography.small.fontSize,
-      fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+      fontWeight: typography.body.fontWeight,
       lineHeight: typography.small.lineHeight,
     }
     return { title, hint }

@@ -75,7 +75,7 @@ function getTabText(theme: ResolvedThemeMode, isSelected: boolean, tokens: Theme
   return {
     fontFamily: tokens.typography.paragraphMMedium.fontFamily,
     fontSize: tokens.typography.body.fontSize,
-    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight,
     lineHeight: tokens.typography.body.lineHeight,
     color: isSelected ? tokens.colors.text[theme].primary : tokens.colors.text[theme].tertiary,
     textAlign: 'center',
@@ -99,7 +99,7 @@ function getBadgeText(_theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.captionMedium.fontFamily,
     fontSize: tokens.typography.captionMedium.fontSize,
-    fontWeight: tokens.typography.captionMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.captionMedium.fontWeight,
     lineHeight: tokens.typography.captionMedium.lineHeight,
     color: tokens.colors.white,
     textAlign: 'center',
@@ -119,7 +119,7 @@ function getAddMemberText(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.paragraphMMedium.fontFamily,
     fontSize: tokens.typography.paragraphMMedium.fontSize,
-    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight,
     lineHeight: tokens.typography.paragraphMMedium.lineHeight,
     color: tokens.colors.text[theme].primary,
   }
@@ -138,7 +138,7 @@ function getMemberName(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.paragraphMMedium.fontFamily,
     fontSize: tokens.typography.paragraphMMedium.fontSize,
-    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight,
     lineHeight: tokens.typography.paragraphMMedium.lineHeight,
     color: tokens.colors.text[theme].primary,
   }
@@ -148,7 +148,7 @@ function getMemberUsername(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.body.fontFamily,
     fontSize: tokens.typography.body.fontSize,
-    fontWeight: tokens.typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.body.fontWeight,
     lineHeight: tokens.typography.body.lineHeight,
     color: tokens.colors.text[theme].secondary,
   }

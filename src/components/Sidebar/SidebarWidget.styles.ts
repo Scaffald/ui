@@ -76,7 +76,7 @@ export function getSidebarWidgetStyles(
   const progressLabel: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: typography.small.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: typography.small.lineHeight,
     color: isLight ? colors.text.light.primary : colors.text.dark.primary,
   }
@@ -84,7 +84,7 @@ export function getSidebarWidgetStyles(
   const valueText: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.small.fontSize,
-    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.body.fontWeight,
     lineHeight: typography.small.lineHeight,
     color: isLight ? colors.text.light.secondary : colors.text.dark.secondary,
   }
@@ -118,7 +118,7 @@ export function getSidebarWidgetStyles(
   const upgradeButtonText: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: typography.small.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.bodyMedium.fontWeight,
     color: colors.white,
     lineHeight: typography.small.lineHeight,
   }

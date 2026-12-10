@@ -145,14 +145,14 @@ export function getSidebarMenuItemStyles(
 
   // Label with support text styles
   const labelWithSupport: TextStyle = {
-    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.bodyMedium.fontWeight,
   }
 
   // Supporting text styles
   const supportingText: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.small.fontSize,
-    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.body.fontWeight,
     lineHeight: typography.small.lineHeight,
     color:
       state === 'active' && !tint ? colors.white : colors.text[theme].tertiary,
@@ -179,7 +179,7 @@ export function getSidebarMenuItemStyles(
   const badgeText: TextStyle = {
     fontFamily: typography.caption.fontFamily,
     fontSize: typography.caption.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.bodyMedium.fontWeight,
     color: colors.white,
     lineHeight: 18,
     fontVariant: ['tabular-nums'],
@@ -189,7 +189,7 @@ export function getSidebarMenuItemStyles(
   const countText: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.small.fontSize,
-    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.body.fontWeight,
     lineHeight: typography.small.lineHeight,
     fontVariant: ['tabular-nums'],
     color:
@@ -212,7 +212,7 @@ export function getSidebarMenuItemStyles(
   const ctaButtonText: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: typography.small.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.bodyMedium.fontWeight,
     color: colors.white,
   }
 

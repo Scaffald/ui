@@ -85,7 +85,7 @@ export function getSidebarFooterStyles(
     fontFamily: typography.caption.fontFamily,
     // 11 is the floor of the type scale; it was 8 in a 12px dot (#1538).
     fontSize: fontSize.xxs,
-    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.bodyMedium.fontWeight,
     color: colors.white,
     lineHeight: 14,
   }
@@ -117,7 +117,7 @@ export function getSidebarFooterStyles(
   const userName: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.body.fontWeight,
     lineHeight: typography.body.lineHeight,
     color: isLight ? colors.text.light.primary : colors.text.dark.primary,
   }
@@ -125,7 +125,7 @@ export function getSidebarFooterStyles(
   const userEmail: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.caption.fontSize,
-    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.body.fontWeight,
     lineHeight: typography.caption.lineHeight,
     color: isLight ? colors.text.light.secondary : colors.text.dark.secondary,
   }

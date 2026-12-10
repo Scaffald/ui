@@ -1,4 +1,4 @@
-import { StyleSheet, type TextStyle } from 'react-native'
+import { StyleSheet } from 'react-native'
 import { spacing } from '../../tokens/spacing'
 import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
@@ -41,17 +41,17 @@ export const staticStyles = StyleSheet.create({
   /** @deprecated Unused: SelectionLabel sets the label from the theme. */
   label: {
     fontFamily: defaultTheme.typography.bodyMedium.fontFamily,
-    fontWeight: defaultTheme.typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: defaultTheme.typography.bodyMedium.fontWeight,
   },
   /** @deprecated Unused: SelectionLabel sets the label from the theme. */
   optionalText: {
     fontFamily: defaultTheme.typography.body.fontFamily,
-    fontWeight: defaultTheme.typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: defaultTheme.typography.body.fontWeight,
   },
   /** @deprecated Unused: HelperText sets the helper line from the theme. */
   helperText: {
     fontFamily: defaultTheme.typography.body.fontFamily,
-    fontWeight: defaultTheme.typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: defaultTheme.typography.body.fontWeight,
   },
   disabled: {
     opacity: 0.5,

@@ -99,7 +99,7 @@ export function SliderTooltip({
           {
             fontFamily: typography.caption.fontFamily,
             fontSize: typography.caption.fontSize,
-            fontWeight: typography.caption.fontWeight as TextStyle['fontWeight'],
+            fontWeight: typography.caption.fontWeight,
             lineHeight: typography.caption.lineHeight,
             color: ink,
           },

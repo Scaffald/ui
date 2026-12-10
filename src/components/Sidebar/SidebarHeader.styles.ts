@@ -49,7 +49,7 @@ export function getSidebarHeaderStyles(
   const title: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: typography.body.lineHeight,
     color: isLight ? colors.text.light.primary : colors.text.dark.primary,
   }

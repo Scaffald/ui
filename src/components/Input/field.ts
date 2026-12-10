@@ -270,7 +270,7 @@ export function getFieldLabelStyle(
   return {
     fontFamily: typography.smallMedium.fontFamily,
     fontSize: typography.smallMedium.fontSize,
-    fontWeight: typography.smallMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.smallMedium.fontWeight,
     lineHeight: typography.smallMedium.lineHeight,
     letterSpacing: 0,
     color: disabled ? p.labelDisabled : p.label,
@@ -294,7 +294,7 @@ export function getFieldHelperStyle(
   return {
     fontFamily: typography.small.fontFamily,
     fontSize: typography.small.fontSize,
-    fontWeight: typography.small.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.small.fontWeight,
     lineHeight: typography.small.lineHeight,
     letterSpacing: 0,
     color: tone === 'error' ? p.error : p.helper,

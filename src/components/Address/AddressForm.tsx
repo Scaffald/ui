@@ -38,7 +38,7 @@ export function AddressForm({
   const linkText: TextStyle = {
     fontFamily: typography.smallMedium.fontFamily,
     fontSize: typography.smallMedium.fontSize,
-    fontWeight: typography.smallMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.smallMedium.fontWeight,
     lineHeight: typography.smallMedium.lineHeight,
   }
   const linkWeb = (focused?: boolean, hovered?: boolean) =>

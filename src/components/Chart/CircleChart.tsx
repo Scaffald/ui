@@ -13,7 +13,7 @@
  * ```
  */
 
-import { View, Text, type TextStyle } from 'react-native'
+import { View, Text } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import type { CircleChartProps } from './Chart.types'
 import { getCircleChartSize } from './Chart.utils'
@@ -81,7 +81,7 @@ export function CircleChart({
               {
                 fontFamily: typography.body.fontFamily,
                 fontSize: typography.body.fontSize,
-                fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+                fontWeight: typography.body.fontWeight,
                 lineHeight: typography.body.lineHeight,
                 letterSpacing: typeof typography.body.letterSpacing === 'string' ? parseFloat(typography.body.letterSpacing) || 0 : typography.body.letterSpacing,
               },

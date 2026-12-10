@@ -16,7 +16,6 @@
  * ```
  */
 
-import type { TextStyle } from 'react-native'
 import { View, Text } from 'react-native'
 import type { SearchResult02Props } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
@@ -56,7 +55,7 @@ export function SearchResult02ListItem({
               style={{
                 fontFamily: typographyVariants.paragraphMSemiBold.fontFamily,
                 fontSize: typographyVariants.paragraphMSemiBold.fontSize,
-                fontWeight: typographyVariants.paragraphMSemiBold.fontWeight as TextStyle['fontWeight'],
+                fontWeight: typographyVariants.paragraphMSemiBold.fontWeight,
                 lineHeight: typographyVariants.paragraphMSemiBold.lineHeight,
                 letterSpacing: typographyVariants.paragraphMSemiBold.letterSpacing,
                 color: colors.text[theme].primary,
@@ -69,7 +68,7 @@ export function SearchResult02ListItem({
                 style={{
                   fontFamily: typographyVariants.paragraphSRegular.fontFamily,
                   fontSize: typographyVariants.paragraphSRegular.fontSize,
-                  fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
+                  fontWeight: typographyVariants.paragraphSRegular.fontWeight,
                   lineHeight: typographyVariants.paragraphSRegular.lineHeight,
                   letterSpacing: typographyVariants.paragraphSRegular.letterSpacing,
                   color: colors.text[theme].tertiary,

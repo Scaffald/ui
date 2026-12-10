@@ -88,7 +88,7 @@ function getMessageStyle(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.paragraphLMedium.fontFamily,
     fontSize: tokens.typography.paragraphLMedium.fontSize,
-    fontWeight: tokens.typography.paragraphLMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.paragraphLMedium.fontWeight,
     lineHeight: tokens.typography.paragraphLMedium.lineHeight,
     color: tokens.colors.text[theme].primary,
     textAlign: 'center',

@@ -65,7 +65,7 @@ export function getModalHeaderStyles(
   const title: TextStyle = {
     fontFamily: typography.subtitleMedium.fontFamily,
     fontSize: typography.subtitleMedium.fontSize,
-    fontWeight: typography.subtitleMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.subtitleMedium.fontWeight,
     lineHeight: typography.subtitleMedium.lineHeight,
     color: colors.text[theme].primary,
     textAlign: orientation === 'center' ? 'center' : 'left',
@@ -75,7 +75,7 @@ export function getModalHeaderStyles(
   const description: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.body.fontWeight,
     lineHeight: typography.body.lineHeight,
     color: colors.text[theme].secondary,
     textAlign: orientation === 'center' ? 'center' : 'left',

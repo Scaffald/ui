@@ -12,7 +12,7 @@
  * ```
  */
 
-import { View, Text, type TextStyle } from 'react-native'
+import { View, Text } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import type { HalfPieChartProps } from './Chart.types'
 import { useThemeContext } from '../../theme'
@@ -103,7 +103,7 @@ export function HalfPieChart({
                   {
                     fontFamily: typography.caption.fontFamily,
                     fontSize: typography.caption.fontSize,
-                    fontWeight: typography.caption.fontWeight as TextStyle['fontWeight'],
+                    fontWeight: typography.caption.fontWeight,
                     lineHeight: typography.caption.lineHeight,
                     letterSpacing: typeof typography.caption.letterSpacing === 'string' ? parseFloat(typography.caption.letterSpacing) || 0 : typography.caption.letterSpacing,
                   },

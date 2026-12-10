@@ -55,7 +55,7 @@ export function getExpandedTableRowStyles(
   const title: TextStyle = {
     fontFamily: typographyVariants.paragraphMMedium.fontFamily,
     fontSize: typographyVariants.paragraphMMedium.fontSize,
-    fontWeight: typographyVariants.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typographyVariants.paragraphMMedium.fontWeight,
     lineHeight: typographyVariants.paragraphMMedium.lineHeight,
     color: colors.text[theme].primary,
     marginBottom: spacing[20], // Gap between title and info items
@@ -65,7 +65,7 @@ export function getExpandedTableRowStyles(
   const fieldLabel: TextStyle = {
     fontFamily: typographyVariants.paragraphSMedium.fontFamily,
     fontSize: typographyVariants.paragraphSMedium.fontSize,
-    fontWeight: typographyVariants.paragraphSMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typographyVariants.paragraphSMedium.fontWeight,
     lineHeight: typographyVariants.paragraphSMedium.lineHeight,
     color: colors.text[theme].primary,
     marginBottom: spacing[4],
@@ -75,7 +75,7 @@ export function getExpandedTableRowStyles(
   const fieldValue: TextStyle = {
     fontFamily: typographyVariants.paragraphMMedium.fontFamily,
     fontSize: typographyVariants.paragraphMMedium.fontSize,
-    fontWeight: typographyVariants.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typographyVariants.paragraphMMedium.fontWeight,
     lineHeight: typographyVariants.paragraphMMedium.lineHeight,
     color: colors.text[theme].secondary,
   }
@@ -84,7 +84,7 @@ export function getExpandedTableRowStyles(
   const infoLabel: TextStyle = {
     fontFamily: typographyVariants.paragraphSRegular.fontFamily,
     fontSize: typographyVariants.paragraphSRegular.fontSize,
-    fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typographyVariants.paragraphSRegular.fontWeight,
     lineHeight: typographyVariants.paragraphSRegular.lineHeight,
     color: colors.text[theme].tertiary,
     marginBottom: spacing[4],
@@ -94,7 +94,7 @@ export function getExpandedTableRowStyles(
   const infoValue: TextStyle = {
     fontFamily: typographyVariants.paragraphMMedium.fontFamily,
     fontSize: typographyVariants.paragraphMMedium.fontSize,
-    fontWeight: typographyVariants.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typographyVariants.paragraphMMedium.fontWeight,
     lineHeight: typographyVariants.paragraphMMedium.lineHeight,
     color: colors.text[theme].secondary,
   }

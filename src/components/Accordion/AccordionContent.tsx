@@ -25,7 +25,7 @@ export function AccordionContent({
     () => ({
       fontFamily: tokens.typography.body.fontFamily,
       fontSize: tokens.typography.small.fontSize,
-      fontWeight: tokens.typography.body.fontWeight as TextStyle['fontWeight'],
+      fontWeight: tokens.typography.body.fontWeight,
       lineHeight: tokens.typography.small.lineHeight,
     }),
     [tokens]

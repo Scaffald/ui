@@ -369,7 +369,7 @@ export function getTabContentStyles(
   const content: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: typography.body.fontSize,
-    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.body.fontWeight,
     lineHeight: typography.body.lineHeight,
     color: colors.text[theme].secondary,
   }

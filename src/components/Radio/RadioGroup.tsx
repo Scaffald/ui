@@ -21,7 +21,7 @@
  * ```
  */
 
-import { View, Text, StyleSheet, type TextStyle } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import { Radio } from './Radio'
 import { spacing } from '../../tokens/spacing'
 import { useThemeContext } from '../../theme'
@@ -64,7 +64,7 @@ export function RadioGroup({
             {
               fontFamily: typography.bodyMedium.fontFamily,
               fontSize: typography.body.fontSize,
-              fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+              fontWeight: typography.bodyMedium.fontWeight,
               lineHeight: typography.body.lineHeight,
               color: disabled ? colors.text[theme].disabled : colors.text[theme].primary,
             },

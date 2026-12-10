@@ -27,7 +27,6 @@
  * ```
  */
 
-import type { TextStyle } from 'react-native'
 import { View, Text, Pressable, Image, Platform } from 'react-native'
 import { focusRing, interactiveWebBase, rowSurface, useDataInteraction } from '../List/dataInteraction'
 import { ChevronRight, ArrowUpRight, Check } from 'lucide-react-native'
@@ -125,7 +124,7 @@ export function ListItem(props: ListItemProps) {
                       style={{
                         fontFamily: typographyVariants.paragraphSSemiBold.fontFamily,
                         fontSize: typographyVariants.paragraphSSemiBold.fontSize,
-                        fontWeight: typographyVariants.paragraphSSemiBold.fontWeight as TextStyle['fontWeight'],
+                        fontWeight: typographyVariants.paragraphSSemiBold.fontWeight,
                         lineHeight: typographyVariants.paragraphSSemiBold.lineHeight,
                         letterSpacing: typographyVariants.paragraphSSemiBold.letterSpacing,
                         color: colors.text[theme].primary,
@@ -171,7 +170,7 @@ export function ListItem(props: ListItemProps) {
                         color: colors.text[theme].emphasis,
                         fontFamily: typographyVariants.paragraphSRegular.fontFamily,
                         fontSize: typographyVariants.paragraphSRegular.fontSize,
-                        fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
+                        fontWeight: typographyVariants.paragraphSRegular.fontWeight,
                         lineHeight: typographyVariants.paragraphSRegular.lineHeight,
                       }}
                       onPress={onReadMorePress}
@@ -207,7 +206,7 @@ export function ListItem(props: ListItemProps) {
                     style={{
                       fontFamily: typographyVariants.paragraphMSemiBold.fontFamily,
                       fontSize: typographyVariants.paragraphMSemiBold.fontSize,
-                      fontWeight: typographyVariants.paragraphMSemiBold.fontWeight as TextStyle['fontWeight'],
+                      fontWeight: typographyVariants.paragraphMSemiBold.fontWeight,
                       lineHeight: typographyVariants.paragraphMSemiBold.lineHeight,
                       letterSpacing: typographyVariants.paragraphMSemiBold.letterSpacing,
                       color: colors.text[theme].primary,
@@ -220,7 +219,7 @@ export function ListItem(props: ListItemProps) {
                       style={{
                         fontFamily: typographyVariants.paragraphSRegular.fontFamily,
                         fontSize: typographyVariants.paragraphSRegular.fontSize,
-                        fontWeight: typographyVariants.paragraphSRegular.fontWeight as TextStyle['fontWeight'],
+                        fontWeight: typographyVariants.paragraphSRegular.fontWeight,
                         lineHeight: typographyVariants.paragraphSRegular.lineHeight,
                         letterSpacing: typographyVariants.paragraphSRegular.letterSpacing,
                         color: colors.text[theme].tertiary,

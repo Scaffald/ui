@@ -144,7 +144,7 @@ export function HelperText({
   const textStyleBase: TextStyle = {
     fontFamily: typography.small.fontFamily,
     fontSize: typography.small.fontSize,
-    fontWeight: typography.small.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.small.fontWeight,
     lineHeight,
     letterSpacing: 0,
     color: textColor,

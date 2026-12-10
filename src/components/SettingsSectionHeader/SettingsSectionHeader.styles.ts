@@ -50,7 +50,7 @@ export function getSettingsSectionHeaderStyles(
   const description: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: fontSize.md,
-    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.body.fontWeight,
     lineHeight: lineHeight.sm,
     color: colors.text[theme].tertiary,
   }

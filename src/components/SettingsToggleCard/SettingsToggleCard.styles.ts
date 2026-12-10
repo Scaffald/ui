@@ -70,7 +70,7 @@ export function getSettingsToggleCardStyles(
   const title: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: fontSize.md,
-    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: lineHeight.sm,
     color: isLight ? colors.text.light.primary : colors.text.dark.primary,
   }
@@ -78,7 +78,7 @@ export function getSettingsToggleCardStyles(
   const description: TextStyle = {
     fontFamily: typography.body.fontFamily,
     fontSize: fontSize.sm,
-    fontWeight: typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.body.fontWeight,
     lineHeight: lineHeight.sm,
     color: colors.text[theme].tertiary,
   }

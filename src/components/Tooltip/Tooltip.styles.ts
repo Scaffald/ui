@@ -119,7 +119,7 @@ export function getTooltipStyles(
   const richTitle: TextStyle = {
     fontFamily: typographyVariants.paragraphSMedium.fontFamily,
     fontSize: typographyVariants.paragraphSMedium.fontSize,
-    fontWeight: typographyVariants.paragraphSMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typographyVariants.paragraphSMedium.fontWeight,
     lineHeight: typographyVariants.paragraphSMedium.lineHeight,
     letterSpacing: 0, // Convert string to number for React Native
     color: textColor,

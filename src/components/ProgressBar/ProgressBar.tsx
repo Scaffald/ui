@@ -4,7 +4,7 @@
  */
 
 import { useMemo } from 'react'
-import { View, Text, StyleSheet, type TextStyle } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import { spacing } from '../../tokens/spacing'
 import type { Theme } from '../../theme/createTheme'
 import type { ProgressBarProps } from './ProgressBar.types'
@@ -131,7 +131,7 @@ function themedStyles({ typography }: Theme) {
     label: {
       fontFamily: typography.bodyMedium.fontFamily,
       fontSize: typography.small.fontSize,
-      fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+      fontWeight: typography.bodyMedium.fontWeight,
       lineHeight: typography.small.lineHeight,
     },
   })

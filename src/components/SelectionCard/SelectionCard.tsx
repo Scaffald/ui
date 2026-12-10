@@ -37,7 +37,7 @@
  */
 
 import { useState, useMemo } from 'react'
-import { View, Pressable, Text, StyleSheet, Platform, type TextStyle, type ViewStyle } from 'react-native'
+import { View, Pressable, Text, StyleSheet, Platform, type ViewStyle } from 'react-native'
 import { spacing } from '../../tokens/spacing'
 import type { Theme } from '../../theme/createTheme'
 import type { SelectionCardProps } from './SelectionCard.types'
@@ -276,13 +276,13 @@ function themedStyles({ borderRadius, typography }: Theme) {
     title: {
       fontFamily: typography.bodyBold.fontFamily,
       fontSize: typography.body.fontSize,
-      fontWeight: typography.bodyBold.fontWeight as TextStyle['fontWeight'],
+      fontWeight: typography.bodyBold.fontWeight,
       lineHeight: typography.body.lineHeight,
     },
     description: {
       fontFamily: typography.caption.fontFamily,
       fontSize: typography.caption.fontSize,
-      fontWeight: typography.caption.fontWeight as TextStyle['fontWeight'],
+      fontWeight: typography.caption.fontWeight,
       lineHeight: typography.caption.lineHeight,
     },
   })

@@ -210,7 +210,7 @@ function getProductTitle(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.paragraphMMedium.fontFamily,
     fontSize: tokens.typography.paragraphMMedium.fontSize,
-    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight,
     lineHeight: tokens.typography.paragraphMMedium.lineHeight,
     color: tokens.colors.text[theme].primary,
   }
@@ -220,7 +220,7 @@ function getProductDescription(theme: ResolvedThemeMode, tokens: Theme): TextSty
   return {
     fontFamily: tokens.typography.body.fontFamily,
     fontSize: tokens.typography.body.fontSize,
-    fontWeight: tokens.typography.body.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.body.fontWeight,
     lineHeight: tokens.typography.body.lineHeight,
     color: tokens.colors.text[theme].secondary,
   }
@@ -267,7 +267,7 @@ function getQuantityText(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.paragraphMMedium.fontFamily,
     fontSize: tokens.typography.paragraphMMedium.fontSize,
-    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight,
     lineHeight: tokens.typography.paragraphMMedium.lineHeight,
     color: tokens.colors.text[theme].primary,
     textAlign: 'center',
@@ -278,7 +278,7 @@ function getProductPrice(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.paragraphMMedium.fontFamily,
     fontSize: tokens.typography.paragraphMMedium.fontSize,
-    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight,
     lineHeight: tokens.typography.paragraphMMedium.lineHeight,
     color: tokens.colors.text[theme].primary,
     textAlign: 'right',
@@ -290,7 +290,7 @@ function getPriceLabel(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.paragraphMMedium.fontFamily,
     fontSize: tokens.typography.body.fontSize,
-    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight,
     lineHeight: tokens.typography.body.lineHeight,
     color: tokens.colors.text[theme].secondary,
   }
@@ -300,7 +300,7 @@ function getPriceValue(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.paragraphMMedium.fontFamily,
     fontSize: tokens.typography.paragraphMMedium.fontSize,
-    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight,
     lineHeight: tokens.typography.paragraphMMedium.lineHeight,
     color: tokens.colors.text[theme].primary,
   }
@@ -320,7 +320,7 @@ function getTotalLabel(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.paragraphMMedium.fontFamily,
     fontSize: tokens.typography.paragraphMMedium.fontSize,
-    fontWeight: tokens.typography.paragraphMMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.paragraphMMedium.fontWeight,
     lineHeight: tokens.typography.paragraphMMedium.lineHeight,
     color: tokens.colors.text[theme].secondary,
   }
@@ -330,7 +330,7 @@ function getTotalValue(theme: ResolvedThemeMode, tokens: Theme): TextStyle {
   return {
     fontFamily: tokens.typography.paragraphLMedium.fontFamily,
     fontSize: tokens.typography.paragraphLMedium.fontSize,
-    fontWeight: tokens.typography.paragraphLMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: tokens.typography.paragraphLMedium.fontWeight,
     lineHeight: tokens.typography.paragraphLMedium.lineHeight,
     color: tokens.colors.text[theme].primary,
   }

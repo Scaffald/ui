@@ -16,7 +16,6 @@
  * ```
  */
 
-import type { TextStyle } from 'react-native'
 import { View, Text, Pressable, Image } from 'react-native'
 import { ArrowUpRight } from 'lucide-react-native'
 import type { ProductProps } from '../ListItem.types'
@@ -98,7 +97,7 @@ export function ProductListItem({
                 style={{
                   fontFamily: typographyVariants.paragraphSSemiBold.fontFamily,
                   fontSize: typographyVariants.paragraphSSemiBold.fontSize,
-                  fontWeight: typographyVariants.paragraphSSemiBold.fontWeight as TextStyle['fontWeight'],
+                  fontWeight: typographyVariants.paragraphSSemiBold.fontWeight,
                   lineHeight: typographyVariants.paragraphSSemiBold.lineHeight,
                   letterSpacing: typographyVariants.paragraphSSemiBold.letterSpacing,
                   color: colors.text[theme].primary,

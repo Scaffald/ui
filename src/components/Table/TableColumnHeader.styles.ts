@@ -59,7 +59,7 @@ export function getTableColumnHeaderStyles(
   const baseText: TextStyle = {
     fontFamily: typographyVariants.paragraphSMedium.fontFamily,
     fontSize: typographyVariants.paragraphSMedium.fontSize,
-    fontWeight: typographyVariants.paragraphSMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typographyVariants.paragraphSMedium.fontWeight,
     lineHeight: typographyVariants.paragraphSMedium.lineHeight,
     color: colors.text[theme].tertiary,
     textAlign: align,

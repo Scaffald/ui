@@ -68,7 +68,7 @@ export function getAppearanceThemeCardStyles(
   const label: TextStyle = {
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: fontSize.md,
-    fontWeight: typography.bodyMedium.fontWeight as TextStyle['fontWeight'],
+    fontWeight: typography.bodyMedium.fontWeight,
     lineHeight: lineHeight.md,
     // The label sat flush against the card's left and bottom edges (#1090).
     paddingHorizontal: spacing[12],
