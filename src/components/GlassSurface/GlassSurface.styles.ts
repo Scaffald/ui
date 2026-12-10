@@ -96,7 +96,7 @@ export function getGlassSurfaceStyles(
   if (Platform.OS !== 'web') {
     const nativeBg = variant === 'control-center'
       ? (theme === 'dark' ? 'rgba(0, 0, 0, 0.55)' : 'rgba(40, 40, 40, 0.6)')
-      : getGlassMaterialStyles(material, theme).nativeContainer.backgroundColor
+      : getGlassMaterialStyles(material, theme, tokens).nativeContainer.backgroundColor
 
     const outer: ViewStyle = {
       borderRadius: radiusValue,
@@ -135,7 +135,7 @@ export function getGlassSurfaceStyles(
 
   // Standard material variant
   if (variant === 'standard') {
-    const materialStyles = getGlassMaterialStyles(material, theme)
+    const materialStyles = getGlassMaterialStyles(material, theme, tokens)
 
     const result: GlassSurfaceStyleConfig = {
       outer,
@@ -153,7 +153,7 @@ export function getGlassSurfaceStyles(
   }
 
   // Control Center variant
-  const ccStyles = getGlassControlCenterStyles(theme)
+  const ccStyles = getGlassControlCenterStyles(theme, tokens)
 
   const result: GlassSurfaceStyleConfig = {
     outer,

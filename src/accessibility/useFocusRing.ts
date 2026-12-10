@@ -29,7 +29,8 @@
 
 import { useState, useCallback, useMemo } from 'react'
 import { Platform, type ViewStyle } from 'react-native'
-import { colors } from '../tokens/colors'
+import { defaultTheme, type Theme } from '../theme/createTheme'
+import { useThemeContext } from '../theme/ThemeProvider'
 
 export type FocusRingVariant = 'default' | 'primary' | 'error' | 'inset'
 export type FocusRingSize = 'sm' | 'md' | 'lg'
@@ -87,7 +88,8 @@ function getFocusRingStyle(
   variant: FocusRingVariant,
   size: FocusRingSize,
   customColor?: string,
-  borderRadius?: number
+  borderRadius?: number,
+  { colors }: Theme = defaultTheme
 ): ViewStyle {
   // Get focus color based on variant
   const focusColor = customColor || (() => {
@@ -136,6 +138,7 @@ export function useFocusRing(options: UseFocusRingOptions = {}): UseFocusRingRet
     borderRadius,
   } = options
 
+  const { tokens } = useThemeContext()
   const [isFocused, setIsFocused] = useState(false)
 
   const onFocus = useCallback(() => {
@@ -161,8 +164,8 @@ export function useFocusRing(options: UseFocusRingOptions = {}): UseFocusRingRet
 
   const focusRingStyle = useMemo((): ViewStyle => {
     if (!isFocused || disabled) return {}
-    return getFocusRingStyle(variant, size, color, borderRadius)
-  }, [isFocused, disabled, variant, size, color, borderRadius])
+    return getFocusRingStyle(variant, size, color, borderRadius, tokens)
+  }, [isFocused, disabled, variant, size, color, borderRadius, tokens])
 
   return {
     isFocused,
@@ -176,9 +179,11 @@ export function useFocusRing(options: UseFocusRingOptions = {}): UseFocusRingRet
  */
 export function getFocusRingStyles(
   isFocused: boolean,
-  options: Omit<UseFocusRingOptions, 'disabled' | 'autoDetect'> = {}
+  options: Omit<UseFocusRingOptions, 'disabled' | 'autoDetect'> = {},
+  /** From `useThemeContext().tokens`: the brand's colours. */
+  tokens: Theme = defaultTheme
 ): ViewStyle {
   if (!isFocused) return {}
   const { variant = 'default', size = 'md', color, borderRadius } = options
-  return getFocusRingStyle(variant, size, color, borderRadius)
+  return getFocusRingStyle(variant, size, color, borderRadius, tokens)
 }

@@ -26,8 +26,9 @@ export function getBottomBarStyles(
   level: BottomBarLevel,
   bottomInset: number,
   /** From `useThemeContext().tokens`: the brand's colours. */
-  { colors }: Theme = defaultTheme,
+  tokens: Theme = defaultTheme,
 ): BottomBarStyleConfig {
+  const { colors } = tokens
   const wrapper: ViewStyle = {
     position: Platform.OS === 'web' ? ('fixed' as never) : 'absolute',
     bottom: 0,
@@ -50,7 +51,7 @@ export function getBottomBarStyles(
     justifyContent: 'center',
     paddingHorizontal: spacing[12],
     paddingVertical: spacing[6],
-    ...quietStrip(theme, 'bottom'),
+    ...quietStrip(theme, 'bottom', tokens),
   }
 
   const contentRow: ViewStyle = {

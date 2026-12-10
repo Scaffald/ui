@@ -26,7 +26,7 @@ export function getActionSheetStyles(theme: ResolvedThemeMode, tokens: Theme = d
     maxWidth: 400,
     // The prototype's sheet: the quiet panel, squared off along the bottom
     // edge it rises from. No blur — it is opaque, like every other surface.
-    ...quietPanel(theme),
+    ...quietPanel(theme, tokens),
     borderBottomWidth: 0,
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
