@@ -6,7 +6,6 @@
 
 import type React from 'react'
 import { useThemeContext } from '../../../theme'
-import { colors } from '../../../tokens/colors'
 import { H4 } from '../../Typography/Heading'
 import { Row } from '../../Layout'
 
@@ -21,7 +20,8 @@ export function DashboardWidgetHeader({
   title,
   action,
 }: DashboardWidgetHeaderProps): React.ReactElement {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
 
   return (
     <Row align="center" justify="space-between" style={{ paddingBottom: 4 }}>

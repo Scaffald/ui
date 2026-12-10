@@ -16,17 +16,18 @@
  * ```
  */
 
+import { useMemo } from 'react'
 import { View, Text, StyleSheet, } from 'react-native'
 import { ArrowUp, ArrowDown } from 'lucide-react-native'
 import type { MetricWidgetProps } from './MetricWidget.types'
 import { MiniLinearChart } from '../../Chart'
 import { isEmptySeries } from '../../Chart/MiniLinearChart'
 import { chartAccent } from '../../Chart/chartPalette'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { fontSize, fontWeight, lineHeight, letterSpacing } from '../../../tokens/typography'
+import { fontWeight, letterSpacing } from '../../../tokens/typography'
 import { useThemeContext } from '../../../theme'
 import type { ResolvedThemeMode } from '../../../tokens/colors'
+import type { Theme } from '../../../theme/createTheme'
 
 export function MetricWidget({
   type = 'Chart 01',
@@ -39,8 +40,9 @@ export function MetricWidget({
   chartType = 'linear',
   style,
 }: MetricWidgetProps) {
-  const { theme } = useThemeContext()
-  const styles = getStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const styles = useMemo(() => getStyles(theme, tokens), [theme, tokens])
   // Determine if chart should be shown. An empty or all-zero series still
   // holds the chart's slot, as a quiet dashed baseline (MiniLinearChart), and
   // the change badge goes: "0% —" beside nothing is noise (Scaffald/SaaS#1119).
@@ -110,7 +112,7 @@ export function MetricWidget({
               data={chartData || []}
               shadow={type === 'Chart 01' || type === 'Chart 02'}
               // One accent for every KPI line: the data palette's teal.
-              color={chartAccent(theme)}
+              color={chartAccent(theme, tokens)}
             />
           </View>
         )}
@@ -119,7 +121,8 @@ export function MetricWidget({
   )
 }
 
-function getStyles(theme: ResolvedThemeMode) {
+function getStyles(theme: ResolvedThemeMode, tokens: Theme) {
+  const { colors, fontSize, lineHeight } = tokens
   return StyleSheet.create({
   container: {
     flexDirection: 'column',
