@@ -93,7 +93,7 @@ function ArrowButton({
                 : 'transparent',
         },
         interactiveWebBase(!enabled),
-        isFocusVisible ? focusRing(theme) : null,
+        isFocusVisible ? focusRing(theme, undefined, tokens) : null,
       ]}
     >
       <Icon size={ARROW_ICON_SIZE} color={ink} />
@@ -143,7 +143,7 @@ function Dot({
   on: string
   off: string
 }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const { isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
   return (
     <Pressable
@@ -163,7 +163,7 @@ function Dot({
           backgroundColor: active ? on : off,
         },
         onPress ? interactiveWebBase(false) : null,
-        isFocusVisible ? focusRing(theme) : null,
+        isFocusVisible ? focusRing(theme, undefined, tokens) : null,
       ]}
     />
   )

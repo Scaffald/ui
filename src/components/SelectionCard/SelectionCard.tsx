@@ -88,7 +88,7 @@ export function SelectionCard({
   // The leading disc: a hairline circle one step off the card fill.
   const featuredIconTheme: ViewStyle = {
     backgroundColor: colors.bg[theme].subtle,
-    borderColor: getSurfaceHairline(theme),
+    borderColor: getSurfaceHairline(theme, tokens),
   }
 
   const handlePress = () => {
@@ -113,19 +113,19 @@ export function SelectionCard({
     const baseStyles: ViewStyle[] = [styles.card, themed.card, getStateTransition()]
     const interactive = !disabled
 
-    let backgroundColor = getSurfaceFill(theme)
-    let borderColor = getSurfaceHairline(theme)
+    let backgroundColor = getSurfaceFill(theme, tokens)
+    let borderColor = getSurfaceHairline(theme, tokens)
     if (selected && interactive) {
       backgroundColor = colors.bg[theme].selected
       borderColor = colors.border[theme].selected
     } else if (isHovered && interactive) {
-      backgroundColor = getSurfaceHoverFill(theme)
+      backgroundColor = getSurfaceHoverFill(theme, tokens)
       borderColor = colors.border[theme].emphasis
     }
     baseStyles.push({ backgroundColor, borderColor, borderWidth: 1 })
 
     if (focusVisible && isFocused && interactive) {
-      baseStyles.push(getFocusRingStyle(theme, true))
+      baseStyles.push(getFocusRingStyle(theme, true, undefined, tokens))
     }
 
     if (disabled) {
@@ -137,7 +137,7 @@ export function SelectionCard({
     }
 
     return baseStyles
-  }, [theme, colors, themed, isHovered, disabled, isFocused, focusVisible, selected])
+  }, [theme, tokens, colors, themed, isHovered, disabled, isFocused, focusVisible, selected])
 
   // Render leading content based on type or custom content
   const renderLeadingContent = () => {
@@ -251,8 +251,8 @@ export function SelectionCard({
             styles.expandedContent,
             themed.expandedContent,
             {
-              backgroundColor: getSurfaceFill(theme),
-              borderColor: selected && !disabled ? colors.border[theme].selected : getSurfaceHairline(theme),
+              backgroundColor: getSurfaceFill(theme, tokens),
+              borderColor: selected && !disabled ? colors.border[theme].selected : getSurfaceHairline(theme, tokens),
             },
           ]}
         >

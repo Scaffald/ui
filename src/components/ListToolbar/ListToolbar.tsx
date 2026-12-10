@@ -294,7 +294,7 @@ function FilterTrigger({
               ? colors.bg[theme].subtle
               : colors.bg[theme].default,
         },
-        navFocusRing(theme, isFocusVisible),
+        navFocusRing(theme, isFocusVisible, undefined, tokens),
       ]}
     >
       <Filter size={16} strokeWidth={2} color={colors.icon[theme].subtle} />
@@ -351,7 +351,7 @@ function FilterChip({ chip }: { chip: ListToolbarFilterChip }) {
         onPress={chip.onPress}
         {...label.interactiveProps}
         accessibilityRole="button"
-        style={[styles.chipLabel, { borderRadius: radius.xs }, navWebBase(), navFocusRing(theme, label.isFocusVisible)]}
+        style={[styles.chipLabel, { borderRadius: radius.xs }, navWebBase(), navFocusRing(theme, label.isFocusVisible, undefined, tokens)]}
       >
         <Text
           numberOfLines={1}
@@ -376,7 +376,7 @@ function FilterChip({ chip }: { chip: ListToolbarFilterChip }) {
           // comfortable minimum, on a control whose entire job is to
           // be tapped. The glyph stays small; only the target grows.
           {...hitSlopProps(16)}
-          style={[styles.chipClear, { borderRadius: radius.xs }, navWebBase(), navFocusRing(theme, clear.isFocusVisible)]}
+          style={[styles.chipClear, { borderRadius: radius.xs }, navWebBase(), navFocusRing(theme, clear.isFocusVisible, undefined, tokens)]}
         >
           <X
             size={12}
@@ -400,7 +400,7 @@ function ClearAll({ onPress }: { onPress: () => void }) {
       accessibilityRole="button"
       accessibilityLabel="Clear all filters"
       {...hitSlopProps(8)}
-      style={[styles.chipLabel, { borderRadius: radius.xs }, navWebBase(), navFocusRing(theme, isFocusVisible)]}
+      style={[styles.chipLabel, { borderRadius: radius.xs }, navWebBase(), navFocusRing(theme, isFocusVisible, undefined, tokens)]}
     >
       <Text
         style={{

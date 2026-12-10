@@ -6,6 +6,7 @@ import type { ViewStyle } from 'react-native'
 import { getSurfaceDivider, getSurfaceFill } from '../Card/surface'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { borderWidth } from '../../tokens/borders'
 import type { ModalActionsOrientation } from './ModalActions.types'
 
@@ -17,7 +18,8 @@ export interface ModalActionsStyleConfig {
 
 export function getModalActionsStyles(
   orientation: ModalActionsOrientation = 'center',
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
 ): ModalActionsStyleConfig {
   // Base container styles
   const baseContainer: ViewStyle = {
@@ -26,8 +28,8 @@ export function getModalActionsStyles(
     paddingHorizontal: spacing[24],
     paddingVertical: spacing[16],
     borderTopWidth: borderWidth.thin,
-    borderTopColor: getSurfaceDivider(theme),
-    backgroundColor: getSurfaceFill(theme),
+    borderTopColor: getSurfaceDivider(theme, tokens),
+    backgroundColor: getSurfaceFill(theme, tokens),
     gap: spacing[12],
   }
 

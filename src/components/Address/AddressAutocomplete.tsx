@@ -36,7 +36,7 @@ function ResultItem({
       onPress={onSelect}
       {...hoverProps}
       {...optionProps}
-      style={({ pressed }) => getMenuItemStyle(theme, { active: active || isHovered, pressed })}
+      style={({ pressed }) => getMenuItemStyle(theme, { active: active || isHovered, pressed }, tokens)}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[8] }}>
         <MapPin size={14} color={colors.icon[theme].muted} />

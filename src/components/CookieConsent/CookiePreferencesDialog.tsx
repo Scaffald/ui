@@ -129,7 +129,7 @@ export function CookiePreferencesDialog() {
 
   if (!isPreferencesOpen) return null
 
-  const borderColor = getSurfaceDivider(theme)
+  const borderColor = getSurfaceDivider(theme, tokens)
 
   return (
     <Modal
@@ -157,7 +157,7 @@ export function CookiePreferencesDialog() {
           <View
             style={{
               // The modal level of the shared surface language.
-              ...getSurfaceStyle(theme, 'modal'),
+              ...getSurfaceStyle(theme, 'modal', tokens),
               padding: spacing[16],
               maxHeight: 600,
             }}

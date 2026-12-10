@@ -25,7 +25,7 @@ export function getAlertStyles(
       justifyContent: 'center',
       alignItems: 'center',
       // The one scrim every dialog, sheet and alert shares.
-      backgroundColor: getScrimColor(theme),
+      backgroundColor: getScrimColor(theme, tokens),
     },
 
     // ── Glass card container ───────────────────────────────────────
@@ -36,7 +36,7 @@ export function getAlertStyles(
       // where it cannot.
       backgroundColor: Platform.OS === 'web' ? colors.bg[theme].glassRegular : colors.bg[theme].glassThick,
       borderWidth: theme === 'dark' ? 1 : 0,
-      borderColor: getSurfaceHairline(theme),
+      borderColor: getSurfaceHairline(theme, tokens),
       padding: 14,
       gap: 10,
       ...shadows.iosSheet,

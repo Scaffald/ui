@@ -45,7 +45,7 @@ export function NotificationTag({
   testID,
 }: NotificationTagProps) {
   const { theme, tokens } = useThemeContext()
-  const c = getStatusTone(tone, theme)
+  const c = getStatusTone(tone, theme, tokens)
   const s = getSizeStyles(tokens)[size]
   return (
     <Row

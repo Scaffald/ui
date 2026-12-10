@@ -634,6 +634,8 @@ export { Input, PasswordInput, TextArea, KeyboardDoneAccessory, needsDoneAccesso
 export {
   fieldSizes,
   fieldRadius,
+  getFieldSizes,
+  getFieldRadius,
   fieldStackGap,
   getFieldPalette,
   getFieldFocusRing,

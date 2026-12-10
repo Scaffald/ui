@@ -90,7 +90,7 @@ export function ModalHeader({
             return [
               styles.closeButton,
               getStateTransition(),
-              (hovered || pressed) && { backgroundColor: getSurfaceHoverFill(theme) },
+              (hovered || pressed) && { backgroundColor: getSurfaceHoverFill(theme, tokens) },
               closeButtonStyle,
             ]
           }}

@@ -37,8 +37,9 @@ export function getPopoverStyles(
   width?: number | 'auto' | 'trigger',
   triggerWidth?: number,
   variant: 'default' | 'glass' = 'default',
-  { borderRadius }: Theme = defaultTheme
+  tokens: Theme = defaultTheme
 ): PopoverStyleConfig {
+  const { borderRadius } = tokens
 
   let popoverWidth: number | 'auto' | undefined
   if (width === 'trigger' && triggerWidth) {
@@ -61,7 +62,7 @@ export function getPopoverStyles(
       position: 'absolute',
       width: popoverWidth,
       maxWidth,
-      ...getSurfaceStyle(theme, 'overlay'),
+      ...getSurfaceStyle(theme, 'overlay', tokens),
     },
     content: {
       overflow: 'hidden',
@@ -73,13 +74,16 @@ export function getPopoverStyles(
 /**
  * Get popover header styles
  */
-export function getPopoverHeaderStyles(theme: ResolvedThemeMode): PopoverHeaderStyleConfig {
+export function getPopoverHeaderStyles(
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
+): PopoverHeaderStyleConfig {
   return {
     header: {
       paddingHorizontal: spacing[12],
       paddingVertical: spacing[8],
       borderBottomWidth: borderWidth.thin,
-      borderBottomColor: getSurfaceDivider(theme),
+      borderBottomColor: getSurfaceDivider(theme, tokens),
     },
     headerContent: {
       flexDirection: 'row',
@@ -105,7 +109,8 @@ export function getPopoverContentStyles(): PopoverContentStyleConfig {
  */
 export function getPopoverFooterStyles(
   theme: ResolvedThemeMode,
-  align: 'left' | 'center' | 'right' | 'space-between'
+  align: 'left' | 'center' | 'right' | 'space-between',
+  tokens: Theme = defaultTheme
 ): PopoverFooterStyleConfig {
   const alignMap = {
     left: 'flex-start',
@@ -123,7 +128,7 @@ export function getPopoverFooterStyles(
       paddingHorizontal: spacing[12],
       paddingVertical: spacing[8],
       borderTopWidth: borderWidth.thin,
-      borderTopColor: getSurfaceDivider(theme),
+      borderTopColor: getSurfaceDivider(theme, tokens),
     },
   }
 }

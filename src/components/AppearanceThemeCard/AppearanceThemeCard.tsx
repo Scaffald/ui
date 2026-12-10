@@ -284,8 +284,8 @@ export function AppearanceThemeCard({
       style={({ pressed }) => [
         styles.container,
         !selected && isHovered && !disabled && { borderColor: colors.border[theme].emphasis },
-        !selected && pressed && !disabled && { borderColor: colors.border[theme].emphasis, backgroundColor: getSurfaceHoverFill(theme) },
-        focusVisible && isFocused && !disabled && getFocusRingStyle(theme, true),
+        !selected && pressed && !disabled && { borderColor: colors.border[theme].emphasis, backgroundColor: getSurfaceHoverFill(theme, tokens) },
+        focusVisible && isFocused && !disabled && getFocusRingStyle(theme, true, undefined, tokens),
         disabled && { opacity: 0.5 },
         style,
       ]}

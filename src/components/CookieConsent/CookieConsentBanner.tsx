@@ -85,7 +85,7 @@ export function CookieConsentBanner({
           width: '100%',
           maxWidth,
           // The overlay level of the shared surface language.
-          ...getSurfaceStyle(theme, 'overlay'),
+          ...getSurfaceStyle(theme, 'overlay', tokens),
           padding: spacing[16],
         }}
       >

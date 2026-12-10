@@ -179,7 +179,7 @@ export function Toast({
       paddingVertical: spacing[12],
       paddingLeft: spacing[12],
       paddingRight: spacing[8],
-      ...getShadowStyle('l'),
+      ...getShadowStyle('l', tokens),
     }),
     [variantColors, tokens]
   )

@@ -128,7 +128,7 @@ function PaginationNavButton({
             borderColor: disabled ? colors.border[theme].disabled : colors.border[theme].default,
           },
           interactiveWebBase(disabled),
-          isFocusVisible && focusRing(theme),
+          isFocusVisible && focusRing(theme, undefined, tokens),
           style,
         ]
       }}
@@ -207,7 +207,7 @@ function PaginationPageButton({
             borderColor: c.border,
           },
           interactiveWebBase(disabled),
-          isFocusVisible && focusRing(theme),
+          isFocusVisible && focusRing(theme, undefined, tokens),
           style,
         ]
       }}

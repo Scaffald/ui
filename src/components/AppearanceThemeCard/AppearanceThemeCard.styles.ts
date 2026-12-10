@@ -34,9 +34,9 @@ export function getAppearanceThemeCardStyles(
     width: 160,
     borderRadius: borderRadius.l,
     overflow: 'hidden',
-    backgroundColor: getSurfaceFill(theme),
+    backgroundColor: getSurfaceFill(theme, tokens),
     borderWidth: selected && Platform.OS !== 'web' ? 2 : 1,
-    borderColor: selected ? colors.border[theme].selected : getSurfaceHairline(theme),
+    borderColor: selected ? colors.border[theme].selected : getSurfaceHairline(theme, tokens),
     ...(selected && Platform.OS === 'web'
       ? ({ boxShadow: `0 0 0 1px ${colors.border[theme].selected}` } as ViewStyle)
       : null),
@@ -49,7 +49,7 @@ export function getAppearanceThemeCardStyles(
     height: 100,
     overflow: 'hidden',
     borderBottomWidth: 1,
-    borderBottomColor: getSurfaceDivider(theme),
+    borderBottomColor: getSurfaceDivider(theme, tokens),
   }
 
   const previewLight: ViewStyle = {

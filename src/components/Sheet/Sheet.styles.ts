@@ -51,8 +51,9 @@ export function getSheetStyles(
   theme: ResolvedThemeMode,
   sheetHeight: number,
   isAutoHeight: boolean,
-  { colors, borderRadius }: Theme = defaultTheme
+  tokens: Theme = defaultTheme
 ): SheetStyleConfig {
+  const { colors, borderRadius } = tokens
   return {
     overlay: {
       flex: 1,
@@ -61,7 +62,7 @@ export function getSheetStyles(
     backdrop: {
       ...StyleSheet.absoluteFill,
       // The one scrim every dialog, sheet and alert shares.
-      backgroundColor: getScrimColor(theme),
+      backgroundColor: getScrimColor(theme, tokens),
     },
     container: {
       height: isAutoHeight ? undefined : sheetHeight,
@@ -71,7 +72,7 @@ export function getSheetStyles(
       flexShrink: 1,
       // The modal level of the shared surface language, rounded on the edge
       // that faces the content only.
-      ...getSurfaceStyle(theme, 'modal'),
+      ...getSurfaceStyle(theme, 'modal', tokens),
       borderRadius: 0,
       borderTopLeftRadius: borderRadius.l,
       borderTopRightRadius: borderRadius.l,
@@ -97,14 +98,15 @@ export function getSheetStyles(
  */
 export function getSheetHeaderStyles(
   theme: ResolvedThemeMode,
-  { colors, borderRadius }: Theme = defaultTheme
+  tokens: Theme = defaultTheme
 ): SheetHeaderStyleConfig {
+  const { colors, borderRadius } = tokens
   return {
     header: {
       paddingHorizontal: spacing[16],
       paddingVertical: spacing[12],
       borderBottomWidth: borderWidth.thin,
-      borderBottomColor: getSurfaceDivider(theme),
+      borderBottomColor: getSurfaceDivider(theme, tokens),
     },
     headerContent: {
       flexDirection: 'row',
@@ -204,7 +206,8 @@ export function getSheetContentStyles(
 export function getSheetFooterStyles(
   theme: ResolvedThemeMode,
   align: 'left' | 'center' | 'right' | 'space-between',
-  bottomInset = 0
+  bottomInset = 0,
+  tokens: Theme = defaultTheme
 ): SheetFooterStyleConfig {
   const alignMap = {
     left: 'flex-start',
@@ -223,7 +226,7 @@ export function getSheetFooterStyles(
       paddingTop: spacing[12],
       paddingBottom: spacing[12] + bottomInset,
       borderTopWidth: borderWidth.thin,
-      borderTopColor: getSurfaceDivider(theme),
+      borderTopColor: getSurfaceDivider(theme, tokens),
     },
   }
 }

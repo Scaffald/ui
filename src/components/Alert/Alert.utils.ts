@@ -58,7 +58,7 @@ export const getBackgroundColor = (
     case 'filled':
       return tone.solid
     default:
-      return getSurfaceFill(theme)
+      return getSurfaceFill(theme, tokens)
   }
 }
 
@@ -71,7 +71,7 @@ export const getBorderColor = (
 ): string => {
   if (variant === 'filled') return getStatusTone(theme, type, tokens).solid
   if (variant === 'light') return getStatusTone(theme, type, tokens).border
-  return getSurfaceHairline(theme)
+  return getSurfaceHairline(theme, tokens)
 }
 
 /**

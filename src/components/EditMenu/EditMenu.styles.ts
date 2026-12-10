@@ -27,7 +27,7 @@ export function getEditMenuStyles(
     // Glass background: translucent where the blur reads through it (web),
     // near-opaque where it cannot. A hairline edges it in dark.
     backgroundColor: Platform.OS === 'web' ? colors.bg[theme].glassRegular : colors.bg[theme].glassThick,
-    ...(theme === 'dark' ? { borderWidth: 1, borderColor: getSurfaceHairline(theme) } : null),
+    ...(theme === 'dark' ? { borderWidth: 1, borderColor: getSurfaceHairline(theme, tokens) } : null),
   }
 
   // Apply backdrop-filter on web

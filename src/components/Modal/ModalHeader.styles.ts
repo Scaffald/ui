@@ -36,8 +36,8 @@ export function getModalHeaderStyles(
     paddingTop: spacing[20],
     paddingBottom: spacing[16],
     borderBottomWidth: borderWidth.thin,
-    borderBottomColor: getSurfaceDivider(theme),
-    backgroundColor: getSurfaceFill(theme),
+    borderBottomColor: getSurfaceDivider(theme, tokens),
+    backgroundColor: getSurfaceFill(theme, tokens),
     gap: spacing[12],
     position: 'relative',
   }
@@ -48,10 +48,10 @@ export function getModalHeaderStyles(
     height: spacing[40],
     borderRadius: borderRadius.l,
     borderWidth: borderWidth.thin,
-    borderColor: getSurfaceHairline(theme),
+    borderColor: getSurfaceHairline(theme, tokens),
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: getSurfaceFill(theme),
+    backgroundColor: getSurfaceFill(theme, tokens),
   }
 
   // Text container

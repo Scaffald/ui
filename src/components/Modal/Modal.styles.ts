@@ -6,6 +6,7 @@ import type { ViewStyle, DimensionValue } from 'react-native'
 import { Platform, StyleSheet } from 'react-native'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { getScrimColor, getSurfaceStyle, surfaceMotion } from '../Card/surface'
 
 export interface ModalStyleConfig {
@@ -16,9 +17,10 @@ export interface ModalStyleConfig {
 
 export function getModalStyles(
   theme: ResolvedThemeMode = 'light',
-  width: number | string = 520
+  width: number | string = 520,
+  tokens: Theme = defaultTheme
 ): ModalStyleConfig {
-  const scrim = getScrimColor(theme)
+  const scrim = getScrimColor(theme, tokens)
 
   return {
     overlay: {
@@ -41,7 +43,7 @@ export function getModalStyles(
       // The modal level of the shared surface language: card fill, 7px
       // corners, the deepest shadow; a hairline in dark, where the shadow
       // cannot be seen.
-      ...getSurfaceStyle(theme, 'modal'),
+      ...getSurfaceStyle(theme, 'modal', tokens),
       ...(Platform.OS === 'web'
         ? ({
             transition: `opacity ${surfaceMotion.enter}ms ${surfaceMotion.easing}, transform ${surfaceMotion.enter}ms ${surfaceMotion.easing}`,

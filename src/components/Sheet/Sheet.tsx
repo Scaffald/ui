@@ -613,9 +613,9 @@ export function SheetFooter({
   style,
   testID,
 }: SheetFooterProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const bottomInset = useBottomInset()
-  const styles = getSheetFooterStyles(theme, align, bottomInset)
+  const styles = getSheetFooterStyles(theme, align, bottomInset, tokens)
 
   const registerFooter = useContext(SheetContext)?.registerFooter
   useEffect(() => registerFooter?.(), [registerFooter])

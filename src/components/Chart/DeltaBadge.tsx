@@ -33,7 +33,7 @@ export function DeltaBadge({
 
   // Soft washes from the shared status palette, per theme. A flat delta is
   // neutral grey, never a coloured "0%".
-  const tone = getStatusTone(isPositive ? 'success' : isNegative ? 'error' : 'neutral', theme)
+  const tone = getStatusTone(isPositive ? 'success' : isNegative ? 'error' : 'neutral', theme, tokens)
   const badgeColor = isNegative || isPositive ? tone.softFg : colors.text[theme].tertiary
   const bgColor = tone.softBg
 

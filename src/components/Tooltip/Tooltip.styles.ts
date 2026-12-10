@@ -94,7 +94,7 @@ export function getTooltipStyles(
     borderRadius: isRich ? borderRadius.l : borderRadius.m,
     overflow: 'hidden',
     ...(tone.border ? { borderWidth: borderWidth.thin, borderColor: tone.border } : null),
-    ...getShadowStyle(isRich ? 'l' : 's'),
+    ...getShadowStyle(isRich ? 'l' : 's', tokens),
   }
 
   // Default content styles (single text content)
