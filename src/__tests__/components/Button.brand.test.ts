@@ -51,6 +51,14 @@ describe('Button and a brand', () => {
     // The ring is drawn on web only; where it is drawn, it is the brand's.
     const ring = JSON.stringify(focusRingStyle('light', undefined, brand))
     expect(ring === '{}' || ring.includes(brand.colors.border.light.focus)).toBe(true)
-    expect(brand.colors.border.light.focus).toBe('#07877a') // primary[500]
+    // Whichever step of primary the kit's focus border is, the brand's is the
+    // same step of its own ramp. Looked up, not written down: the kit retunes
+    // that step from time to time, and the theme follows it by itself.
+    const step = (Object.keys(colors.primary) as unknown as (keyof typeof colors.primary)[]).find(
+      (key) => colors.primary[key] === colors.border.light.focus
+    )
+    expect(step).toBeDefined()
+    expect(brand.colors.border.light.focus).toBe(brand.colors.primary[step as keyof typeof colors.primary])
+    expect(brand.colors.border.light.focus).not.toBe(colors.border.light.focus)
   })
 })
