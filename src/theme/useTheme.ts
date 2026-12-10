@@ -91,7 +91,7 @@ export function useTheme(): ThemeObject {
       font: tokens.font,
       vibrantText: glassVibrantColors[theme],
       glassMaterial: (material: GlassMaterial) =>
-        getGlassMaterialStyles(material, theme),
+        getGlassMaterialStyles(material, theme, tokens),
     }),
     [theme, tokens]
   )
