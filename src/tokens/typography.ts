@@ -622,7 +622,8 @@ export const typographyVariants = {
 
 /**
  * The kicker: the small uppercase, letter-spaced label above a title or a
- * figure — and the only uppercase text style in the kit.
+ * figure, and over a section of the sidebar — and the only uppercase text
+ * style in the kit. Field labels and filter headings are sentence case.
  *
  * 11 / 16, medium, +0.8 tracking, uppercase. It carries no `fontFamily` and no
  * colour: `Text` picks the face for the weight, and the caller picks the ink

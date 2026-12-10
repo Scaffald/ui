@@ -170,15 +170,14 @@ function CheckboxGroupControl({
   return (
     <>
       <Text
-        // A section kicker is a title: it stops at the title ceiling rather
+        // A section heading is a title: it stops at the title ceiling rather
         // than growing as large as the options under it (Scaffald/SaaS#1580).
+        // Sentence case, not a kicker (Scaffald/SaaS#1538).
         maxFontSizeMultiplier={maxFontSizeMultiplier.title}
         style={{
           fontSize: 13,
-          fontWeight: '700',
-          textTransform: 'uppercase',
-          letterSpacing: 1,
-          color: colors.text[theme].tertiary,
+          fontWeight: '600',
+          color: colors.text[theme].secondary,
         }}
       >
         {control.label}
@@ -249,10 +248,8 @@ function RangeControl({
           maxFontSizeMultiplier={maxFontSizeMultiplier.title}
           style={{
             fontSize: 13,
-            fontWeight: '700',
-            textTransform: 'uppercase',
-            letterSpacing: 1,
-            color: colors.text[theme].tertiary,
+            fontWeight: '600',
+            color: colors.text[theme].secondary,
           }}
         >
           {control.label}
