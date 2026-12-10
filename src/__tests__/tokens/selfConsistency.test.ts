@@ -100,6 +100,20 @@ describe('one kicker style', () => {
       expect(file).not.toMatch(/textTransform:\s*'uppercase'/)
     }
   )
+
+  // The decision on Scaffald/SaaS#1538: a sidebar section heading is a
+  // kicker; a filter-sheet heading is sentence case.
+  it('the sidebar section heading spreads it', () => {
+    const file = read('components/Sidebar/SidebarMenuItem.styles.ts')
+    expect(file).toContain('...typography.kicker')
+    expect(file).not.toMatch(/textTransform:\s*'uppercase'/)
+  })
+
+  it('filter-sheet headings are not uppercase', () => {
+    expect(read('components/BottomBar/hooks/useFilterSheet.tsx')).not.toMatch(
+      /textTransform:\s*'uppercase'/
+    )
+  })
 })
 
 describe('comments match values', () => {
