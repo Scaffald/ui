@@ -16,7 +16,7 @@ import { ArrowRight } from 'lucide-react-native'
 import { Pressable, StyleSheet, View, type PressableStateCallbackType } from 'react-native'
 // From the provider module, not the `theme` barrel: TextLink.test.tsx mocks the
 // barrel with a context that has no `tokens`.
-import { useThemeContext } from '../../theme/ThemeProvider'
+import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
 import { duration, easing } from '../../tokens/animations'
 import { fontWeight } from '../../tokens/typography'

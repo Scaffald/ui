@@ -22,9 +22,19 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Tabs } from '../index'
 
-vi.mock('../../../theme', () => ({
-  useThemeContext: () => ({ theme: 'light' }),
-}))
+// The real hook warns outside a provider, and these tests count warnings.
+vi.mock('../../../theme', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../theme')>()
+  return {
+    ...actual,
+    useThemeContext: () => ({
+      theme: 'light',
+      setTheme: () => {},
+      toggleTheme: () => {},
+      tokens: actual.defaultTheme,
+    }),
+  }
+})
 
 let warn: ReturnType<typeof vi.spyOn>
 

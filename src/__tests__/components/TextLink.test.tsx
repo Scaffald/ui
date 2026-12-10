@@ -3,10 +3,6 @@ import { render, fireEvent } from '@testing-library/react-native'
 import { describe, it, expect, vi } from 'vitest'
 import { TextLink } from '../../components/TextLink'
 
-vi.mock('../../theme', () => ({
-  useThemeContext: () => ({ theme: 'light' }),
-}))
-
 describe('TextLink', () => {
   it('renders its text as a link and presses through', () => {
     const onPress = vi.fn()
