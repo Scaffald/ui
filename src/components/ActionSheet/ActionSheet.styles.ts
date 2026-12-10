@@ -4,12 +4,12 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { quietPanel } from '../../tokens/surfaces'
 
-export function getActionSheetStyles(theme: ResolvedThemeMode) {
+export function getActionSheetStyles(theme: ResolvedThemeMode, tokens: Theme = defaultTheme) {
+  const { colors, borderRadius } = tokens
   const overlay: ViewStyle = {
     position: 'absolute',
     top: 0,
@@ -26,7 +26,7 @@ export function getActionSheetStyles(theme: ResolvedThemeMode) {
     maxWidth: 400,
     // The prototype's sheet: the quiet panel, squared off along the bottom
     // edge it rises from. No blur — it is opaque, like every other surface.
-    ...quietPanel(theme),
+    ...quietPanel(theme, tokens),
     borderBottomWidth: 0,
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,

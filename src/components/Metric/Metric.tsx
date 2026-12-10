@@ -20,18 +20,18 @@
  */
 
 import { Children, isValidElement } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet, View, type TextStyle } from 'react-native'
 import { useThemeContext } from '../../theme'
+import type { Theme } from '../../theme/createTheme'
 import { useResponsive } from '../../hooks/useResponsive'
-import { colors } from '../../tokens/colors'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
 import { Text } from '../Typography/Text'
 import { Skeleton } from '../Skeleton'
 import { MiniLinearChart } from '../Chart/MiniLinearChart'
 import type { MetricBlockProps, MetricRowProps, MetricTone } from './Metric.types'
 
-function toneColor(tone: MetricTone, theme: 'light' | 'dark') {
+function toneColor(tone: MetricTone, theme: 'light' | 'dark', { colors }: Theme) {
   if (tone === 'positive') return colors.fg[theme].success
   if (tone === 'negative') return colors.fg[theme].error
   if (tone === 'attention') return colors.text[theme].attention
@@ -54,7 +54,8 @@ export function MetricBlock({
   style,
   testID,
 }: MetricBlockProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, lineHeight, typography } = tokens
   const blank = isBlank(value)
 
   const figure = loading ? (
@@ -94,7 +95,7 @@ export function MetricBlock({
       }
     >
       <Text
-        style={[typography.kicker, { color: colors.text[theme].tertiary }]}
+        style={[typography.kicker as TextStyle, { color: colors.text[theme].tertiary }]}
         numberOfLines={2}
       >
         {label}
@@ -117,7 +118,7 @@ export function MetricBlock({
             style={{
               fontSize: fontSize.sm,
               lineHeight: lineHeight.sm,
-              color: toneColor(tone, theme),
+              color: toneColor(tone, theme, tokens),
               fontVariant: ['lining-nums', 'tabular-nums'],
             }}
           >
@@ -167,7 +168,8 @@ export function MetricRow({
   style,
   testID,
 }: MetricRowProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const { width } = useResponsive()
   // The quieter dark step: border.dark.default is a control edge, too bright
   // for a rule between figures.

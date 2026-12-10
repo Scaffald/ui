@@ -5,7 +5,6 @@
 
 import { View, StyleSheet, Platform } from 'react-native'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 import { Spinner } from '../Spinner'
 import type { LoadingOverlayProps } from './LoadingOverlay.types'
 
@@ -17,7 +16,8 @@ export function LoadingOverlay({
   style,
   accessibilityLabel = 'Loading',
 }: LoadingOverlayProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const wash =
     dimOpacity !== undefined ? `rgba(0,0,0,${dimOpacity})` : colors.bg[theme].glass
   return (

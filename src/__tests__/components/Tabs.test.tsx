@@ -8,11 +8,6 @@ import { describe, it, expect, vi } from 'vitest'
 import { Tabs } from '../../components/Tabs'
 import type { TabType, TabColor, TabSize, TabOrientation } from '../../components/Tabs'
 
-// Mock ThemeProvider
-vi.mock('../../theme', () => ({
-  useThemeContext: () => ({ theme: 'light' }),
-}))
-
 // Mock icon component for testing
 const MockIcon = ({ size, color }: { size: number; color: string }) => <></>
 

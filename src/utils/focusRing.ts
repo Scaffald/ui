@@ -26,13 +26,14 @@
  */
 
 import { Platform, type ViewStyle } from 'react-native'
-import { boxShadows, focusRing } from '../tokens/shadows'
+import type { boxShadows as kitBoxShadows } from '../tokens/shadows'
+import { defaultTheme, type Theme } from '../theme/createTheme'
 import type { ResolvedThemeMode } from '../tokens/colors'
 
 export type ShadowType = 'base' | 'button' | 'card' | 'dropdown'
 
 /** Map semantic shadow types to boxShadow token keys */
-const shadowTypeToBoxShadow: Record<ShadowType, keyof typeof boxShadows> = {
+const shadowTypeToBoxShadow: Record<ShadowType, keyof typeof kitBoxShadows> = {
   base: 'xs',
   button: 'button',
   card: 's',
@@ -50,13 +51,15 @@ const shadowTypeToBoxShadow: Record<ShadowType, keyof typeof boxShadows> = {
  * @param shadowType - Type of shadow to apply with focus ring
  * @param theme - Current theme. With it the ring is `focusRing[theme]` (a
  *   page-coloured gap, then teal); without it, the theme-neutral `focusBase`.
+ * @param tokens - From `useThemeContext().tokens`: the brand's ring and shadows.
  * @returns ViewStyle with focus ring or empty object
  */
 export function getFocusRingStyle(
   isFocused: boolean,
   disabled: boolean = false,
   shadowType: 'base' | 'button' = 'base',
-  theme?: ResolvedThemeMode
+  theme?: ResolvedThemeMode,
+  { boxShadows, focusRing }: Theme = defaultTheme
 ): ViewStyle {
   // Don't show focus ring if not focused, disabled, or on native
   if (!isFocused || disabled || Platform.OS !== 'web') {
@@ -82,7 +85,8 @@ export function getFocusRingStyle(
  */
 export function getPlatformShadowStyle(
   shadowType: ShadowType,
-  _theme?: ResolvedThemeMode
+  _theme?: ResolvedThemeMode,
+  { boxShadows }: Theme = defaultTheme
 ): ViewStyle {
   return Platform.select({
     web: {
@@ -111,10 +115,12 @@ export function getCombinedFocusStyle(
   isFocused: boolean,
   disabled: boolean,
   shadowType: ShadowType,
-  theme?: ResolvedThemeMode
+  theme?: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
 ): ViewStyle {
+  const { boxShadows, focusRing } = tokens
   if (Platform.OS !== 'web') {
-    return getPlatformShadowStyle(shadowType, theme)
+    return getPlatformShadowStyle(shadowType, theme, tokens)
   }
 
   // On web, combine base shadow with focus ring if focused

@@ -28,10 +28,9 @@
 
 import { forwardRef, useState, useCallback } from 'react'
 import { View, Text, Pressable, StyleSheet, Platform, type ViewProps } from 'react-native'
-import { colors } from '../tokens/colors'
 import { spacing } from '../tokens/spacing'
-import { borderRadius } from '../tokens/borders'
-import { fontSize, fontWeight } from '../tokens/typography'
+import { fontWeight } from '../tokens/typography'
+import { useThemeContext } from '../theme/ThemeProvider'
 
 export interface SkipLinkProps extends Omit<ViewProps, 'children'> {
   /**
@@ -55,6 +54,8 @@ export interface SkipLinkProps extends Omit<ViewProps, 'children'> {
  */
 export const SkipLink = forwardRef<View, SkipLinkProps>(
   function SkipLink({ children, targetId, onSkip, style, ...props }, ref) {
+    const { tokens } = useThemeContext()
+    const { colors, borderRadius, fontSize } = tokens
     const [isFocused, setIsFocused] = useState(false)
 
     const handlePress = useCallback(() => {
@@ -95,13 +96,14 @@ export const SkipLink = forwardRef<View, SkipLinkProps>(
           accessibilityLabel={children}
           style={({ pressed }) => [
             styles.link,
-            pressed && styles.linkPressed,
+            { backgroundColor: colors.primary[500], borderRadius: borderRadius.m },
+            pressed && { backgroundColor: colors.primary[600] },
           ]}
           {...(Platform.OS === 'web' && {
             href: `#${targetId}`,
           })}
         >
-          <Text style={styles.linkText}>{children}</Text>
+          <Text style={[styles.linkText, { color: colors.white, fontSize: fontSize.md }]}>{children}</Text>
         </Pressable>
       </View>
     )
@@ -127,17 +129,10 @@ const styles = StyleSheet.create({
     borderWidth: 0,
   },
   link: {
-    backgroundColor: colors.primary[500],
     paddingHorizontal: spacing[16],
     paddingVertical: spacing[12],
-    borderRadius: borderRadius.m,
-  },
-  linkPressed: {
-    backgroundColor: colors.primary[600],
   },
   linkText: {
-    color: colors.white,
-    fontSize: fontSize.md,
     fontWeight: fontWeight.semibold,
   },
 })

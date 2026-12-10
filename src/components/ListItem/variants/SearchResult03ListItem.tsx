@@ -18,8 +18,6 @@ import { View, Text, Image, Platform } from 'react-native'
 import type { SearchResult03Props } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
-import { colors } from '../../../tokens/colors'
-import { borderRadius } from '../../../tokens/borders'
 
 export function SearchResult03ListItem({
   icon,
@@ -30,8 +28,9 @@ export function SearchResult03ListItem({
   style,
   accessibilityLabel,
 }: Omit<SearchResult03Props, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('search-result-03', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
+  const styles = getListItemStyles('search-result-03', theme, tokens)
 
   return (
     <View style={[styles.container, style]}>

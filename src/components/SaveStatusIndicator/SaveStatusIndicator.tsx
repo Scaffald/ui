@@ -9,7 +9,6 @@ import { Stack } from '../Layout'
 import { Spinner } from '../Spinner'
 import { Caption, Text } from '../Typography'
 import { CheckIcon, CancelIcon } from '../Icon'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
 import { formatRelativeTime } from './formatRelativeTime'
@@ -21,7 +20,8 @@ export function SaveStatusIndicator({
   error,
   autoHideDuration = 3000,
 }: SaveStatusIndicatorProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const [showSavedState, setShowSavedState] = useState(false)
   const [relativeTime, setRelativeTime] = useState('')
 

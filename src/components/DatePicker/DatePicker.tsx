@@ -32,11 +32,8 @@
  */
 
 import { useState, } from 'react'
-import { View, StyleSheet, Pressable, Text, Platform, type ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
+import { View, StyleSheet, Pressable, Text, Platform, type TextStyle, type ViewStyle } from 'react-native'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
 import { DatePickerBase } from '../DatePickerBase'
 import { Button } from '../Button'
 import type { DatePickerProps } from './DatePicker.types'
@@ -64,7 +61,8 @@ export function DatePicker({
   style,
   accessibilityLabel,
 }: DatePickerProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, typography, borderRadius } = tokens
 
   // Determine initial month/year from value or use current date
   const getInitialDate = (): DateObject => {
@@ -161,10 +159,10 @@ export function DatePicker({
     }
   }
 
-  const containerStyles = getContainerStyles(size, theme)
+  const containerStyles = getContainerStyles(size, theme, tokens)
   const calendarsContainerStyles = getCalendarsContainerStyles()
-  const presetButtonsContainerStyles = getPresetButtonsContainerStyles(theme)
-  const actionsContainerStyles = getActionsContainerStyles(theme)
+  const presetButtonsContainerStyles = getPresetButtonsContainerStyles(theme, tokens)
+  const actionsContainerStyles = getActionsContainerStyles(theme, tokens)
 
   // Render preset buttons for expanded size
   const renderPresetButtons = () => {
@@ -187,6 +185,7 @@ export function DatePicker({
               }
               return [
                 styles.presetButton,
+                { borderRadius: borderRadius.m },
                 (hovered || pressed) && { backgroundColor: colors.bg[theme].muted },
                 Platform.OS === 'web' &&
                   ({
@@ -200,7 +199,7 @@ export function DatePicker({
           >
             <Text
               style={{
-                ...typography.small,
+                ...(typography.small as TextStyle),
                 letterSpacing: 0,
                 color: colors.text[theme].secondary,
               }}
@@ -304,6 +303,5 @@ const styles = StyleSheet.create({
     minHeight: 32,
     justifyContent: 'center',
     paddingHorizontal: spacing[8],
-    borderRadius: borderRadius.m,
   },
 })

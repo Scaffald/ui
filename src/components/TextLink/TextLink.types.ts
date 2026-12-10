@@ -1,7 +1,8 @@
+import type { LinkProps } from '../../navigation/link'
 import type { ReactNode } from 'react'
 import type { PressableProps, TextStyle, ViewStyle } from 'react-native'
 
-export interface TextLinkProps extends Omit<PressableProps, 'style' | 'children'> {
+export interface TextLinkProps extends Omit<PressableProps, 'style' | 'children'>, LinkProps {
   /** The link's text — a verb phrase or a destination ("See all", "Open profile"). */
   children: ReactNode
   /** Trailing arrow, the prototype's "→". @default true */

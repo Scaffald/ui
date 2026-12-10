@@ -23,10 +23,9 @@ import { Button } from '../Button'
 import { Pagination } from '../Pagination'
 import { EmptyState } from '../States'
 import { Skeleton } from '../Skeleton'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { fontSize, lineHeight } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { useTable } from './useTable'
 import {
   focusRing,
@@ -61,11 +60,12 @@ function InteractiveRow({
    */
   asRow?: boolean
 }) {
+  const { tokens } = useThemeContext()
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
   const rowRole = asRow && Platform.OS === 'web' ? ({ role: 'row' } as const) : null
   if (!onPress) {
     return (
-      <View style={{ backgroundColor: rowSurface(theme, { selected }) }} {...rowRole}>
+      <View style={{ backgroundColor: rowSurface(theme, { selected }, tokens) }} {...rowRole}>
         {children}
       </View>
     )
@@ -78,9 +78,9 @@ function InteractiveRow({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected }}
       style={({ pressed }) => [
-        { backgroundColor: rowSurface(theme, { hovered: isHovered, pressed, selected }) },
+        { backgroundColor: rowSurface(theme, { hovered: isHovered, pressed, selected }, tokens) },
         interactiveWebBase(),
-        isFocusVisible && focusRing(theme, { inset: true }),
+        isFocusVisible && focusRing(theme, { inset: true }, tokens),
       ]}
     >
       {children}
@@ -133,7 +133,11 @@ const SKELETON_WIDTHS = ['72%', '56%', '64%', '48%', '60%'] as const
  * What a stacked line shows for a cell. Strings, numbers and empty values
  * become a <Text>; anything else (a rendered element) is used as-is.
  */
-export function stackedCellContent(value: unknown, color: string): ReactNode {
+export function stackedCellContent(
+  value: unknown,
+  color: string,
+  { fontSize, lineHeight }: Theme = defaultTheme
+): ReactNode {
   const text = { color, fontSize: fontSize.sm, lineHeight: lineHeight.sm, ...tabularNums }
   if (value === null || value === undefined || value === '') {
     return <Text style={text}>—</Text>
@@ -264,9 +268,9 @@ export function Table({
   getRowId: getRowIdProp,
   stackBelow = 768,
 }: TableProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const largeText = useLargeTextLayout()
-  const styles = useStyles(getTableStyles, [theme, largeText] as const)
+  const styles = useStyles(getTableStyles, [theme, largeText, tokens] as const)
   const { width: viewportWidth } = useResponsive()
 
   // Below `stackBelow` a row becomes a key–value card instead of a slice of a
@@ -303,6 +307,7 @@ export function Table({
 
   const renderRow = useCallback(
     ({ item: row, index: rowIndex }: { item: TableRowData; index: number }) => {
+      const { colors, fontSize, lineHeight } = tokens
       const getRowId = getRowIdProp ?? ((r, i) => r.id ?? String(i))
       const rowId = getRowId(row, rowIndex)
       const isExpanded = table.expansionConfig.expandedIds.has(rowId)
@@ -318,7 +323,7 @@ export function Table({
         const dataColumns = stackedDataColumns(table.visibleColumns, selectableRows)
 
         const card = (
-          <View style={[styles.stackedCard, { borderBottomColor: ruleColor(theme) }]}>
+          <View style={[styles.stackedCard, { borderBottomColor: ruleColor(theme, tokens) }]}>
             {dataColumns.map((column) => {
               const cellValue = row[column.id]
               // A column's `render` may return a bare string or number — the
@@ -329,7 +334,8 @@ export function Table({
               // (#768). Same wrapping as the no-render case.
               const content = stackedCellContent(
                 column.render ? column.render(cellValue, row, rowIndex) : cellValue,
-                colors.text[theme].primary
+                colors.text[theme].primary,
+                tokens
               )
 
               return (
@@ -391,7 +397,8 @@ export function Table({
                     // whatever the theme (every Office table in dark).
                     children: stackedCellContent(
                       column.render(cellValue, row, rowIndex),
-                      colors.text[theme].primary
+                      colors.text[theme].primary,
+                      tokens
                     ),
                   } as any)}
                 />
@@ -504,6 +511,7 @@ export function Table({
       stacked,
       styles,
       theme,
+      tokens,
     ]
   )
 
@@ -575,7 +583,7 @@ export function Table({
                     minHeight: 52,
                     alignItems: 'center',
                     borderBottomWidth: 1,
-                    borderBottomColor: ruleColor(theme),
+                    borderBottomColor: ruleColor(theme, tokens),
                   }}
                 >
                   {skeletonColumns.map((column, c) => (
@@ -602,7 +610,7 @@ export function Table({
           LOADING_CARD_IDS.map((cardKey) => (
             <View
               key={cardKey}
-              style={[styles.stackedCard, { borderBottomColor: ruleColor(theme), gap: spacing[8] }]}
+              style={[styles.stackedCard, { borderBottomColor: ruleColor(theme, tokens), gap: spacing[8] }]}
             >
               {skeletonColumns.map((column) => (
                 <View key={column.id} style={styles.stackedLine}>

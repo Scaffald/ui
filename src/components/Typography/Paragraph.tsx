@@ -7,14 +7,10 @@
 import { useMemo } from 'react'
 import { Text, type TextStyle } from 'react-native'
 import type { ParagraphProps, TextSize, TextWeight } from './Typography.types'
-import {
-  fontSize,
-  lineHeight,
-  letterSpacing,
-  fontWeight as fontWeightTokens,
-} from '../../tokens/typography'
+import { letterSpacing } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { useThemeContext } from '../../theme'
-import { getFontFamily, resolveTypographyColor } from './Typography.styles'
+import { getTypographyFont, resolveTypographyColor } from './Typography.styles'
 
 /**
  * Get typography values for paragraph size
@@ -22,8 +18,10 @@ import { getFontFamily, resolveTypographyColor } from './Typography.styles'
 const getParagraphStyle = (
   size: TextSize = 'md',
   weight: TextWeight = 'regular',
-  serif?: boolean
+  serif?: boolean,
+  tokens: Theme = defaultTheme
 ): TextStyle => {
+  const { fontSize, lineHeight } = tokens
   const sizes: Record<TextSize, number> = {
     xxs: fontSize.xxs,
     xs: fontSize.xs,
@@ -55,9 +53,8 @@ const getParagraphStyle = (
   }
 
   return {
-    fontFamily: getFontFamily(weight, serif),
+    ...getTypographyFont(weight, { serif }, tokens),
     fontSize: sizes[size],
-    fontWeight: fontWeightTokens[weight],
     lineHeight: lineHeights[size],
     letterSpacing: letterSpacings[size],
   }
@@ -87,16 +84,16 @@ export function Paragraph({
   children,
   ...textProps
 }: ParagraphProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const computedStyle = useMemo<TextStyle>(() => {
-    const baseStyle = getParagraphStyle(size, weight, serif)
+    const baseStyle = getParagraphStyle(size, weight, serif, tokens)
 
     return {
       ...baseStyle,
-      color: resolveTypographyColor(color, theme),
+      color: resolveTypographyColor(color, theme, undefined, tokens),
       textAlign: align,
     }
-  }, [size, weight, serif, color, align, theme])
+  }, [size, weight, serif, color, align, theme, tokens])
 
   return (
     <Text style={[computedStyle, style]} selectable={selectable} {...textProps}>

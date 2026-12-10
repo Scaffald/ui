@@ -31,11 +31,8 @@ import { StatusIndicator } from '../StatusIndicator'
 import { ProgressBarBase } from '../ProgressBar'
 import { Chip } from '../Chip'
 import { Avatar } from '../Avatar'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
 import { borderWidth } from '../../tokens/borders'
-import { fontSize } from '../../tokens/typography'
 import { hitSlopProps } from '../../accessibility/hitTarget'
 
 /**
@@ -109,7 +106,8 @@ export function TableCell(props: TableCellProps) {
   const chartComponent = 'chartComponent' in props ? props.chartComponent : undefined
   const children = 'children' in props ? props.children : undefined
 
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, fontSize } = tokens
   const [isHovered, setIsHovered] = useState(false)
 
   // Get styles for current type, state, and theme
@@ -119,6 +117,7 @@ export function TableCell(props: TableCellProps) {
     align,
     theme,
     width,
+    tokens,
   ] as const)
 
   // A function style is only a thing on Pressable. Handing it to a plain View

@@ -14,10 +14,7 @@
 
 import { View, Text } from 'react-native'
 import type { DeltaBadgeProps } from './Chart.types'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
-import { typography, fontSize as fontSizes } from '../../tokens/typography'
-import { borderRadius } from '../../tokens/borders'
 import { getStatusTone } from '../StatusIndicator/statusTone'
 
 export function DeltaBadge({
@@ -27,7 +24,8 @@ export function DeltaBadge({
   size = 'sm',
   style,
 }: DeltaBadgeProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize: fontSizes, borderRadius } = tokens
   const delta = current - previous
   const isPositive = delta > 0.05
   const isNegative = delta < -0.05
@@ -35,7 +33,7 @@ export function DeltaBadge({
 
   // Soft washes from the shared status palette, per theme. A flat delta is
   // neutral grey, never a coloured "0%".
-  const tone = getStatusTone(isPositive ? 'success' : isNegative ? 'error' : 'neutral', theme)
+  const tone = getStatusTone(isPositive ? 'success' : isNegative ? 'error' : 'neutral', theme, tokens)
   const badgeColor = isNegative || isPositive ? tone.softFg : colors.text[theme].tertiary
   const bgColor = tone.softBg
 
@@ -76,9 +74,8 @@ export function DeltaBadge({
     >
       <Text
         style={{
-          fontFamily: typography.caption.fontFamily,
+          ...tokens.font('body', '600'),
           fontSize,
-          fontWeight: '600',
           color: badgeColor,
           fontVariant: ['lining-nums', 'tabular-nums'],
         }}

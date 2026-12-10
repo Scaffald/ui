@@ -2,13 +2,6 @@ import React from 'react'
 import { render, fireEvent } from '@testing-library/react-native'
 import { describe, it, expect, vi } from 'vitest'
 
-vi.mock('react-native-svg', () => {
-  const React = require('react')
-  const Svg = (props: Record<string, unknown>) => React.createElement('svg', props)
-  const Path = (props: Record<string, unknown>) => React.createElement('path', props)
-  return { default: Svg, Svg, Path }
-})
-
 import { Input } from '../../components/Input'
 
 describe('Input', () => {

@@ -6,9 +6,6 @@
 import type { ViewStyle } from 'react-native'
 import { Platform } from 'react-native'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { boxShadows, shadows } from '../../tokens/shadows'
-import { colors } from '../../tokens/colors'
 import type { GlassMaterial } from '../../tokens/glass'
 import type { CardPadding, CardRadius } from '../Card/Card.types'
 import type { GlassSurfaceVariant } from './GlassSurface.types'
@@ -17,6 +14,7 @@ import {
   getGlassMaterialStyles,
   getGlassControlCenterStyles,
 } from '../../utils/glassStyles'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 // ============================================================================
 // Constants
@@ -31,13 +29,15 @@ const PADDING_MAP: Record<CardPadding, number> = {
   '2xl': spacing[32],
 }
 
-const RADIUS_MAP: Record<CardRadius, number> = {
-  sm: borderRadius.l,       // 8
-  md: borderRadius.xxl,     // 12
-  lg: borderRadius.xxxl,    // 16
-  xl: 20,
-  '2xl': borderRadius.xxxxl, // 24
-  '3xl': 32,
+function radiusMap({ borderRadius }: Theme): Record<CardRadius, number> {
+  return {
+    sm: borderRadius.l,       // 8
+    md: borderRadius.xxl,     // 12
+    lg: borderRadius.xxxl,    // 16
+    xl: 20,
+    '2xl': borderRadius.xxxxl, // 24
+    '3xl': 32,
+  }
 }
 
 // ============================================================================
@@ -76,8 +76,11 @@ export function getGlassSurfaceStyles(
   specularBorder: boolean,
   insetShadow: boolean,
   theme: ResolvedThemeMode,
+  /** From `useThemeContext().tokens`: the brand's corners, colours and shadows. */
+  tokens: Theme = defaultTheme,
 ): GlassSurfaceStyleConfig {
-  const radiusValue = RADIUS_MAP[radius]
+  const { colors, shadows, boxShadows } = tokens
+  const radiusValue = radiusMap(tokens)[radius]
   const paddingValue = PADDING_MAP[padding]
 
   // Content wrapper always gets padding and sits above layers
@@ -93,7 +96,7 @@ export function getGlassSurfaceStyles(
   if (Platform.OS !== 'web') {
     const nativeBg = variant === 'control-center'
       ? (theme === 'dark' ? 'rgba(0, 0, 0, 0.55)' : 'rgba(40, 40, 40, 0.6)')
-      : getGlassMaterialStyles(material, theme).nativeContainer.backgroundColor
+      : getGlassMaterialStyles(material, theme, tokens).nativeContainer.backgroundColor
 
     const outer: ViewStyle = {
       borderRadius: radiusValue,
@@ -132,7 +135,7 @@ export function getGlassSurfaceStyles(
 
   // Standard material variant
   if (variant === 'standard') {
-    const materialStyles = getGlassMaterialStyles(material, theme)
+    const materialStyles = getGlassMaterialStyles(material, theme, tokens)
 
     const result: GlassSurfaceStyleConfig = {
       outer,
@@ -150,7 +153,7 @@ export function getGlassSurfaceStyles(
   }
 
   // Control Center variant
-  const ccStyles = getGlassControlCenterStyles(theme)
+  const ccStyles = getGlassControlCenterStyles(theme, tokens)
 
   const result: GlassSurfaceStyleConfig = {
     outer,

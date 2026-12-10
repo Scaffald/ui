@@ -35,8 +35,8 @@ export function ToolbarButton({
   accessibilityLabel,
   testID,
 }: ToolbarButtonProps): React.ReactElement {
-  const { theme } = useThemeContext()
-  const styles = useStyles(getToolbarButtonStyles, [theme] as const)
+  const { theme, tokens } = useThemeContext()
+  const styles = useStyles(getToolbarButtonStyles, [theme, tokens] as const)
   const effectiveTint = tintColor ?? styles.tintColor
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled)
   const filled = variant === 'filled'
@@ -48,7 +48,7 @@ export function ToolbarButton({
         ? filled ? styles.filledHoverBg : styles.hoverBg
         : undefined
     const state = !disabled && ground ? { backgroundColor: ground } : undefined
-    const ring = isFocusVisible ? focusRingStyle(theme) : undefined
+    const ring = isFocusVisible ? focusRingStyle(theme, undefined, tokens) : undefined
     switch (variant) {
       case 'icon':
         return <View style={[styles.iconButton, controlWebBase(disabled), state, ring]}>{icon}</View>

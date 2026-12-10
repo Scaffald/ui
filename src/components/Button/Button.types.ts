@@ -3,6 +3,7 @@
  * Mapped from Figma Forsured Design System Button CTA component
  */
 
+import type { LinkProps } from '../../navigation/link'
 import type { ViewStyle, TextStyle, PressableProps } from 'react-native'
 import type { IconComponent } from '../types'
 
@@ -57,7 +58,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 /**
  * Button props
  */
-export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
+export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'>, LinkProps {
   /**
    * Button text content
    */

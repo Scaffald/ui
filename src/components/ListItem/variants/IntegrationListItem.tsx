@@ -19,8 +19,6 @@ import { ChevronRight } from 'lucide-react-native'
 import type { IntegrationProps } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
-import { colors } from '../../../tokens/colors'
-import { borderRadius } from '../../../tokens/borders'
 
 export function IntegrationListItem({
   icon,
@@ -30,8 +28,9 @@ export function IntegrationListItem({
   style,
   accessibilityLabel,
 }: Omit<IntegrationProps, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('integration', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
+  const styles = getListItemStyles('integration', theme, tokens)
 
   return (
     <View style={[styles.container, style]}>

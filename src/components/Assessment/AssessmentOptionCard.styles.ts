@@ -1,8 +1,8 @@
 import type { TextStyle, ViewStyle } from 'react-native'
-import { colors, type ResolvedThemeMode } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 
 export interface AssessmentOptionCardStyleConfig {
   container: ViewStyle
@@ -12,8 +12,11 @@ export interface AssessmentOptionCardStyleConfig {
 export function getAssessmentOptionCardStyles(
   isSelected: boolean,
   disabled: boolean,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  /** From `useThemeTokens()`: the brand's colours, sizes and corners. */
+  tokens: Theme = defaultTheme
 ): AssessmentOptionCardStyleConfig {
+  const { colors, borderRadius, fontSize } = tokens
   const container: ViewStyle = {
     // A 1px edge that turns teal when chosen, over the theme's selected wash.
     // The 2px edge doubled every card's weight whether chosen or not; the

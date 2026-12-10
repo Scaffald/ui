@@ -3,11 +3,9 @@ import { Plus, MoreHorizontal } from 'lucide-react-native'
 import { Stack } from '../Layout'
 import { Row } from '../Layout'
 import { Button } from '../Button'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import type { KanbanColumnProps } from './Kanban.types'
 
 export function KanbanColumn({
@@ -20,7 +18,8 @@ export function KanbanColumn({
   emptyMessage = 'No items',
   children,
 }: KanbanColumnProps) {
-  const { theme: __theme } = useThemeContext()
+  const { theme: __theme, tokens } = useThemeContext()
+  const { colors, borderRadius, fontSize, lineHeight } = tokens
   const t = __theme === 'dark' ? 'dark' : 'light'
   const accentColor = color ?? colors.icon[t].muted
   const childArray = Array.isArray(children) ? children : children ? [children] : []

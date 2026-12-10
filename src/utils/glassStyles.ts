@@ -14,7 +14,7 @@ import {
   type GlassMaterial,
   type GlassControlCenterConfig,
 } from '../tokens/glass'
-import { shadows } from '../tokens/shadows'
+import { defaultTheme, type Theme } from '../theme/createTheme'
 import type { ResolvedThemeMode } from '../tokens/colors'
 
 // ============================================================================
@@ -93,6 +93,8 @@ function makeLayer(props: {
 export function getGlassMaterialStyles(
   material: GlassMaterial,
   theme: ResolvedThemeMode,
+  /** From `useThemeContext().tokens`: the brand's shadows. */
+  { shadows }: Theme = defaultTheme,
 ): GlassMaterialStyleResult {
   const config = glassMaterials[theme][material]
 
@@ -162,6 +164,8 @@ export function getGlassMaterialStyles(
  */
 export function getGlassControlCenterStyles(
   theme: ResolvedThemeMode,
+  /** From `useThemeContext().tokens`: the brand's shadows. */
+  { shadows }: Theme = defaultTheme,
 ): GlassControlCenterStyleResult {
   const config: GlassControlCenterConfig = glassControlCenter[theme]
 

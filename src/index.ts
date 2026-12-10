@@ -634,6 +634,8 @@ export { Input, PasswordInput, TextArea, KeyboardDoneAccessory, needsDoneAccesso
 export {
   fieldSizes,
   fieldRadius,
+  getFieldSizes,
+  getFieldRadius,
   fieldStackGap,
   getFieldPalette,
   getFieldFocusRing,
@@ -1627,8 +1629,33 @@ export {
 // Phase 3: Feedback components (Alert ✅, Toast)
 // Phase 4+: Complex components (Dialog, Popover, Select, Tooltip ✅, etc.)
 
+// Links: a control with `href` is a real link, through the app's router
+export { LinkProvider, useLink } from "./navigation";
+export type {
+	LinkComponent,
+	LinkComponentProps,
+	LinkProps,
+	LinkProviderProps,
+	LinkTarget,
+} from "./navigation";
+
 // Theme system
-export { ThemeContext, ThemeProvider, useThemeContext } from "./theme";
+export {
+	createTheme,
+	defaultTheme,
+	ThemeContext,
+	ThemeProvider,
+	useThemeContext,
+	useThemeTokens,
+} from "./theme";
+export type {
+	FontRole,
+	Theme,
+	ThemeColorTokens,
+	ThemeFont,
+	ThemeOverrides,
+	ThemeProviderProps,
+} from "./theme";
 // [SC-27 hidden 2026-06-23 — dead export, see UI-KIT-INVENTORY.md]
 // export type { ThemeContextValue } from "./theme";
 

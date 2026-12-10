@@ -12,10 +12,8 @@ import { Row } from '../Layout'
 import { Input } from '../Input'
 import { Modal, ModalHeader, ModalContent } from '../Modal'
 import { Label } from '../Typography'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
 import { DEFAULT_ICON_NAMES } from './iconNames'
 import type { IconSelectorProps } from './IconSelector.types'
 import { hitTargetProps } from '../../accessibility/hitTarget'
@@ -35,7 +33,8 @@ export function IconSelector({
   placeholder = 'Select an icon',
   iconNames = ICON_NAMES,
 }: IconSelectorProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
   const dark = theme === 'dark'
   const [isOpen, setIsOpen] = useState(false)
   const [search, setSearch] = useState('')

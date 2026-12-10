@@ -10,10 +10,8 @@ import { Row } from '../Layout'
 import { Button } from '../Button'
 import { AvatarCropModal } from './AvatarCropModal'
 import { useFilePicker } from './useFilePicker'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
 import type { AvatarImagePickerProps } from './ImagePicker.types'
 
 export function AvatarImagePicker({
@@ -24,7 +22,8 @@ export function AvatarImagePicker({
   disabled = false,
   placeholder = 'Add Photo',
 }: AvatarImagePickerProps) {
-  const { theme: __theme } = useThemeContext()
+  const { theme: __theme, tokens } = useThemeContext()
+  const { colors, typography } = tokens
   const t = __theme === 'dark' ? 'dark' : 'light'
   const [cropModalOpen, setCropModalOpen] = useState(false)
   const [selectedImageUri, setSelectedImageUri] = useState('')

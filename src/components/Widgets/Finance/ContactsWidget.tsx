@@ -12,13 +12,13 @@
  * ```
  */
 
-import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native'
+import { useMemo } from 'react'
+import { View, Text, StyleSheet, ScrollView, Pressable, type TextStyle } from 'react-native'
 import type { ViewStyle } from 'react-native'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { typographyVariants } from '../../../tokens/typography'
 import { useThemeContext } from '../../../theme'
 import type { ResolvedThemeMode } from '../../../tokens/colors'
+import type { Theme } from '../../../theme/createTheme'
 
 export interface Contact {
   id: string
@@ -49,8 +49,8 @@ export function ContactsWidget({
   onContactPress,
   style,
 }: ContactsWidgetProps) {
-  const { theme } = useThemeContext()
-  const styles = getStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = useMemo(() => getStyles(theme, tokens), [theme, tokens])
   return (
     <View style={[styles.container, style]}>
       <Text style={styles.title}>Contacts</Text>
@@ -90,7 +90,9 @@ export function ContactsWidget({
   )
 }
 
-function getStyles(theme: ResolvedThemeMode) {
+function getStyles(theme: ResolvedThemeMode, tokens: Theme) {
+  const { colors } = tokens
+  const typographyVariants = tokens.typographyVariants as Record<keyof Theme['typographyVariants'], TextStyle>
   return StyleSheet.create({
   container: {
     flexDirection: 'column',

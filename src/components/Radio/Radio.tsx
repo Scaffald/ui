@@ -49,7 +49,7 @@ import { getRadioSizeConfig, staticStyles as styles } from './Radio.styles'
 import {
   SelectionLabel,
   selectionGap,
-  selectionLabelLineHeight,
+  getSelectionLabelLineHeight,
 } from '../Checkbox/SelectionLabel'
 
 export function Radio({
@@ -78,7 +78,7 @@ export function Radio({
   const isControlled = checkedProp !== undefined
   const checked = isControlled ? checkedProp : internalChecked
 
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled)
 
   // Resolve error display
@@ -94,7 +94,7 @@ export function Radio({
   }
 
   const sizeConfig = getRadioSizeConfig(size)
-  const circleOffset = Math.max(0, (selectionLabelLineHeight[size] - sizeConfig.size) / 2)
+  const circleOffset = Math.max(0, (getSelectionLabelLineHeight(size, tokens) - sizeConfig.size) / 2)
 
   return (
     <View style={[styles.container, style]}>
@@ -116,7 +116,7 @@ export function Radio({
             disabled,
             hovered: isHovered,
             pressed: pressed && !disabled,
-          })
+          }, tokens)
           return (
             <>
               <View style={{ paddingTop: label || labelElement ? circleOffset : 0 }}>
@@ -127,10 +127,11 @@ export function Radio({
                     {
                       width: sizeConfig.size,
                       height: sizeConfig.size,
+                      borderRadius: tokens.borderRadius.max,
                       borderColor: palette.border,
                       backgroundColor: palette.fill,
                     },
-                    isFocusVisible && focusRingStyle(theme),
+                    isFocusVisible && focusRingStyle(theme, undefined, tokens),
                     contentStyle,
                   ]}
                 >

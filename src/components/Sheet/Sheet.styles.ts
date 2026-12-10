@@ -5,8 +5,8 @@
 
 import { StyleSheet } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius, borderWidth } from '../../tokens/borders'
+import { borderWidth } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { getScrimColor, getSurfaceDivider, getSurfaceStyle } from '../Card/surface'
 import { spacing } from '../../tokens/spacing'
 import type { ResolvedThemeMode } from '../../tokens/colors'
@@ -50,8 +50,10 @@ export interface SheetFooterStyleConfig {
 export function getSheetStyles(
   theme: ResolvedThemeMode,
   sheetHeight: number,
-  isAutoHeight: boolean
+  isAutoHeight: boolean,
+  tokens: Theme = defaultTheme
 ): SheetStyleConfig {
+  const { colors, borderRadius } = tokens
   return {
     overlay: {
       flex: 1,
@@ -60,7 +62,7 @@ export function getSheetStyles(
     backdrop: {
       ...StyleSheet.absoluteFill,
       // The one scrim every dialog, sheet and alert shares.
-      backgroundColor: getScrimColor(theme),
+      backgroundColor: getScrimColor(theme, tokens),
     },
     container: {
       height: isAutoHeight ? undefined : sheetHeight,
@@ -70,7 +72,7 @@ export function getSheetStyles(
       flexShrink: 1,
       // The modal level of the shared surface language, rounded on the edge
       // that faces the content only.
-      ...getSurfaceStyle(theme, 'modal'),
+      ...getSurfaceStyle(theme, 'modal', tokens),
       borderRadius: 0,
       borderTopLeftRadius: borderRadius.l,
       borderTopRightRadius: borderRadius.l,
@@ -94,13 +96,17 @@ export function getSheetStyles(
 /**
  * Get sheet header styles
  */
-export function getSheetHeaderStyles(theme: ResolvedThemeMode): SheetHeaderStyleConfig {
+export function getSheetHeaderStyles(
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
+): SheetHeaderStyleConfig {
+  const { colors, borderRadius } = tokens
   return {
     header: {
       paddingHorizontal: spacing[16],
       paddingVertical: spacing[12],
       borderBottomWidth: borderWidth.thin,
-      borderBottomColor: getSurfaceDivider(theme),
+      borderBottomColor: getSurfaceDivider(theme, tokens),
     },
     headerContent: {
       flexDirection: 'row',
@@ -200,7 +206,8 @@ export function getSheetContentStyles(
 export function getSheetFooterStyles(
   theme: ResolvedThemeMode,
   align: 'left' | 'center' | 'right' | 'space-between',
-  bottomInset = 0
+  bottomInset = 0,
+  tokens: Theme = defaultTheme
 ): SheetFooterStyleConfig {
   const alignMap = {
     left: 'flex-start',
@@ -219,7 +226,7 @@ export function getSheetFooterStyles(
       paddingTop: spacing[12],
       paddingBottom: spacing[12] + bottomInset,
       borderTopWidth: borderWidth.thin,
-      borderTopColor: getSurfaceDivider(theme),
+      borderTopColor: getSurfaceDivider(theme, tokens),
     },
   }
 }

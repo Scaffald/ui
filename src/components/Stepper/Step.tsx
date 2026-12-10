@@ -9,11 +9,10 @@
 
 import { View, Text, StyleSheet, Pressable, useWindowDimensions } from 'react-native'
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
+import type { Theme } from '../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import type { StepProps, StepStatus, StepperColor } from './Stepper.types'
 import { CheckIcon } from './StepperIcons'
 import { useThemeContext } from '../../theme'
@@ -22,11 +21,12 @@ import { accentFill, controlWebBase, focusRingStyle, useControlInteraction } fro
 
 const BADGE = 24
 
-function badgeColors(status: StepStatus, color: StepperColor, theme: ResolvedThemeMode) {
+function badgeColors(status: StepStatus, color: StepperColor, theme: ResolvedThemeMode, tokens: Theme) {
+  const { colors } = tokens
   const dark = theme === 'dark'
   const accent =
     color === 'primary'
-      ? accentFill(theme)
+      ? accentFill(theme, tokens)
       : dark
         ? { fill: colors.gray[100], on: colors.gray[900] }
         : { fill: colors.gray[900], on: colors.white }
@@ -59,10 +59,11 @@ export function Step({
   descriptionStyle,
   wrap = false,
 }: StepProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, fontSize, lineHeight, typography } = tokens
   const { fontScale = 1 } = useWindowDimensions()
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(!interactive || disabled)
-  const badge = badgeColors(status, color, theme)
+  const badge = badgeColors(status, color, theme, tokens)
 
   const labelColor =
     status === 'next'
@@ -74,8 +75,10 @@ export function Step({
   const labelStyles: TextStyle[] = [
     styles.label,
     {
+      ...tokens.font('body', status === 'current' ? fontWeight.semibold : fontWeight.regular),
+      fontSize: fontSize.sm,
+      lineHeight: lineHeight.sm,
       color: interactive && isHovered && !disabled ? colors.text[theme].emphasis : labelColor,
-      fontWeight: status === 'current' ? fontWeight.semibold : fontWeight.regular,
     },
   ]
 
@@ -86,14 +89,25 @@ export function Step({
           styles.badge,
           // Wrapping labels top-align the row; sit the badge on the first line.
           wrap && { marginTop: Math.max(0, (lineHeight.sm * fontScale - BADGE) / 2) },
-          { backgroundColor: badge.bg, borderColor: badge.border },
+          { borderRadius: borderRadius.max, backgroundColor: badge.bg, borderColor: badge.border },
           status === 'current' && { borderWidth: 1.5 },
         ]}
       >
         {status === 'completed' ? (
           <CheckIcon size={14} color={badge.ink} />
         ) : (
-          <Text style={[styles.badgeText, { color: badge.ink }]} allowFontScaling={false}>
+          <Text
+            style={[
+              styles.badgeText,
+              {
+                ...tokens.font('body', fontWeight.semibold),
+                fontSize: fontSize.xs,
+                lineHeight: lineHeight.xs,
+                color: badge.ink,
+              },
+            ]}
+            allowFontScaling={false}
+          >
             {stepNumber}
           </Text>
         )}
@@ -104,7 +118,16 @@ export function Step({
         </Text>
         {showDescription && description && (
           <Text
-            style={[styles.description, { color: colors.text[theme].tertiary }, descriptionStyle]}
+            style={[
+              styles.description,
+              {
+                fontFamily: typography.caption.fontFamily,
+                fontSize: fontSize.xxs,
+                lineHeight: lineHeight.xxs,
+                color: colors.text[theme].tertiary,
+              },
+              descriptionStyle,
+            ]}
             numberOfLines={wrap ? undefined : 1}
           >
             {description}
@@ -117,6 +140,7 @@ export function Step({
   const current = status === 'current' ? ({ 'aria-current': 'step' } as const) : {}
   const containerStyle: ViewStyle[] = [
     styles.container,
+    { borderRadius: borderRadius.xxs },
     wrap ? { alignItems: 'flex-start', flexShrink: 1 } : {},
     disabled ? { opacity: 0.5 } : {},
   ]
@@ -134,7 +158,7 @@ export function Step({
           ...containerStyle,
           controlWebBase(disabled),
           pressed && !disabled && { opacity: 0.7 },
-          isFocusVisible && focusRingStyle(theme),
+          isFocusVisible && focusRingStyle(theme, undefined, tokens),
           style,
         ]}
       >
@@ -155,21 +179,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[8],
-    borderRadius: borderRadius.xxs,
   },
   badge: {
     width: BADGE,
     height: BADGE,
-    borderRadius: borderRadius.max,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Corners, typefaces and type sizes are added by Step, from the theme.
   badgeText: {
-    fontFamily: typography.smallBold.fontFamily,
-    fontSize: fontSize.xs,
-    lineHeight: lineHeight.xs,
-    fontWeight: fontWeight.semibold,
     fontVariant: ['tabular-nums'],
     textAlign: 'center',
   },
@@ -179,15 +198,9 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   label: {
-    fontFamily: typography.body.fontFamily,
-    fontSize: fontSize.sm,
-    lineHeight: lineHeight.sm,
     textAlign: 'left',
   },
   description: {
-    fontFamily: typography.caption.fontFamily,
-    fontSize: fontSize.xxs,
-    lineHeight: lineHeight.xxs,
     textAlign: 'left',
   },
 })

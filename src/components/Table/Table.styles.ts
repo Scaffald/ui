@@ -4,11 +4,10 @@
  */
 
 import type { ViewStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderWidth } from '../../tokens/borders'
-import { borderRadius } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { ruleColor } from '../List/dataInteraction'
 
 /**
@@ -38,8 +37,11 @@ export interface TableStyleConfig {
 export function getTableStyles(
   theme: ResolvedThemeMode = 'light',
   /** Label above value in a stacked card: the text has outgrown a row (#1580). */
-  largeText = false
+  largeText = false,
+  /** From `useThemeTokens()`: the brand's colours and corners. */
+  tokens: Theme = defaultTheme
 ): TableStyleConfig {
+  const { colors, borderRadius } = tokens
   return {
     // Content-sized, not `flex: 1`. With `flex: 1` inside a content-sized
     // parent, Chrome resolved this box to 116px and clipped the storage table
@@ -66,7 +68,7 @@ export function getTableStyles(
       paddingVertical: spacing[12],
       paddingHorizontal: spacing[16],
       borderBottomWidth: borderWidth.thin,
-      borderBottomColor: ruleColor(theme),
+      borderBottomColor: ruleColor(theme, tokens),
       backgroundColor: colors.bg[theme].default,
     },
     headerContent: {

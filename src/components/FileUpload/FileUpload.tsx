@@ -78,10 +78,10 @@ export function FileUpload({
   // Determine which error to show (external or validation)
   const errorMessage = externalError || validationError
 
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   // Get styles from factory function
-  const styles = getFileUploadStyles(theme, disabled)
+  const styles = getFileUploadStyles(theme, disabled, tokens)
 
   // Handle file selection
   const handleFilesSelected = (selectedFiles: File[]) => {

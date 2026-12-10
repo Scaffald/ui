@@ -35,9 +35,9 @@ export function LinearChart({
   data,
   style,
 }: LinearChartProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const gradientId = useId().replace(/:/g, '')
-  const color = colorProp ?? chartAccent(theme)
+  const color = colorProp ?? chartAccent(theme, tokens)
   // Normalize width to number for calculations
   const width = typeof widthProp === 'string' ? parseFloat(widthProp) || 847 : widthProp
 
@@ -64,7 +64,7 @@ export function LinearChart({
   // Generate paths for each series
   // Series without their own colour take the data palette in order, so a
   // two-line chart is teal and slate rather than two of the same.
-  const paletteColors = chartSeriesColors(theme, chartSeries.length)
+  const paletteColors = chartSeriesColors(theme, chartSeries.length, tokens)
   const seriesPaths = chartSeries.map((s, seriesIndex) => {
     // Convert data points to coordinates
     const points = s.data.map((point, index) => {

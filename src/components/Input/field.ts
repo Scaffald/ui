@@ -20,10 +20,10 @@
  */
 
 import { Platform, type TextStyle, type ViewStyle } from 'react-native'
-import { colors, type ResolvedThemeMode } from '../../tokens/colors'
+import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius, borderWidth } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { borderWidth } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export type FieldSize = 'sm' | 'md' | 'lg'
 
@@ -42,32 +42,54 @@ export interface FieldSizeConfig {
  * (44, the touch-target floor), so a field and a button in one row share a
  * baseline. `md` stays at the incumbent 40 so existing forms keep their rhythm.
  */
-export const fieldSizes: Record<FieldSize, FieldSizeConfig> = {
-  sm: {
-    height: 36,
-    paddingHorizontal: spacing[10],
-    gap: spacing[6],
-    iconSize: 16,
-    text: typography.small,
-  },
-  md: {
-    height: 40,
-    paddingHorizontal: spacing[12],
-    gap: spacing[8],
-    iconSize: 16,
-    text: typography.body,
-  },
-  lg: {
-    height: 44,
-    paddingHorizontal: spacing[12],
-    gap: spacing[8],
-    iconSize: 18,
-    text: typography.body,
-  },
+/**
+ * The size matrix under a theme: the text of each size is the theme's, so a
+ * brand's typeface and type scale reach every field. Cached per theme, so the
+ * same theme always gives the same object.
+ */
+const sizesByTheme = new WeakMap<Theme, Record<FieldSize, FieldSizeConfig>>()
+
+export function getFieldSizes(tokens: Theme = defaultTheme): Record<FieldSize, FieldSizeConfig> {
+  const cached = sizesByTheme.get(tokens)
+  if (cached) return cached
+  const { typography } = tokens
+  const sizes: Record<FieldSize, FieldSizeConfig> = {
+    sm: {
+      height: 36,
+      paddingHorizontal: spacing[10],
+      gap: spacing[6],
+      iconSize: 16,
+      text: typography.small as TextStyle,
+    },
+    md: {
+      height: 40,
+      paddingHorizontal: spacing[12],
+      gap: spacing[8],
+      iconSize: 16,
+      text: typography.body as TextStyle,
+    },
+    lg: {
+      height: 44,
+      paddingHorizontal: spacing[12],
+      gap: spacing[8],
+      iconSize: 18,
+      text: typography.body as TextStyle,
+    },
+  }
+  sizesByTheme.set(tokens, sizes)
+  return sizes
 }
 
-/** Corner radius of every field box (the interface radius step). */
-export const fieldRadius = borderRadius.l
+/** The size matrix in the kit's own type. Under a brand, use `getFieldSizes(tokens)`. */
+export const fieldSizes: Record<FieldSize, FieldSizeConfig> = getFieldSizes(defaultTheme)
+
+/** Corner radius of every field box (the interface radius step) under a theme. */
+export function getFieldRadius(tokens: Theme = defaultTheme): number {
+  return tokens.borderRadius.l
+}
+
+/** The kit's own field radius. Under a brand, use `getFieldRadius(tokens)`. */
+export const fieldRadius = getFieldRadius(defaultTheme)
 
 /** Vertical gap between label, control and helper text. */
 export const fieldStackGap = spacing[6]
@@ -106,7 +128,10 @@ export interface FieldPalette {
  * in light mode it is white on the warm page. Hover strengthens the border by
  * one step of the warm grey ramp in either theme.
  */
-export function getFieldPalette(theme: ResolvedThemeMode): FieldPalette {
+export function getFieldPalette(
+  theme: ResolvedThemeMode,
+  { colors }: Theme = defaultTheme
+): FieldPalette {
   const dark = theme === 'dark'
   return {
     background: dark ? colors.bg.dark.subtle : colors.bg.light.default,
@@ -143,7 +168,11 @@ export function withAlpha(hex: string, alpha: number): string {
  * The focus ring: a 3px halo in the focus (or error) colour, outside the
  * border. Web only — native draws focus with the border colour alone.
  */
-export function getFieldFocusRing(theme: ResolvedThemeMode, error = false): string {
+export function getFieldFocusRing(
+  theme: ResolvedThemeMode,
+  error = false,
+  { colors }: Theme = defaultTheme
+): string {
   const base = error ? colors.border[theme].error : colors.border[theme].focus
   return `0 0 0 3px ${withAlpha(base, theme === 'dark' ? 0.35 : 0.22)}`
 }
@@ -159,8 +188,12 @@ export interface FieldBoxState {
  * Border colour for a field box in a given state. Precedence: disabled, then
  * error, then focus, then hover.
  */
-export function getFieldBorderColor(theme: ResolvedThemeMode, state: FieldBoxState): string {
-  const p = getFieldPalette(theme)
+export function getFieldBorderColor(
+  theme: ResolvedThemeMode,
+  state: FieldBoxState,
+  tokens: Theme = defaultTheme
+): string {
+  const p = getFieldPalette(theme, tokens)
   if (state.disabled) return p.borderDisabled
   if (state.error) return p.borderError
   if (state.focused) return p.borderFocus
@@ -176,13 +209,14 @@ export function getFieldBoxStyle(
   theme: ResolvedThemeMode,
   size: FieldSize,
   state: FieldBoxState,
-  options: { multiline?: boolean } = {}
+  options: { multiline?: boolean } = {},
+  tokens: Theme = defaultTheme
 ): ViewStyle {
-  const s = fieldSizes[size]
-  const p = getFieldPalette(theme)
+  const s = getFieldSizes(tokens)[size]
+  const p = getFieldPalette(theme, tokens)
   const ring =
     Platform.OS === 'web' && state.focused && !state.disabled
-      ? getFieldFocusRing(theme, state.error)
+      ? getFieldFocusRing(theme, state.error, tokens)
       : undefined
 
   return {
@@ -192,9 +226,9 @@ export function getFieldBoxStyle(
     paddingHorizontal: s.paddingHorizontal,
     paddingVertical: options.multiline ? spacing[8] : 0,
     gap: s.gap,
-    borderRadius: fieldRadius,
+    borderRadius: getFieldRadius(tokens),
     borderWidth: borderWidth.thin,
-    borderColor: getFieldBorderColor(theme, state),
+    borderColor: getFieldBorderColor(theme, state, tokens),
     backgroundColor: state.disabled ? p.backgroundDisabled : p.background,
     ...(Platform.OS === 'web'
       ? ({
@@ -210,10 +244,11 @@ export function getFieldBoxStyle(
 export function getFieldTextStyle(
   theme: ResolvedThemeMode,
   size: FieldSize,
-  options: { disabled?: boolean; placeholder?: boolean } = {}
+  options: { disabled?: boolean; placeholder?: boolean } = {},
+  tokens: Theme = defaultTheme
 ): TextStyle {
-  const p = getFieldPalette(theme)
-  const t = fieldSizes[size].text
+  const p = getFieldPalette(theme, tokens)
+  const t = getFieldSizes(tokens)[size].text
   return {
     fontFamily: t.fontFamily,
     fontSize: t.fontSize,
@@ -225,8 +260,13 @@ export function getFieldTextStyle(
 }
 
 /** Label above a field. */
-export function getFieldLabelStyle(theme: ResolvedThemeMode, disabled = false): TextStyle {
-  const p = getFieldPalette(theme)
+export function getFieldLabelStyle(
+  theme: ResolvedThemeMode,
+  disabled = false,
+  tokens: Theme = defaultTheme
+): TextStyle {
+  const { typography } = tokens
+  const p = getFieldPalette(theme, tokens)
   return {
     fontFamily: typography.smallMedium.fontFamily,
     fontSize: typography.smallMedium.fontSize,
@@ -246,9 +286,11 @@ export function getFieldLabelStyle(theme: ResolvedThemeMode, disabled = false): 
  */
 export function getFieldHelperStyle(
   theme: ResolvedThemeMode,
-  tone: 'default' | 'error' | 'disabled' = 'default'
+  tone: 'default' | 'error' | 'disabled' = 'default',
+  tokens: Theme = defaultTheme
 ): TextStyle {
-  const p = getFieldPalette(theme)
+  const { typography } = tokens
+  const p = getFieldPalette(theme, tokens)
   return {
     fontFamily: typography.small.fontFamily,
     fontSize: typography.small.fontSize,

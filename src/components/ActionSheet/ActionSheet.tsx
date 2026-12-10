@@ -59,7 +59,7 @@ export function ActionSheet({
   accessibilityLabel,
   style,
 }: ActionSheetProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   // The sheet is a dialog and says what it is (Scaffald/SaaS#1623): named by
   // `accessibilityLabel`, else by its visible title, else "Actions". It had no
   // dialog of its own, only react-native-web's unnamed wrapper.
@@ -82,7 +82,7 @@ export function ActionSheet({
         ? { accessibilityLabel }
         : null),
   }
-  const styles = useMemo(() => getActionSheetStyles(theme), [theme])
+  const styles = useMemo(() => getActionSheetStyles(theme, tokens), [theme, tokens])
   const slideAnim = useRef(new Animated.Value(0)).current
   const fadeAnim = useRef(new Animated.Value(0)).current
   const prefersReducedMotion = useReducedMotion()

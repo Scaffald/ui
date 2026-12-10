@@ -7,6 +7,7 @@ import type { ViewStyle } from 'react-native'
 import { quietStrip } from '../../tokens/surfaces'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export interface BottomToolbarStyleConfig {
   /** Outer wrapper with safe-area padding */
@@ -25,6 +26,7 @@ export interface BottomToolbarStyleConfig {
 
 export function getBottomToolbarStyles(
   theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme,
 ): BottomToolbarStyleConfig {
   const wrapper: ViewStyle = {
     position: 'absolute',
@@ -43,7 +45,7 @@ export function getBottomToolbarStyles(
     justifyContent: 'center',
     paddingHorizontal: spacing[12],
     paddingVertical: spacing[6],
-    ...quietStrip(theme, 'bottom'),
+    ...quietStrip(theme, 'bottom', tokens),
   }
 
   // Buttons share the strip evenly, like a tab bar: bunched in the middle

@@ -16,7 +16,7 @@
  * - `neutral` reads the theme's own grey ground, never a fixed grey step.
  */
 
-import { colors } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 
 export type StatusTone =
@@ -47,7 +47,12 @@ export interface StatusToneColors {
 
 type Ramp = Record<50 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900, string>
 
-function rampTone(ramp: Ramp, theme: ResolvedThemeMode, solid: string): StatusToneColors {
+function rampTone(
+  ramp: Ramp,
+  theme: ResolvedThemeMode,
+  solid: string,
+  { colors }: Theme = defaultTheme
+): StatusToneColors {
   if (theme === 'dark') {
     return {
       icon: ramp[300],
@@ -70,29 +75,34 @@ function rampTone(ramp: Ramp, theme: ResolvedThemeMode, solid: string): StatusTo
   }
 }
 
-export function getStatusTone(tone: StatusTone, theme: ResolvedThemeMode): StatusToneColors {
+export function getStatusTone(
+  tone: StatusTone,
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
+): StatusToneColors {
+  const { colors } = tokens
   switch (tone) {
     case 'accent': {
-      const t = rampTone(colors.primary as unknown as Ramp, theme, colors.primary[600])
+      const t = rampTone(colors.primary as unknown as Ramp, theme, colors.primary[600], tokens)
       // primary[900] is near-black; the theme's own selected wash reads as teal.
       return theme === 'dark'
         ? { ...t, softBg: colors.bg.dark.selected, softFg: colors.primary[200], border: colors.primary[700] }
         : t
     }
     case 'info':
-      return rampTone(colors.info as unknown as Ramp, theme, colors.info[600])
+      return rampTone(colors.info as unknown as Ramp, theme, colors.info[600], tokens)
     case 'success':
-      return rampTone(colors.success as unknown as Ramp, theme, colors.success[600])
+      return rampTone(colors.success as unknown as Ramp, theme, colors.success[600], tokens)
     case 'warning':
     case 'attention': {
-      const t = rampTone(colors.warning as unknown as Ramp, theme, colors.warning[700])
+      const t = rampTone(colors.warning as unknown as Ramp, theme, colors.warning[700], tokens)
       // Amber text is warning[700] in light and warning[400] in dark (.radium).
       return theme === 'dark'
         ? { ...t, icon: colors.warning[400], fg: colors.text.dark.attention, softFg: colors.warning[300] }
         : { ...t, icon: colors.warning[600], fg: colors.text.light.attention, softBg: colors.warning[50] }
     }
     case 'error':
-      return rampTone(colors.error as unknown as Ramp, theme, colors.error[600])
+      return rampTone(colors.error as unknown as Ramp, theme, colors.error[600], tokens)
     default:
       return {
         icon: colors.icon[theme].muted,

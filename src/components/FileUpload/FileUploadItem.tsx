@@ -13,17 +13,16 @@
  * ```
  */
 
-import { useState } from 'react'
-import { View, Text, Pressable, StyleSheet, Platform } from 'react-native'
+import { useMemo, useState } from 'react'
+import { View, Text, Pressable, StyleSheet, Platform, type TextStyle, type ViewStyle } from 'react-native'
 import { X, CheckCircle, AlertCircle } from 'lucide-react-native'
 import type { FileUploadItemProps } from './FileUpload.types'
 import { FileUploadProgress } from './FileUploadProgress'
 import { getFileIcon, formatFileSize } from './FileUpload.utils'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
+import type { Theme } from '../../theme/createTheme'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 
 /**
  * FileUploadItem component
@@ -36,7 +35,9 @@ export function FileUploadItem({
   style,
 }: FileUploadItemProps) {
   const [isRemoveHovered, setIsRemoveHovered] = useState(false)
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const themed = useMemo(() => getThemedStyles(tokens), [tokens])
 
   // Get file icon
   const FileIconComponent = getFileIcon(file.type)
@@ -96,6 +97,7 @@ export function FileUploadItem({
     <View
       style={[
         styles.container,
+        themed.container,
         {
           backgroundColor: theme === 'dark' ? colors.bg.dark.subtle : colors.bg.light.default,
           borderColor:
@@ -109,6 +111,7 @@ export function FileUploadItem({
         <View
           style={[
             styles.iconContainer,
+            themed.iconContainer,
             {
               width: iconSize,
               height: iconSize,
@@ -121,7 +124,7 @@ export function FileUploadItem({
 
         {/* File info */}
         <View style={styles.content}>
-          <Text style={[styles.fileName, { color: fileNameColor }]} numberOfLines={1}>
+          <Text style={[themed.fileName, { color: fileNameColor }]} numberOfLines={1}>
             {file.name}
           </Text>
 
@@ -132,13 +135,13 @@ export function FileUploadItem({
             )}
 
             {/* Status text */}
-            <Text style={[styles.statusText, { color: statusInfo.color }]}>
+            <Text style={[themed.statusText, { color: statusInfo.color }]}>
               {statusInfo.text}
             </Text>
 
             {/* Progress percentage for uploading */}
             {file.status === 'uploading' && file.progress !== undefined && (
-              <Text style={[styles.statusText, { color: statusInfo.color }]}>
+              <Text style={[themed.statusText, { color: statusInfo.color }]}>
                 {' '}
                 · {Math.round(file.progress)}%
               </Text>
@@ -148,7 +151,7 @@ export function FileUploadItem({
             {file.status !== 'error' && (
               <Text
                 style={[
-                  styles.sizeText,
+                  themed.sizeText,
                   { color: colors.text[theme].tertiary },
                 ]}
               >
@@ -166,6 +169,7 @@ export function FileUploadItem({
             disabled={disabled}
             style={({ pressed }) => [
               styles.removeButton,
+              themed.removeButton,
               (isRemoveHovered || pressed) &&
                 !disabled && { backgroundColor: colors.bg[theme].muted },
               disabled && { opacity: 0.45 },
@@ -192,9 +196,29 @@ export function FileUploadItem({
   )
 }
 
+/** The parts of the row a brand can change: its corners and its type. */
+function getThemedStyles({ borderRadius, typography, font }: Theme) {
+  const caption: TextStyle = {
+    fontFamily: typography.caption.fontFamily,
+    fontSize: typography.caption.fontSize,
+    lineHeight: typography.caption.lineHeight,
+  }
+  return {
+    container: { borderRadius: borderRadius.l } as ViewStyle,
+    iconContainer: { borderRadius: borderRadius.l } as ViewStyle,
+    fileName: {
+      ...font('body', fontWeight.medium),
+      fontSize: typography.small.fontSize,
+      lineHeight: typography.small.lineHeight,
+    } as TextStyle,
+    statusText: caption,
+    sizeText: caption,
+    removeButton: { borderRadius: borderRadius.m } as ViewStyle,
+  }
+}
+
 const styles = StyleSheet.create({
   container: {
-    borderRadius: borderRadius.l,
     borderWidth: 1,
     padding: spacing[12],
   },
@@ -204,7 +228,6 @@ const styles = StyleSheet.create({
     gap: spacing[12],
   },
   iconContainer: {
-    borderRadius: borderRadius.l,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -213,12 +236,6 @@ const styles = StyleSheet.create({
     minWidth: 0,
     gap: spacing[2],
   },
-  fileName: {
-    fontFamily: typography.small.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: typography.small.lineHeight,
-  },
   statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -226,22 +243,11 @@ const styles = StyleSheet.create({
   statusIcon: {
     marginRight: spacing[4],
   },
-  statusText: {
-    fontFamily: typography.caption.fontFamily,
-    fontSize: typography.caption.fontSize,
-    lineHeight: typography.caption.lineHeight,
-  },
-  sizeText: {
-    fontFamily: typography.caption.fontFamily,
-    fontSize: typography.caption.fontSize,
-    lineHeight: typography.caption.lineHeight,
-  },
   removeButton: {
     width: 28,
     height: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: borderRadius.m,
   },
   progressContainer: {
     marginTop: spacing[10],

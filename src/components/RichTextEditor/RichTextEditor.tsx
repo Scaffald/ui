@@ -36,7 +36,7 @@ export function RichTextEditor({
   style,
   children,
 }: RichTextEditorProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const phoneInputText = usePhoneInputText()
   const [focused, setFocused] = useState(false)
   const [hovered, setHovered] = useState(false)
@@ -49,7 +49,7 @@ export function RichTextEditor({
   const displayError = typeof error === 'string' ? error : errorMessage
   const hasError = !!displayError || error === true
   const count = value.length
-  const palette = getFieldPalette(theme)
+  const palette = getFieldPalette(theme, tokens)
 
   // The plain-text fallback wears the field anatomy (see Input/field.ts):
   // same surface, border, hover step and focus ring as a TextArea.
@@ -57,7 +57,8 @@ export function RichTextEditor({
     theme,
     'md',
     { focused, hovered, error: hasError, disabled },
-    { multiline: true }
+    { multiline: true },
+    tokens
   )
 
   return (
@@ -86,7 +87,7 @@ export function RichTextEditor({
           aria-describedby={field.descriptionId}
           aria-invalid={hasError || undefined}
           style={[
-            getFieldTextStyle(theme, 'md', { disabled }),
+            getFieldTextStyle(theme, 'md', { disabled }, tokens),
             phoneInputText,
             {
               flex: 1,
@@ -105,7 +106,7 @@ export function RichTextEditor({
           {showCharacterCount && maxLength != null && (
             <Text
               style={[
-                getFieldHelperStyle(theme),
+                getFieldHelperStyle(theme, undefined, tokens),
                 count >= maxLength && { color: palette.error },
                 Platform.OS === 'web' && ({ fontVariantNumeric: 'tabular-nums' } as TextStyle),
               ]}

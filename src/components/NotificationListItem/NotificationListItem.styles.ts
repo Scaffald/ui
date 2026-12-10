@@ -4,11 +4,10 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typography, lineHeight, fontWeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { ruleColor } from '../List/dataInteraction'
 import type { NotificationListItemVariant, NotificationState } from './NotificationListItem.types'
 
@@ -18,8 +17,10 @@ import type { NotificationListItemVariant, NotificationState } from './Notificat
 export function getContainerStyles(
   state: NotificationState,
   disabled: boolean,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
 ): ViewStyle {
+  const { colors } = tokens
   // A ruled row on the ground, sized to its content. It was a padded tile
   // with a fixed 114/134px minimum and a solid teal wash when unread — a
   // stack of slabs. Unread is now a teal dot and primary ink (see the item).
@@ -30,7 +31,7 @@ export function getContainerStyles(
     paddingHorizontal: spacing[12],
     gap: spacing[12],
     borderBottomWidth: 1,
-    borderBottomColor: ruleColor(theme),
+    borderBottomColor: ruleColor(theme, tokens),
   }
 
   if (disabled) {
@@ -65,7 +66,8 @@ export function getAvatarContainerStyles(): ViewStyle {
  */
 export function getAvatarIndicatorStyles(
   indicatorColor: string,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  { colors }: Theme = defaultTheme
 ): ViewStyle {
   return {
     position: 'absolute',
@@ -106,11 +108,17 @@ export function getTextContainerStyles(): ViewStyle {
 /**
  * Get content text styles
  */
-export function getContentTextStyles(state: NotificationState, theme: ResolvedThemeMode = 'light'): TextStyle {
+export function getContentTextStyles(
+  state: NotificationState,
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
+): TextStyle {
+  const { colors, typography, lineHeight } = tokens
   return {
-    ...typography.paragraphSRegular,
+    ...(typography.paragraphSRegular as TextStyle),
     color: state === 'new' ? colors.text[theme].primary : colors.text[theme].secondary,
-    fontWeight: state === 'new' ? fontWeight.medium : fontWeight.regular,
+    // The face for the weight, so a brand with one face per weight is not emboldened twice.
+    ...tokens.font('body', state === 'new' ? fontWeight.medium : fontWeight.regular),
     lineHeight: lineHeight.sm,
   }
 }
@@ -118,9 +126,12 @@ export function getContentTextStyles(state: NotificationState, theme: ResolvedTh
 /**
  * Get timestamp text styles
  */
-export function getTimestampTextStyles(theme: ResolvedThemeMode = 'light'): TextStyle {
+export function getTimestampTextStyles(
+  theme: ResolvedThemeMode = 'light',
+  { colors, typography, lineHeight }: Theme = defaultTheme
+): TextStyle {
   return {
-    ...typography.captionRegular,
+    ...(typography.captionRegular as TextStyle),
     color: colors.text[theme].tertiary,
     lineHeight: lineHeight.xs,
     fontVariant: ['lining-nums', 'tabular-nums'],
@@ -143,7 +154,8 @@ export function getActionsContainerStyles(): ViewStyle {
  */
 export function getActionButtonStyles(
   variant: 'primary' | 'secondary',
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  { colors, borderRadius }: Theme = defaultTheme
 ): ViewStyle {
   const baseStyles: ViewStyle = {
     paddingHorizontal: spacing[12],
@@ -175,10 +187,11 @@ export function getActionButtonStyles(
  */
 export function getActionButtonTextStyles(
   variant: 'primary' | 'secondary',
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  { colors, typography }: Theme = defaultTheme
 ): TextStyle {
   return {
-    ...typography.paragraphSMedium,
+    ...(typography.paragraphSMedium as TextStyle),
     color: variant === 'primary' ? colors.white : colors.text[theme].secondary,
   }
 }
@@ -186,9 +199,13 @@ export function getActionButtonTextStyles(
 /**
  * Get link text styles
  */
-export function getLinkTextStyles(_state: NotificationState, theme: ResolvedThemeMode = 'light'): TextStyle {
+export function getLinkTextStyles(
+  _state: NotificationState,
+  theme: ResolvedThemeMode = 'light',
+  { colors, typography }: Theme = defaultTheme
+): TextStyle {
   return {
-    ...typography.paragraphSMedium,
+    ...(typography.paragraphSMedium as TextStyle),
     // Links are teal, the interactive accent, read or unread.
     color: colors.text[theme].emphasis,
     textDecorationLine: 'underline',

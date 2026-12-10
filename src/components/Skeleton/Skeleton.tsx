@@ -6,10 +6,8 @@
 import type React from 'react'
 import { useEffect, useRef, useMemo, useState } from 'react'
 import { View, Animated, Easing, StyleSheet, Platform, AccessibilityInfo, type LayoutChangeEvent, type ViewStyle, type DimensionValue } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { useThemeContext } from '../../theme'
+import { useThemeContext, useThemeTokens } from '../../theme'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius as radiusTokens } from '../../tokens/borders'
 import type {
   SkeletonProps,
   SkeletonTextProps,
@@ -35,9 +33,9 @@ const DEFAULT_ANIMATION_DURATION = 1500
  * The wave highlight is a soft band of the ground's own light, not a fixed
  * white bar — on dark that was a bright stripe sweeping the screen.
  */
-const SKELETON_COLORS = {
-  light: { base: colors.bg.light.muted, highlight: 'rgba(255, 255, 255, 0.7)' },
-  dark: { base: colors.bg.dark.muted, highlight: 'rgba(255, 255, 255, 0.05)' },
+const SKELETON_HIGHLIGHT = {
+  light: 'rgba(255, 255, 255, 0.7)',
+  dark: 'rgba(255, 255, 255, 0.05)',
 } as const
 
 /** Honour "reduce motion": the placeholder still shows, it just holds still. */
@@ -64,10 +62,10 @@ function useReducedMotion(): boolean {
   return reduced
 }
 
-const SHAPE_RADIUS: Record<SkeletonShape, number> = {
-  rectangle: radiusTokens.xs,
-  circle: 9999,
-  text: radiusTokens.xxs,
+/** The corner each shape takes when none is given, on the theme's radii. */
+function shapeRadius(shape: SkeletonShape, radii: { xs: number; xxs: number }): number {
+  if (shape === 'circle') return 9999
+  return shape === 'text' ? radii.xxs : radii.xs
 }
 
 /** On web, native driver is not supported; use JS driver to avoid console warning. */
@@ -172,13 +170,14 @@ export function Skeleton({
   const pulseValue = usePulseAnimation(animation, animationDuration)
   const { translateX, onLayout } = useShimmerAnimation(animation, animationDuration)
 
-  const computedRadius = borderRadius ?? SHAPE_RADIUS[shape]
   // gray-200 was a pale bar on the dark ground, brighter than the content it
   // stands in for (#1027). The muted ground reads as "something loads here"
   // in both themes.
-  const { theme } = useThemeContext()
-  const palette = SKELETON_COLORS[theme === 'dark' ? 'dark' : 'light']
+  const { theme, tokens } = useThemeContext()
+  const mode = theme === 'dark' ? 'dark' : 'light'
+  const palette = { base: tokens.colors.bg[mode].muted, highlight: SKELETON_HIGHLIGHT[mode] }
   const baseColor = palette.base
+  const computedRadius = borderRadius ?? shapeRadius(shape, tokens.borderRadius)
 
   const containerStyle = useMemo<ViewStyle>(
     () => ({
@@ -323,13 +322,15 @@ export function SkeletonCard({
   style,
   testID,
 }: SkeletonCardProps): React.ReactElement {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const t = theme === 'dark' ? 'dark' : 'light'
   return (
     <View
       style={[
         styles.card,
         {
+          borderRadius: tokens.borderRadius.l,
           backgroundColor: colors.bg[t].default,
           borderColor: t === 'dark' ? colors.border.dark.subtle : colors.border.light.default,
         },
@@ -426,7 +427,8 @@ export function SkeletonGroup({
 export function SkeletonBox({
   width = '100%',
   height = 20,
-  borderRadius = radiusTokens.xs,
+  // Unset, the rectangle takes the theme's `xs` corner in Skeleton.
+  borderRadius,
   animated = true,
   style,
   testID,
@@ -459,6 +461,7 @@ export function SkeletonForm({
   style,
   testID,
 }: SkeletonFormProps): React.ReactElement {
+  const { borderRadius: radii } = useThemeTokens()
   return (
     <View style={[{ gap }, style]} testID={testID} accessibilityState={{ busy: true }} accessibilityLabel="Loading form">
       {Array.from({ length: fields }).map((_, index) => (
@@ -473,7 +476,7 @@ export function SkeletonForm({
           <Skeleton
             width="100%"
             height={40}
-            borderRadius={radiusTokens.s}
+            borderRadius={radii.s}
             animation={animation}
             animationDuration={animationDuration}
           />
@@ -528,7 +531,6 @@ const styles = StyleSheet.create({
   // Colours are applied per theme in SkeletonCard: a module-level sheet
   // cannot read the theme, and this one pinned the card white (#1027).
   card: {
-    borderRadius: radiusTokens.l,
     overflow: 'hidden',
     borderWidth: 1,
   },

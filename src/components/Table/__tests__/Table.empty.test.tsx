@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react-native'
 import React from 'react'
 import { Text } from 'react-native'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { Table, hasTableToolbar } from '../Table'
 import type { TableColumn } from '../Table.types'
 
@@ -15,10 +15,6 @@ import type { TableColumn } from '../Table.types'
  * The empty path renders no row list, so unlike the grid it can be rendered
  * here and asserted on.
  */
-
-vi.mock('../../../theme', () => ({
-  useThemeContext: () => ({ theme: 'light' }),
-}))
 
 const columns: TableColumn[] = [
   { id: 'name', title: 'Name' },

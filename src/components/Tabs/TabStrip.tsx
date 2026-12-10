@@ -26,6 +26,7 @@ import {
 } from 'react-native'
 import { useReducedMotion } from '../../animation/useReducedMotion'
 import { spacing } from '../../tokens/spacing'
+import { useThemeTokens } from '../../theme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import type { TabType } from './Tabs.types'
 import { getTabListStyles } from './Tabs.styles'
@@ -88,6 +89,7 @@ export interface TabStripProps {
 
 export function TabStrip({ type, theme, selectedIndex, children }: TabStripProps) {
   const prefersReducedMotion = useReducedMotion()
+  const tokens = useThemeTokens()
   const scrollRef = useRef<ScrollView>(null)
   const tabs = useRef<Array<{ x: number; width: number } | undefined>>([])
   const metrics = useRef({ viewport: 0, offset: 0, content: 0 })
@@ -131,7 +133,7 @@ export function TabStrip({ type, theme, selectedIndex, children }: TabStripProps
     if (revealed.current !== selectedIndex) reveal(false)
   }
 
-  const list = getTabListStyles('horizontal', theme, { type })
+  const list = getTabListStyles('horizontal', theme, { type }, tokens)
   const { borderBottomWidth, borderBottomColor, width: _width, ...row } = list
   const ruled = typeof borderBottomWidth === 'number' && borderBottomWidth > 0
   const mask = Platform.OS === 'web' ? getEdgeFadeMask(edges) : undefined

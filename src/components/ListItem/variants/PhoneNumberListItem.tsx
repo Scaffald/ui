@@ -18,9 +18,7 @@ import { View, Text, Image } from 'react-native'
 import type { PhoneNumberProps } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { borderRadius } from '../../../tokens/borders'
 
 export function PhoneNumberListItem({
   flagIcon,
@@ -31,8 +29,9 @@ export function PhoneNumberListItem({
   style,
   accessibilityLabel,
 }: Omit<PhoneNumberProps, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('phone-number', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
+  const styles = getListItemStyles('phone-number', theme, tokens)
 
   return (
     <View style={[styles.container, style]}>

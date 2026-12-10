@@ -23,8 +23,7 @@ import { Sheet, SheetHeader, SheetContent } from '../../Sheet'
 import { Checkbox } from '../../Checkbox'
 import { RangeSlider } from '../../Slider'
 import { Text } from '../../Typography'
-import { useThemeContext } from '../../../theme'
-import { colors } from '../../../tokens/colors'
+import { useThemeContext, useThemeTokens } from '../../../theme'
 import { maxFontSizeMultiplier } from '../../../tokens/typography'
 import type { FilterControl } from '../BottomBar.types'
 
@@ -48,7 +47,8 @@ function buildInitialValues(controls: FilterControl[]): Record<string, unknown> 
 
 export function useFilterSheet(options: UseFilterSheetOptions) {
   const { title = 'Filters', controls } = options
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const t = theme === 'dark' ? 'dark' : 'light'
 
   const [internalValues, setInternalValues] = useState(() => buildInitialValues(controls))
@@ -97,7 +97,7 @@ export function useFilterSheet(options: UseFilterSheetOptions) {
     variant: 'icon',
     onPress: open,
     accessibilityLabel: 'Open filters',
-  }), [hasActiveFilters, activeFilterColor, t, open])
+  }), [hasActiveFilters, activeFilterColor, t, open, colors])
 
   // One component for the life of the host: see useStableComponent.
   const FilterSheet = useStableComponent(() => (
@@ -167,6 +167,7 @@ function CheckboxGroupControl({
   onChange: (next: string[]) => void
   theme: 'light' | 'dark'
 }) {
+  const { colors } = useThemeTokens()
   return (
     <>
       <Text
@@ -241,6 +242,7 @@ function RangeControl({
   onChange: (next: number) => void
   theme: 'light' | 'dark'
 }) {
+  const { colors } = useThemeTokens()
   return (
     <>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

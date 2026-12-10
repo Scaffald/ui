@@ -25,9 +25,7 @@ import type { SearchResult01Props } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
 import { Breadcrumb } from '../../Breadcrumb'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { typographyVariants } from '../../../tokens/typography'
 
 export function SearchResult01ListItem({
   title,
@@ -39,8 +37,9 @@ export function SearchResult01ListItem({
   style,
   accessibilityLabel,
 }: Omit<SearchResult01Props, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('search-result-01', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, typographyVariants } = tokens
+  const styles = getListItemStyles('search-result-01', theme, tokens)
 
   return (
     <View style={[styles.container, style]}>

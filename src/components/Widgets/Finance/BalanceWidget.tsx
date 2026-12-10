@@ -22,15 +22,15 @@
  * ```
  */
 
+import { useMemo } from 'react'
 import { View, Text, StyleSheet, Platform } from 'react-native'
 import Svg, { Rect, Defs, LinearGradient, Stop } from 'react-native-svg'
 import type { BalanceWidgetProps } from './FinanceWidget.types'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { chartFontSize, fontSize, fontWeight, lineHeight, letterSpacing } from '../../../tokens/typography'
-import { borderRadius } from '../../../tokens/borders'
+import { chartFontSize, fontWeight, letterSpacing } from '../../../tokens/typography'
 import { useThemeContext } from '../../../theme'
 import type { ResolvedThemeMode } from '../../../tokens/colors'
+import type { Theme } from '../../../theme/createTheme'
 
 export function BalanceWidget({
   variant = 'Balance 01',
@@ -43,8 +43,9 @@ export function BalanceWidget({
   chartData,
   style,
 }: BalanceWidgetProps) {
-  const { theme } = useThemeContext()
-  const styles = getStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
+  const styles = useMemo(() => getStyles(theme, tokens), [theme, tokens])
   const showChart = variant === 'Balance 01' && chartData && chartData.length > 0
 
   // Parse amount to extract currency symbol and value
@@ -165,7 +166,8 @@ export function BalanceWidget({
   )
 }
 
-function getStyles(theme: ResolvedThemeMode) {
+function getStyles(theme: ResolvedThemeMode, tokens: Theme) {
+  const { colors, fontSize, lineHeight } = tokens
   return StyleSheet.create({
   container: {
     flexDirection: 'column',

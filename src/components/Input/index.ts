@@ -40,6 +40,8 @@ export type {
 export {
   fieldSizes,
   fieldRadius,
+  getFieldSizes,
+  getFieldRadius,
   fieldStackGap,
   getFieldPalette,
   getFieldFocusRing,

@@ -26,8 +26,6 @@
 
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 import { useThemeContext } from '../../theme'
 import { focusRing, interactiveWebBase, useDataInteraction } from '../List/dataInteraction'
 import { hitSlopProps } from '../../accessibility/hitTarget'
@@ -67,7 +65,8 @@ function ArrowButton({
   color?: string
   direction: 'prev' | 'next'
 }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
   const { isHovered, isFocusVisible, interactiveProps } = useDataInteraction(!enabled)
   const ink = !enabled ? colors.icon[theme].disabled : (color ?? colors.icon[theme].default)
   const Icon = direction === 'prev' ? ChevronLeft : ChevronRight
@@ -94,7 +93,7 @@ function ArrowButton({
                 : 'transparent',
         },
         interactiveWebBase(!enabled),
-        isFocusVisible ? focusRing(theme) : null,
+        isFocusVisible ? focusRing(theme, undefined, tokens) : null,
       ]}
     >
       <Icon size={ARROW_ICON_SIZE} color={ink} />
@@ -144,7 +143,7 @@ function Dot({
   on: string
   off: string
 }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const { isFocusVisible, interactiveProps } = useDataInteraction(!onPress)
   return (
     <Pressable
@@ -164,7 +163,7 @@ function Dot({
           backgroundColor: active ? on : off,
         },
         onPress ? interactiveWebBase(false) : null,
-        isFocusVisible ? focusRing(theme) : null,
+        isFocusVisible ? focusRing(theme, undefined, tokens) : null,
       ]}
     />
   )
@@ -177,7 +176,8 @@ export function CarouselDots({
   activeColor,
   inactiveColor,
 }: CarouselDotsProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const on = activeColor ?? (theme === 'dark' ? colors.primary[300] : colors.primary[500])
   const off = inactiveColor ?? colors.border[theme].default
 

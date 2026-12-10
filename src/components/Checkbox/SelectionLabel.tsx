@@ -8,18 +8,21 @@
 
 import type { ReactNode } from 'react'
 import { StyleSheet, Text, View, type TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
+import { useThemeTokens } from '../../theme/ThemeProvider'
 import { HelperText } from '../HelperText'
 
 export type SelectionLabelSize = 'sm' | 'md'
 
 /** Label line height per size — the indicator centres itself on it. */
-export const selectionLabelLineHeight: Record<SelectionLabelSize, number> = {
-  sm: lineHeight.sm,
-  md: lineHeight.md,
+export function getSelectionLabelLineHeight(
+  size: SelectionLabelSize,
+  tokens: Theme = defaultTheme
+): number {
+  return size === 'sm' ? tokens.lineHeight.sm : tokens.lineHeight.md
 }
 
 /** Gap between indicator and label per size. */
@@ -53,11 +56,14 @@ export function SelectionLabel({
   labelStyle,
   helperTextStyle,
 }: SelectionLabelProps) {
+  const tokens = useThemeTokens()
   if (!label && !labelElement && !message) return null
+  const { colors } = tokens
 
   const type: TextStyle = {
-    fontSize: size === 'sm' ? fontSize.sm : fontSize.md,
-    lineHeight: selectionLabelLineHeight[size],
+    ...tokens.font('body', fontWeight.regular),
+    fontSize: size === 'sm' ? tokens.fontSize.sm : tokens.fontSize.md,
+    lineHeight: getSelectionLabelLineHeight(size, tokens),
   }
 
   return (
@@ -67,7 +73,6 @@ export function SelectionLabel({
           {labelElement ?? (
             <Text
               style={[
-                styles.label,
                 type,
                 { color: disabled ? colors.text[theme].disabled : colors.text[theme].primary },
                 labelStyle,
@@ -98,8 +103,4 @@ export function SelectionLabel({
 const styles = StyleSheet.create({
   textContainer: { flexDirection: 'column', flexShrink: 1, gap: spacing[2] },
   labelRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
-  label: {
-    fontFamily: typography.body.fontFamily,
-    fontWeight: fontWeight.regular,
-  },
 })

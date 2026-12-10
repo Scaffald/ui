@@ -8,11 +8,10 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import { MIN_HIT_TARGET } from '../../accessibility/hitTarget'
 import type { ResolvedThemeMode } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
+import { fontWeight } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
 import { webStyle } from '../../utils/webStyles'
 import { neutralStates } from '../Button/interaction'
@@ -45,8 +44,11 @@ export const SEGMENT_HEIGHT = 32
  */
 export function getSegmentedControlStyles(
   theme: ResolvedThemeMode,
-  touch = false
+  touch = false,
+  /** From `useThemeTokens()`: the brand's colours, typeface and corners. */
+  tokens: Theme = defaultTheme
 ): SegmentedControlStyleConfig {
+  const { colors, borderRadius, fontSize, lineHeight } = tokens
   const accent = colors.text[theme].emphasis
   const hairline = colors.border[theme].default
 
@@ -83,11 +85,11 @@ export function getSegmentedControlStyles(
   }
 
   const segmentHovered: ViewStyle = {
-    backgroundColor: neutralStates(theme).hover,
+    backgroundColor: neutralStates(theme, tokens).hover,
   }
 
   const segmentPressed: ViewStyle = {
-    backgroundColor: neutralStates(theme).pressed,
+    backgroundColor: neutralStates(theme, tokens).pressed,
   }
 
   const segmentFocused: ViewStyle = webStyle({
@@ -105,17 +107,16 @@ export function getSegmentedControlStyles(
   }
 
   const label: TextStyle = {
-    fontFamily: typography.bodyMedium.fontFamily,
+    ...tokens.font('body', fontWeight.medium),
     fontSize: fontSize.sm,
     lineHeight: lineHeight.sm,
-    fontWeight: fontWeight.medium,
     textAlign: 'center',
     color: colors.text[theme].primary,
   }
 
   const selectedLabel: TextStyle = {
     ...label,
-    fontWeight: fontWeight.semibold,
+    ...tokens.font('body', fontWeight.semibold),
     color: accent,
   }
 

@@ -29,8 +29,8 @@ export function List({
   emptyState,
   accessibilityLabel,
 }: ListProps) {
-  const { theme } = useThemeContext()
-  const styles = getListStyles(theme, gap, divided)
+  const { theme, tokens } = useThemeContext()
+  const styles = getListStyles(theme, gap, divided, tokens)
   const items = Children.toArray(children).filter((c) => isValidElement(c) || typeof c === 'string')
 
   return (
@@ -51,7 +51,7 @@ export function List({
                   style={{
                     paddingVertical: gap / 2,
                     borderBottomWidth: i < items.length - 1 ? 1 : 0,
-                    borderBottomColor: ruleColor(theme),
+                    borderBottomColor: ruleColor(theme, tokens),
                   }}
                 >
                   {child}

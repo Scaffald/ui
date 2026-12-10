@@ -5,8 +5,7 @@
 
 import { View, Text, StyleSheet } from 'react-native'
 import type { AvatarGroupProps } from './Avatar.types'
-import { colors } from '../../tokens/colors'
-import { fontFamily, fontWeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 import React, { Children } from 'react'
 
@@ -17,7 +16,8 @@ export function AvatarGroup({
   spacing = -8,
   containerStyle,
 }: AvatarGroupProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const t = theme === 'dark' ? 'dark' : 'light'
   const childArray = Children.toArray(children)
   const visibleChildren = max ? childArray.slice(0, max) : childArray
@@ -83,8 +83,7 @@ export function AvatarGroup({
                 {
                   fontSize: size / 3,
                   color: colors.text[t].secondary,
-                  fontFamily: fontFamily.body,
-                  fontWeight: fontWeight.medium,
+                  ...tokens.font('body', fontWeight.medium),
                 },
               ]}
             >

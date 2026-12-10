@@ -45,6 +45,7 @@ import { a11yState } from '../../accessibility/a11yState'
 import { hitTargetProps } from '../../accessibility/hitTarget'
 import { webStyle } from '../../utils/webStyles'
 import { controlWebBase, focusRingStyle, useControlInteraction } from './interaction'
+import { useLink } from '../../navigation/link'
 
 const isWeb = Platform.OS === 'web'
 
@@ -73,12 +74,15 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
     textStyle,
     iconColor: iconColorOverride,
     onPress,
+    href,
+    target,
+    rel,
     ...pressableProps
   },
   ref
 ) {
   const isDisabled = disabled || loading
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   // A solid fill is reserved for the one CTA a screen leads with, which is
   // always the primary action — so an unspecified colour on a filled button
   // means primary. It used to default to gray for every variant, and each
@@ -86,6 +90,8 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   // Outline and text buttons keep the neutral default.
   const color = colorProp ?? (variant === 'filled' ? 'primary' : 'gray')
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(isDisabled)
+  // With `href` the button is a link that looks like a button.
+  const link = useLink({ href, target, rel, disabled: isDisabled, onPress })
 
   // A loading button keeps its own colours: it is busy, not unavailable, and
   // a filled CTA that greys out mid-save reads as an error (#471). Only an
@@ -94,8 +100,18 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   const controlScale = useControlScale()
   const styles = useMemo(
     () =>
-      getButtonStyles(color, variant, size, disabled, iconOnly, theme, destructive, controlScale),
-    [color, variant, size, disabled, iconOnly, theme, destructive, controlScale]
+      getButtonStyles(
+        color,
+        variant,
+        size,
+        disabled,
+        iconOnly,
+        theme,
+        destructive,
+        controlScale,
+        tokens
+      ),
+    [color, variant, size, disabled, iconOnly, theme, destructive, controlScale, tokens]
   )
 
   const iconSize = getButtonIconSize(size)
@@ -156,7 +172,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
     justifyContent: 'center',
   }
 
-  return (
+  return link.wrap(
     <Pressable
       ref={ref}
       disabled={isDisabled}
@@ -175,10 +191,11 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
         // Hover (web) and pressed shift the ground, never the opacity.
         isHovered && !isDisabled && styles.hover,
         pressed && !isDisabled && styles.pressed,
-        isFocusVisible && focusRingStyle(theme),
+        isFocusVisible && focusRingStyle(theme, undefined, tokens),
         style,
       ]}
       {...pressableProps}
+      {...link.linkProps}
     >
       {loading ? (
         <View style={iconBox}>

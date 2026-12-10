@@ -197,7 +197,7 @@ export function Tabs({
   children,
   containerStyle,
 }: TabsProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   const tabs = useTabs({
     value,
@@ -304,7 +304,7 @@ export function Tabs({
               accessibilityRole="tablist"
               role="tablist"
               aria-orientation="horizontal"
-              style={getTabListStyles(orientation, theme, { wrap: shouldWrap, type })}
+              style={getTabListStyles(orientation, theme, { wrap: shouldWrap, type }, tokens)}
             >
               {tabItems.map((item, index) => {
                 return cloneElement(item.fullItem, {
@@ -343,7 +343,7 @@ export function Tabs({
           accessibilityRole="tablist"
           role="tablist"
           aria-orientation="vertical"
-          style={getTabListStyles(orientation, theme, { type })}
+          style={getTabListStyles(orientation, theme, { type }, tokens)}
         >
           {tabItems.map((item, index) =>
             cloneElement(item.fullItem, {

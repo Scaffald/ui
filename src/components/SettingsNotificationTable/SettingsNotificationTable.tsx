@@ -24,10 +24,8 @@ import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
 import { Toggle } from '../Toggle'
 import { EmptyState } from '../States'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 
 type Channel = 'email' | 'mobile' | 'inbox' | 'browser'
 
@@ -56,7 +54,8 @@ export function SettingsNotificationTable({
   emptyState,
   style,
 }: SettingsNotificationTableProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, typography, fontSize, lineHeight, borderRadius } = tokens
   const { width } = useResponsive()
   const compact = width > 0 && width < 640
 
