@@ -105,4 +105,5 @@ export {
   type HitTargetProps,
 } from './hitTarget'
 export { getDialogSurfaceProps, getOverlayKeyboardProps } from './dialogSurface'
+export { useModalHostRef } from './modalHost'
 export { setUnnamedDialogHandler, type UnnamedDialogHandler } from './useDialogName'

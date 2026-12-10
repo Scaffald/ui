@@ -52,6 +52,7 @@ import { useFocusTrap } from '../../accessibility/useFocusTrap'
 import { pushEscapeLayer } from '../../accessibility/escapeLayers'
 import { useDialogName, useDialogTitleId } from '../../accessibility/useDialogName'
 import { getDialogSurfaceProps, getOverlayKeyboardProps } from '../../accessibility/dialogSurface'
+import { useModalHostRef } from '../../accessibility/modalHost'
 
 /** The nav-bar circle buttons are drawn at 30px and take a 44pt touch (#1540). */
 const NAV_BUTTON_HIT_TARGET = hitTargetProps(30, 30)
@@ -383,6 +384,10 @@ export function Sheet({
     }
   }
 
+  // The sheet container is the dialog; react-native-web's wrapper must not be
+  // a second, unnamed one (Scaffald/SaaS#1623).
+  const hostRef = useModalHostRef()
+
   if (!isVisible) {
     return null
   }
@@ -391,6 +396,7 @@ export function Sheet({
 
   return (
     <RNModal
+      ref={hostRef}
       visible={isVisible}
       transparent
       animationType="none"

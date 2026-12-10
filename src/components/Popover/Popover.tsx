@@ -60,6 +60,7 @@ import { useDialogName, useDialogTitleId } from '../../accessibility/useDialogNa
 import { getSurfaceFill, getSurfaceHairline } from '../Card/surface'
 import { H4 } from '../Typography'
 import { Button } from '../Button'
+import { useModalHostRef } from '../../accessibility/modalHost'
 import {
   getPopoverStyles,
   getPopoverHeaderStyles,
@@ -341,6 +342,8 @@ export function Popover({
   }, [isControlled, onOpenChange])
 
   const dialogName = useDialogName('Popover', accessibilityLabel, isOpen)
+  // The surface is the dialog, not react-native-web's Modal wrapper (#1623).
+  const hostRef = useModalHostRef()
   const { titleId, registerTitle } = dialogName
   const popoverContext = useMemo<PopoverContextValue>(
     () => ({ onClose: handleClose, titleId, registerTitle }),
@@ -442,6 +445,7 @@ export function Popover({
 
       {isOpen && (
         <Modal
+          ref={hostRef}
           visible={isOpen}
           transparent
           animationType="fade"
