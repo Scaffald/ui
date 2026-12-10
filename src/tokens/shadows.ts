@@ -272,6 +272,11 @@ export const boxShadows = {
    * since the first listed shadow paints on top the white "gap" never showed.
    * When you know the theme, prefer `focusRing[theme].boxShadow`, which adds
    * the page-coloured gap.
+   *
+   * This is the no-theme fallback only, and deliberately not the light focus
+   * colour: primary[600] is 2.3:1 on the dark page. No kit component reads it;
+   * `getFocusRingStyle` and `getCombinedFocusStyle` fall back to it when the
+   * caller passes no theme.
    */
   focusBase: '0 0 0 2px rgba(30, 150, 168, 1)', // primary[400]
 
@@ -378,24 +383,27 @@ export const themedBoxShadows = {
  * so a global stylesheet can follow the theme without a literal.
  *
  * Native has no spread: use `color` as a border colour for the focused state.
+ *
+ * The colour is `colors.border[theme].focus` — one focus teal per theme, held
+ * there (#1538). Do not write a ramp step here.
  */
 export const focusRing = {
   light: {
-    color: colors.primary[600],
+    color: colors.border.light.focus,
     gap: colors.bg.light.default,
     width: 2,
     offset: 2,
-    boxShadow: `0 0 0 2px ${colors.bg.light.default}, 0 0 0 4px ${colors.primary[600]}`,
-    outline: `2px solid ${colors.primary[600]}`,
+    boxShadow: `0 0 0 2px ${colors.bg.light.default}, 0 0 0 4px ${colors.border.light.focus}`,
+    outline: `2px solid ${colors.border.light.focus}`,
     outlineOffset: 2,
   },
   dark: {
-    color: colors.primary[300],
+    color: colors.border.dark.focus,
     gap: colors.bg.dark.default,
     width: 2,
     offset: 2,
-    boxShadow: `0 0 0 2px ${colors.bg.dark.default}, 0 0 0 4px ${colors.primary[300]}`,
-    outline: `2px solid ${colors.primary[300]}`,
+    boxShadow: `0 0 0 2px ${colors.bg.dark.default}, 0 0 0 4px ${colors.border.dark.focus}`,
+    outline: `2px solid ${colors.border.dark.focus}`,
     outlineOffset: 2,
   },
 } as const

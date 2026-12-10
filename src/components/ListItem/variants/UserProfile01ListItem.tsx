@@ -18,6 +18,7 @@
  */
 
 import { View, Text } from 'react-native'
+import { Check } from 'lucide-react-native'
 import type { UserProfile01Props } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
@@ -80,7 +81,7 @@ export function UserProfile01ListItem({
                 justifyContent: 'center',
               }}
             >
-              <Text style={{ color: colors.white, fontSize: 10 }}>✓</Text>
+              <Check size={10} color={colors.white} strokeWidth={3} />
             </View>
           )}
           <Text style={styles.subtitle}>{username}</Text>

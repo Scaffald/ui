@@ -30,6 +30,7 @@ import { useThemeContext } from '../../theme'
 import { useFocusTrap } from '../../accessibility/useFocusTrap'
 import { ModalContext } from './ModalContext'
 import { getDialogSurfaceProps, getOverlayKeyboardProps } from '../../accessibility/dialogSurface'
+import { useModalHostRef } from '../../accessibility/modalHost'
 
 const logger = {
   debug: (msg: string, data?: Record<string, unknown>) => {
@@ -233,12 +234,17 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
 
   const contextValue = useMemo(() => ({ close: handleClose, titleId }), [handleClose, titleId])
 
+  // The surface below is the dialog; react-native-web's wrapper must not be a
+  // second, unnamed one (Scaffald/SaaS#1623).
+  const hostRef = useModalHostRef()
+
   if (!isVisible) {
     return null
   }
 
   return (
     <RNModal
+      ref={hostRef}
       visible={isVisible}
       transparent
       animationType="fade"

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { View, ScrollView, Modal, Pressable } from 'react-native'
+import { View, ScrollView, Modal, Platform, Pressable } from 'react-native'
 import { X } from 'lucide-react-native'
 import { Stack } from '../Layout'
 import { Row } from '../Layout'
@@ -14,6 +14,8 @@ import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { getSurfaceDivider, getSurfaceStyle } from '../Card/surface'
 import { useThemeContext } from '../../theme'
+import { useModalHostRef } from '../../accessibility/modalHost'
+import { getDialogSurfaceProps } from '../../accessibility/dialogSurface'
 
 const REQUIRED_COPY = 'Always on — required for the site to work properly.'
 
@@ -122,12 +124,15 @@ export function CookiePreferencesDialog() {
     }
   }
 
+  const hostRef = useModalHostRef()
+
   if (!isPreferencesOpen) return null
 
   const borderColor = getSurfaceDivider(theme)
 
   return (
     <Modal
+      ref={hostRef}
       visible={isPreferencesOpen}
       transparent
       animationType="fade"
@@ -155,6 +160,9 @@ export function CookiePreferencesDialog() {
               padding: spacing[16],
               maxHeight: 600,
             }}
+            // The dialog, named by its heading (Scaffald/SaaS#1623).
+            {...getDialogSurfaceProps()}
+            {...(Platform.OS === 'web' && ({ 'aria-label': 'Manage Cookies' } as object))}
           >
             <Row
               justify="space-between"

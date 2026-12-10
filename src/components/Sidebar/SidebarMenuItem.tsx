@@ -32,6 +32,7 @@ import { getSidebarMenuItemStyles, getIconColor } from './SidebarMenuItem.styles
 import { Toggle } from '../Toggle'
 import { ChevronRight } from 'lucide-react-native'
 import { navA11yState, navFocusRing, useNavInteraction } from '../Tabs/navInteraction'
+import { hitTargetProps } from '../../accessibility/hitTarget'
 
 /**
  * SidebarMenuItem component
@@ -249,6 +250,9 @@ export function SidebarMenuItem({
       onPressIn={() => !disabled && setIsPressed(true)}
       onPressOut={() => setIsPressed(false)}
       {...interactiveProps}
+      // Native rows are drawn at 44. A web row is 36 for a mouse; under a
+      // coarse pointer it takes the missing 4px above and below as slop.
+      {...(Platform.OS === 'web' ? hitTargetProps(36) : null)}
       {...(Platform.OS === 'web' &&
         ({
           id: id,

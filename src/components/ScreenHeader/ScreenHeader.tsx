@@ -29,13 +29,14 @@ import { ArrowLeft, ArrowRight, ChevronUp } from 'lucide-react-native'
 import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
 import { colors } from '../../tokens/colors'
-import { fontSize, fontWeight, lineHeight, maxFontSizeMultiplier } from '../../tokens/typography'
+import { fontSize, fontWeight, lineHeight, maxFontSizeMultiplier, typography } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
 import { radius } from '../../tokens/borders'
 import { Text } from '../Typography/Text'
 import { H2 } from '../Typography/Heading'
 import { navA11yState, navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
 import type { ScreenHeaderProps } from './ScreenHeader.types'
+import { hitSlopProps } from '../../accessibility/hitTarget'
 
 export function ScreenHeader({
   back,
@@ -73,16 +74,7 @@ export function ScreenHeader({
       {kicker ? (
         <Text
           maxFontSizeMultiplier={maxFontSizeMultiplier.control}
-          style={{
-            fontSize: fontSize.h6,
-            lineHeight: lineHeight.h6,
-            fontWeight: fontWeight.medium,
-            // ~0.13em at 11px. The letterSpacing tokens top out at 0.4 for
-            // body-scale tracking; an uppercase kicker needs several times that.
-            letterSpacing: 1.4,
-            textTransform: 'uppercase',
-            color: colors.text[theme].attention,
-          }}
+          style={[typography.kicker, { color: colors.text[theme].attention }]}
         >
           {kicker}
         </Text>
@@ -98,7 +90,7 @@ export function ScreenHeader({
               accessibilityRole="button"
               accessibilityLabel={collapsed ? 'Show description' : 'Hide description'}
               {...navA11yState({ expanded: !collapsed })}
-              hitSlop={8}
+              {...hitSlopProps(8)}
               style={({ pressed }) => [
                 styles.caret,
                 navWebBase(),
@@ -142,7 +134,7 @@ export function ScreenHeader({
               {...pagerState.interactiveProps}
               accessibilityRole="button"
               accessibilityLabel={pager.accessibilityLabel ?? 'Next tip'}
-              hitSlop={8}
+              {...hitSlopProps(8)}
               style={({ pressed }) => [
                 styles.pager,
                 navWebBase(),
@@ -184,7 +176,7 @@ export function ScreenHeader({
           accessibilityRole="link"
           role="link"
           accessibilityLabel={`Back to ${back.label}`}
-          hitSlop={8}
+          {...hitSlopProps(8)}
           style={({ pressed }) => [
             styles.back,
             navWebBase(),

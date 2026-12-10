@@ -10,7 +10,14 @@ import { colors } from '../../tokens/colors'
 import { fontFamily, fontWeight } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 
-// Avatar size to dimensions mapping
+// Avatar size to dimensions mapping.
+//
+// The initials of the 16, 20 and 24 avatars are 6, 7 and 9px: under the 11px
+// floor of the type scale, on purpose. They are a glyph sized to its circle
+// (two capitals have to fit a 16px disc), drawn with `allowFontScaling={false}`,
+// and the avatar's accessible name carries the person's name. This table and
+// the unread badge below are the only sub-11 sizes in the kit besides
+// `chartFontSize` (Scaffald/SaaS#1538).
 const SIZE_DIMENSIONS = {
   16: { size: 16, fontSize: 6, ringWidth: 1.5, statusSize: 4, badgeSize: 6 },
   20: { size: 20, fontSize: 7, ringWidth: 2, statusSize: 5, badgeSize: 8 },

@@ -28,7 +28,7 @@ import type { RadarChartProps } from './Chart.types'
 import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 import { chartAccent, chartGrid, chartSeriesColors } from './chartPalette'
-import { typography } from '../../tokens/typography'
+import { chartFontSize, fontSize, typography } from '../../tokens/typography'
 import { degreesToRadians } from './Chart.utils'
 
 const RADAR_SIZES = {
@@ -246,7 +246,7 @@ export function RadarChart({
               <Text
                 style={{
                   fontFamily: typography.caption.fontFamily,
-                  fontSize: size === 'sm' ? 9 : 11,
+                  fontSize: size === 'sm' ? chartFontSize.axisCompact : fontSize.xxs,
                   fontWeight: '600',
                   color: labelColor,
                   textAlign: isLeft ? 'right' : isRight ? 'left' : 'center',
@@ -259,7 +259,8 @@ export function RadarChart({
                 <Text
                   style={{
                     fontFamily: typography.caption.fontFamily,
-                    fontSize: size === 'sm' ? 8 : 10,
+                    // 8px at `sm` was under any readable size; the value shares the label's step.
+                    fontSize: size === 'sm' ? chartFontSize.axisCompact : chartFontSize.axis,
                     color: colors.text[theme].tertiary,
                     textAlign: isLeft ? 'right' : isRight ? 'left' : 'center',
                   }}

@@ -19,7 +19,7 @@
  * ```
  */
 
-import { useCallback, useMemo, useRef, useEffect } from 'react'
+import { useCallback, useId, useMemo, useRef, useEffect } from 'react'
 import { maxFontSizeMultiplier } from '../../tokens/typography'
 import {
   Modal,
@@ -35,6 +35,8 @@ import { getActionSheetStyles } from './ActionSheet.styles'
 import { useThemeContext } from '../../theme'
 import { useReducedMotion } from '../../animation/useReducedMotion'
 import { duration } from '../../tokens/animations'
+import { useModalHostRef } from '../../accessibility/modalHost'
+import { getDialogSurfaceProps } from '../../accessibility/dialogSurface'
 
 /** Under reduced motion the sheet crossfades in place for this long instead of sliding. */
 const REDUCED_MOTION_FADE = duration.faster
@@ -54,9 +56,32 @@ export function ActionSheet({
   description,
   actions,
   cancelLabel = 'Cancel',
+  accessibilityLabel,
   style,
 }: ActionSheetProps) {
   const { theme } = useThemeContext()
+  // The sheet is a dialog and says what it is (Scaffald/SaaS#1623): named by
+  // `accessibilityLabel`, else by its visible title, else "Actions". It had no
+  // dialog of its own, only react-native-web's unnamed wrapper.
+  const baseId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const titleId = `action-sheet-title-${baseId}`
+  const descriptionId = `action-sheet-description-${baseId}`
+  const hostRef = useModalHostRef()
+  const dialogProps: Record<string, unknown> = {
+    ...getDialogSurfaceProps(),
+    ...(Platform.OS === 'web'
+      ? {
+          ...(accessibilityLabel
+            ? { 'aria-label': accessibilityLabel }
+            : title
+              ? { 'aria-labelledby': titleId }
+              : { 'aria-label': 'Actions' }),
+          ...(description ? { 'aria-describedby': descriptionId } : null),
+        }
+      : accessibilityLabel
+        ? { accessibilityLabel }
+        : null),
+  }
   const styles = useMemo(() => getActionSheetStyles(theme), [theme])
   const slideAnim = useRef(new Animated.Value(0)).current
   const fadeAnim = useRef(new Animated.Value(0)).current
@@ -109,6 +134,7 @@ export function ActionSheet({
 
   return (
     <Modal
+      ref={hostRef}
       visible={visible}
       transparent
       animationType="none"
@@ -140,17 +166,27 @@ export function ActionSheet({
             },
             style,
           ]}
+          {...dialogProps}
         >
           {/* Title and Description */}
           {(title || description) && (
             <View style={styles.titleArea}>
               {title && (
-                <Text style={styles.titleText} maxFontSizeMultiplier={SHEET_TEXT_CEILING}>
+                <Text
+                  nativeID={titleId}
+                  accessibilityRole="header"
+                  style={styles.titleText}
+                  maxFontSizeMultiplier={SHEET_TEXT_CEILING}
+                >
                   {title}
                 </Text>
               )}
               {description && (
-                <Text style={styles.descriptionText} maxFontSizeMultiplier={SHEET_TEXT_CEILING}>
+                <Text
+                  nativeID={descriptionId}
+                  style={styles.descriptionText}
+                  maxFontSizeMultiplier={SHEET_TEXT_CEILING}
+                >
                   {description}
                 </Text>
               )}

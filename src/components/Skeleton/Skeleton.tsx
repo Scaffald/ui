@@ -44,7 +44,8 @@ const SKELETON_COLORS = {
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => {
     if (Platform.OS === 'web' && typeof window !== 'undefined' && window.matchMedia) {
-      return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      // `?.`: a stubbed matchMedia can return nothing (see useReducedMotion).
+      return window.matchMedia('(prefers-reduced-motion: reduce)')?.matches ?? false
     }
     return false
   })

@@ -18,6 +18,7 @@ import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { DEFAULT_ICON_NAMES } from './iconNames'
 import type { IconSelectorProps } from './IconSelector.types'
+import { hitTargetProps } from '../../accessibility/hitTarget'
 
 const ICON_NAMES = DEFAULT_ICON_NAMES as readonly string[]
 
@@ -106,7 +107,9 @@ export function IconSelector({
                 <Pressable
                   onPress={() => setSearch('')}
                   style={{ padding: spacing[2] }}
-                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search"
+                  {...hitTargetProps(22, 22)}
                 >
                   <X size={18} color={colors.text[theme].secondary} />
                 </Pressable>

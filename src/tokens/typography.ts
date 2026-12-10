@@ -90,6 +90,23 @@ export const fontSize = {
 } as const
 
 /**
+ * Chart axis labels: the one job allowed under the 11px floor of `fontScale`
+ * (Scaffald/SaaS#1538).
+ *
+ * An axis label annotates a mark that already carries the value, sits in a
+ * plot whose size is fixed, and repeats many times; at 11px the labels of a
+ * compact radar or a 16px-wide bar collide. Nothing else reads these: body
+ * text, captions, badges and table cells stay on `fontSize` (11 and up).
+ *
+ * - `axis` (10): tick and category labels under or beside a plot.
+ * - `axisCompact` (9): the same on a chart drawn at its `sm` size.
+ */
+export const chartFontSize = {
+  axis: 10,
+  axisCompact: 9,
+} as const
+
+/**
  * Font weight scale
  */
 export const fontWeight = {
@@ -156,7 +173,11 @@ export const letterSpacing = {
   footnote: 0,
   caption1: 0.1,
   caption2: 0.2,
-  /** Uppercase eyebrow / kicker labels (11px) — caps need air */
+  /**
+   * Uppercase eyebrow / kicker labels (11px) — caps need air. The one kicker
+   * tracking: `Metric` (was 1.2) and `ScreenHeader` (was 1.4) read it through
+   * `typography.kicker` (Scaffald/SaaS#1538).
+   */
   kicker: 0.8,
 
   // Legacy aliases (backward compat)
@@ -600,9 +621,33 @@ export const typographyVariants = {
 } as const
 
 /**
+ * The kicker: the small uppercase, letter-spaced label above a title or a
+ * figure — and the only uppercase text style in the kit.
+ *
+ * 11 / 16, medium, +0.8 tracking, uppercase. It carries no `fontFamily` and no
+ * colour: `Text` picks the face for the weight, and the caller picks the ink
+ * (`text[theme].attention` over a page title, `text[theme].tertiary` over a
+ * figure). Spread it — do not rebuild it from its parts, which is how the kit
+ * came to have four trackings for one job (Scaffald/SaaS#1538).
+ *
+ * @example
+ * <Text style={[typography.kicker, { color: colors.text[theme].tertiary }]}>Open roles</Text>
+ */
+export const kickerStyle = {
+  fontSize: fontSize.h6,
+  lineHeight: lineHeight.h6,
+  fontWeight: fontWeight.medium,
+  letterSpacing: letterSpacing.kicker,
+  textTransform: textTransform.uppercase,
+} as const
+
+/**
  * Simplified typography scale for common use
  */
 export const typography = {
+  /** Uppercase eyebrow label — see `kickerStyle`. */
+  kicker: kickerStyle,
+
   // Heading shortcuts
   h1: typographyVariants.h1Bold,
   h2: typographyVariants.h2Bold,
@@ -648,6 +693,7 @@ export const typography = {
 
 export type FontFamilyToken = keyof typeof fontFamily
 export type FontSizeToken = keyof typeof fontSize
+export type ChartFontSizeToken = keyof typeof chartFontSize
 export type FontWeightToken = keyof typeof fontWeight
 export type LineHeightToken = keyof typeof lineHeight
 export type LetterSpacingToken = keyof typeof letterSpacing

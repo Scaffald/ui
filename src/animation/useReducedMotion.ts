@@ -35,6 +35,9 @@ export function useReducedMotion(): boolean {
       // Web: Use CSS media query
       if (typeof window !== 'undefined' && window.matchMedia) {
         const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+        // A stubbed matchMedia (a test DOM whose mock was reset, an embedded
+        // webview shim) can return nothing: treat that as "no preference".
+        if (!mediaQuery) return
         setPrefersReducedMotion(mediaQuery.matches)
 
         const handleChange = (event: MediaQueryListEvent) => {

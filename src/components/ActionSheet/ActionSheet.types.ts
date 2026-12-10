@@ -35,6 +35,11 @@ export interface ActionSheetProps {
   actions: ActionSheetAction[]
   /** Label for the cancel button. Set to null to hide cancel button */
   cancelLabel?: string | null
+  /**
+   * The dialog's accessible name. Defaults to the visible `title`; pass this
+   * for a sheet with no title, or it is announced as "Actions".
+   */
+  accessibilityLabel?: string
   /** Custom style for the action sheet container */
   style?: ViewStyle
 }

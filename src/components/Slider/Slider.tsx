@@ -15,6 +15,7 @@ import { SliderTrack } from './SliderTrack'
 import { SliderHandle } from './SliderHandle'
 import { SliderTooltip } from './SliderTooltip'
 import { useSlider } from './useSlider'
+import { hitTargetProps } from '../../accessibility/hitTarget'
 
 export function Slider({
   value,
@@ -153,7 +154,9 @@ export function Slider({
           style={StyleSheet.absoluteFill}
           onPress={slider.handleTrackPress}
           disabled={disabled || slider.isDragging}
-          hitSlop={{ top: 8, bottom: 8, left: 0, right: 0 }} // Increase touchable area
+          // The track row is 28px or the handle plus 8; slop takes it to 44, on a
+          // touch browser too.
+          {...hitTargetProps(Math.max(28, handleHeight + 8))}
         >
           <View style={[styles.trackPressArea, { pointerEvents: 'box-only' }]} />
         </Pressable>

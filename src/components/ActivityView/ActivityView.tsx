@@ -42,6 +42,8 @@ import { getActivityViewStyles } from './ActivityView.styles'
 import { useThemeContext } from '../../theme'
 import { useReducedMotion } from '../../animation/useReducedMotion'
 import { duration } from '../../tokens/animations'
+import { useModalHostRef } from '../../accessibility/modalHost'
+import { getDialogSurfaceProps } from '../../accessibility/dialogSurface'
 
 /** Under reduced motion the sheet crossfades in place for this long instead of sliding. */
 const REDUCED_MOTION_FADE = duration.faster
@@ -111,9 +113,11 @@ export function ActivityView({
   const thumbnailSource = typeof thumbnail === 'string' ? { uri: thumbnail } : thumbnail
 
   const screenHeight = Dimensions.get('window').height
+  const hostRef = useModalHostRef()
 
   return (
     <Modal
+      ref={hostRef}
       visible={visible}
       transparent
       animationType="none"
@@ -145,6 +149,9 @@ export function ActivityView({
             },
             style,
           ]}
+          // The share sheet is the dialog, named by what is being shared (#1623).
+          {...getDialogSurfaceProps()}
+          {...(Platform.OS === 'web' && ({ 'aria-label': title ? `Share ${title}` : 'Share' } as object))}
         >
           <ScrollView
             showsVerticalScrollIndicator={false}

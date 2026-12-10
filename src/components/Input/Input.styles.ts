@@ -223,12 +223,15 @@ export function getFocusShadowStyle(_state: InputState): ViewStyle | undefined {
 
 /**
  * Get focus box shadow (web CSS string)
- * @deprecated The ring is part of `getInputStyles().input` now; this returns
- * the light-theme ring for callers that still compose it themselves.
+ * @deprecated The ring is part of `getInputStyles().input` now. For callers
+ * that still compose it themselves: pass the theme, or get the light ring.
  */
-export function getFocusBoxShadow(state: InputState): string | undefined {
+export function getFocusBoxShadow(
+  state: InputState,
+  theme: ResolvedThemeMode = 'light'
+): string | undefined {
   if (state === 'focused') {
-    return getFieldFocusRing('light')
+    return getFieldFocusRing(theme)
   }
   return undefined
 }

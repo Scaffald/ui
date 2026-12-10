@@ -24,7 +24,7 @@ import { StyleSheet, View } from 'react-native'
 import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
 import { colors } from '../../tokens/colors'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
 import { Text } from '../Typography/Text'
 import { Skeleton } from '../Skeleton'
@@ -94,14 +94,7 @@ export function MetricBlock({
       }
     >
       <Text
-        style={{
-          fontSize: fontSize.h6,
-          lineHeight: lineHeight.h6,
-          fontWeight: fontWeight.medium,
-          letterSpacing: 1.2,
-          textTransform: 'uppercase',
-          color: colors.text[theme].tertiary,
-        }}
+        style={[typography.kicker, { color: colors.text[theme].tertiary }]}
         numberOfLines={2}
       >
         {label}

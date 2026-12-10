@@ -47,7 +47,7 @@
  * ```
  */
 
-import { useState, useMemo } from 'react'
+import { useId, useState, useMemo } from 'react'
 import {
   View,
   Text,
@@ -81,6 +81,8 @@ import {
 import { useControlScale } from '../../hooks/useControlScale'
 import { useLargeTextLayout } from '../../hooks/useLargeTextLayout'
 import { getStateTransition } from '../Card/surface'
+import { hitTargetProps } from '../../accessibility/hitTarget'
+import { useModalHostRef } from '../../accessibility/modalHost'
 
 // Import Lucide icons
 import {
@@ -147,6 +149,10 @@ function AlertModal({
 
   // Collect buttons in render order
   const buttons: { action: AlertAction; variant: 'primary' | 'destructive' | 'secondary' }[] = []
+  const baseId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const titleId = `alert-title-${baseId}`
+  const descriptionId = `alert-description-${baseId}`
+  const hostRef = useModalHostRef()
 
   if (sideBySide) {
     // Side-by-side: secondary on left, primary on right
@@ -162,6 +168,7 @@ function AlertModal({
 
   return (
     <Modal
+      ref={hostRef}
       visible={isVisible}
       transparent
       animationType="fade"
@@ -178,10 +185,21 @@ function AlertModal({
           style={[styles.container, style]}
           onPress={(e) => e.stopPropagation()}
           accessibilityRole="alert"
+          // On the web a modal alert is an alert dialog, named by its title and
+          // described by its message; react-native-web's Modal wrapper is not
+          // a dialog of its own (Scaffald/SaaS#1623).
+          {...(Platform.OS === 'web' &&
+            ({
+              role: 'alertdialog',
+              'aria-modal': 'true',
+              'aria-labelledby': titleId,
+              ...(description ? { 'aria-describedby': descriptionId } : null),
+            } as object))}
         >
           {/* Title & Description */}
           <View style={styles.textArea}>
             <Text
+              nativeID={titleId}
               style={[styles.title, titleStyle]}
               accessibilityRole="header"
               // A modal alert cannot scroll: its text stops at the title
@@ -192,6 +210,7 @@ function AlertModal({
             </Text>
             {description ? (
               <Text
+                nativeID={descriptionId}
                 style={[styles.description, descriptionStyle]}
                 maxFontSizeMultiplier={maxFontSizeMultiplier.title}
               >
@@ -428,7 +447,7 @@ function AlertInline({
         {dismissible && (
           <Pressable
             onPress={handleClose}
-            hitSlop={8}
+            {...hitTargetProps(24, 24)}
             accessibilityRole="button"
             accessibilityLabel="Dismiss"
             style={(state) => {
