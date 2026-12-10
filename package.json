@@ -35,6 +35,11 @@
       "types": "./dist/tokens/index.d.ts",
       "import": "./dist/tokens/index.mjs"
     },
+    "./theme": {
+      "source": "./src/theme-only.ts",
+      "types": "./dist/theme.d.ts",
+      "import": "./dist/theme.mjs"
+    },
     "./chart": {
       "source": "./src/chart.ts",
       "types": "./dist/chart.d.ts",
