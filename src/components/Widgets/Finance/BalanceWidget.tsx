@@ -27,7 +27,7 @@ import Svg, { Rect, Defs, LinearGradient, Stop } from 'react-native-svg'
 import type { BalanceWidgetProps } from './FinanceWidget.types'
 import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { fontSize, fontWeight, lineHeight, letterSpacing } from '../../../tokens/typography'
+import { chartFontSize, fontSize, fontWeight, lineHeight, letterSpacing } from '../../../tokens/typography'
 import { borderRadius } from '../../../tokens/borders'
 import { useThemeContext } from '../../../theme'
 import type { ResolvedThemeMode } from '../../../tokens/colors'
@@ -260,9 +260,10 @@ function getStyles(theme: ResolvedThemeMode) {
     overflow: 'hidden',
   },
   barLabel: {
-    // Inter Medium, 10px, line-height 14px (using Roboto as fallback)
+    // Inter Medium, 10px, line-height 14px (using Roboto as fallback). A chart
+    // axis label under a 16px-wide bar: the one job `chartFontSize` is for.
     fontFamily: Platform.select({ web: 'Inter, Roboto', default: 'Roboto' }),
-    fontSize: 10,
+    fontSize: chartFontSize.axis,
     fontWeight: fontWeight.medium, // 500
     lineHeight: 14,
     letterSpacing: letterSpacing.normal,

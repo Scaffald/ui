@@ -8,7 +8,7 @@ import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { fontSize, typography } from '../../tokens/typography'
 
 export interface SidebarFooterStyleConfig {
   container: ViewStyle
@@ -77,15 +77,16 @@ export function getSidebarFooterStyles(
     borderRadius: borderRadius.max,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 2,
+    paddingHorizontal: 3,
   }
 
   const actionBadgeText: TextStyle = {
     fontFamily: typography.caption.fontFamily,
-    fontSize: 8,
+    // 11 is the floor of the type scale; it was 8 in a 12px dot (#1538).
+    fontSize: fontSize.xxs,
     fontWeight: typography.bodyMedium.fontWeight,
     color: colors.white,
-    lineHeight: 10,
+    lineHeight: 14,
   }
 
   const divider: ViewStyle = {

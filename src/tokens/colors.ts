@@ -58,6 +58,19 @@
  * Hexes are literal so this file has no imports; the ramp step is in each comment.
  */
 
+/**
+ * The focus teal, one value per theme (Scaffald/SaaS#1538).
+ *
+ * Every focus indicator reads these through `colors.border[theme].focus`:
+ * the legacy `colors.border.focus` alias, `focusRing[theme]` in `shadows.ts`,
+ * the control and row rings, and the field border. Light used to have three
+ * values (primary[500] here, primary[600] on the alias and on `focusRing`);
+ * primary[600] is the one that was measured — 6.73:1 on white, 5.86:1 on
+ * gray[100] — so it is the one that stays.
+ */
+const FOCUS_LIGHT = '#176476' // primary[600] teal
+const FOCUS_DARK = '#3fb5c7' // primary[300] teal
+
 export const colors = {
   // Brand Colors
   primary: {
@@ -666,7 +679,7 @@ export const colors = {
       active: '#1d7282', // primary[500] teal - Used for borders currently active or hovered over
       selected: '#1d7282', // primary[500] teal - Used for borders currently selected
       disabled: '#e3dfd9', // gray[200] warm - Used for borders currently disabled
-      focus: '#1d7282', // primary[500] teal - Used for borders currently focused (input fields, buttons)
+      focus: FOCUS_LIGHT, // primary[600] teal — the one light focus colour (#1538); was primary[500]
       error: '#b84f3b', // error[500] terracotta - Used for borders indicating an error state
       warning: '#a06f24', // warning[600] amber - Used for borders indicating a warning state
       success: '#3a7d4c', // success[500] moss - Used for borders indicating a success state
@@ -688,7 +701,7 @@ export const colors = {
       active: '#3fb5c7', // primary[300] teal — inverted for dark (#951); was primary[500] #1d7282, 2.62:1 on bg.dark.muted
       selected: '#3fb5c7', // primary[300] teal — inverted for dark (#951); was primary[500] #1d7282, 2.62:1 on bg.dark.muted
       disabled: '#3c352c', // gray[700] warm - Used for borders currently disabled
-      focus: '#3fb5c7', // primary[300] teal — inverted for dark (#951); was primary[500] #1d7282, 2.62:1 on bg.dark.muted
+      focus: FOCUS_DARK, // primary[300] teal — inverted for dark (#951); was primary[500] #1d7282, 2.62:1 on bg.dark.muted
       error: '#e58e80', // error[300] terracotta — inverted for dark (#951); was error[500] #b84f3b, 2.92:1 on bg.dark.muted
       warning: '#c28d41', // warning[500] amber - Used for borders indicating a warning state
       success: '#74b480', // success[300] moss — inverted for dark (#951); was success[500] #3a7d4c, 2.92:1 on bg.dark.muted
@@ -705,7 +718,7 @@ export const colors = {
     // Backward compatibility aliases (reference light mode)
     // Note: 'light' alias removed - use border.light.subtle instead (conflicts with border.light object)
     default: '#e3dfd9', // Alias for border.light.default
-    focus: '#176476', // Alias for border.light.focus (primary[600] teal — retuned)
+    focus: FOCUS_LIGHT, // Alias for border.light.focus (primary[600] teal)
     error: '#963c2a', // Alias for border.light.error (error[600] terracotta for backward compat)
     attention: '#a06f24', // Alias for border.light.attention
   },

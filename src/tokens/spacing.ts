@@ -8,9 +8,13 @@
  */
 
 /**
- * Spacing primitives scale from Figma
- * Complete set of 27 spacing primitives: 0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 40, 48, 64, 80, 96, 128, 160, 192, 224, 256, 320, 384, 512, 640, 768
- * Uses numeric keys that match the Figma primitive values directly
+ * Spacing scale: 28 steps. The key is the pixel value.
+ *
+ *   0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 128,
+ *   160, 192, 224, 256, 320, 384, 512, 640, 768
+ *
+ * 27 of them are the Figma primitives; 56 was added between 48 and 64 and is
+ * the one step that is not a Figma primitive.
  */
 export const spacing = {
   0: 0, // Figma primitive: 0

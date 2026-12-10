@@ -35,6 +35,7 @@ import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderRadius } from '../../tokens/borders'
 import { borderWidth } from '../../tokens/borders'
+import { fontSize } from '../../tokens/typography'
 import { hitSlopProps } from '../../accessibility/hitTarget'
 
 /**
@@ -511,7 +512,10 @@ export function TableCell(props: TableCellProps) {
               justifyContent: 'center',
             }}
           >
-            <Text style={{ fontSize: 9, fontWeight: '600', color: colors.text[theme].secondary }}>
+            <Text
+              numberOfLines={1}
+              style={{ fontSize: fontSize.xxs, fontWeight: '600', color: colors.text[theme].secondary }}
+            >
               {fileType || 'PDF'}
             </Text>
           </View>

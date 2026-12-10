@@ -22,10 +22,15 @@
  * a component exposing a "radius" prop should map its names onto these steps,
  * not onto literals, and should not promise sizes the scale does not have.
  *
- *   sm 2   — chips, tags, inline code, focus-ring-tight things
- *   md 4   — inputs, buttons, menu items, small controls
- *   lg 7   — cards, panels, sheets-in-page, popovers, modals
+ *   sm 2   — chips, tags, checkboxes, inline code, focus-ring-tight things
+ *   md 4   — buttons, segmented controls, menu items, small controls
+ *   lg 7   — field boxes (inputs, selects, text areas — `fieldRadius` in
+ *            `components/Input/field.ts`), cards, panels, sheets-in-page,
+ *            popovers, modals
  *   full   — avatars, pills, toggles, status dots
+ *
+ * Inputs were listed under `md` here while every field drew at 7; the code was
+ * right and the comment was not (Scaffald/SaaS#1538).
  */
 export const radiusScale = {
   sm: 2,
@@ -67,13 +72,24 @@ export const borderRadius = {
 /**
  * Named border radius for semantic usage
  * Provides convenient aliases matching common naming conventions
+ *
+ * **`radius.sm` is 4, `radiusScale.sm` is 2.** The two objects name different
+ * things: `radius` is the old t-shirt alias list (xxxs…4xl) snapped onto the
+ * scale, so its `sm`/`md` both land on the 4px step and `lg` and up on 7;
+ * `radiusScale` is the scale itself, whose three steps are sm 2 · md 4 · lg 7.
+ * `radius.sm` cannot move to 2 without retightening every caller, so it stays.
+ * For new code use `radiusScale` and read the step you mean:
+ *
+ *   2px  radiusScale.sm   (= radius.xxxs / radius.xxs)
+ *   4px  radiusScale.md   (= radius.xs / radius.sm / radius.md)
+ *   7px  radiusScale.lg   (= radius.lg … radius['4xl'])
  */
 export const radius = {
   none: borderRadius.none, // 0
   xxxs: borderRadius.xxxs, // 2
   xxs: borderRadius.xxs, // 2
   xs: borderRadius.xs, // 4
-  sm: borderRadius.s, // 4  — interface step 1 is `xxxs` (2); sm/md are step 2
+  sm: borderRadius.s, // 4  — NOT radiusScale.sm (2); see the note above
   md: borderRadius.m, // 4
   lg: borderRadius.l, // 7
   xl: borderRadius.xl, // 7

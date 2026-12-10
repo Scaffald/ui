@@ -83,12 +83,13 @@ export function SidebarFooter({
                           styles.actionBadge,
                           {
                             backgroundColor: colors.error[500],
-                            minWidth: action.badge > 9 ? 16 : 12,
-                            height: action.badge > 9 ? 16 : 12,
+                            // Room for an 11px figure: 16 round for one digit, a 16-high pill for "9+".
+                            minWidth: action.badge > 9 ? 22 : 16,
+                            height: 16,
                           },
                         ]}
                       >
-                        <Text style={styles.actionBadgeText}>
+                        <Text allowFontScaling={false} style={styles.actionBadgeText}>
                           {action.badge > 9 ? '9+' : action.badge}
                         </Text>
                       </View>
