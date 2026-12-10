@@ -11,7 +11,8 @@
 import type { Meta, StoryObj } from '@storybook/react'
 import { Text, View } from 'react-native'
 import { Button } from '../../components/Button'
-import { createTheme, ThemeProvider, useTheme, useThemeContext } from '../../theme'
+import { createTheme, ThemeProvider, useThemeContext } from '../../theme'
+import { useTheme } from '../../theme/useTheme'
 import { spacing } from '../../tokens/spacing'
 
 /** A made-up brand: a green accent and a system serif, to make the swap obvious. */
