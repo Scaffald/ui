@@ -16,15 +16,13 @@ const navigate = vi.fn()
 const rendered = vi.fn()
 function RouterLink({ href, target, children }: LinkComponentProps) {
   rendered(href)
-  const own = (children.props as { onPress?: (event: unknown) => void }).onPress
+  const child = children.props as { style?: unknown }
   return cloneElement(children, {
     href,
     hrefAttrs: target ? { target } : undefined,
-    // Compose, as router links do: the control's own handler, then navigation.
-    onPress: (event: unknown) => {
-      own?.(event)
-      navigate(href)
-    },
+    // Slot-style merging, as expo-router's Link does: style becomes an array.
+    style: [undefined, child.style],
+    onPress: () => navigate(href),
   } as Record<string, unknown>)
 }
 
@@ -95,6 +93,30 @@ describe('LinkProvider', () => {
     expect(link.getAttribute('href')).toBe('/events')
     fireEvent.click(link)
     expect(navigate).toHaveBeenCalledWith('/events')
+  })
+
+  it('keeps the control\'s look and its own handler under a router that merges props', () => {
+    navigate.mockClear()
+    const onPress = vi.fn()
+    const { container } = render(
+      <>
+        <Button onPress={() => {}}>Plain</Button>
+        <LinkProvider component={RouterLink}>
+          <Button href="/events" onPress={onPress}>
+            Linked
+          </Button>
+        </LinkProvider>
+      </>
+    )
+    const plain = screen.getByRole('button', { name: 'Plain' })
+    const linked = screen.getByRole('link', { name: 'Linked' })
+    // Same classes and inline style as the same button without a link.
+    expect(linked.className).toBe(plain.className)
+    expect(linked.getAttribute('style')).toBe(plain.getAttribute('style'))
+    fireEvent.click(linked)
+    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(navigate).toHaveBeenCalledWith('/events')
+    expect(container).toBeTruthy()
   })
 
   it('is not used for a control with no href', () => {

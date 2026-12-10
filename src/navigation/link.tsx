@@ -21,14 +21,16 @@
  * </LinkProvider>
  * ```
  *
- * The component receives the kit's own pressable as its one child and must
- * render it (cloning the href and press handler onto it, as `asChild` links
- * do), so the control keeps its look, its focus ring and its hit target.
+ * The component receives one child and must render it, putting the address
+ * and its press handler onto it, as `asChild` links do. The child passes them
+ * to the kit's own pressable, which keeps its look, its focus ring and its
+ * hit target; a `style` the router adds is not applied.
  * With no provider a link is a plain one: the browser follows the anchor, and
  * a device opens the address with `Linking`.
  */
 
 import {
+  cloneElement,
   createContext,
   useCallback,
   useContext,
@@ -44,7 +46,7 @@ export interface LinkComponentProps {
   href: string
   target?: LinkTarget
   rel?: string
-  /** The kit's pressable. Render it; do not wrap it in another control. */
+  /** Stands for the kit's pressable. Render it; do not wrap it in another control. */
   children: ReactElement
 }
 
@@ -87,6 +89,30 @@ export interface UseLinkResult {
   wrap: (pressable: ReactElement) => ReactElement
 }
 
+/**
+ * The child a router link receives. Router links put their props onto their
+ * child (`asChild`), and some merge `style` into an array as they do. The
+ * kit's pressables style themselves with a function of their state, which
+ * does not survive inside an array: the control would lose its look. So the
+ * router's props land here, and are passed on to the real pressable with its
+ * own style and ref left alone and its own press handler run first.
+ */
+function Adopted({
+  pressable,
+  ...given
+}: { pressable: ReactElement } & Record<string, unknown>) {
+  const { style: _style, ref: _ref, children: _children, onPress, ...rest } = given
+  const own = (pressable.props as { onPress?: (event: GestureResponderEvent) => void }).onPress
+  const press =
+    typeof onPress === 'function'
+      ? (event: GestureResponderEvent) => {
+          own?.(event)
+          ;(onPress as (event: GestureResponderEvent) => void)(event)
+        }
+      : own
+  return cloneElement(pressable, { ...rest, onPress: press } as Record<string, unknown>)
+}
+
 const NOT_A_LINK: UseLinkResult = { isLink: false, linkProps: {}, wrap: (pressable) => pressable }
 
 export function useLink({ href, target, rel, disabled, onPress }: UseLinkOptions): UseLinkResult {
@@ -109,7 +135,7 @@ export function useLink({ href, target, rel, disabled, onPress }: UseLinkOptions
       linkProps: { accessibilityRole: 'link', role: 'link' },
       wrap: (pressable) => (
         <Component href={href} target={target} rel={resolvedRel}>
-          {pressable}
+          <Adopted pressable={pressable} />
         </Component>
       ),
     }

@@ -40,7 +40,7 @@ import { LinkProvider } from '@scaffald/ui'
 </LinkProvider>
 ```
 
-The component receives the kit's own pressable as its one child and must render it, putting the address and its press handler onto it, as `asChild` links do. The control keeps its look, its focus ring and its hit target. Without a provider, a link is a plain one: the browser follows the anchor.
+The component receives one child and must render it, putting the address and its press handler onto it, as `asChild` links do. That child hands them to the kit's own pressable, so the control keeps its look, its focus ring, its hit target and its own `onPress` (which runs first). A `style` the router adds is not applied. Without a provider, a link is a plain one: the browser follows the anchor.
 
 ## In your own components
 
