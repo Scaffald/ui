@@ -14,6 +14,9 @@ import type { ButtonProps } from '../Button'
  */
 export type StateSize = 'sm' | 'md' | 'lg'
 
+/** A heading level, or `none` for a title that is not a heading. */
+export type StateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6 | 'none'
+
 export interface EmptyStateProps {
   /** Icon component (receives size and color props) */
   icon?: ComponentType<{ size?: number; color?: string }>
@@ -33,6 +36,13 @@ export interface EmptyStateProps {
   } & Partial<Pick<ButtonProps, 'variant' | 'size' | 'color'>>
   /** Custom content below description */
   children?: ReactNode
+  /**
+   * The title's place in the page's headings. Without it the title is a
+   * heading of no stated level, which the web reads as a top-level one: pass
+   * `2` (or `none`) on a page that has its own title. `sm` is never a heading
+   * unless you ask.
+   */
+  headingLevel?: StateHeadingLevel
   /** Scale of the state. @default 'md' */
   size?: StateSize
   style?: StyleProp<ViewStyle>
@@ -52,6 +62,15 @@ export interface ErrorStateProps {
   retry?: () => void
   /** Retry button label */
   retryText?: string
+  /**
+   * The title's place in the page's headings. Without it the title is a
+   * heading of no stated level, which the web reads as a top-level one: pass
+   * `2` (or `none`) on a page that has its own title. `sm` is never a heading
+   * unless you ask.
+   */
+  headingLevel?: StateHeadingLevel
+  /** Fill a sized parent and centre in it. `false` is as tall as its words. @default true */
+  fill?: boolean
   /** Scale of the state. @default 'md' */
   size?: StateSize
   style?: StyleProp<ViewStyle>

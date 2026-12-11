@@ -29,6 +29,7 @@ export function EmptyState({
   secondaryAction,
   children,
   size = 'md',
+  headingLevel,
   style,
   testID,
 }: EmptyStateProps) {
@@ -48,7 +49,7 @@ export function EmptyState({
           <Icon size={m.glyph} color={colors.icon[theme].muted} />
         </StateTile>
       )}
-      <StateTitle size={size} theme={theme}>
+      <StateTitle size={size} theme={theme} headingLevel={headingLevel}>
         {title}
       </StateTitle>
       {description ? (

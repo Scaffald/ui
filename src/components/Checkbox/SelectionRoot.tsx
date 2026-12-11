@@ -13,14 +13,16 @@
  */
 
 import { Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native'
+import { spaceKeyProps } from '../../accessibility/spaceKey'
 
-export interface SelectionRootProps extends Omit<PressableProps, 'children' | 'style'> {
+export interface SelectionRootProps extends Omit<PressableProps, 'children' | 'style' | 'onPress'> {
+  onPress: () => void
   decorative?: boolean
   style?: StyleProp<ViewStyle>
   children: (state: { pressed: boolean }) => React.ReactNode
 }
 
-export function SelectionRoot({ decorative = false, style, children, ...pressableProps }: SelectionRootProps) {
+export function SelectionRoot({ decorative = false, style, children, onPress, ...pressableProps }: SelectionRootProps) {
   if (decorative) {
     return (
       <View
@@ -37,7 +39,12 @@ export function SelectionRoot({ decorative = false, style, children, ...pressabl
     )
   }
   return (
-    <Pressable style={style} {...pressableProps}>
+    <Pressable
+      style={style}
+      onPress={onPress}
+      {...spaceKeyProps(onPress, !!pressableProps.disabled)}
+      {...pressableProps}
+    >
       {children}
     </Pressable>
   )

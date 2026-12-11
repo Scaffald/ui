@@ -20,6 +20,7 @@ import { getFocusRingStyle, getSurfaceHoverFill, isFocusVisible } from '../Card/
 import type { AppearanceThemeCardProps } from './AppearanceThemeCard.types'
 import { getAppearanceThemeCardStyles } from './AppearanceThemeCard.styles'
 import { useThemeContext } from '../../theme'
+import { spaceKeyProps } from '../../accessibility/spaceKey'
 import { useInteractiveState } from '../../hooks/useInteractiveState'
 
 export function AppearanceThemeCard({
@@ -272,6 +273,7 @@ export function AppearanceThemeCard({
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      {...spaceKeyProps(onPress ? () => (onPress as () => void)() : undefined, !!disabled)}
       // One of three choices: a radio, so the choice is announced as checked.
       accessibilityRole="radio"
       accessibilityLabel={`${getLabel()} theme`}

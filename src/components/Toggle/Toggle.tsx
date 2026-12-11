@@ -9,7 +9,7 @@
  * ```
  */
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Animated, Platform, StyleSheet, View } from 'react-native'
 import { SelectionRoot } from '../Checkbox/SelectionRoot'
 import { spacing } from '../../tokens/spacing'
@@ -71,6 +71,10 @@ export function Toggle({
 
   const shouldShowError = showError && error
   const displayMessage = shouldShowError && errorMessage ? errorMessage : helperText
+
+  // The name is the label alone, so the helper or error line is tied on as the
+  // description; without it a screen reader never says why the box is wrong.
+  const messageId = `selection-message-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
   const { theme, tokens } = useThemeContext()
   const { colors } = tokens
@@ -157,6 +161,7 @@ export function Toggle({
         accessibilityRole="switch"
         accessibilityLabel={accessibilityLabel ?? label}
         {...a11yState({ checked, disabled })}
+        aria-describedby={displayMessage ? messageId : undefined}
         {...interactiveProps}
         // The track is 20 or 24px tall; the switch takes a 44pt touch (#1540).
         {...hitTargetProps(sizeConfig.trackHeight)}
@@ -207,6 +212,7 @@ export function Toggle({
                 labelElement={labelElement}
                 optional={optional}
                 message={displayMessage}
+                messageId={messageId}
                 messageType={disabled ? 'disabled' : shouldShowError ? 'error' : 'default'}
                 labelStyle={labelStyle}
                 helperTextStyle={helperTextStyle}

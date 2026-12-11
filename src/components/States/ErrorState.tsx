@@ -33,6 +33,8 @@ export function ErrorState({
   retry,
   retryText = 'Retry',
   size = 'md',
+  headingLevel,
+  fill = true,
   style,
   testID,
 }: ErrorStateProps) {
@@ -50,7 +52,7 @@ export function ErrorState({
         stateContainer(size),
         // Fills a sized parent and centres in it, as before; a content-sized
         // parent gets the size's own padding.
-        { flex: 1, minHeight: size === 'sm' ? undefined : size === 'lg' ? 320 : 240 },
+        fill && { flex: 1, minHeight: size === 'sm' ? undefined : size === 'lg' ? 320 : 240 },
         style,
       ]}
     >
@@ -61,7 +63,7 @@ export function ErrorState({
           <AlertCircle size={m.glyph} color={tone.icon} strokeWidth={2} />
         </StateTile>
       )}
-      <StateTitle size={size} theme={theme}>
+      <StateTitle size={size} theme={theme} headingLevel={headingLevel}>
         {title}
       </StateTitle>
       {description ? (

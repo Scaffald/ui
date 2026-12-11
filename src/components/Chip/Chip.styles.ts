@@ -44,7 +44,6 @@ export const staticStyles = StyleSheet.create({
   closeButton: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: -spacing[4],
   },
   /** @deprecated The close glyph is a drawn icon now. */
   closeIconContainer: {

@@ -13,6 +13,7 @@ import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { useThemeContext, useThemeTokens } from '../../theme'
 import { a11yState } from '../../accessibility/a11yState'
+import { spaceKeyProps } from '../../accessibility/spaceKey'
 import { useDropdownMenuContext } from './DropdownMenuContext'
 
 /**
@@ -35,6 +36,7 @@ function PlaceholderToggle({
     <Pressable
       onPress={() => !disabled && onValueChange?.(!value)}
       disabled={disabled}
+      {...spaceKeyProps(() => onValueChange?.(!value), disabled)}
       accessibilityRole="switch"
       {...a11yState({ checked: value, disabled })}
       style={{ padding: spacing[2] }}

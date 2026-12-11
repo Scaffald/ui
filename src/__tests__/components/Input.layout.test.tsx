@@ -106,7 +106,8 @@ describe('Input with an external addon', () => {
     const plain = getInputStyles('default', 'classic', false, false, 'light')
     expect(plain.input.flex).toBe(1)
     expect(plain.input.minWidth).toBe('100%')
-    expect(plain.inputText.minWidth).toBeUndefined()
+    // The text gives way inside that floor, or the field overflows a phone.
+    expect(plain.inputText.minWidth).toBe(0)
   })
 
   it('renders the prefix and the value', () => {

@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Platform, StyleSheet, Text, View } from 'react-native'
 import type { StyleProp, ViewStyle } from 'react-native'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
@@ -14,7 +14,7 @@ import { borderWidth } from '../../tokens/borders'
 import { fontWeight, maxFontSizeMultiplier } from '../../tokens/typography'
 import { useThemeTokens } from '../../theme'
 import { defaultTheme, type Theme } from '../../theme/createTheme'
-import type { StateSize } from './States.types'
+import type { StateHeadingLevel, StateSize } from './States.types'
 
 /** The metrics on a theme's type scale. */
 export function getStateMetrics({ fontSize, lineHeight }: Theme = defaultTheme) {
@@ -64,9 +64,11 @@ export function StateTile({
 export function StateTitle({
   size,
   theme,
+  headingLevel = size === 'sm' ? 'none' : undefined,
   children,
 }: {
   size: StateSize
+  headingLevel?: StateHeadingLevel
   theme: ResolvedThemeMode
   children: ReactNode
 }) {
@@ -74,7 +76,10 @@ export function StateTitle({
   const m = getStateMetrics(tokens)[size]
   return (
     <Text
-      accessibilityRole={size === 'sm' ? undefined : 'header'}
+      accessibilityRole={headingLevel === 'none' ? undefined : 'header'}
+      {...(Platform.OS === 'web' && typeof headingLevel === 'number'
+        ? ({ 'aria-level': headingLevel } as object)
+        : null)}
       // A title, held to the same ceiling as Heading (#1548).
       maxFontSizeMultiplier={maxFontSizeMultiplier.title}
       style={{

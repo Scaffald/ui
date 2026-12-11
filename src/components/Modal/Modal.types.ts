@@ -63,6 +63,11 @@ export interface ModalProps {
   children?: React.ReactNode
 
   /**
+   * Name of the dialog, for one with no `ModalHeader`
+   */
+  accessibilityLabel?: string
+
+  /**
    * Test ID for testing purposes
    */
   testID?: string

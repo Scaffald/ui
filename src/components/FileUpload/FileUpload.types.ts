@@ -101,12 +101,19 @@ export interface FileUploadProps {
 export interface FileUploadDropZoneProps {
   /** Called when files are selected */
   onFilesSelected: (files: File[]) => void
-  /** Accepted file types */
+  /**
+   * Accepted file types. The file picker keeps to them; a dropped file can be
+   * anything, so check it in `onFilesSelected` (`FileUpload` does).
+   */
   accept?: string
   /** Allow multiple files */
   multiple?: boolean
   /** Disable the drop zone */
   disabled?: boolean
+  /** Web. Files are uploading: the zone says so and takes no more until it is done */
+  loading?: boolean
+  /** What it says while `loading`. @default 'Uploading…' */
+  loadingMessage?: string
   /** Drag over state */
   isDragging?: boolean
   /** Called when drag enters */

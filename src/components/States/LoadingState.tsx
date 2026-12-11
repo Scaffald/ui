@@ -52,7 +52,10 @@ export function LoadingState({
         style,
       ]}
     >
-      <Spinner size={spinnerSize} color="primary" />
+      {/* This region is the progress bar; a second one inside it would be read twice. */}
+      <View aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Spinner size={spinnerSize} color="primary" />
+      </View>
       {message ? (
         <Text
           accessibilityLiveRegion="polite"

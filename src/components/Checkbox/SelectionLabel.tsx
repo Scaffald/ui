@@ -40,6 +40,8 @@ export interface SelectionLabelProps {
   optional?: boolean
   message?: string
   messageType: 'default' | 'error' | 'disabled'
+  /** Id for the helper or error line, so the control can point at it. */
+  messageId?: string
   labelStyle?: object
   helperTextStyle?: object
 }
@@ -53,6 +55,7 @@ export function SelectionLabel({
   optional,
   message,
   messageType,
+  messageId,
   labelStyle,
   helperTextStyle,
 }: SelectionLabelProps) {
@@ -92,7 +95,7 @@ export function SelectionLabel({
         </View>
       )}
       {message ? (
-        <HelperText type={messageType} textStyle={helperTextStyle}>
+        <HelperText type={messageType} textStyle={helperTextStyle} nativeID={messageId}>
           {message}
         </HelperText>
       ) : null}

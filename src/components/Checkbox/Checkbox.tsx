@@ -31,7 +31,7 @@
  * ```
  */
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { View } from 'react-native'
 import { SelectionRoot } from './SelectionRoot'
 import type { CheckboxProps } from './Checkbox.types'
@@ -75,6 +75,10 @@ export function Checkbox({
   const isControlled = checkedProp !== undefined
   const checked = isControlled ? checkedProp : internalChecked
 
+  // The name is the label alone, so the helper or error line is tied on as the
+  // description; without it a screen reader never says why the box is wrong.
+  const messageId = `selection-message-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+
   const { theme, tokens } = useThemeContext()
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled)
 
@@ -104,6 +108,7 @@ export function Checkbox({
         accessibilityRole="checkbox"
         accessibilityLabel={accessibilityLabel ?? (typeof label === 'string' ? label : undefined)}
         {...a11yState({ checked: indeterminate ? 'mixed' : checked, disabled })}
+        aria-describedby={displayMessage ? messageId : undefined}
         {...interactiveProps}
         style={[styles.pressable, { gap: selectionGap[size] }, controlWebBase(disabled)]}
       >
@@ -150,6 +155,7 @@ export function Checkbox({
                 labelElement={labelElement}
                 optional={optional}
                 message={displayMessage}
+                messageId={messageId}
                 messageType={disabled ? 'disabled' : shouldShowError ? 'error' : 'default'}
                 labelStyle={labelStyle}
                 helperTextStyle={helperTextStyle}
