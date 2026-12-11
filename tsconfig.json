@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "allowSyntheticDefaultImports": true,
+    "customConditions": ["react-native", "react-native-legacy-deep-imports"],
     "declaration": true,
     "declarationMap": false,
     "emitDeclarationOnly": false,
