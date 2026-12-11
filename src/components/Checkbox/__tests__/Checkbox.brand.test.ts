@@ -29,7 +29,9 @@ describe('Checkbox and a brand', () => {
   })
 
   it('takes its corner, fill and label rhythm from the brand', () => {
-    expect(getCheckboxSizeConfig('md', brand).borderRadius).toBe(8)
+    expect(getCheckboxSizeConfig('sm', brand).borderRadius).toBe(3)
+    // Capped at a quarter of the box: 8 of 20 would look like a radio button.
+    expect(getCheckboxSizeConfig('md', brand).borderRadius).toBe(5)
     expect(getCheckboxColorConfig(false, true, 'primary', false, 'light', brand).background).toBe('#056f64')
     expect(getSelectionLabelLineHeight('md', brand)).toBe(brand.lineHeight.md)
     expect(brand.lineHeight.md).not.toBe(defaultTheme.lineHeight.md)
