@@ -1060,6 +1060,10 @@ export type {
   BreadcrumbSeparatorProps,
 } from "./components/Breadcrumb";
 
+// NavItem
+export { NavItem } from "./components/NavItem";
+export type { NavItemProps } from "./components/NavItem";
+
 // Breadcrumb composable sub-components
 export { BreadcrumbItem, BreadcrumbSeparator } from "./components/Breadcrumb";
 

@@ -114,7 +114,6 @@ export function BreadcrumbItem({
       <View
         style={styles.wrapper}
         aria-current={isActive ? 'page' : undefined}
-        accessibilityLabel={label}
         {...(disabled ? navA11yState({ disabled: true }) : {})}
       >
         {content}

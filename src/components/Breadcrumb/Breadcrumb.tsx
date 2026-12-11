@@ -52,6 +52,7 @@ export function Breadcrumb({
   onItemPress,
   style,
   itemStyle,
+  linkLabelStyle,
   separatorStyle,
   ariaLabel = 'Breadcrumb',
   maxItems,
@@ -116,59 +117,56 @@ export function Breadcrumb({
       : items.map((item, i) => ({ item, sourceIndex: i }))
 
   return (
-    <View
-      style={[styles.container, style]}
-      role="navigation"
-      aria-label={ariaLabel}
-      accessibilityRole="none"
-      accessibilityLabel={ariaLabel}
-    >
-      {visibleItems.map(({ item, sourceIndex }, index) => {
-        const separatorEl =
-          showSeparator && index < visibleItems.length - 1 ? (
-            <BreadcrumbSeparator separator={separator} style={separatorStyle} />
-          ) : null
+    <View style={style} role="navigation" aria-label={ariaLabel}>
+      <View role="list" style={styles.container}>
+        {visibleItems.map(({ item, sourceIndex }, index) => {
+          const separatorEl =
+            showSeparator && index < visibleItems.length - 1 ? (
+              <BreadcrumbSeparator separator={separator} style={separatorStyle} />
+            ) : null
 
-        // The collapsed middle of a long trail.
-        if (item == null) {
+          // The collapsed middle of a long trail.
+          if (item == null) {
+            return (
+              <View key="ellipsis" role="listitem" style={styles.itemWrapper}>
+                <BreadcrumbItem
+                  label="…"
+                  state="default"
+                  interactive={false}
+                  style={itemStyle}
+                />
+                {separatorEl}
+              </View>
+            )
+          }
+
+          const isActive = sourceIndex === currentIndex
+          const itemState = isActive ? 'active' : 'default'
+
+          // Get icon for first item
+          const itemIcon =
+            sourceIndex === 0 && showHomeIcon
+              ? homeIcon || <HomeIcon size={16} strokeWidth={2} color={homeIconColor} />
+              : item.icon
+
           return (
-            <View key="ellipsis" style={styles.itemWrapper}>
+            <View key={item.id ?? sourceIndex} role="listitem" style={styles.itemWrapper}>
               <BreadcrumbItem
-                label="…"
-                state="default"
-                interactive={false}
+                label={item.label}
+                icon={itemIcon}
+                state={itemState}
+                interactive={interactive && !item.disabled}
+                disabled={item.disabled}
+                onPress={() => handleItemPress(sourceIndex)}
+                href={item.href}
                 style={itemStyle}
+                labelStyle={isActive ? undefined : linkLabelStyle}
               />
               {separatorEl}
             </View>
           )
-        }
-
-        const isActive = sourceIndex === currentIndex
-        const itemState = isActive ? 'active' : 'default'
-
-        // Get icon for first item
-        const itemIcon =
-          sourceIndex === 0 && showHomeIcon
-            ? homeIcon || <HomeIcon size={16} strokeWidth={2} color={homeIconColor} />
-            : item.icon
-
-        return (
-          <View key={item.id || sourceIndex} style={styles.itemWrapper}>
-            <BreadcrumbItem
-              label={item.label}
-              icon={itemIcon}
-              state={itemState}
-              interactive={interactive && !item.disabled}
-              disabled={item.disabled}
-              onPress={() => handleItemPress(sourceIndex)}
-              href={item.href}
-              style={itemStyle}
-            />
-            {separatorEl}
-          </View>
-        )
-      })}
+        })}
+      </View>
     </View>
   )
 }

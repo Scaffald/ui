@@ -40,6 +40,11 @@
       "types": "./dist/theme.d.ts",
       "import": "./dist/theme.mjs"
     },
+    "./navigation": {
+      "source": "./src/site-navigation.ts",
+      "types": "./dist/navigation.d.ts",
+      "import": "./dist/navigation.mjs"
+    },
     "./chart": {
       "source": "./src/chart.ts",
       "types": "./dist/chart.d.ts",
