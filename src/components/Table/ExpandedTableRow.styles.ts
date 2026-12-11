@@ -4,11 +4,10 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderWidth } from '../../tokens/borders'
-import { typographyVariants } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ExpandedTableRowVariant } from './ExpandedTableRow.types'
 
 /**
@@ -29,7 +28,9 @@ export interface ExpandedTableRowStyleConfig {
  */
 export function getExpandedTableRowStyles(
   variant: ExpandedTableRowVariant = 'default',
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  /** From `useThemeTokens()`: the brand's colours and typefaces. */
+  { colors, typographyVariants }: Theme = defaultTheme
 ): ExpandedTableRowStyleConfig {
   // Base container - always has gray background
   const baseContainer: ViewStyle = {

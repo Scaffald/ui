@@ -38,7 +38,7 @@ export function Slider({
   maxIcon,
   accessibilityLabel,
 }: SliderProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   // Derive handle size from custom style or default (20px thumb)
   const handleHeight = (handleStyle?.height as number) ?? 20
   const handleWidth = (handleStyle?.width as number) ?? 20
@@ -132,7 +132,7 @@ export function Slider({
 
   const ring = (handle: 'single' | 'start' | 'end') =>
     isFocusVisible && focusedHandle === handle && !disabled
-      ? [focusRingStyle(theme), { borderRadius: handleHeight / 2 }]
+      ? [focusRingStyle(theme, undefined, tokens), { borderRadius: handleHeight / 2 }]
       : null
 
   return (

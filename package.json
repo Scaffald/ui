@@ -35,6 +35,11 @@
       "types": "./dist/tokens/index.d.ts",
       "import": "./dist/tokens/index.mjs"
     },
+    "./theme": {
+      "source": "./src/theme-only.ts",
+      "types": "./dist/theme.d.ts",
+      "import": "./dist/theme.mjs"
+    },
     "./chart": {
       "source": "./src/chart.ts",
       "types": "./dist/chart.d.ts",
@@ -117,6 +122,7 @@
     "@types/react-dom": "^18.3.1",
     "axe-core": "^4.14.1",
     "babel-loader": "^9.2.1",
+    "jsdom": "^31.1.0",
     "playwright": "^1.65.2",
     "react-dom": "catalog:",
     "react-native-web": "^0.21.2",

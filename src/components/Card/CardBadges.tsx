@@ -7,7 +7,6 @@ import type React from 'react'
 import { Row } from '../Layout'
 import { Text } from '../Typography'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens'
 
 export interface BadgeConfig {
   key: string
@@ -48,7 +47,8 @@ export function CardBadges({
   wrap = true,
   gap = 8,
 }: CardBadgesProps): React.ReactElement {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const displayBadges = maxBadges ? badges.slice(0, maxBadges) : badges
   const remainingCount = maxBadges && badges.length > maxBadges
     ? badges.length - maxBadges

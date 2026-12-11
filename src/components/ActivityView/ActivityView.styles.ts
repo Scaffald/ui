@@ -5,12 +5,11 @@
 
 import type { ViewStyle, TextStyle, ImageStyle } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
-export function getActivityViewStyles(theme: ResolvedThemeMode) {
+export function getActivityViewStyles(theme: ResolvedThemeMode, tokens: Theme = defaultTheme) {
+  const { colors, borderRadius, shadows } = tokens
   const overlay: ViewStyle = {
     position: 'absolute',
     top: 0,

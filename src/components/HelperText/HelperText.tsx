@@ -18,8 +18,6 @@ import { View, Text, Platform, type ViewStyle, type TextStyle } from 'react-nati
 import { AlertCircle, AlertTriangle } from 'lucide-react-native'
 import type { IconComponent } from '../types'
 import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
-import { typography } from '../../tokens/typography'
 import { InfoIcon } from '../Icon'
 import { useThemeContext } from '../../theme'
 
@@ -91,7 +89,8 @@ export function HelperText({
   numberOfLines,
   nativeID,
 }: HelperTextProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, typography } = tokens
 
   // Every colour reads the theme. Error and warning use the foreground role
   // colours, which are tuned per theme for contrast (error[500] on white,

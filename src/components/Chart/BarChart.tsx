@@ -27,7 +27,7 @@ export function BarChart({
   width: widthProp = 229,
   style,
 }: BarChartProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   // Normalize width to number for calculations
   const width = typeof widthProp === 'string' ? parseFloat(widthProp) || 229 : widthProp
 
@@ -64,7 +64,7 @@ export function BarChart({
 
   // One series, one colour: every bar is teal unless the caller colours them.
   // (It cycled blue / slate / indigo per bar — a rainbow for a single measure.)
-  const chartColors = customColors || [chartAccent(theme)]
+  const chartColors = customColors || [chartAccent(theme, tokens)]
   const normalizedData = barHeights(validatedData, height)
 
   // Calculate bar dimensions based on variant

@@ -24,14 +24,12 @@
  * ```
  */
 
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View, type TextStyle } from 'react-native'
 import { ArrowLeft, ArrowRight, ChevronUp } from 'lucide-react-native'
 import { useThemeContext } from '../../theme'
 import { useResponsive } from '../../hooks/useResponsive'
-import { colors } from '../../tokens/colors'
-import { fontSize, fontWeight, lineHeight, maxFontSizeMultiplier, typography } from '../../tokens/typography'
+import { fontWeight, maxFontSizeMultiplier } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
-import { radius } from '../../tokens/borders'
 import { Text } from '../Typography/Text'
 import { H2 } from '../Typography/Heading'
 import { navA11yState, navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
@@ -52,7 +50,10 @@ export function ScreenHeader({
   style,
   testID,
 }: ScreenHeaderProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, typography, fontSize, lineHeight } = tokens
+  // The small targets' corner, on the theme's scale.
+  const corner = { borderRadius: tokens.radius.xs }
   const { width } = useResponsive()
   const showTip = tip != null && !collapsed
   // On a phone the title row wraps, and actions that wrap land between the
@@ -74,7 +75,7 @@ export function ScreenHeader({
       {kicker ? (
         <Text
           maxFontSizeMultiplier={maxFontSizeMultiplier.control}
-          style={[typography.kicker, { color: colors.text[theme].attention }]}
+          style={[typography.kicker as TextStyle, { color: colors.text[theme].attention }]}
         >
           {kicker}
         </Text>
@@ -93,9 +94,10 @@ export function ScreenHeader({
               {...hitSlopProps(8)}
               style={({ pressed }) => [
                 styles.caret,
+                corner,
                 navWebBase(),
                 (caret.isHovered || pressed) && { backgroundColor: colors.bg[theme].muted },
-                navFocusRing(theme, caret.isFocusVisible),
+                navFocusRing(theme, caret.isFocusVisible, undefined, tokens),
               ]}
             >
               <ChevronUp
@@ -137,9 +139,10 @@ export function ScreenHeader({
               {...hitSlopProps(8)}
               style={({ pressed }) => [
                 styles.pager,
+                corner,
                 navWebBase(),
                 (pagerState.isHovered || pressed) && { backgroundColor: colors.bg[theme].muted },
-                navFocusRing(theme, pagerState.isFocusVisible),
+                navFocusRing(theme, pagerState.isFocusVisible, undefined, tokens),
               ]}
             >
               <Text
@@ -179,9 +182,10 @@ export function ScreenHeader({
           {...hitSlopProps(8)}
           style={({ pressed }) => [
             styles.back,
+            corner,
             navWebBase(),
             pressed && { opacity: 0.72 },
-            navFocusRing(theme, backState.isFocusVisible),
+            navFocusRing(theme, backState.isFocusVisible, undefined, tokens),
           ]}
         >
           <ArrowLeft
@@ -248,11 +252,9 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: spacing[4],
     marginBottom: spacing[4],
-    borderRadius: radius.xs,
   },
   caret: {
     padding: spacing[4],
-    borderRadius: radius.xs,
   },
   actions: {
     flexDirection: 'row',
@@ -291,7 +293,6 @@ const styles = StyleSheet.create({
     gap: spacing[8],
     paddingVertical: spacing[2],
     paddingHorizontal: spacing[6],
-    borderRadius: radius.xs,
   },
   leadingRow: {
     flexDirection: 'row',

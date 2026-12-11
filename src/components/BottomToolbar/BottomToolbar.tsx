@@ -53,8 +53,8 @@ export function BottomToolbar({
   style,
   testID,
 }: BottomToolbarProps): React.ReactElement {
-  const { theme } = useThemeContext()
-  const styles = useStyles(getBottomToolbarStyles, [theme] as const)
+  const { theme, tokens } = useThemeContext()
+  const styles = useStyles(getBottomToolbarStyles, [theme, tokens] as const)
 
   const renderContent = () => {
     // Custom children override variant content

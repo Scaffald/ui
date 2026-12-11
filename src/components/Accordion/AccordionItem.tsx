@@ -9,8 +9,6 @@ import type { AccordionItemProps, AccordionItemContextValue } from './Accordion.
 import { useAccordionContext } from './Accordion'
 import { useAccordionItem } from './useAccordionItem'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { boxShadows } from '../../tokens/shadows'
 import { getFocusRingStyle, getSurfaceFill, getSurfaceHairline, isFocusVisible } from '../Card/surface'
 import { useThemeContext } from '../../theme'
 
@@ -32,7 +30,7 @@ export function AccordionItem({
   containerStyle,
 }: AccordionItemProps) {
   const accordionContext = useAccordionContext()
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
 
   const itemContext = useAccordionItem({
     value,
@@ -45,7 +43,8 @@ export function AccordionItem({
   const focusRing = getFocusRingStyle(
     theme,
     itemContext.isFocused && !itemContext.disabled && isFocusVisible(),
-    Platform.OS === 'web' ? boxShadows.button : 'none',
+    Platform.OS === 'web' ? tokens.boxShadows.button : 'none',
+    tokens,
   )
 
   return (
@@ -55,8 +54,9 @@ export function AccordionItem({
         style={[
           styles.container,
           {
-            backgroundColor: getSurfaceFill(theme),
-            borderColor: getSurfaceHairline(theme),
+            backgroundColor: getSurfaceFill(theme, tokens),
+            borderColor: getSurfaceHairline(theme, tokens),
+            borderRadius: tokens.borderRadius.l,
             ...focusRing,
           },
           accordionContext.width === 'constrained' && styles.constrained,
@@ -73,7 +73,6 @@ export function AccordionItem({
 const styles = StyleSheet.create({
   container: {
     borderWidth: 1,
-    borderRadius: borderRadius.l,
     paddingHorizontal: spacing[16],
     paddingVertical: spacing[10],
   },

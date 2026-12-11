@@ -8,7 +8,6 @@ import { forwardRef, type ComponentRef } from 'react'
 import { Card } from './Card'
 import type { CardProps } from './Card.types'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens'
 
 export interface SelectableCardProps extends Omit<CardProps, 'onPress'> {
   /** Unique identifier for the card */
@@ -58,7 +57,8 @@ export const SelectableCard = forwardRef<
     },
     _ref
   ): React.ReactElement => {
-    const { theme } = useThemeContext()
+    const { theme, tokens } = useThemeContext()
+    const { colors } = tokens
 
     // Build selection styles
     const selectionStyles = isSelected && selection?.enabled

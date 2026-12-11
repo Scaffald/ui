@@ -31,6 +31,7 @@ import type { ModalHeaderProps } from './ModalHeader.types'
 import { getModalHeaderStyles } from './ModalHeader.styles'
 import { useThemeContext } from '../../theme'
 import { useModalContext } from './ModalContext'
+import { useDialogTitleId } from '../../accessibility/useDialogName'
 import { hitTargetProps } from '../../accessibility/hitTarget'
 import { spacing } from '../../tokens/spacing'
 import { getStateTransition, getSurfaceHoverFill } from '../Card/surface'
@@ -48,11 +49,17 @@ export function ModalHeader({
   iconStyle,
   closeButtonStyle,
 }: ModalHeaderProps) {
-  const { theme } = useThemeContext()
-  const styles = getModalHeaderStyles(orientation, theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = getModalHeaderStyles(orientation, theme, tokens)
   // Inside a Modal the X closes it even when the caller forgot `onClose` —
   // a drawn close button that does nothing left a phone user with no way out.
   const modal = useModalContext()
+  const titleId = useDialogTitleId(
+    modal?.titleId && modal.registerTitle
+      ? { titleId: modal.titleId, registerTitle: modal.registerTitle }
+      : null,
+    !!title
+  )
   const handleClose = onClose ?? modal?.close
 
   return (
@@ -68,7 +75,7 @@ export function ModalHeader({
           {title && (
             <Text
               style={[styles.title, titleStyle]}
-              nativeID={modal?.titleId}
+              nativeID={titleId}
               accessibilityRole="header"
             >
               {title}
@@ -90,7 +97,7 @@ export function ModalHeader({
             return [
               styles.closeButton,
               getStateTransition(),
-              (hovered || pressed) && { backgroundColor: getSurfaceHoverFill(theme) },
+              (hovered || pressed) && { backgroundColor: getSurfaceHoverFill(theme, tokens) },
               closeButtonStyle,
             ]
           }}

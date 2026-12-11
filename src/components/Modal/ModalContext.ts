@@ -11,6 +11,8 @@ export interface ModalContextValue {
   close: () => void
   /** The id the dialog is labelled by; ModalHeader puts it on its title. */
   titleId?: string
+  /** The header calls this while it shows a title, so the dialog knows it has a name. */
+  registerTitle?: () => () => void
 }
 
 export const ModalContext = createContext<ModalContextValue | null>(null)

@@ -26,7 +26,7 @@ import { DropdownMenu } from './DropdownMenu'
 import { useDropdown } from './useDropdown'
 import { useThemeContext } from '../../theme'
 import {
-  fieldSizes,
+  getFieldSizes,
   getFieldBoxStyle,
   getFieldPalette,
   getFieldTextStyle,
@@ -70,16 +70,16 @@ export function Dropdown({
   testID,
   menuRole = 'menu',
 }: DropdownProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const dropdown = useDropdown({
     open,
     onOpenChange,
     disabled,
   })
 
-  const styles = getDropdownStyles(theme)
+  const styles = getDropdownStyles(theme, tokens)
   const isField = variant === 'field'
-  const palette = getFieldPalette(theme)
+  const palette = getFieldPalette(theme, tokens)
   const isText = typeof trigger === 'string' || typeof trigger === 'number' || trigger == null
 
   const triggerProps = dropdown.getTriggerProps()
@@ -107,7 +107,7 @@ export function Dropdown({
                 focused: focused || dropdown.isOpen,
                 error,
                 disabled,
-              }),
+              }, {}, tokens),
               { justifyContent: 'space-between', width: '100%' },
               Platform.OS === 'web' && ({ outlineStyle: 'none', cursor: disabled ? 'not-allowed' : 'pointer' } as unknown as ViewStyle),
               triggerStyle,
@@ -133,7 +133,7 @@ export function Dropdown({
             style={[
               isField
                 ? [
-                    getFieldTextStyle(theme, size, { disabled, placeholder }),
+                    getFieldTextStyle(theme, size, { disabled, placeholder }, tokens),
                     { flexShrink: 1, textAlign: 'left' as const },
                   ]
                 : styles.triggerText,
@@ -148,7 +148,7 @@ export function Dropdown({
         )}
         <CaretIcon
           isOpen={dropdown.isOpen}
-          size={isField ? fieldSizes[size].iconSize : 16}
+          size={isField ? getFieldSizes(tokens)[size].iconSize : 16}
           color={
             caretColor ??
             (isField ? (disabled ? palette.iconDisabled : palette.icon) : styles.caretColor)

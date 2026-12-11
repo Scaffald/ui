@@ -5,7 +5,7 @@
 import type { FC } from 'react'
 import { Stack } from '../Layout'
 import { H2, Paragraph } from '../Typography'
-import { colors } from '../../tokens/colors'
+import { useThemeTokens } from '../../theme'
 import type { OnboardingStepContentProps } from './Onboarding.types'
 
 export const OnboardingStepContent: FC<OnboardingStepContentProps> = ({
@@ -14,6 +14,7 @@ export const OnboardingStepContent: FC<OnboardingStepContentProps> = ({
   description,
   theme = 'light',
 }) => {
+  const { colors } = useThemeTokens()
   const isDark = theme === 'dark'
   return (
     <Stack

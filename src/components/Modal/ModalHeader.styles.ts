@@ -3,11 +3,10 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius, borderWidth } from '../../tokens/borders'
-import { typography } from '../../tokens/typography'
+import { borderWidth } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { getSurfaceDivider, getSurfaceFill, getSurfaceHairline } from '../Card/surface'
 import type { ModalHeaderOrientation } from './ModalHeader.types'
 
@@ -23,8 +22,10 @@ export interface ModalHeaderStyleConfig {
 
 export function getModalHeaderStyles(
   orientation: ModalHeaderOrientation = 'left',
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
 ): ModalHeaderStyleConfig {
+  const { colors, borderRadius, typography } = tokens
   // Header, content and actions share a 24px side inset so every edge in the
   // dialog lines up. The right inset leaves room for the 32px close target.
   const baseContainer: ViewStyle = {
@@ -35,8 +36,8 @@ export function getModalHeaderStyles(
     paddingTop: spacing[20],
     paddingBottom: spacing[16],
     borderBottomWidth: borderWidth.thin,
-    borderBottomColor: getSurfaceDivider(theme),
-    backgroundColor: getSurfaceFill(theme),
+    borderBottomColor: getSurfaceDivider(theme, tokens),
+    backgroundColor: getSurfaceFill(theme, tokens),
     gap: spacing[12],
     position: 'relative',
   }
@@ -47,10 +48,10 @@ export function getModalHeaderStyles(
     height: spacing[40],
     borderRadius: borderRadius.l,
     borderWidth: borderWidth.thin,
-    borderColor: getSurfaceHairline(theme),
+    borderColor: getSurfaceHairline(theme, tokens),
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: getSurfaceFill(theme),
+    backgroundColor: getSurfaceFill(theme, tokens),
   }
 
   // Text container

@@ -5,10 +5,10 @@
 import type { ViewStyle } from 'react-native'
 import { Platform } from 'react-native'
 import { quietStrip } from '../../tokens/surfaces'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import type { BottomBarLevel } from './BottomBar.types'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 const Z_INDEX: Record<BottomBarLevel, number> = {
   global: 9999,
@@ -25,7 +25,10 @@ export function getBottomBarStyles(
   theme: ResolvedThemeMode,
   level: BottomBarLevel,
   bottomInset: number,
+  /** From `useThemeContext().tokens`: the brand's colours. */
+  tokens: Theme = defaultTheme,
 ): BottomBarStyleConfig {
+  const { colors } = tokens
   const wrapper: ViewStyle = {
     position: Platform.OS === 'web' ? ('fixed' as never) : 'absolute',
     bottom: 0,
@@ -48,7 +51,7 @@ export function getBottomBarStyles(
     justifyContent: 'center',
     paddingHorizontal: spacing[12],
     paddingVertical: spacing[6],
-    ...quietStrip(theme, 'bottom'),
+    ...quietStrip(theme, 'bottom', tokens),
   }
 
   const contentRow: ViewStyle = {

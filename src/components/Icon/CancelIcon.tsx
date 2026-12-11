@@ -18,7 +18,6 @@ import { View } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import Svg, { Path } from 'react-native-svg'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 
 export interface CancelIconProps {
   /**
@@ -43,7 +42,8 @@ export interface CancelIconProps {
  * Cancel/X icon
  */
 export function CancelIcon({ size = 16, color, style }: CancelIconProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const iconColor = color ?? colors.text[theme].tertiary
 
   return (

@@ -91,6 +91,16 @@ const config: StorybookConfig = {
       config.plugins = [...(config.plugins ?? []), new Define({ __DEV__: JSON.stringify(config.mode !== 'production') })]
     }
 
+    // A name imported from a module that does not export it is a build error,
+    // not a warning. Stories are not typechecked, so webpack is the only thing
+    // that sees `import { useTheme } from '../../theme'` when the barrel has no
+    // such export; as a warning it built, and the story threw when opened.
+    config.module = config.module ?? {}
+    config.module.parser = {
+      ...config.module.parser,
+      javascript: { ...config.module.parser?.javascript, exportsPresence: 'error' },
+    }
+
     // Ensure TypeScript files are processed by babel-loader
     if (config.module?.rules) {
       const rules = config.module.rules

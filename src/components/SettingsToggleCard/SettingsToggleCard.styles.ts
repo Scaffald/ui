@@ -3,21 +3,21 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { shadows } from '../../tokens/shadows'
-import { fontSize, lineHeight, typography } from '../../tokens/typography'
 import type { SettingsToggleCardStyleConfig } from './SettingsToggleCard.types'
 import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export function getSettingsToggleCardStyles(
   theme: ResolvedThemeMode,
   enabled: boolean,
   disabled: boolean,
   /** Stack the icon, text and switch: the text has outgrown a row (#1580). */
-  stacked = false
+  stacked = false,
+  /** From `useThemeContext().tokens`: the brand's tokens. */
+  tokens: Theme = defaultTheme
 ): SettingsToggleCardStyleConfig {
+  const { colors, borderRadius, shadows, fontSize, lineHeight, typography } = tokens
   const isLight = theme === 'light'
 
   const container: ViewStyle = {

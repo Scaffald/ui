@@ -18,6 +18,7 @@
  * ```
  */
 
+import type { TextStyle } from 'react-native'
 import { View, TextInput, StyleSheet } from 'react-native'
 import { getTableStyles } from './Table.styles'
 
@@ -30,10 +31,8 @@ interface TableHeaderProps {
   style?: any
 }
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { maxFontSizeMultiplier, typography } from '../../tokens/typography'
+import { maxFontSizeMultiplier } from '../../tokens/typography'
 
 export function TableHeader({
   searchValue,
@@ -42,8 +41,9 @@ export function TableHeader({
   actions,
   style,
 }: TableHeaderProps) {
-  const { theme } = useThemeContext()
-  const styles = getTableStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const styles = getTableStyles(theme, false, tokens)
 
   return (
     <View style={[styles.header, style]}>
@@ -60,6 +60,9 @@ export function TableHeader({
             style={[
               localStyles.input,
               {
+                borderRadius: tokens.borderRadius.m,
+                ...(tokens.typography.body as TextStyle),
+                letterSpacing: 0,
                 color: colors.text[theme].primary,
                 borderColor: colors.border[theme].default,
                 backgroundColor: colors.bg[theme].default,
@@ -84,10 +87,7 @@ const localStyles = StyleSheet.create({
     height: 68,
     paddingHorizontal: spacing[12],
     paddingVertical: spacing[8],
-    borderRadius: borderRadius.m,
     borderWidth: 1,
-    ...typography.body,
-    letterSpacing: 0,
   },
   actionsContainer: {
     flexDirection: 'row',

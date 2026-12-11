@@ -8,12 +8,16 @@
  */
 
 import { Platform, type ViewStyle } from 'react-native'
-import { colors, type ResolvedThemeMode } from '../../tokens/colors'
-import { borderRadius, borderWidth } from '../../tokens/borders'
-import { boxShadows, shadows } from '../../tokens/shadows'
+import type { ResolvedThemeMode } from '../../tokens/colors'
+import { borderWidth } from '../../tokens/borders'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { spacing } from '../../tokens/spacing'
 
-export function getMenuSurfaceStyle(theme: ResolvedThemeMode): ViewStyle {
+export function getMenuSurfaceStyle(
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
+): ViewStyle {
+  const { colors, borderRadius, boxShadows, shadows } = tokens
   return {
     backgroundColor: colors.bg[theme].default,
     borderWidth: borderWidth.thin,
@@ -40,6 +44,7 @@ export interface MenuItemState {
 export function getMenuItemStyle(
   theme: ResolvedThemeMode,
   { active, selected, pressed, disabled }: MenuItemState = {},
+  { colors }: Theme = defaultTheme
 ): ViewStyle {
   return {
     paddingHorizontal: spacing[12],

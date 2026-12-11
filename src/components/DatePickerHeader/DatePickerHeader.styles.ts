@@ -4,10 +4,9 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type {
   DatePickerHeaderType,
   DatePickerHeaderPosition,
@@ -53,9 +52,12 @@ export function getContainerStyles(
 /**
  * Get month/year text styles
  */
-export function getMonthYearTextStyles(theme: ResolvedThemeMode = 'light'): TextStyle {
+export function getMonthYearTextStyles(
+  theme: ResolvedThemeMode = 'light',
+  { colors, typography }: Theme = defaultTheme
+): TextStyle {
   return {
-    ...typography.bodyBold,
+    ...(typography.bodyBold as TextStyle),
     letterSpacing: 0,
     color: colors.text[theme].primary,
     textAlign: 'center',
@@ -84,7 +86,11 @@ export function getIconSize(): number {
 /**
  * Get icon color
  */
-export function getIconColor(disabled: boolean, theme: ResolvedThemeMode = 'light'): string {
+export function getIconColor(
+  disabled: boolean,
+  theme: ResolvedThemeMode = 'light',
+  { colors }: Theme = defaultTheme
+): string {
   if (disabled) {
     return colors.icon[theme].disabled
   }

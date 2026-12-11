@@ -9,7 +9,6 @@
 import { memo } from 'react'
 import { Path, Svg } from 'react-native-svg'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 
 export interface IconGoogleProps {
   size?: number
@@ -26,7 +25,8 @@ const G_YELLOW = '#FBBC05'
 const G_RED = '#EA4335'
 
 function GoogleLogo({ size = 16, color, multicolor = false }: IconGoogleProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   if (multicolor) {
     return (
       <Svg width={size} height={size} viewBox="0 0 48 48" aria-hidden>

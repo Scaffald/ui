@@ -22,7 +22,7 @@
  * ```
  */
 
-import { useState, useEffect, useCallback, forwardRef, useRef, useMemo, useId } from 'react'
+import { useState, useEffect, useCallback, forwardRef, useRef, useMemo } from 'react'
 import { View, Modal as RNModal, Platform, KeyboardAvoidingView } from 'react-native'
 import type { ModalProps } from './Modal.types'
 import { getModalStyles } from './Modal.styles'
@@ -30,6 +30,7 @@ import { useThemeContext } from '../../theme'
 import { useFocusTrap } from '../../accessibility/useFocusTrap'
 import { ModalContext } from './ModalContext'
 import { getDialogSurfaceProps, getOverlayKeyboardProps } from '../../accessibility/dialogSurface'
+import { useDialogName } from '../../accessibility/useDialogName'
 import { useModalHostRef } from '../../accessibility/modalHost'
 
 const logger = {
@@ -52,9 +53,10 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
   style,
   children,
   testID,
+  accessibilityLabel,
 }, ref) {
-  const { theme } = useThemeContext()
-  const styles = getModalStyles(theme, width)
+  const { theme, tokens } = useThemeContext()
+  const styles = getModalStyles(theme, width, tokens)
   const modalContentRef = useRef<View>(null)
   
   // Track when modal was opened to prevent premature onRequestClose calls
@@ -109,7 +111,11 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
   )
 
   // Animation state - using regular React state for compatibility
-  const titleId = useId()
+  const { titleId, registerTitle, nameProps } = useDialogName(
+    'Modal',
+    accessibilityLabel,
+    isVisible
+  )
   const [modalScale, setModalScale] = useState(0.98)
   const [modalOpacity, setModalOpacity] = useState(0)
 
@@ -232,7 +238,7 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
     // Intentionally do nothing - we handle closing via Escape key and backdrop click
   }, [])
 
-  const contextValue = useMemo(() => ({ close: handleClose, titleId }), [handleClose, titleId])
+  const contextValue = useMemo(() => ({ close: handleClose, titleId, registerTitle }), [handleClose, titleId, registerTitle])
 
   // The surface below is the dialog; react-native-web's wrapper must not be a
   // second, unnamed one (Scaffald/SaaS#1623).
@@ -260,10 +266,11 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
       <KeyboardAvoidingView
         {...getOverlayKeyboardProps(avoidKeyboard)}
         style={styles.overlay}
-        onTouchEnd={handleBackdropPress}
-        {...(Platform.OS === 'web' && {
-          onClick: handleBackdropClick,
-        } as Record<string, unknown>)}
+        // The web closes on click alone: a touch that scrolled the page or
+        // began inside the dialog also ends here, and closed it.
+        {...(Platform.OS === 'web'
+          ? ({ onClick: handleBackdropClick } as Record<string, unknown>)
+          : { onTouchEnd: handleBackdropPress })}
       >
         <View
           ref={setRefs}
@@ -278,11 +285,11 @@ export const Modal = forwardRef<View, ModalProps>(function Modal({
               // Prevent click events from bubbling to backdrop handler
               e.stopPropagation()
             },
-            'aria-labelledby': titleId,
           } as Record<string, unknown>)}
           // Not `accessible`: that would make the dialog one element and hide
           // its children from VoiceOver and TalkBack (Scaffald/SaaS#1492).
           {...getDialogSurfaceProps()}
+          {...nameProps}
         >
           <ModalContext.Provider value={contextValue}>{children}</ModalContext.Provider>
         </View>

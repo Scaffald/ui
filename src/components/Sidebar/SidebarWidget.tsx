@@ -28,11 +28,11 @@
 import { View, Text, Pressable } from 'react-native'
 import type { SidebarWidgetProps } from './Sidebar.types'
 import { useSidebarContext } from './Sidebar'
+import { useThemeTokens } from '../../theme'
 import { getSidebarWidgetStyles } from './SidebarWidget.styles'
 import { ProgressBar } from '../ProgressBar'
 import { HelperText } from '../HelperText'
 import { AlertTriangle, ChevronRight } from 'lucide-react-native'
-import { colors } from '../../tokens/colors'
 
 /**
  * SidebarWidget component
@@ -50,12 +50,14 @@ export function SidebarWidget({
   style,
 }: SidebarWidgetProps) {
   const { collapsed: contextCollapsed, theme } = useSidebarContext()
+  const tokens = useThemeTokens()
+  const { colors } = tokens
   const collapsed = collapsedProp ?? contextCollapsed
 
   // Calculate progress percentage
   const progressValue = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0
 
-  const styles = getSidebarWidgetStyles(theme, progressValue)
+  const styles = getSidebarWidgetStyles(theme, progressValue, tokens)
 
   // If collapsed, show minimal representation
   if (collapsed) {

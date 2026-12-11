@@ -6,7 +6,6 @@ import { View, Text } from 'react-native'
 import Svg, { G, Rect } from 'react-native-svg'
 import type { StackedBarChartProps } from './Chart.types'
 import { useThemeContext } from '../../theme'
-import { fontSize } from '../../tokens/typography'
 import { chartAxisText, chartSeriesColors } from './chartPalette'
 
 export function StackedBarChart({
@@ -18,9 +17,10 @@ export function StackedBarChart({
   maxValue: maxValueProp,
   colors: colorsProp,
 }: StackedBarChartProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { fontSize } = tokens
   // The data palette, per theme — not a private set of blues.
-  const colors = colorsProp ?? chartSeriesColors(theme, 6)
+  const colors = colorsProp ?? chartSeriesColors(theme, 6, tokens)
   const width = typeof widthProp === 'number' ? widthProp : 300
   const chartHeight = height - 28
   const barAreaHeight = chartHeight
@@ -77,7 +77,7 @@ export function StackedBarChart({
           {data.map((item, i) => (
             <Text
               key={item.label ?? `label-${i}`}
-              style={{ fontSize: fontSize.xxs, color: chartAxisText(theme), flex: 1, textAlign: 'center' }}
+              style={{ fontSize: fontSize.xxs, color: chartAxisText(theme, tokens), flex: 1, textAlign: 'center' }}
               numberOfLines={1}
             >
               {item.label ?? ''}

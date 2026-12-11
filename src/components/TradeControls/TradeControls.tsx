@@ -18,16 +18,15 @@
  * ```
  */
 
-import { View, Text, StyleSheet } from 'react-native'
+import { useMemo } from 'react'
+import { View, Text, StyleSheet, type TextStyle } from 'react-native'
 import type { TradeControlsProps } from './TradeControls.types'
 import { getContainerStyles } from './TradeControls.styles'
 import { useThemeContext } from '../../theme'
+import type { Theme } from '../../theme/createTheme'
 import { Input } from '../Input'
 import { Button } from '../Button'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typographyVariants } from '../../tokens/typography'
 
 export function TradeControls({
   mode = 'buy',
@@ -43,8 +42,10 @@ export function TradeControls({
   disabled = false,
   style,
 }: TradeControlsProps) {
-  const { theme } = useThemeContext()
-  const containerStyles = getContainerStyles(theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
+  const typographyVariants = tokens.typographyVariants as Record<keyof Theme['typographyVariants'], TextStyle>
+  const containerStyles = useMemo(() => getContainerStyles(theme, tokens), [theme, tokens])
 
   const isBuy = mode === 'buy'
   const buttonColor = isBuy ? 'primary' : 'gray'
@@ -197,7 +198,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: spacing[16],
     padding: spacing[24],
-    borderRadius: borderRadius.l,
+    // The corner radius is the theme's: it comes from getContainerStyles.
     borderWidth: 1,
   },
   header: {

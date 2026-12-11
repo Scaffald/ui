@@ -57,7 +57,7 @@ export function Breadcrumb({
   maxItems,
   collapseBelow = 768,
 }: BreadcrumbProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const { width: viewportWidth } = useResponsive()
 
   // Handle item press
@@ -85,7 +85,7 @@ export function Breadcrumb({
     active: currentIndex === 0,
     hovered: false,
     disabled: false,
-  })
+  }, tokens)
 
   // How many crumbs fit.
   //
@@ -162,6 +162,7 @@ export function Breadcrumb({
               interactive={interactive && !item.disabled}
               disabled={item.disabled}
               onPress={() => handleItemPress(sourceIndex)}
+              href={item.href}
               style={itemStyle}
             />
             {separatorEl}

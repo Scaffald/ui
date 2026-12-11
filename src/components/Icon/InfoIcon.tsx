@@ -19,7 +19,6 @@ import { View } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 
 export interface InfoIconProps {
   /**
@@ -44,7 +43,8 @@ export interface InfoIconProps {
  * Info icon - circle with "i"
  */
 export function InfoIcon({ size = 18, color, style }: InfoIconProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const iconColor = color ?? colors.icon[theme].muted
 
   return (

@@ -5,11 +5,10 @@
 
 import type { ViewStyle, TextStyle, DimensionValue } from 'react-native'
 import { Platform } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
 import { borderWidth } from '../../tokens/borders'
-import { typographyVariants } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { ruleColor, tabularNums } from '../List/dataInteraction'
 import type { TableCellType, TableCellState, TableCellAlign } from './TableCell.types'
 
@@ -41,8 +40,11 @@ export function getTableCellStyles(
   state: TableCellState = 'default',
   align: TableCellAlign = 'left',
   theme: ResolvedThemeMode = 'light',
-  width?: number | string
+  width?: number | string,
+  /** From `useThemeTokens()`: the brand's colours and typefaces. */
+  tokens: Theme = defaultTheme
 ): TableCellStyleConfig {
+  const { colors, typographyVariants } = tokens
   // Base container styles
   const baseContainer: ViewStyle = {
     minHeight: CELL_HEIGHT,
@@ -54,7 +56,7 @@ export function getTableCellStyles(
     // Ruled, on the ground: a hairline under each cell and no fill of its
     // own, so the row's hover / selected wash shows through.
     borderBottomWidth: borderWidth.thin,
-    borderBottomColor: ruleColor(theme),
+    borderBottomColor: ruleColor(theme, tokens),
     backgroundColor: 'transparent',
     ...(width && { width: resolveColumnWidth(width) }),
   }
@@ -84,7 +86,7 @@ export function getTableCellStyles(
   }
 
   // Get type-specific styles
-  return getTypeSpecificStyles(type, state, baseContainer, baseText, descriptionText, theme)
+  return getTypeSpecificStyles(type, state, baseContainer, baseText, descriptionText, theme, tokens)
 }
 
 /**
@@ -96,11 +98,13 @@ function getTypeSpecificStyles(
   baseContainer: ViewStyle,
   baseText: TextStyle,
   descriptionText: TextStyle,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  tokens: Theme
 ): TableCellStyleConfig {
+  const { colors } = tokens
   // Interactive cells
   if (type.startsWith('interactive-')) {
-    return getInteractiveCellStyles(type, state, baseContainer, baseText, theme)
+    return getInteractiveCellStyles(type, state, baseContainer, baseText, theme, tokens)
   }
 
   // Empty cell
@@ -246,7 +250,8 @@ function getInteractiveCellStyles(
   state: TableCellState,
   baseContainer: ViewStyle,
   _baseText: TextStyle,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  { colors, typographyVariants }: Theme
 ): TableCellStyleConfig {
   // Determine state from type if not explicitly provided
   let actualState: TableCellState = state
@@ -333,9 +338,10 @@ export function getTextCellStyles(
   state: TableCellState,
   align: TableCellAlign,
   theme: ResolvedThemeMode,
-  width?: number | string
+  width?: number | string,
+  tokens: Theme = defaultTheme
 ): TableCellStyleConfig {
-  return getTableCellStyles('text-default', state, align, theme, width)
+  return getTableCellStyles('text-default', state, align, theme, width, tokens)
 }
 
 /**
@@ -344,9 +350,10 @@ export function getTextCellStyles(
 export function getSelectionCellStyles(
   type: 'checkbox-only' | 'radio-only' | 'switch-only',
   theme: ResolvedThemeMode,
-  width?: number | string
+  width?: number | string,
+  tokens: Theme = defaultTheme
 ): TableCellStyleConfig {
-  return getTableCellStyles(type, 'default', 'center', theme, width)
+  return getTableCellStyles(type, 'default', 'center', theme, width, tokens)
 }
 
 /**
@@ -355,9 +362,10 @@ export function getSelectionCellStyles(
 export function getIconCellStyles(
   type: 'icon-open' | 'icon-close',
   theme: ResolvedThemeMode,
-  width?: number | string
+  width?: number | string,
+  tokens: Theme = defaultTheme
 ): TableCellStyleConfig {
-  return getTableCellStyles(type, 'default', 'center', theme, width)
+  return getTableCellStyles(type, 'default', 'center', theme, width, tokens)
 }
 
 /**

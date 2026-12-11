@@ -9,8 +9,7 @@
 import { Text, View } from 'react-native'
 import { Spinner } from '../Spinner'
 import { spacing } from '../../tokens/spacing'
-import { colors } from '../../tokens/colors'
-import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { useThemeContext } from '../../theme'
 import type { LoadingStateProps } from './States.types'
 
@@ -21,7 +20,8 @@ export function LoadingState({
   style,
   testID,
 }: LoadingStateProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize, lineHeight } = tokens
   const spinnerSize = size === 'sm' ? 'sm' : size === 'lg' ? 'lg' : 'md'
 
   return (
@@ -52,15 +52,17 @@ export function LoadingState({
         style,
       ]}
     >
-      <Spinner size={spinnerSize} color="primary" />
+      {/* This region is the progress bar; a second one inside it would be read twice. */}
+      <View aria-hidden importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Spinner size={spinnerSize} color="primary" />
+      </View>
       {message ? (
         <Text
           accessibilityLiveRegion="polite"
           style={{
-            fontFamily: fontFamily.body,
+            ...tokens.font('body', fontWeight.medium),
             fontSize: size === 'sm' ? fontSize.sm : fontSize.md,
             lineHeight: size === 'sm' ? lineHeight.sm : lineHeight.md,
-            fontWeight: fontWeight.medium,
             color: colors.text[theme].tertiary,
             textAlign: 'center',
           }}

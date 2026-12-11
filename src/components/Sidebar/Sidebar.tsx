@@ -31,10 +31,7 @@ import { useThemeContext } from '../../theme'
 import { getSidebarStyles } from './Sidebar.styles'
 import { useResponsive } from '../../hooks/useResponsive'
 import { webStyle } from '../../utils/webStyles'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { radius } from '../../tokens/borders'
-import { boxShadows } from '../../tokens/shadows'
 import { navFocusRing, navWebBase, useNavInteraction } from '../Tabs/navInteraction'
 
 // Sidebar context
@@ -89,7 +86,8 @@ export function Sidebar({
   animated = true,
   animationDuration = 200,
 }: SidebarProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const { isMobile } = useResponsive()
 
   // Support both controlled and uncontrolled mode
@@ -151,7 +149,8 @@ export function Sidebar({
     collapsedWidth,
     mode,
     animated,
-    animationDuration
+    animationDuration,
+    tokens
   )
 
   // Create context value with active color
@@ -274,7 +273,8 @@ function HamburgerButton({
   floating?: boolean
   style?: ViewStyle
 }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, radius, boxShadows } = tokens
   const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction()
   const size = floating ? 40 : 32
   return (
@@ -304,7 +304,7 @@ function HamburgerButton({
         },
         floating && webStyle({ boxShadow: boxShadows.s }),
         navWebBase(),
-        navFocusRing(theme, isFocusVisible),
+        navFocusRing(theme, isFocusVisible, undefined, tokens),
         style,
       ]}
     >

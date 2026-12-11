@@ -38,8 +38,8 @@ export function ModalActions({
   subActionsStyle,
   buttonsStyle,
 }: ModalActionsProps) {
-  const { theme } = useThemeContext()
-  const styles = getModalActionsStyles(orientation, theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = getModalActionsStyles(orientation, theme, tokens)
 
   return (
     <View style={[styles.container, style]}>

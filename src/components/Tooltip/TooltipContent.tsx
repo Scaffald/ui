@@ -21,8 +21,8 @@ export function TooltipContent({
   showActions,
   style,
 }: TooltipContentProps) {
-  const { theme } = useThemeContext()
-  const styles = getTooltipStyles(type, color, theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = getTooltipStyles(type, color, theme, tokens)
   const isRich = type === 'rich'
 
   // Limit actions to max 2 (matching Alert component pattern)
@@ -72,7 +72,7 @@ export function TooltipContent({
   if (typeof content === 'string') {
     return (
       <View style={[styles.content, styles.defaultContent, style]}>
-        <Text style={[getDefaultTooltipTextStyle(color, theme), { flex: 1 }]} numberOfLines={undefined}>
+        <Text style={[getDefaultTooltipTextStyle(color, theme, tokens), { flex: 1 }]} numberOfLines={undefined}>
           {content}
         </Text>
       </View>

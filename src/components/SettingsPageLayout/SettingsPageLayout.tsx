@@ -22,11 +22,10 @@
 import { View, Text, ScrollView, Pressable } from 'react-native'
 import type { SettingsPageLayoutProps, SettingsTab } from './SettingsPageLayout.types'
 import { useThemeContext } from '../../theme'
+import { spaceKeyProps } from '../../accessibility/spaceKey'
 import { useResponsive } from '../../hooks/useResponsive'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { radius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import {
   navA11yState,
   navFocusRing,
@@ -47,7 +46,8 @@ interface SettingsTabItemProps {
  * strip's hairline when selected.
  */
 function SettingsTabItem({ tab, isActive, onPress }: SettingsTabItemProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, typography, fontSize, lineHeight, radius } = tokens
   const disabled = tab.disabled ?? false
   const { isHovered, isFocusVisible, interactiveProps } = useNavInteraction(disabled)
   const color = disabled
@@ -59,6 +59,7 @@ function SettingsTabItem({ tab, isActive, onPress }: SettingsTabItemProps) {
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      {...spaceKeyProps(onPress, disabled)}
       accessibilityRole="tab"
       role="tab"
       {...navA11yState({ selected: isActive, disabled })}
@@ -82,7 +83,7 @@ function SettingsTabItem({ tab, isActive, onPress }: SettingsTabItemProps) {
           opacity: pressed && !isActive ? 0.72 : 1,
         },
         navWebBase(disabled),
-        navFocusRing(theme, isFocusVisible, { inset: true }),
+        navFocusRing(theme, isFocusVisible, { inset: true }, tokens),
       ]}
     >
       {tab.icon && <tab.icon size={16} strokeWidth={2} color={color} />}
@@ -110,7 +111,8 @@ export function SettingsPageLayout({
   style,
   contentStyle,
 }: SettingsPageLayoutProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const { isMobile } = useResponsive()
   const ground = colors.bg[theme].default
   const borderColor = colors.border[theme].default

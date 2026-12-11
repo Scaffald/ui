@@ -22,10 +22,7 @@ import type { ProductProps } from '../ListItem.types'
 import { getListItemStyles } from '../ListItem.styles'
 import { useThemeContext } from '../../../theme'
 import { Chip } from '../../Chip'
-import { colors } from '../../../tokens/colors'
 import { spacing } from '../../../tokens/spacing'
-import { borderRadius } from '../../../tokens/borders'
-import { typographyVariants } from '../../../tokens/typography'
 
 export function ProductListItem({
   logo,
@@ -38,8 +35,9 @@ export function ProductListItem({
   style,
   accessibilityLabel,
 }: Omit<ProductProps, 'variant'>) {
-  const { theme } = useThemeContext()
-  const styles = getListItemStyles('product', theme)
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, typographyVariants } = tokens
+  const styles = getListItemStyles('product', theme, tokens)
 
   return (
     <View style={[styles.container, style]}>

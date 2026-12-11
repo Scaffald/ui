@@ -20,9 +20,8 @@ import { getFocusRingStyle, getSurfaceHoverFill, isFocusVisible } from '../Card/
 import type { AppearanceThemeCardProps } from './AppearanceThemeCard.types'
 import { getAppearanceThemeCardStyles } from './AppearanceThemeCard.styles'
 import { useThemeContext } from '../../theme'
+import { spaceKeyProps } from '../../accessibility/spaceKey'
 import { useInteractiveState } from '../../hooks/useInteractiveState'
-import { colors } from '../../tokens/colors'
-import { borderRadius } from '../../tokens/borders'
 
 export function AppearanceThemeCard({
   variant = 'light',
@@ -32,10 +31,11 @@ export function AppearanceThemeCard({
   onPress,
   ...pressableProps
 }: AppearanceThemeCardProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
   const { isHovered, isFocused, interactiveProps } = useInteractiveState(disabled ?? false)
   const [focusVisible, setFocusVisible] = useState(false)
-  const styles = getAppearanceThemeCardStyles(theme, variant, selected)
+  const styles = getAppearanceThemeCardStyles(theme, variant, selected, tokens)
 
   const renderPreview = () => {
     if (variant === 'system') {
@@ -273,6 +273,7 @@ export function AppearanceThemeCard({
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      {...spaceKeyProps(onPress ? () => (onPress as () => void)() : undefined, !!disabled)}
       // One of three choices: a radio, so the choice is announced as checked.
       accessibilityRole="radio"
       accessibilityLabel={`${getLabel()} theme`}
@@ -285,8 +286,8 @@ export function AppearanceThemeCard({
       style={({ pressed }) => [
         styles.container,
         !selected && isHovered && !disabled && { borderColor: colors.border[theme].emphasis },
-        !selected && pressed && !disabled && { borderColor: colors.border[theme].emphasis, backgroundColor: getSurfaceHoverFill(theme) },
-        focusVisible && isFocused && !disabled && getFocusRingStyle(theme, true),
+        !selected && pressed && !disabled && { borderColor: colors.border[theme].emphasis, backgroundColor: getSurfaceHoverFill(theme, tokens) },
+        focusVisible && isFocused && !disabled && getFocusRingStyle(theme, true, undefined, tokens),
         disabled && { opacity: 0.5 },
         style,
       ]}

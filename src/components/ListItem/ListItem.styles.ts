@@ -4,10 +4,9 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { typographyVariants } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ListItemVariant } from './ListItem.types'
 
 /**
@@ -29,7 +28,9 @@ export interface ListItemStyleConfig {
  */
 export function getListItemStyles(
   variant: ListItemVariant,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  /** From `useThemeTokens()`: the brand's colours and typefaces. */
+  { colors, typographyVariants }: Theme = defaultTheme
 ): ListItemStyleConfig {
   // Base container styles (common across all variants)
   const baseContainer: ViewStyle = {

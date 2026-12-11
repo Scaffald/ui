@@ -30,8 +30,8 @@ export function ModalContent({
   variant = 'default',
   style,
 }: ModalContentProps) {
-  const { theme } = useThemeContext()
-  const styles = getModalContentStyles(variant, theme)
+  const { theme, tokens } = useThemeContext()
+  const styles = getModalContentStyles(variant, theme, tokens)
 
   return (
     <ScrollView

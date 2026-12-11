@@ -32,7 +32,7 @@
  * ```
  */
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { View } from 'react-native'
 import { SelectionRoot } from '../Checkbox/SelectionRoot'
 import type { RadioProps } from './Radio.types'
@@ -49,7 +49,7 @@ import { getRadioSizeConfig, staticStyles as styles } from './Radio.styles'
 import {
   SelectionLabel,
   selectionGap,
-  selectionLabelLineHeight,
+  getSelectionLabelLineHeight,
 } from '../Checkbox/SelectionLabel'
 
 export function Radio({
@@ -72,13 +72,18 @@ export function Radio({
   contentStyle,
   labelStyle,
   helperTextStyle,
+  accessibilityLabel,
 }: RadioProps) {
   // Support both controlled and uncontrolled mode
   const [internalChecked, setInternalChecked] = useState(false)
   const isControlled = checkedProp !== undefined
   const checked = isControlled ? checkedProp : internalChecked
 
-  const { theme } = useThemeContext()
+  // The name is the label alone, so the helper or error line is tied on as the
+  // description; without it a screen reader never says why the box is wrong.
+  const messageId = `selection-message-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+
+  const { theme, tokens } = useThemeContext()
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled)
 
   // Resolve error display
@@ -94,7 +99,7 @@ export function Radio({
   }
 
   const sizeConfig = getRadioSizeConfig(size)
-  const circleOffset = Math.max(0, (selectionLabelLineHeight[size] - sizeConfig.size) / 2)
+  const circleOffset = Math.max(0, (getSelectionLabelLineHeight(size, tokens) - sizeConfig.size) / 2)
 
   return (
     <View style={[styles.container, style]}>
@@ -103,8 +108,9 @@ export function Radio({
         onPress={handlePress}
         disabled={disabled}
         accessibilityRole="radio"
-        accessibilityLabel={typeof label === 'string' ? label : undefined}
+        accessibilityLabel={accessibilityLabel ?? (typeof label === 'string' ? label : undefined)}
         {...a11yState({ checked, disabled })}
+        aria-describedby={displayMessage ? messageId : undefined}
         {...interactiveProps}
         style={[styles.pressable, { gap: selectionGap[size] }, controlWebBase(disabled)]}
       >
@@ -116,7 +122,7 @@ export function Radio({
             disabled,
             hovered: isHovered,
             pressed: pressed && !disabled,
-          })
+          }, tokens)
           return (
             <>
               <View style={{ paddingTop: label || labelElement ? circleOffset : 0 }}>
@@ -127,10 +133,11 @@ export function Radio({
                     {
                       width: sizeConfig.size,
                       height: sizeConfig.size,
+                      borderRadius: tokens.borderRadius.max,
                       borderColor: palette.border,
                       backgroundColor: palette.fill,
                     },
-                    isFocusVisible && focusRingStyle(theme),
+                    isFocusVisible && focusRingStyle(theme, undefined, tokens),
                     contentStyle,
                   ]}
                 >
@@ -146,6 +153,7 @@ export function Radio({
                 labelElement={labelElement}
                 optional={optional}
                 message={displayMessage}
+                messageId={messageId}
                 messageType={disabled ? 'disabled' : shouldShowError ? 'error' : 'default'}
                 labelStyle={labelStyle}
                 helperTextStyle={helperTextStyle}

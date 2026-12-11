@@ -4,7 +4,7 @@
  * (tone.ts) so Alert and Toast speak one palette in both themes.
  */
 
-import { colors } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { AlertType, AlertVariant } from './Alert.types'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { getStatusTone, type StatusToneColors } from './tone'
@@ -21,8 +21,12 @@ interface AlertColors {
  * Get color configuration for each alert type.
  * `theme` defaults to light for the callers that predate dark mode.
  */
-export const getAlertColors = (type: AlertType, theme: ResolvedThemeMode = 'light'): AlertColors => {
-  const tone = getStatusTone(theme, type)
+export const getAlertColors = (
+  type: AlertType,
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
+): AlertColors => {
+  const tone = getStatusTone(theme, type, tokens)
   return {
     icon: tone.accent,
     border: tone.accent,
@@ -32,8 +36,11 @@ export const getAlertColors = (type: AlertType, theme: ResolvedThemeMode = 'ligh
 }
 
 /** The full tone for an alert type. */
-export const getAlertTone = (type: AlertType, theme: ResolvedThemeMode): StatusToneColors =>
-  getStatusTone(theme, type)
+export const getAlertTone = (
+  type: AlertType,
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
+): StatusToneColors => getStatusTone(theme, type, tokens)
 
 /**
  * Get background color based on variant and type
@@ -41,16 +48,17 @@ export const getAlertTone = (type: AlertType, theme: ResolvedThemeMode): StatusT
 export const getBackgroundColor = (
   variant: AlertVariant,
   type: AlertType,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
 ): string => {
-  const tone = getStatusTone(theme, type)
+  const tone = getStatusTone(theme, type, tokens)
   switch (variant) {
     case 'light':
       return tone.surface
     case 'filled':
       return tone.solid
     default:
-      return getSurfaceFill(theme)
+      return getSurfaceFill(theme, tokens)
   }
 }
 
@@ -58,11 +66,12 @@ export const getBackgroundColor = (
 export const getBorderColor = (
   variant: AlertVariant,
   type: AlertType,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
 ): string => {
-  if (variant === 'filled') return getStatusTone(theme, type).solid
-  if (variant === 'light') return getStatusTone(theme, type).border
-  return getSurfaceHairline(theme)
+  if (variant === 'filled') return getStatusTone(theme, type, tokens).solid
+  if (variant === 'light') return getStatusTone(theme, type, tokens).border
+  return getSurfaceHairline(theme, tokens)
 }
 
 /**
@@ -71,7 +80,8 @@ export const getBorderColor = (
 export const getTextColor = (
   variant: AlertVariant,
   theme: ResolvedThemeMode,
-  type: 'title' | 'description'
+  type: 'title' | 'description',
+  { colors }: Theme = defaultTheme
 ): string => {
   if (variant === 'filled') {
     return colors.white
@@ -85,18 +95,23 @@ export const getTextColor = (
 export const getIconColor = (
   variant: AlertVariant,
   type: AlertType,
-  theme: ResolvedThemeMode = 'light'
+  theme: ResolvedThemeMode = 'light',
+  tokens: Theme = defaultTheme
 ): string => {
   if (variant === 'filled') {
-    return colors.white
+    return tokens.colors.white
   }
-  return getStatusTone(theme, type).accent
+  return getStatusTone(theme, type, tokens).accent
 }
 
 /**
  * Get close icon color based on variant and theme
  */
-export const getCloseIconColor = (variant: AlertVariant, theme: ResolvedThemeMode): string => {
+export const getCloseIconColor = (
+  variant: AlertVariant,
+  theme: ResolvedThemeMode,
+  { colors }: Theme = defaultTheme
+): string => {
   if (variant === 'filled') {
     return colors.white
   }
@@ -109,10 +124,11 @@ export const getCloseIconColor = (variant: AlertVariant, theme: ResolvedThemeMod
 export const getActionTextColor = (
   variant: AlertVariant,
   type: AlertType,
-  theme: ResolvedThemeMode
+  theme: ResolvedThemeMode,
+  tokens: Theme = defaultTheme
 ): string => {
   if (variant === 'filled') {
-    return colors.white
+    return tokens.colors.white
   }
-  return getStatusTone(theme, type).text
+  return getStatusTone(theme, type, tokens).text
 }

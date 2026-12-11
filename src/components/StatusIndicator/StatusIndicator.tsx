@@ -20,7 +20,7 @@
  * ```
  */
 
-import { View, Text, StyleSheet } from 'react-native'
+import { Platform, View, Text, StyleSheet } from 'react-native'
 import {
   AlertTriangle,
   CheckCircle,
@@ -29,13 +29,14 @@ import {
   HelpCircle,
   CircleDot,
 } from 'lucide-react-native'
+import { useMemo } from 'react'
 import type { StatusIndicatorProps } from './StatusIndicator.types'
 import { useThemeContext } from '../../theme'
 import { getStatusColors } from './StatusIndicator.utils'
-import { colors as tokens } from '../../tokens/colors'
+import type { Theme } from '../../theme/createTheme'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius, borderWidth } from '../../tokens/borders'
-import { fontFamily, fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { borderWidth } from '../../tokens/borders'
+import { fontWeight } from '../../tokens/typography'
 
 const ICONS = {
   caution: AlertTriangle,
@@ -57,15 +58,16 @@ export function StatusIndicator({
   style,
   labelStyle,
 }: StatusIndicatorProps) {
-  const { theme } = useThemeContext()
-  const colors = getStatusColors(type, variant, theme)
+  const { theme, tokens } = useThemeContext()
+  const themed = useMemo(() => themedStyles(tokens), [tokens])
+  const colors = getStatusColors(type, variant, theme, tokens)
   // What the glyph is knocked out of when the icon is filled: the chip's own
   // surface, or the page ground for a transparent chip.
-  const surface = colors.bg === 'transparent' ? tokens.bg[theme].default : colors.bg
+  const surface = colors.bg === 'transparent' ? tokens.colors.bg[theme].default : colors.bg
 
   const renderIcon = () => {
     if (iconType === 'dot') {
-      return <View style={[styles.dot, { backgroundColor: colors.icon }]} />
+      return <View style={[styles.dot, themed.dot, { backgroundColor: colors.icon }]} />
     }
     const Icon = ICONS[type] ?? CheckCircle
     if (iconType === 'linear') {
@@ -81,10 +83,14 @@ export function StatusIndicator({
 
   return (
     <View
-      accessibilityRole="text"
-      accessibilityLabel={label}
+      // Native reads the pair as one element. On the web the words are there
+      // already, and a name on an element with no role is not allowed.
+      {...(Platform.OS === 'web'
+        ? null
+        : { accessibilityRole: 'text' as const, accessibilityLabel: label })}
       style={[
         styles.container,
+        themed.container,
         isBlank && styles.containerBlank,
         {
           backgroundColor: colors.bg,
@@ -99,7 +105,7 @@ export function StatusIndicator({
       <View style={styles.iconContainer} aria-hidden>
         {renderIcon()}
       </View>
-      <Text style={[styles.label, { color: colors.text }, labelStyle]} numberOfLines={1}>
+      <Text style={[themed.label, { color: colors.text }, labelStyle]} numberOfLines={1}>
         {label}
       </Text>
     </View>
@@ -114,7 +120,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[8],
     paddingVertical: spacing[2],
     minHeight: 24,
-    borderRadius: borderRadius.xs,
     alignSelf: 'flex-start',
   },
   // A bare status sits on the text column it labels: no inset.
@@ -134,12 +139,18 @@ const styles = StyleSheet.create({
   dot: {
     width: 6,
     height: 6,
-    borderRadius: borderRadius.max,
-  },
-  label: {
-    fontFamily: fontFamily.body,
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.medium,
-    lineHeight: lineHeight.sm,
   },
 })
+
+/** The parts a brand can change: corners, typeface and type size. */
+function themedStyles(tokens: Theme) {
+  return StyleSheet.create({
+    container: { borderRadius: tokens.borderRadius.xs },
+    dot: { borderRadius: tokens.borderRadius.max },
+    label: {
+      ...tokens.font('body', fontWeight.medium),
+      fontSize: tokens.fontSize.sm,
+      lineHeight: tokens.lineHeight.sm,
+    },
+  })
+}

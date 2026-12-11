@@ -7,13 +7,12 @@ import { Text, View } from 'react-native'
 import { MapPin as MapPinGlyph } from 'lucide-react-native'
 import type { MapTooltipProps } from './Maps.types'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 
 function MapTooltipComponent({ data, visible, position, style }: MapTooltipProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius, fontSize, lineHeight } = tokens
   if (!visible) return null
 
   const left = position?.x ?? 0

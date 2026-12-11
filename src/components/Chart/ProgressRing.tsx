@@ -11,9 +11,7 @@
 import { View, Text } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 import type { ProgressRingProps } from './Chart.types'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
-import { typography } from '../../tokens/typography'
 import { chartAccent, chartTrack } from './chartPalette'
 
 const RING_SIZES = {
@@ -31,9 +29,10 @@ export function ProgressRing({
   color: colorProp,
   style,
 }: ProgressRingProps) {
-  const { theme: __theme } = useThemeContext()
+  const { theme: __theme, tokens } = useThemeContext()
+  const { colors, typography } = tokens
   const t = __theme === 'dark' ? 'dark' : 'light'
-  const color = colorProp ?? chartAccent(t)
+  const color = colorProp ?? chartAccent(t, tokens)
   const clampedValue = Math.max(0, Math.min(100, value))
   const config = RING_SIZES[size]
   const { diameter, strokeWidth, valueFontSize, labelFontSize } = config
@@ -65,7 +64,7 @@ export function ProgressRing({
           cy={center}
           r={radius}
           fill="none"
-          stroke={chartTrack(t)}
+          stroke={chartTrack(t, tokens)}
           strokeWidth={strokeWidth}
         />
         {/* Progress arc */}
@@ -87,9 +86,8 @@ export function ProgressRing({
       <View style={{ position: 'absolute', alignItems: 'center', justifyContent: 'center' }}>
         <Text
           style={{
-            fontFamily: typography.body.fontFamily,
+            ...tokens.font('body', '600'),
             fontSize: valueFontSize,
-            fontWeight: '600',
             color: colors.text[t].primary,
             fontVariant: ['tabular-nums'],
           }}

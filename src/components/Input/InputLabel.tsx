@@ -107,8 +107,8 @@ export function InputLabel({
   noteStyle,
   nativeID,
 }: InputLabelProps) {
-  const { theme } = useThemeContext()
-  const palette = getFieldPalette(theme)
+  const { theme, tokens } = useThemeContext()
+  const palette = getFieldPalette(theme, tokens)
 
   // Handle deprecated props with warnings
   const showIcon = showIconProp ?? showInfoDeprecated ?? false
@@ -128,9 +128,9 @@ export function InputLabel({
   const disabled = type === 'disabled'
   // The label stays its own colour in an error state: the border, the icon and
   // the message carry the error, and a red label as well is shouting.
-  const labelTextStyle = getFieldLabelStyle(theme, disabled)
+  const labelTextStyle = getFieldLabelStyle(theme, disabled, tokens)
   const noteTextStyle: TextStyle = {
-    ...getFieldHelperStyle(theme, disabled ? 'disabled' : 'default'),
+    ...getFieldHelperStyle(theme, disabled ? 'disabled' : 'default', tokens),
   }
   const iconColor = disabled ? palette.iconDisabled : palette.icon
   const iconSize = 14

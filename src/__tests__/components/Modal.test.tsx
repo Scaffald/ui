@@ -25,7 +25,7 @@ const TestWrapper = ({ children }: { children: React.ReactNode }) => (
 
 describe('Modal', () => {
   it('should render when visible is true', () => {
-    const { getByTestID } = render(
+    const { getByTestId } = render(
       <TestWrapper>
         <Modal visible={true} testID="modal">
           <Text>Modal Content</Text>
@@ -33,11 +33,11 @@ describe('Modal', () => {
       </TestWrapper>
     )
 
-    expect(getByTestID('modal')).toBeTruthy()
+    expect(getByTestId('modal')).toBeTruthy()
   })
 
   it('should not render when visible is false', () => {
-    const { queryByTestID } = render(
+    const { queryByTestId } = render(
       <TestWrapper>
         <Modal visible={false} testID="modal">
           <Text>Modal Content</Text>
@@ -45,7 +45,7 @@ describe('Modal', () => {
       </TestWrapper>
     )
 
-    expect(queryByTestID('modal')).toBeNull()
+    expect(queryByTestId('modal')).toBeNull()
   })
 
   it('should call onClose when backdrop is pressed', () => {
@@ -112,7 +112,7 @@ describe('Modal', () => {
   })
 
   it('should support uncontrolled mode with defaultVisible', () => {
-    const { queryByTestID } = render(
+    const { queryByTestId } = render(
       <TestWrapper>
         <Modal defaultVisible={true} testID="modal">
           <Text>Modal Content</Text>
@@ -120,11 +120,11 @@ describe('Modal', () => {
       </TestWrapper>
     )
 
-    expect(queryByTestID('modal')).toBeTruthy()
+    expect(queryByTestId('modal')).toBeTruthy()
   })
 
   it('should support custom width', () => {
-    const { getByTestID } = render(
+    const { getByTestId } = render(
       <TestWrapper>
         <Modal visible={true} width={600} testID="modal">
           <Text>Modal Content</Text>
@@ -132,7 +132,7 @@ describe('Modal', () => {
       </TestWrapper>
     )
 
-    const modal = getByTestID('modal')
+    const modal = getByTestId('modal')
     expect(modal).toBeTruthy()
   })
 
@@ -564,7 +564,7 @@ describe('Modal Accessibility', () => {
   })
 
   it('should be marked as modal for assistive technologies', () => {
-    const { getByTestID } = render(
+    const { getByTestId } = render(
       <TestWrapper>
         <Modal visible={true} testID="modal">
           <Text>Modal Content</Text>
@@ -572,7 +572,7 @@ describe('Modal Accessibility', () => {
       </TestWrapper>
     )
 
-    const modal = getByTestID('modal')
+    const modal = getByTestId('modal')
     // Modal should have accessibilityViewIsModal set
     expect(modal).toBeTruthy()
   })
@@ -580,7 +580,7 @@ describe('Modal Accessibility', () => {
   it('should handle escape key press when closeOnEscapeKey is true', () => {
     // Note: Escape key handling is web-specific and tested in integration tests
     const onClose = vi.fn()
-    const { getByTestID } = render(
+    const { getByTestId } = render(
       <TestWrapper>
         <Modal visible={true} onClose={onClose} closeOnEscapeKey={true} testID="modal">
           <Text>Modal Content</Text>
@@ -588,12 +588,12 @@ describe('Modal Accessibility', () => {
       </TestWrapper>
     )
 
-    expect(getByTestID('modal')).toBeTruthy()
+    expect(getByTestId('modal')).toBeTruthy()
   })
 
   it('should not close on escape key when closeOnEscapeKey is false', () => {
     const onClose = vi.fn()
-    const { getByTestID } = render(
+    const { getByTestId } = render(
       <TestWrapper>
         <Modal visible={true} onClose={onClose} closeOnEscapeKey={false} testID="modal">
           <Text>Modal Content</Text>
@@ -601,14 +601,14 @@ describe('Modal Accessibility', () => {
       </TestWrapper>
     )
 
-    expect(getByTestID('modal')).toBeTruthy()
+    expect(getByTestId('modal')).toBeTruthy()
     // Escape key press shouldn't close modal
   })
 
   it('should have proper ARIA attributes on web', () => {
     // This test verifies the modal has web-specific ARIA attributes
     // role="dialog" and aria-modal="true" are added via Platform.OS === 'web' check
-    const { getByTestID } = render(
+    const { getByTestId } = render(
       <TestWrapper>
         <Modal visible={true} testID="modal">
           <Text>Modal Content</Text>
@@ -616,11 +616,11 @@ describe('Modal Accessibility', () => {
       </TestWrapper>
     )
 
-    expect(getByTestID('modal')).toBeTruthy()
+    expect(getByTestId('modal')).toBeTruthy()
   })
 
   it('should support controlled visibility for screen readers', () => {
-    const { getByTestID, rerender } = render(
+    const { getByTestId, rerender } = render(
       <TestWrapper>
         <Modal visible={true} testID="modal">
           <Text>Modal Content</Text>
@@ -628,7 +628,7 @@ describe('Modal Accessibility', () => {
       </TestWrapper>
     )
 
-    expect(getByTestID('modal')).toBeTruthy()
+    expect(getByTestId('modal')).toBeTruthy()
 
     // Change visibility
     rerender(
@@ -640,6 +640,6 @@ describe('Modal Accessibility', () => {
     )
 
     // Modal should be removed from accessibility tree
-    expect(() => getByTestID('modal')).toThrow()
+    expect(() => getByTestId('modal')).toThrow()
   })
 })

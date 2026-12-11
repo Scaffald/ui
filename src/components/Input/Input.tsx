@@ -143,7 +143,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
   // Reduced motion: the iOS focus border changes at once instead of easing.
   const prefersReducedMotion = useReducedMotion()
   const focusAnimDuration = prefersReducedMotion ? duration.instant : duration.faster
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   // 16px typed text under a phone browser, so iOS Safari does not zoom (#1540).
   const phoneInputText = usePhoneInputText()
 
@@ -185,6 +185,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
     hasExternalAddonEnd,
     isFocused && !disabled,
     !!isError,
+    tokens,
   ] as const)
 
   // Ids that tie the label and the helper/error text to the field, so a screen
@@ -242,8 +243,8 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
 
   // On iOS, derive an animated border colour so focus feedback happens
   // without a React re-render (which drops first responder).
-  const defaultBorderColor = getFieldBorderColor(theme, { error: isError, disabled })
-  const focusBorderColor = getFieldBorderColor(theme, { focused: true, error: isError, disabled })
+  const defaultBorderColor = getFieldBorderColor(theme, { error: isError, disabled }, tokens)
+  const focusBorderColor = getFieldBorderColor(theme, { focused: true, error: isError, disabled }, tokens)
 
   const animatedBorderColor = Platform.OS === 'ios'
     ? focusAnim.interpolate({
@@ -265,8 +266,14 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
   const helperContent =
     shouldShowError && errorMessage ? errorMessage : helperText || ''
   const showHelper = !!(helperText || errorMessage) && !showPasswordStrength
-  const describedBy =
+  const ownDescription =
     showHelper || (showPasswordStrength && error && errorMessage) ? helperId : undefined
+  // The field's own line, then whatever the caller points at: neither replaces
+  // the other.
+  const describedBy =
+    [ownDescription ?? field.descriptionId, (textInputProps as { 'aria-describedby'?: string })['aria-describedby']]
+      .filter(Boolean)
+      .join(' ') || undefined
 
   // Hover is a web affordance: the border firms up one step under the pointer.
   const hoverProps =
@@ -326,7 +333,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
             size={size}
             borderColor={
               (styles.input.borderColor as string | undefined) ||
-              getFieldPalette(theme).border
+              getFieldPalette(theme, tokens).border
             }
           >
             {externalAddon}
@@ -386,7 +393,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
                       : (field.labelId ?? labelFor?.id)))
                 : undefined
             }
-            aria-describedby={describedBy ?? field.descriptionId}
+            aria-describedby={describedBy}
             aria-invalid={isError || undefined}
             aria-required={required || undefined}
             aria-disabled={disabled || undefined}
@@ -397,7 +404,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
               Platform.OS === 'web' && ({ outlineStyle: 'none' } as object),
               contentStyle,
             ]}
-            placeholderTextColor={getFieldPalette(theme).placeholder}
+            placeholderTextColor={getFieldPalette(theme, tokens).placeholder}
             onFocus={handleFocus}
             onBlur={handleBlur}
           />
@@ -424,7 +431,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
             position="end"
             borderColor={
               (styles.input.borderColor as string | undefined) ||
-              getFieldPalette(theme).border
+              getFieldPalette(theme, tokens).border
             }
           >
             {externalAddonEnd}

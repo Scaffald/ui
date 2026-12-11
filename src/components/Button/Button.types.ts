@@ -3,6 +3,7 @@
  * Mapped from Figma Forsured Design System Button CTA component
  */
 
+import type { LinkProps } from '../../navigation/link'
 import type { ViewStyle, TextStyle, PressableProps } from 'react-native'
 import type { IconComponent } from '../types'
 
@@ -57,7 +58,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg'
 /**
  * Button props
  */
-export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
+export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'>, LinkProps {
   /**
    * Button text content
    */
@@ -121,6 +122,13 @@ export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> 
    * Label to show while `loading` ("Saving…"). Defaults to the children.
    */
   loadingText?: string
+
+  /**
+   * Lines the label may take. `0` lets it wrap as far as it needs, and the
+   * button grows with it: for a long label on a narrow screen.
+   * @default 1
+   */
+  numberOfLines?: number
 
   /**
    * Destructive action. On the classic variants it is the error colour

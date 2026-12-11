@@ -4,11 +4,9 @@
  */
 
 import type { ViewStyle, TextStyle } from 'react-native'
-import { colors } from '../../tokens/colors'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { typography, lineHeight } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 /**
  * Get container styles
@@ -64,7 +62,10 @@ export function getLeftSectionStyles(): ViewStyle {
  * radius. (It was a white tile with a white double ring and a light-only
  * gradient, which in dark mode was a white square on a near-black page.)
  */
-export function getFeaturedIconStyles(theme: ResolvedThemeMode = 'light'): ViewStyle {
+export function getFeaturedIconStyles(
+  theme: ResolvedThemeMode = 'light',
+  { colors, borderRadius }: Theme = defaultTheme
+): ViewStyle {
   return {
     width: 36,
     height: 36,
@@ -93,9 +94,12 @@ export function getTextContainerStyles(): ViewStyle {
 /**
  * Get title text styles
  */
-export function getTitleStyles(theme: ResolvedThemeMode = 'light'): TextStyle {
+export function getTitleStyles(
+  theme: ResolvedThemeMode = 'light',
+  { colors, typography, lineHeight }: Theme = defaultTheme
+): TextStyle {
   return {
-    ...typography.paragraphLMedium,
+    ...(typography.paragraphLMedium as TextStyle),
     color: colors.text[theme].primary,
     lineHeight: lineHeight.lg,
   }
@@ -104,9 +108,12 @@ export function getTitleStyles(theme: ResolvedThemeMode = 'light'): TextStyle {
 /**
  * Get description text styles
  */
-export function getDescriptionStyles(theme: ResolvedThemeMode = 'light'): TextStyle {
+export function getDescriptionStyles(
+  theme: ResolvedThemeMode = 'light',
+  { colors, typography, lineHeight }: Theme = defaultTheme
+): TextStyle {
   return {
-    ...typography.paragraphSRegular,
+    ...(typography.paragraphSRegular as TextStyle),
     color: colors.text[theme].tertiary,
     lineHeight: lineHeight.sm,
   }
@@ -150,9 +157,12 @@ export function getTimePeriodContainerStyles(): ViewStyle {
 /**
  * Get sub-header text styles (smaller variant)
  */
-export function getSubHeaderTextStyles(theme: ResolvedThemeMode = 'light'): TextStyle {
+export function getSubHeaderTextStyles(
+  theme: ResolvedThemeMode = 'light',
+  { colors, typography, lineHeight }: Theme = defaultTheme
+): TextStyle {
   return {
-    ...typography.paragraphSMedium,
+    ...(typography.paragraphSMedium as TextStyle),
     color: colors.text[theme].primary,
     lineHeight: lineHeight.sm,
   }

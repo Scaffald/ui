@@ -13,10 +13,9 @@
 
 import type { ViewStyle, TextStyle } from 'react-native'
 import { StyleSheet } from 'react-native'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius } from '../../tokens/borders'
-import { fontSize, fontWeight, lineHeight, typography } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import type { ResolvedThemeMode } from '../../tokens/colors'
 import type { ChipSize, ChipTone } from './Chip.types'
 import { focusRingStyle, neutralStates } from '../Button/interaction'
@@ -27,9 +26,7 @@ export const staticStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'flex-start',
-    // Near-square, like the prototype's `.tag` — the pill went with #861's
-    // quiet surfaces; a tag is a label, not a button.
-    borderRadius: borderRadius.xxs,
+    // The corner (`borderRadius.xxs`) is added by `getChipStyles`, from the theme.
     borderWidth: 1,
   },
   /** @deprecated The focus ring is `focusRingStyle` from the controls family. */
@@ -39,16 +36,14 @@ export const staticStyles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 2,
   },
+  // The typeface is added by `getChipTextStyles`, from the theme.
   text: {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontWeight: fontWeight.medium,
     textAlign: 'center',
   },
+  // The corner is added by Chip, from the theme.
   closeButton: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: borderRadius.xxs,
-    marginRight: -spacing[4],
   },
   /** @deprecated The close glyph is a drawn icon now. */
   closeIconContainer: {
@@ -80,8 +75,7 @@ const sizeConfigs = {
     height: 24,
     paddingHorizontal: spacing[8],
     paddingVertical: spacing[0],
-    fontSize: fontSize.xxs,
-    lineHeight: lineHeight.xxs,
+    text: 'xxs',
     iconSize: 12,
     gap: spacing[4],
   },
@@ -89,8 +83,7 @@ const sizeConfigs = {
     height: 28,
     paddingHorizontal: spacing[10],
     paddingVertical: spacing[0],
-    fontSize: fontSize.xs,
-    lineHeight: lineHeight.xs,
+    text: 'xs',
     iconSize: 14,
     gap: spacing[6],
   },
@@ -98,12 +91,11 @@ const sizeConfigs = {
     height: 32,
     paddingHorizontal: spacing[12],
     paddingVertical: spacing[0],
-    fontSize: fontSize.md,
-    lineHeight: lineHeight.md,
+    text: 'md',
     iconSize: 16,
     gap: spacing[6],
   },
-}
+} as const
 
 interface ChipPalette {
   bg: string
@@ -117,8 +109,10 @@ interface ChipPalette {
 export function getChipPalette(
   theme: ResolvedThemeMode,
   selected: boolean,
-  tone: ChipTone = 'neutral'
+  tone: ChipTone = 'neutral',
+  tokens: Theme = defaultTheme
 ): ChipPalette {
+  const { colors } = tokens
   const dark = theme === 'dark'
   if (selected || tone === 'accent') {
     return dark
@@ -130,7 +124,7 @@ export function getChipPalette(
       ? { bg: colors.warning[900], border: colors.warning[700], ink: colors.warning[300], hoverBg: colors.warning[800], pressedBg: colors.warning[700] }
       : { bg: colors.warning[100], border: colors.warning[300], ink: colors.warning[800], hoverBg: colors.warning[200], pressedBg: colors.warning[300] }
   }
-  const neutral = neutralStates(theme)
+  const neutral = neutralStates(theme, tokens)
   if (tone === 'outline') {
     return {
       bg: 'transparent',
@@ -159,10 +153,12 @@ export function getChipStyles(
   tone: ChipTone = 'neutral',
   isPressed = false,
   /** From `useControlScale()`: grows the height with the system text size. */
-  controlScale = 1
+  controlScale = 1,
+  /** From `useThemeTokens()`: the brand's colours and corners. */
+  tokens: Theme = defaultTheme
 ): ViewStyle[] {
   const sizeConfig = sizeConfigs[size]
-  const palette = getChipPalette(theme, selected, tone)
+  const palette = getChipPalette(theme, selected, tone, tokens)
   const ground = disabled
     ? palette.bg
     : isPressed
@@ -178,12 +174,15 @@ export function getChipStyles(
       paddingHorizontal: sizeConfig.paddingHorizontal,
       paddingVertical: sizeConfig.paddingVertical,
       gap: sizeConfig.gap,
+      // Near-square, like the prototype's `.tag` — the pill went with #861's
+      // quiet surfaces; a tag is a label, not a button.
+      borderRadius: tokens.borderRadius.xxs,
       backgroundColor: ground,
       borderColor: palette.border,
     },
   ]
 
-  if (isFocused && !disabled) styles.push(focusRingStyle(theme))
+  if (isFocused && !disabled) styles.push(focusRingStyle(theme, undefined, tokens))
   if (disabled) styles.push({ opacity: 0.5 })
 
   return styles
@@ -194,19 +193,23 @@ export function getChipTextStyles(
   theme: ResolvedThemeMode,
   selected: boolean,
   _disabled: boolean,
-  tone: ChipTone = 'neutral'
+  tone: ChipTone = 'neutral',
+  tokens: Theme = defaultTheme
 ): TextStyle[] {
   const sizeConfig = sizeConfigs[size]
   return [
     staticStyles.text,
     {
-      fontSize: sizeConfig.fontSize,
-      lineHeight: sizeConfig.lineHeight,
-      color: getChipPalette(theme, selected, tone).ink,
+      ...tokens.font('body', fontWeight.medium),
+      // The label's size is a name on the theme's scale, so a brand's sizes reach it.
+      fontSize: tokens.fontSize[sizeConfig.text],
+      lineHeight: tokens.lineHeight[sizeConfig.text],
+      color: getChipPalette(theme, selected, tone, tokens).ink,
     },
   ]
 }
 
-export function getChipSizeConfig(size: ChipSize) {
-  return sizeConfigs[size]
+export function getChipSizeConfig(size: ChipSize, tokens: Theme = defaultTheme) {
+  const { text, ...config } = sizeConfigs[size]
+  return { ...config, fontSize: tokens.fontSize[text], lineHeight: tokens.lineHeight[text] }
 }

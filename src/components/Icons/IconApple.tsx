@@ -9,7 +9,6 @@
 import { memo } from 'react'
 import { Path, Svg } from 'react-native-svg'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 
 export interface IconAppleProps {
   size?: number
@@ -18,7 +17,8 @@ export interface IconAppleProps {
 }
 
 function AppleLogo({ size = 16, color }: IconAppleProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
       <Path

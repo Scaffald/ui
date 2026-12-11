@@ -17,15 +17,11 @@ import type {
   H6Props,
   TextWeight,
 } from './Typography.types'
-import {
-  fontSize,
-  lineHeight,
-  letterSpacing,
-  fontWeight as fontWeightTokens,
-} from '../../tokens/typography'
+import { letterSpacing } from '../../tokens/typography'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 import { useThemeContext } from '../../theme'
 import { maxFontSizeMultiplier } from '../../tokens/typography'
-import { getFontFamily, resolveTypographyColor } from './Typography.styles'
+import { getTypographyFont, resolveTypographyColor } from './Typography.styles'
 
 /**
  * Get typography values for a heading level
@@ -33,8 +29,10 @@ import { getFontFamily, resolveTypographyColor } from './Typography.styles'
 const getHeadingStyle = (
   level: HeadingLevel,
   weight?: TextWeight,
-  serif?: boolean
+  serif?: boolean,
+  tokens: Theme = defaultTheme
 ): TextStyle => {
+  const { fontSize, lineHeight } = tokens
   const sizes: Record<HeadingLevel, number> = {
     1: fontSize.h1,
     2: fontSize.h2,
@@ -79,9 +77,8 @@ const getHeadingStyle = (
 
   return {
     // `heading: true` — resolves to the display serif on web, Roboto on native.
-    fontFamily: getFontFamily(resolvedWeight, serif, true),
+    ...getTypographyFont(resolvedWeight, { serif, heading: true }, tokens),
     fontSize: sizes[level],
-    fontWeight: fontWeightTokens[resolvedWeight],
     lineHeight: lineHeights[level],
     letterSpacing: letterSpacings[level],
   }
@@ -106,16 +103,16 @@ export function Heading({
   accessibilityRole,
   ...textProps
 }: HeadingProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const computedStyle = useMemo<TextStyle>(() => {
-    const baseStyle = getHeadingStyle(level, weight, serif)
+    const baseStyle = getHeadingStyle(level, weight, serif, tokens)
 
     return {
       ...baseStyle,
-      color: resolveTypographyColor(color, theme),
+      color: resolveTypographyColor(color, theme, undefined, tokens),
       textAlign: align,
     }
-  }, [level, weight, serif, color, align, theme])
+  }, [level, weight, serif, color, align, theme, tokens])
 
   // On web, we use accessibilityRole to convey heading semantics
   // React Native Web will render this appropriately

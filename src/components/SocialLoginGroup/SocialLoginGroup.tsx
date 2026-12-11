@@ -7,10 +7,9 @@
 import { Caption } from '../Typography'
 import { Row, Separator, Stack } from '../Layout'
 import { SocialButton } from '../SocialButton'
-import { colors } from '../../tokens/colors'
 import { spacing } from '../../tokens/spacing'
-import { fontSize, fontWeight, lineHeight } from '../../tokens/typography'
-import { useThemeContext } from '../../theme'
+import { fontWeight } from '../../tokens/typography'
+import { useThemeContext, useThemeTokens } from '../../theme'
 
 export interface SocialLoginGroupProps {
   /** Handler for Google sign-in button press */
@@ -48,8 +47,8 @@ export function SocialLoginGroup({
   showApple = true,
   disabled = false,
 }: SocialLoginGroupProps) {
-  const { theme } = useThemeContext()
-  const textTertiary = colors.text[theme].tertiary
+  const { theme, tokens } = useThemeContext()
+  const textTertiary = tokens.colors.text[theme].tertiary
 
   return (
     <Stack gap={spacing[20]}>
@@ -82,6 +81,7 @@ interface OrDividerProps {
 }
 
 function OrDivider({ label, textColor }: OrDividerProps) {
+  const { fontSize, lineHeight } = useThemeTokens()
   return (
     <Row align="center" gap={spacing[12]} style={{ width: '100%' }} accessibilityRole="none">
       <Separator style={{ flex: 1 }} />

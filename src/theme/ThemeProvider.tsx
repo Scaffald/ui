@@ -9,8 +9,7 @@ import { createContext, useState, useEffect, useCallback, useContext } from 'rea
 import { View, StyleSheet, Platform, Appearance, type ColorSchemeName } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { ThemeMode, ResolvedThemeMode } from '../tokens/colors'
-import { colors } from '../tokens/colors'
-import { focusRing } from '../tokens/shadows'
+import { defaultTheme, type Theme } from './createTheme'
 
 // Re-export ThemeMode and ResolvedThemeMode for convenience
 export type { ThemeMode, ResolvedThemeMode } from '../tokens/colors'
@@ -19,6 +18,12 @@ export interface ThemeContextValue {
   theme: ResolvedThemeMode
   setTheme: (theme: ThemeMode) => void
   toggleTheme: () => void
+  /**
+   * The colours and typefaces in force: the kit's own unless a provider was
+   * given a `brand` (see `createTheme`). Components read tokens from here, not
+   * from the token modules, so they follow the brand.
+   */
+  tokens: Theme
 }
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null)
@@ -27,6 +32,7 @@ const DEFAULT_THEME_VALUE: ThemeContextValue = {
   theme: 'light',
   setTheme: () => {},
   toggleTheme: () => {},
+  tokens: defaultTheme,
 }
 
 export function useThemeContext(): ThemeContextValue {
@@ -52,6 +58,25 @@ export interface ThemeProviderProps {
   theme?: ResolvedThemeMode
   /** Controlled: called when user requests a theme change. When both theme and onThemeChange are set, provider is controlled. */
   onThemeChange?: (preference: ThemeMode) => void
+  /**
+   * A brand's colours and typefaces, from `createTheme`. Omitted, a provider
+   * uses its parent's, and the outermost one the kit's own look.
+   */
+  brand?: Theme
+  /**
+   * For a provider inside a page that is already laid out and painted by
+   * something else: a site adopting the kit a section at a time, a widget on
+   * another page. An embedded provider supplies the theme and nothing more:
+   *
+   * - no wrapping element: the children are rendered as they are, so the
+   *   provider takes no part in layout (by default it wraps them in a
+   *   `flex: 1` view painted with the theme's ground);
+   * - on web it does not set the page's `background-color` or `color-scheme`.
+   *
+   * It still publishes the focus ring's custom properties, which only the
+   * kit's own focus styles read.
+   */
+  embedded?: boolean
 }
 
 function isControlled(props: ThemeProviderProps): boolean {
@@ -75,20 +100,30 @@ function resolveTheme(preference: ThemeMode, colorScheme: ColorSchemeName | null
  *   --scaffald-focus-ring-gap  focusRing[theme].gap (the page colour)
  *   color-scheme               light | dark
  */
-function usePublishThemeToDocument(theme: ResolvedThemeMode, isRoot: boolean) {
+function usePublishThemeToDocument(
+  theme: ResolvedThemeMode,
+  isRoot: boolean,
+  tokens: Theme,
+  embedded: boolean
+) {
   useEffect(() => {
     if (!isRoot || Platform.OS !== 'web' || typeof document === 'undefined') return
     const root = document.documentElement
-    root.style.setProperty('--scaffald-focus-ring', focusRing[theme].color)
-    root.style.setProperty('--scaffald-focus-ring-gap', focusRing[theme].gap)
-    root.style.colorScheme = theme
-  }, [theme, isRoot])
+    root.style.setProperty('--scaffald-focus-ring', tokens.focusRing[theme].color)
+    root.style.setProperty('--scaffald-focus-ring-gap', tokens.focusRing[theme].gap)
+    // The page's own scheme belongs to whoever paints the page.
+    if (!embedded) root.style.colorScheme = theme
+  }, [theme, isRoot, tokens, embedded])
 }
 
 export function ThemeProvider(props: ThemeProviderProps) {
   const controlled = isControlled(props)
   const { children } = props
-  const isRoot = useContext(ThemeContext) === null
+  const parent = useContext(ThemeContext)
+  const isRoot = parent === null
+  const tokens = props.brand ?? parent?.tokens ?? defaultTheme
+  const colors = tokens.colors
+  const embedded = props.embedded === true
 
   // Controlled: use props; Uncontrolled: use internal state
   const [themePreference, setThemePreference] = useState<ThemeMode>(
@@ -171,8 +206,10 @@ export function ThemeProvider(props: ThemeProviderProps) {
       try {
         if (Platform.OS === 'web' && typeof window !== 'undefined') {
           localStorage.setItem(THEME_STORAGE_KEY, themePreference)
-          document.body.style.backgroundColor =
-            resolved === 'light' ? colors.bg.light.default : colors.bg.dark.default
+          if (!embedded) {
+            document.body.style.backgroundColor =
+              resolved === 'light' ? colors.bg.light.default : colors.bg.dark.default
+          }
         } else if (AsyncStorage) {
           await AsyncStorage.setItem(THEME_STORAGE_KEY, themePreference)
         }
@@ -182,7 +219,7 @@ export function ThemeProvider(props: ThemeProviderProps) {
     }
 
     persistTheme()
-  }, [controlled, themePreference, resolved, isReady])
+  }, [controlled, themePreference, resolved, isReady, colors, embedded])
 
   const setTheme = useCallback(
     (newTheme: ThemeMode) => {
@@ -207,12 +244,13 @@ export function ThemeProvider(props: ThemeProviderProps) {
     }
   }, [controlled, resolved, props])
 
-  usePublishThemeToDocument(resolved, isRoot)
+  usePublishThemeToDocument(resolved, isRoot, tokens, embedded)
 
   const value: ThemeContextValue = {
     theme: resolved,
     setTheme,
     toggleTheme,
+    tokens,
   }
 
   const containerStyle = {
@@ -222,7 +260,7 @@ export function ThemeProvider(props: ThemeProviderProps) {
 
   return (
     <ThemeContext.Provider value={value}>
-      <View style={containerStyle}>{children}</View>
+      {embedded ? children : <View style={containerStyle}>{children}</View>}
     </ThemeContext.Provider>
   )
 }
@@ -232,3 +270,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 })
+
+/**
+ * The tokens in force, whole: `colors` with its ramps and both modes,
+ * `typography`, `focusRing`, `font()`. For style builders that pick the mode
+ * themselves (`tokens.colors.bg[theme].default`); `useTheme()` returns the
+ * same tokens already narrowed to the current mode.
+ */
+export function useThemeTokens(): Theme {
+  return useThemeContext().tokens
+}

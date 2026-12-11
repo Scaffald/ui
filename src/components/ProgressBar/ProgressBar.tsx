@@ -3,10 +3,10 @@
  * Full-featured progress bar with label, indicator, bar, and hint message
  */
 
+import { useMemo } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { spacing } from '../../tokens/spacing'
-import { typography } from '../../tokens/typography'
-import { colors } from '../../tokens/colors'
+import type { Theme } from '../../theme/createTheme'
 import type { ProgressBarProps } from './ProgressBar.types'
 import { ProgressBarBase } from './ProgressBarBase'
 import { ProgressIndicator } from './ProgressIndicator'
@@ -30,14 +30,15 @@ export function ProgressBar({
   labelStyle,
   hintMessageStyle,
 }: ProgressBarProps) {
-  const { theme } = useThemeContext()
-  const getLabelColor = () => colors.text[theme].primary
+  const { theme, tokens } = useThemeContext()
+  const themed = useMemo(() => themedStyles(tokens), [tokens])
+  const getLabelColor = () => tokens.colors.text[theme].primary
 
   if (orientation === 'horizontal') {
     return (
       <View style={[styles.horizontalContainer, style]}>
         {showLabel && label && (
-          <Text style={[styles.label, { color: getLabelColor() }, labelStyle]} numberOfLines={1}>
+          <Text style={[themed.label, { color: getLabelColor() }, labelStyle]} numberOfLines={1}>
             {label}
           </Text>
         )}
@@ -62,7 +63,7 @@ export function ProgressBar({
       <View style={styles.topRow}>
         {showLabel && label && (
           <View style={styles.labelContainer}>
-            <Text style={[styles.label, { color: getLabelColor() }, labelStyle]} numberOfLines={1}>
+            <Text style={[themed.label, { color: getLabelColor() }, labelStyle]} numberOfLines={1}>
               {label}
             </Text>
           </View>
@@ -115,12 +116,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
   },
-  label: {
-    fontFamily: typography.bodyMedium.fontFamily,
-    fontSize: typography.small.fontSize,
-    fontWeight: typography.bodyMedium.fontWeight,
-    lineHeight: typography.small.lineHeight,
-  },
   horizontalBarContainer: {
     flex: 1,
     minWidth: 0,
@@ -129,4 +124,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 })
+
+/** The label's type, on the theme's typeface and scale. */
+function themedStyles({ typography }: Theme) {
+  return StyleSheet.create({
+    label: {
+      fontFamily: typography.bodyMedium.fontFamily,
+      fontSize: typography.small.fontSize,
+      fontWeight: typography.bodyMedium.fontWeight,
+      lineHeight: typography.small.lineHeight,
+    },
+  })
+}
 

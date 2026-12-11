@@ -311,7 +311,7 @@ export function Popover({
   accessibilityLabel,
   testID,
 }: PopoverProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const { width: windowWidth, height: windowHeight } = useResponsive()
   const triggerRef = useRef<View>(null)
   const surfaceRef = useRef<View>(null)
@@ -427,14 +427,14 @@ export function Popover({
       })
     : children
 
-  const styles = getPopoverStyles(theme, maxWidth, width, triggerLayout?.width, variant)
+  const styles = getPopoverStyles(theme, maxWidth, width, triggerLayout?.width, variant, tokens)
   // The arrow is two triangles: the hairline, then the fill 1px inside it, so
   // the panel's edge runs unbroken round the point.
   const arrowStyle = showArrow
-    ? nudgeArrow(getArrowStyleWithColor(placement, position, getSurfaceFill(theme)), placement, 1)
+    ? nudgeArrow(getArrowStyleWithColor(placement, position, getSurfaceFill(theme, tokens)), placement, 1)
     : null
   const arrowEdgeStyle = showArrow
-    ? nudgeArrow(getArrowStyleWithColor(placement, position, getSurfaceHairline(theme)), placement, 0)
+    ? nudgeArrow(getArrowStyleWithColor(placement, position, getSurfaceHairline(theme, tokens)), placement, 0)
     : null
 
   return (
@@ -508,9 +508,9 @@ export function PopoverHeader({
   style,
   testID,
 }: PopoverHeaderProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const context = usePopoverContext()
-  const styles = getPopoverHeaderStyles(theme)
+  const styles = getPopoverHeaderStyles(theme, tokens)
 
   const handleClose = onClose || context?.onClose
   // The title names the dialog (Scaffald/SaaS#1579).
@@ -567,8 +567,8 @@ export function PopoverFooter({
   style,
   testID,
 }: PopoverFooterProps) {
-  const { theme } = useThemeContext()
-  const styles = getPopoverFooterStyles(theme, align)
+  const { theme, tokens } = useThemeContext()
+  const styles = getPopoverFooterStyles(theme, align, tokens)
 
   return (
     <View style={[styles.footer, style]} testID={testID}>

@@ -17,7 +17,6 @@ import type { ToolbarButtonConfig } from '../../ToolbarButton'
 import { Sheet, SheetHeader, SheetContent } from '../../Sheet'
 import { ToolbarSearchBar } from '../../ToolbarSearchBar'
 import { useThemeContext } from '../../../theme'
-import { colors } from '../../../tokens/colors'
 
 export interface UseSearchSheetOptions {
   placeholder?: string
@@ -29,7 +28,8 @@ export interface UseSearchSheetOptions {
 
 export function useSearchSheet(options: UseSearchSheetOptions = {}) {
   const { placeholder = 'Search...', value: externalValue, onValueChange } = options
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const t = theme === 'dark' ? 'dark' : 'light'
 
   const [internalValue, setInternalValue] = useState('')
@@ -49,7 +49,7 @@ export function useSearchSheet(options: UseSearchSheetOptions = {}) {
     variant: 'icon',
     onPress: open,
     accessibilityLabel: 'Open search',
-  }), [hasSearch, t, open])
+  }), [hasSearch, t, open, colors])
 
   // One component for the life of the host: see useStableComponent.
   const SearchSheet = useStableComponent(() => (

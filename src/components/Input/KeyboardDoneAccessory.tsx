@@ -12,9 +12,8 @@ import type { ComponentType, ReactNode } from 'react'
 import { Keyboard, Platform, Pressable, Text, View } from 'react-native'
 import type { InputModeOptions, KeyboardTypeOptions } from 'react-native'
 import { useThemeContext } from '../../theme'
-import { colors } from '../../tokens/colors'
 import { borderWidth } from '../../tokens/borders'
-import { fontSize, fontWeight } from '../../tokens/typography'
+import { fontWeight } from '../../tokens/typography'
 import { spacing } from '../../tokens/spacing'
 
 /** iOS keyboards without a return key. */
@@ -58,7 +57,8 @@ export function KeyboardDoneAccessory({
   nativeID: string
   label?: string
 }) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, fontSize } = tokens
   if (Platform.OS !== 'ios') return null
   // iOS-only, and react-native-web has no such export: a static import (even
   // `import * as`) fails the docs site's webpack build, so require it here.

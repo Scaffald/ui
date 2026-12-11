@@ -31,8 +31,9 @@
  * ```
  */
 
-import { Pressable, View, Text, type GestureResponderEvent } from 'react-native'
+import { Pressable, View, Text, type GestureResponderEvent, type ViewProps } from 'react-native'
 import { X } from 'lucide-react-native'
+import { spacing } from '../../tokens/spacing'
 import type { ChipProps } from './Chip.types'
 import { useThemeContext } from '../../theme'
 import { useControlScale } from '../../hooks/useControlScale'
@@ -52,6 +53,7 @@ export function Chip({
   onPress,
   closeIcon = false,
   onClose,
+  closeLabel,
   icon: Icon,
   avatar,
   flag,
@@ -61,14 +63,14 @@ export function Chip({
   textStyle,
   ...pressableProps
 }: ChipProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
   const interactive = !!onPress
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled || !interactive)
-  const sizeConfig = getChipSizeConfig(size)
+  const sizeConfig = getChipSizeConfig(size, tokens)
   // Height follows the system text size as far as the label is allowed to (#1548).
   const controlScale = useControlScale()
-  const ink = getChipPalette(theme, selected, tone).ink
-  const textStyles = getChipTextStyles(size, theme, selected, disabled, tone)
+  const ink = getChipPalette(theme, selected, tone, tokens).ink
+  const textStyles = getChipTextStyles(size, theme, selected, disabled, tone, tokens)
 
   const handlePress = () => {
     if (disabled) return
@@ -100,19 +102,23 @@ export function Chip({
 
   const renderCloseIcon = () => {
     if (!closeIcon) return null
-    const hit = sizeConfig.iconSize + 4
+    const drawn = sizeConfig.iconSize + 4
+    // At least 24px to press (WCAG 2.5.8), drawn no larger: the margin gives
+    // back what the box takes.
+    const hit = Math.max(24, drawn)
+    const inset = (drawn - hit) / 2
     return (
       <Pressable
         onPress={handleClose}
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityLabel={typeof children === 'string' ? `Remove ${children}` : 'Remove'}
+        accessibilityLabel={closeLabel ?? (typeof children === 'string' ? `Remove ${children}` : 'Remove')}
         {...hitTargetProps(hit, hit)}
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
           styles.closeButton,
           controlWebBase(disabled),
-          { width: hit, height: hit },
-          (hovered || pressed) && !disabled && { backgroundColor: neutralStates(theme).pressed },
+          { width: hit, height: hit, marginVertical: inset, marginLeft: inset, marginRight: inset - spacing[4], borderRadius: tokens.borderRadius.xxs },
+          (hovered || pressed) && !disabled && { backgroundColor: neutralStates(theme, tokens).pressed },
         ]}
       >
         <X size={sizeConfig.iconSize} color={ink} strokeWidth={2} />
@@ -125,29 +131,11 @@ export function Chip({
   // as aria-pressed (#638). A chip without one is a static tag and is not
   // focusable.
   const derivedLabel = typeof children === 'string' ? children : undefined
-  const state = a11yState({ disabled, pressed: interactive ? selected : undefined })
+  const state = a11yState({ disabled, pressed: selected })
   state.accessibilityState.selected = selected
 
-  return (
-    <Pressable
-      onPress={interactive ? handlePress : undefined}
-      {...(interactive ? hitTargetProps(sizeConfig.height) : null)}
-      disabled={disabled || !interactive}
-      focusable={interactive && !disabled}
-      accessibilityRole={interactive ? 'button' : undefined}
-      accessibilityLabel={derivedLabel}
-      {...state}
-      {...interactiveProps}
-      style={({ pressed }) => {
-        const base = getChipStyles(size, theme, selected, isHovered, isFocusVisible, disabled, tone, pressed && interactive && !disabled, controlScale)
-        return [
-          ...base,
-          interactive ? controlWebBase(disabled) : {},
-          ...(style ? [style] : []),
-        ]
-      }}
-      {...pressableProps}
-    >
+  const content = (
+    <>
       {renderLeadingContent()}
 
       {typeof children === 'string' ? (
@@ -163,6 +151,46 @@ export function Chip({
       )}
 
       {renderCloseIcon()}
+    </>
+  )
+
+  // A static tag is not a control: as a disabled Pressable it told a screen
+  // reader that it, and the close button inside it, were unavailable.
+  if (!interactive) {
+    return (
+      <View
+        {...(pressableProps as ViewProps)}
+        style={[
+          ...getChipStyles(size, theme, selected, false, false, disabled, tone, false, controlScale, tokens),
+          style,
+        ]}
+      >
+        {content}
+      </View>
+    )
+  }
+
+  return (
+    <Pressable
+      onPress={handlePress}
+      {...hitTargetProps(sizeConfig.height)}
+      disabled={disabled}
+      focusable={!disabled}
+      accessibilityRole="button"
+      accessibilityLabel={derivedLabel}
+      {...state}
+      {...interactiveProps}
+      style={({ pressed }) => {
+        const base = getChipStyles(size, theme, selected, isHovered, isFocusVisible, disabled, tone, pressed && !disabled, controlScale, tokens)
+        return [
+          ...base,
+          controlWebBase(disabled),
+          ...(style ? [style] : []),
+        ]
+      }}
+      {...pressableProps}
+    >
+      {content}
     </Pressable>
   )
 }

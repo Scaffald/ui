@@ -5,11 +5,11 @@
 
 import { Pressable, View, Text, StyleSheet, Platform } from 'react-native'
 import type { AddAvatarProps } from './Avatar.types'
-import { colors } from '../../tokens/colors'
 import { useThemeContext } from '../../theme'
 
 export function AddAvatar({ size = 40, onPress, containerStyle }: AddAvatarProps) {
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
 
   return (
     <Pressable

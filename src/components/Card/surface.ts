@@ -24,47 +24,48 @@
 
 import { Platform, type ViewStyle } from 'react-native'
 import { duration } from '../../tokens/animations'
-import { borderRadius, borderWidth } from '../../tokens/borders'
-import { colors, type ResolvedThemeMode } from '../../tokens/colors'
-import { boxShadows, shadows } from '../../tokens/shadows'
+import { borderWidth } from '../../tokens/borders'
+import type { ResolvedThemeMode } from '../../tokens/colors'
+import { defaultTheme, type Theme } from '../../theme/createTheme'
 
 export type SurfaceLevel = 'flat' | 'raised' | 'overlay' | 'modal'
 
 /** The fill of a card or panel. */
-export function getSurfaceFill(theme: ResolvedThemeMode): string {
+export function getSurfaceFill(theme: ResolvedThemeMode, { colors }: Theme = defaultTheme): string {
   return theme === 'dark' ? colors.bg.dark.muted : colors.bg.light.default
 }
 
 /** The hairline that edges a card or divides its sections. */
-export function getSurfaceHairline(theme: ResolvedThemeMode): string {
+export function getSurfaceHairline(theme: ResolvedThemeMode, { colors }: Theme = defaultTheme): string {
   return theme === 'dark' ? colors.border.dark.muted : colors.border.light.default
 }
 
 /** A quieter divider inside a surface: header and footer rules. */
-export function getSurfaceDivider(theme: ResolvedThemeMode): string {
+export function getSurfaceDivider(theme: ResolvedThemeMode, { colors }: Theme = defaultTheme): string {
   return theme === 'dark' ? colors.border.dark.subtle : colors.border.light.subtle
 }
 
 /** Fill for an interactive surface under the pointer. */
-export function getSurfaceHoverFill(theme: ResolvedThemeMode): string {
+export function getSurfaceHoverFill(theme: ResolvedThemeMode, { colors }: Theme = defaultTheme): string {
   return theme === 'dark' ? colors.bg.dark.emphasis : colors.bg.light.subtle
 }
 
 /** Fill for an interactive surface while pressed. */
-export function getSurfacePressedFill(theme: ResolvedThemeMode): string {
+export function getSurfacePressedFill(theme: ResolvedThemeMode, { colors }: Theme = defaultTheme): string {
   return theme === 'dark' ? colors.bg.dark.active : colors.bg.light.muted
 }
 
 /** The scrim behind a modal surface. One value for every dialog, sheet and alert. */
-export function getScrimColor(theme: ResolvedThemeMode): string {
+export function getScrimColor(theme: ResolvedThemeMode, { colors }: Theme = defaultTheme): string {
   return colors.bg[theme].overlay
 }
 
 type ShadowKey = 'xs' | 's' | 'm' | 'l' | 'xl'
 
 /** A platform shadow from the shadow scale: boxShadow on web, shadow* on native. */
-export function getShadowStyle(key: ShadowKey | 'none'): ViewStyle {
+export function getShadowStyle(key: ShadowKey | 'none', tokens: Theme = defaultTheme): ViewStyle {
   if (key === 'none') return {}
+  const { boxShadows, shadows } = tokens
   if (Platform.OS === 'web') return { boxShadow: boxShadows[key] } as ViewStyle
   const s = shadows[key]
   return {
@@ -84,9 +85,9 @@ const LEVEL_SHADOW: Record<SurfaceLevel, ShadowKey | 'none'> = {
 }
 
 /** The web box-shadow string for a level ('none' when flat). */
-export function getLevelBoxShadow(level: SurfaceLevel): string {
+export function getLevelBoxShadow(level: SurfaceLevel, tokens: Theme = defaultTheme): string {
   const key = LEVEL_SHADOW[level]
-  return key === 'none' ? 'none' : boxShadows[key]
+  return key === 'none' ? 'none' : tokens.boxShadows[key]
 }
 
 /**
@@ -94,18 +95,23 @@ export function getLevelBoxShadow(level: SurfaceLevel): string {
  * padding and layout. A modal in light drops the hairline, since the scrim and
  * the shadow already separate it; everything else keeps it.
  */
-export function getSurfaceStyle(theme: ResolvedThemeMode, level: SurfaceLevel): ViewStyle {
+export function getSurfaceStyle(
+  theme: ResolvedThemeMode,
+  level: SurfaceLevel,
+  tokens: Theme = defaultTheme
+): ViewStyle {
+  const { colors, borderRadius } = tokens
   const hairline =
     level === 'raised'
       ? colors.border[theme].subtle
       : level === 'modal' && theme === 'light'
         ? undefined
-        : getSurfaceHairline(theme)
+        : getSurfaceHairline(theme, tokens)
   return {
-    backgroundColor: getSurfaceFill(theme),
+    backgroundColor: getSurfaceFill(theme, tokens),
     borderRadius: borderRadius.l,
     ...(hairline ? { borderWidth: borderWidth.thin, borderColor: hairline } : null),
-    ...getShadowStyle(LEVEL_SHADOW[level]),
+    ...getShadowStyle(LEVEL_SHADOW[level], tokens),
   }
 }
 
@@ -152,6 +158,7 @@ export function getFocusRingStyle(
   theme: ResolvedThemeMode,
   visible: boolean,
   baseShadow = 'none',
+  { colors }: Theme = defaultTheme,
 ): ViewStyle {
   if (Platform.OS !== 'web') return {}
   if (!visible) return baseShadow === 'none' ? {} : ({ boxShadow: baseShadow } as ViewStyle)

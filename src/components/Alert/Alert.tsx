@@ -59,6 +59,7 @@ import {
 } from 'react-native'
 import type { AlertProps, AlertAction } from './Alert.types'
 import { useThemeContext } from '../../theme'
+import type { Theme } from '../../theme/createTheme'
 import { getAlertStyles } from './Alert.styles'
 import {
   getBackgroundColor,
@@ -69,15 +70,8 @@ import {
   getActionTextColor,
 } from './Alert.utils'
 import { spacing } from '../../tokens/spacing'
-import { borderRadius, borderWidth } from '../../tokens/borders'
-import { colors } from '../../tokens/colors'
-import {
-  fontFamily,
-  fontSize,
-  fontWeight,
-  lineHeight,
-  maxFontSizeMultiplier,
-} from '../../tokens/typography'
+import { borderWidth } from '../../tokens/borders'
+import { fontWeight, maxFontSizeMultiplier } from '../../tokens/typography'
 import { useControlScale } from '../../hooks/useControlScale'
 import { useLargeTextLayout } from '../../hooks/useLargeTextLayout'
 import { getStateTransition } from '../Card/surface'
@@ -135,12 +129,16 @@ function AlertModal({
   const isControlled = visible !== undefined
   const isVisible = isControlled ? visible : internalVisible
 
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors } = tokens
   const controlScale = useControlScale()
   // Two buttons side by side in a 270pt alert have no room for scaled labels.
   const largeText = useLargeTextLayout()
   const sideBySide = layout === 'side-by-side' && !largeText
-  const styles = useMemo(() => getAlertStyles(theme, controlScale), [theme, controlScale])
+  const styles = useMemo(
+    () => getAlertStyles(theme, controlScale, tokens),
+    [theme, controlScale, tokens]
+  )
 
   const handleClose = () => {
     if (!isControlled) setInternalVisible(false)
@@ -316,7 +314,9 @@ function AlertInline({
   const isControlled = visible !== undefined
   const isVisible = isControlled ? visible : internalVisible
 
-  const { theme } = useThemeContext()
+  const { theme, tokens } = useThemeContext()
+  const { colors, borderRadius } = tokens
+  const themed = useMemo(() => inlineThemedStyles(tokens), [tokens])
 
   // Don't render if not visible
   if (!isVisible) {
@@ -344,7 +344,7 @@ function AlertInline({
   // Outline icons at 20px: the glyph reads at a glance, and it sits on the
   // title's first line (lineHeight 22) with a 1px optical nudge.
   const renderIcon = () => {
-    const iconColor = getIconColor(variant, type, theme)
+    const iconColor = getIconColor(variant, type, theme, tokens)
     const props = { size: 20, color: iconColor, strokeWidth: 2 }
 
     switch (type) {
@@ -362,13 +362,13 @@ function AlertInline({
   }
 
   // Get colors for current variant
-  const backgroundColor = getBackgroundColor(variant, type, theme)
-  const borderColor = getBorderColor(variant, type, theme)
-  const titleColor = getTextColor(variant, theme, 'title')
-  const descriptionColor = getTextColor(variant, theme, 'description')
-  const closeColor = getCloseIconColor(variant, theme)
-  const actionColor = getActionTextColor(variant, type, theme)
-  const accent = getIconColor(variant, type, theme)
+  const backgroundColor = getBackgroundColor(variant, type, theme, tokens)
+  const borderColor = getBorderColor(variant, type, theme, tokens)
+  const titleColor = getTextColor(variant, theme, 'title', tokens)
+  const descriptionColor = getTextColor(variant, theme, 'description', tokens)
+  const closeColor = getCloseIconColor(variant, theme, tokens)
+  const actionColor = getActionTextColor(variant, type, theme, tokens)
+  const accent = getIconColor(variant, type, theme, tokens)
   const hoverWash = variant === 'filled' ? 'rgba(255, 255, 255, 0.16)' : colors.bg[theme].muted
   // Errors and warnings interrupt; the rest wait their turn.
   const urgent = type === 'error' || type === 'warning'
@@ -411,14 +411,14 @@ function AlertInline({
           {/* Title and description */}
           <View style={inlineStyles.textContainer}>
             <Text
-              style={[inlineStyles.title, { color: titleColor }, titleStyle]}
+              style={[themed.title, { color: titleColor }, titleStyle]}
             >
               {title}
             </Text>
             {description && (
               <Text
                 style={[
-                  inlineStyles.description,
+                  themed.description,
                   { color: descriptionColor },
                   descriptionStyle,
                 ]}
@@ -454,6 +454,7 @@ function AlertInline({
               const { pressed, hovered } = state as typeof state & { hovered?: boolean }
               return [
                 inlineStyles.closeButton,
+                themed.closeButton,
                 getStateTransition(),
                 (hovered || pressed) && { backgroundColor: hoverWash },
               ]
@@ -479,6 +480,7 @@ function AlertInline({
         accessibilityLabel={action.label}
         style={({ pressed }) => [
           inlineStyles.actionButton,
+          themed.actionButton,
           pressed && inlineStyles.actionButtonPressed,
         ]}
       >
@@ -487,7 +489,7 @@ function AlertInline({
           return (
             <Text
               style={[
-                inlineStyles.actionText,
+                themed.actionText,
                 { color, textDecorationLine: hovered ? 'underline' : 'none' },
                 action.style,
               ]}
@@ -528,18 +530,6 @@ const inlineStyles = StyleSheet.create({
     flex: 1,
     gap: spacing[2],
   },
-  title: {
-    fontFamily: fontFamily.body,
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.semibold,
-    lineHeight: lineHeight.md,
-  },
-  description: {
-    fontFamily: fontFamily.body,
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.regular,
-    lineHeight: lineHeight.md,
-  },
   actionsBottom: {
     flexDirection: 'row',
     gap: spacing[16],
@@ -552,24 +542,44 @@ const inlineStyles = StyleSheet.create({
   },
   actionButton: {
     padding: 0,
-    borderRadius: borderRadius.s,
   },
   actionButtonPressed: {
     opacity: 0.7,
-  },
-  actionText: {
-    fontFamily: fontFamily.body,
-    fontSize: fontSize.md,
-    fontWeight: fontWeight.semibold,
-    lineHeight: lineHeight.md,
   },
   closeButton: {
     width: 24,
     height: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: borderRadius.m,
     // Sit the 24px target on the 22px first line.
     marginTop: -1,
   },
 })
+
+/** The inline alert's parts a brand can change: typeface, type size and corners. */
+function inlineThemedStyles(tokens: Theme) {
+  const { fontSize, lineHeight, borderRadius } = tokens
+  return StyleSheet.create({
+    title: {
+      ...tokens.font('body', fontWeight.semibold),
+      fontSize: fontSize.md,
+      lineHeight: lineHeight.md,
+    },
+    description: {
+      ...tokens.font('body', fontWeight.regular),
+      fontSize: fontSize.md,
+      lineHeight: lineHeight.md,
+    },
+    actionButton: {
+      borderRadius: borderRadius.s,
+    },
+    actionText: {
+      ...tokens.font('body', fontWeight.semibold),
+      fontSize: fontSize.md,
+      lineHeight: lineHeight.md,
+    },
+    closeButton: {
+      borderRadius: borderRadius.m,
+    },
+  })
+}
