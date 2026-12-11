@@ -229,7 +229,9 @@ export type { ToggleProps, ToggleSize, ToggleColor, ToggleState } from './Toggle
 
 const styles = StyleSheet.create({
   container: { flexDirection: 'row', alignItems: 'flex-start' },
-  pressable: { flexDirection: 'row', alignItems: 'flex-start' },
+  // Shrinks, as Checkbox and Radio do, so a long label wraps in a narrow column
+  // instead of running over what is beside it.
+  pressable: { flexDirection: 'row', alignItems: 'flex-start', flexShrink: 1 },
   toggleTrack: {
     justifyContent: 'center',
     padding: spacing[2],

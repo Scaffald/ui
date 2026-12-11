@@ -243,3 +243,12 @@ it('a button label wraps when asked', () => {
   const el = screen.getByRole('button')
   expect(getComputedStyle(el).height).toBe('auto')
 })
+
+it.each([
+  ['switch', <Toggle key="t" label="Long" />],
+  ['checkbox', <Checkbox key="c" label="Long" />],
+  ['radio', <Radio key="r" label="Long" />],
+])('a %s gives way in a narrow column, so its label wraps', (role, element) => {
+  render(element)
+  expect(getComputedStyle(screen.getByRole(role)).flexShrink).toBe('1')
+})
