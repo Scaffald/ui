@@ -74,7 +74,9 @@ const sizeConfigs = {
 export function getCheckboxSizeConfig(size: CheckboxSize, tokens: Theme = defaultTheme) {
   const { radius, ...config } = sizeConfigs[size]
   // The corner is a name on the theme's scale, so a brand's radii reach it.
-  return { ...config, borderRadius: tokens.borderRadius[radius] }
+  // It stops at a quarter of the box, or a brand with round corners would draw
+  // a checkbox as a circle, which is what a radio button looks like.
+  return { ...config, borderRadius: Math.min(tokens.borderRadius[radius], config.size / 4) }
 }
 
 /**
