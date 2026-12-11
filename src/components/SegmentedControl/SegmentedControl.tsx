@@ -34,6 +34,8 @@ export function SegmentedControl({
   selectedIndex,
   onSelectionChange,
   disabled = false,
+  accessibilityLabel,
+  role = 'tablist',
   style,
   testID,
 }: SegmentedControlProps): React.ReactElement {
@@ -45,9 +47,17 @@ export function SegmentedControl({
   const { isFocusVisible, focusVisibleProps } = useFocusVisible()
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
 
+  const radio = role === 'radiogroup'
+
   // Tablist keyboard pattern (web): one tab stop, the arrows move the choice.
   const handleKeyDown = (index: number) => (e: { key: string; preventDefault: () => void }) => {
     if (disabled || segments.length === 0) return
+    // Neither a tab nor a radio is pressed by Space in React Native Web.
+    if (e.key === ' ') {
+      e.preventDefault()
+      onSelectionChange(index)
+      return
+    }
     let next: number | null = null
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (index + 1) % segments.length
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (index - 1 + segments.length) % segments.length
@@ -63,7 +73,8 @@ export function SegmentedControl({
     <View
       style={[styles.container, disabled && { opacity: 0.5 }, style]}
       testID={testID}
-      accessibilityRole="tablist"
+      accessibilityRole={role}
+      accessibilityLabel={accessibilityLabel}
     >
       {segments.map((label, index) => {
         const isSelected = index === selectedIndex
@@ -98,8 +109,8 @@ export function SegmentedControl({
             ]}
             onPress={() => !disabled && onSelectionChange(index)}
             disabled={disabled}
-            accessibilityRole="tab"
-            {...a11yState({ selected: isSelected, disabled })}
+            accessibilityRole={radio ? 'radio' : 'tab'}
+            {...a11yState(radio ? { checked: isSelected, disabled } : { selected: isSelected, disabled })}
             accessibilityLabel={label}
             {...webProps}
           >

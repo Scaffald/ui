@@ -108,4 +108,9 @@ export interface RadioProps {
    * Additional helper text styles
    */
   helperTextStyle?: object
+
+  /**
+   * Name for a radio with no visible label
+   */
+  accessibilityLabel?: string
 }

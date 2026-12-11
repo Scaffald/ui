@@ -63,6 +63,12 @@ export interface ChipProps extends Omit<PressableProps, 'style' | 'children'> {
   onClose?: () => void
 
   /**
+   * Name of the close button
+   * @default 'Remove' and the chip's text
+   */
+  closeLabel?: string
+
+  /**
    * Icon component for icon type
    */
   icon?: IconComponent

@@ -14,6 +14,13 @@ export interface SegmentedControlProps {
   onSelectionChange: (index: number) => void
   /** Whether the control is disabled */
   disabled?: boolean
+  /** What is being chosen, for a screen reader: "Range", "View". */
+  accessibilityLabel?: string
+  /**
+   * What the options are. `tablist` when each shows its own panel, the
+   * default; `radiogroup` when they set a value or filter a list.
+   */
+  role?: 'tablist' | 'radiogroup'
   /** Additional styles */
   style?: StyleProp<ViewStyle>
   /** Test ID */

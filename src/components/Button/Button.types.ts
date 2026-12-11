@@ -124,6 +124,13 @@ export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'>,
   loadingText?: string
 
   /**
+   * Lines the label may take. `0` lets it wrap as far as it needs, and the
+   * button grows with it: for a long label on a narrow screen.
+   * @default 1
+   */
+  numberOfLines?: number
+
+  /**
    * Destructive action. On the classic variants it is the error colour
    * (filled: red ground; outline/subtle/ghost: red ink). On the iOS 26
    * variants bordered-prominent shows a red ground, the others red text.

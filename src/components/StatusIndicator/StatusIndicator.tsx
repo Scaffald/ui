@@ -20,7 +20,7 @@
  * ```
  */
 
-import { View, Text, StyleSheet } from 'react-native'
+import { Platform, View, Text, StyleSheet } from 'react-native'
 import {
   AlertTriangle,
   CheckCircle,
@@ -83,8 +83,11 @@ export function StatusIndicator({
 
   return (
     <View
-      accessibilityRole="text"
-      accessibilityLabel={label}
+      // Native reads the pair as one element. On the web the words are there
+      // already, and a name on an element with no role is not allowed.
+      {...(Platform.OS === 'web'
+        ? null
+        : { accessibilityRole: 'text' as const, accessibilityLabel: label })}
       style={[
         styles.container,
         themed.container,

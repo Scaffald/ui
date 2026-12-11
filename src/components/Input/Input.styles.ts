@@ -151,6 +151,9 @@ export function getInputStyles(
   const inputText: TextStyle = {
     ...getFieldTextStyle(theme, size, { disabled }, tokens),
     flex: 1,
+    // A browser's input is about 20 characters wide at its narrowest unless
+    // told otherwise, so two fields side by side overflowed a phone.
+    minWidth: 0,
     padding: 0,
     margin: 0,
     // Multiline grows from the top, and on Android needs telling so.

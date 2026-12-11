@@ -13,6 +13,7 @@ import { useControlScale } from '../../hooks/useControlScale'
 import { maxFontSizeMultiplier } from '../../tokens/typography'
 import { useFocusVisible } from '../../platform/web/useFocusVisible'
 import { navFocusRing, navWebBase } from './navInteraction'
+import { spaceKeyProps } from '../../accessibility/spaceKey'
 import { hitTargetProps, MIN_HIT_TARGET } from '../../accessibility/hitTarget'
 
 export function TabTrigger({
@@ -76,6 +77,10 @@ export function TabTrigger({
     onKeyDown: onKeyDownNav,
     ...triggerProps
   } = itemContext.getTriggerProps(onPressProp)
+  const { onKeyDown: onSpace } = spaceKeyProps(
+    triggerProps.onPress as (() => void) | undefined,
+    itemContext.disabled
+  )
   // An icon-only tab has no visible text, so it needs a name: the caller's
   // accessibilityLabel, or the string child it was given.
   const label =
@@ -100,7 +105,15 @@ export function TabTrigger({
       }}
       // The arrow keys, Home and End move along the tab list (web only; the
       // prop is not in React Native's Pressable types, hence the spread).
-      {...(onKeyDownNav ? { onKeyDown: onKeyDownNav } : null)}
+      // Space selects, as Enter does.
+      {...(onKeyDownNav
+        ? {
+            onKeyDown: (e: Parameters<typeof onKeyDownNav>[0]) => {
+              onKeyDownNav(e)
+              onSpace?.(e as Parameters<NonNullable<typeof onSpace>>[0])
+            },
+          }
+        : null)}
       accessibilityLabel={label}
       style={({ pressed }) => [
         styles.container,

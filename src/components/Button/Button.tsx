@@ -49,6 +49,18 @@ import { useLink } from '../../navigation/link'
 
 const isWeb = Platform.OS === 'web'
 
+const hiddenFromAT = {
+  'aria-hidden': true,
+  importantForAccessibility: 'no-hide-descendants',
+  accessibilityElementsHidden: true,
+} as const
+
+/** Turns a fixed height into a minimum, so a wrapped label is not cut off. */
+function growWithLabel(container: ViewStyle | object): ViewStyle {
+  const { height } = StyleSheet.flatten(container) as ViewStyle
+  return { height: 'auto', minHeight: height, paddingVertical: 6, maxWidth: '100%' }
+}
+
 function isIOSVariant(variant: string): boolean {
   return variant === 'bordered-prominent' || variant === 'bordered' || variant === 'borderless'
 }
@@ -69,6 +81,7 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
     iconOnly = false,
     loading = false,
     loadingText,
+    numberOfLines = 1,
     destructive = false,
     style,
     textStyle,
@@ -184,6 +197,8 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
       {...interactiveProps}
       style={({ pressed }) => [
         styles.container,
+        // A label on two lines needs the room: the height becomes a minimum.
+        numberOfLines !== 1 && growWithLabel(styles.container),
         padding,
         controlWebBase(isDisabled),
         loading && webStyle({ cursor: 'progress' }),
@@ -198,7 +213,8 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
       {...link.linkProps}
     >
       {loading ? (
-        <View style={iconBox}>
+        // The button already says it is busy; the spinner is a picture of that.
+        <View style={iconBox} {...hiddenFromAT}>
           <ActivityIndicator
             size={isWeb ? iconSize - 2 : 'small'}
             color={resolvedIconColor}
@@ -214,8 +230,8 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
 
       {showLabel && (
         <Text
-          style={[styles.text, textStyle]}
-          numberOfLines={1}
+          style={[styles.text, numberOfLines !== 1 && { flexShrink: 1 }, textStyle]}
+          numberOfLines={numberOfLines || undefined}
           maxFontSizeMultiplier={maxFontSizeMultiplier.control}
         >
           {label}

@@ -22,6 +22,7 @@
 import { View, Text, ScrollView, Pressable } from 'react-native'
 import type { SettingsPageLayoutProps, SettingsTab } from './SettingsPageLayout.types'
 import { useThemeContext } from '../../theme'
+import { spaceKeyProps } from '../../accessibility/spaceKey'
 import { useResponsive } from '../../hooks/useResponsive'
 import { spacing } from '../../tokens/spacing'
 import { fontWeight } from '../../tokens/typography'
@@ -58,6 +59,7 @@ function SettingsTabItem({ tab, isActive, onPress }: SettingsTabItemProps) {
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      {...spaceKeyProps(onPress, disabled)}
       accessibilityRole="tab"
       role="tab"
       {...navA11yState({ selected: isActive, disabled })}

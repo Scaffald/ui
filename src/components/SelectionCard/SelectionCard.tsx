@@ -47,6 +47,7 @@ import { Radio } from '../Radio'
 import type { RadioColor } from '../Radio'
 import { Toggle } from '../Toggle'
 import { useThemeContext } from '../../theme'
+import { spaceKeyProps } from '../../accessibility/spaceKey'
 import { useInteractiveState } from '../../hooks/useInteractiveState'
 import {
   getFocusRingStyle,
@@ -191,6 +192,7 @@ export function SelectionCard({
       <Pressable
         onPress={handlePress}
         disabled={disabled}
+        {...spaceKeyProps(handlePress, disabled)}
         accessibilityRole={type === 'toggle' ? 'switch' : type}
         accessibilityState={{ checked: selected, disabled }}
         accessibilityLabel={title}

@@ -266,8 +266,14 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
   const helperContent =
     shouldShowError && errorMessage ? errorMessage : helperText || ''
   const showHelper = !!(helperText || errorMessage) && !showPasswordStrength
-  const describedBy =
+  const ownDescription =
     showHelper || (showPasswordStrength && error && errorMessage) ? helperId : undefined
+  // The field's own line, then whatever the caller points at: neither replaces
+  // the other.
+  const describedBy =
+    [ownDescription ?? field.descriptionId, (textInputProps as { 'aria-describedby'?: string })['aria-describedby']]
+      .filter(Boolean)
+      .join(' ') || undefined
 
   // Hover is a web affordance: the border firms up one step under the pointer.
   const hoverProps =
@@ -387,7 +393,7 @@ export const Input = forwardRef<TextInputType, InputProps>(function Input(
                       : (field.labelId ?? labelFor?.id)))
                 : undefined
             }
-            aria-describedby={describedBy ?? field.descriptionId}
+            aria-describedby={describedBy}
             aria-invalid={isError || undefined}
             aria-required={required || undefined}
             aria-disabled={disabled || undefined}

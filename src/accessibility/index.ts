@@ -82,6 +82,9 @@ export {
   type FocusProps,
 } from './useFocusRing'
 
+// The space bar, for a Pressable whose role is not button
+export { spaceKeyProps } from './spaceKey'
+
 // Announcements
 export {
   useAnnouncer,

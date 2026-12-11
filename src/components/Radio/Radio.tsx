@@ -32,7 +32,7 @@
  * ```
  */
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { View } from 'react-native'
 import { SelectionRoot } from '../Checkbox/SelectionRoot'
 import type { RadioProps } from './Radio.types'
@@ -72,11 +72,16 @@ export function Radio({
   contentStyle,
   labelStyle,
   helperTextStyle,
+  accessibilityLabel,
 }: RadioProps) {
   // Support both controlled and uncontrolled mode
   const [internalChecked, setInternalChecked] = useState(false)
   const isControlled = checkedProp !== undefined
   const checked = isControlled ? checkedProp : internalChecked
+
+  // The name is the label alone, so the helper or error line is tied on as the
+  // description; without it a screen reader never says why the box is wrong.
+  const messageId = `selection-message-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
   const { theme, tokens } = useThemeContext()
   const { isHovered, isFocusVisible, interactiveProps } = useControlInteraction(disabled)
@@ -103,8 +108,9 @@ export function Radio({
         onPress={handlePress}
         disabled={disabled}
         accessibilityRole="radio"
-        accessibilityLabel={typeof label === 'string' ? label : undefined}
+        accessibilityLabel={accessibilityLabel ?? (typeof label === 'string' ? label : undefined)}
         {...a11yState({ checked, disabled })}
+        aria-describedby={displayMessage ? messageId : undefined}
         {...interactiveProps}
         style={[styles.pressable, { gap: selectionGap[size] }, controlWebBase(disabled)]}
       >
@@ -147,6 +153,7 @@ export function Radio({
                 labelElement={labelElement}
                 optional={optional}
                 message={displayMessage}
+                messageId={messageId}
                 messageType={disabled ? 'disabled' : shouldShowError ? 'error' : 'default'}
                 labelStyle={labelStyle}
                 helperTextStyle={helperTextStyle}
