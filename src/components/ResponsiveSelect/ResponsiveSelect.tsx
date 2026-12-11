@@ -96,7 +96,11 @@ export function ResponsiveSelect({
                 error: hasError,
                 disabled,
               }, {}, tokens),
-              { justifyContent: 'space-between', width: '100%' },
+              // No `width: '100%'`: the column already stretches the trigger, and
+              // in a content-sized wrapper native resolves 100% against the
+              // whole row, which pushed the phone number input off the screen
+              // (Scaffald/SaaS#1681).
+              { justifyContent: 'space-between' },
               Platform.OS === 'web' && ({ outlineStyle: 'none' } as unknown as ViewStyle),
               triggerStyle,
             ]
