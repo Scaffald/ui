@@ -35,7 +35,7 @@ export interface BreadcrumbProps {
   // Core
   /** Array of breadcrumb items */
   items: BreadcrumbItemData[]
-  /** Index of current/active page (0-based) */
+  /** Index of the current page (0-based); -1 when the trail does not show it */
   currentIndex: number
 
   // Customization
@@ -59,6 +59,8 @@ export interface BreadcrumbProps {
   style?: ViewStyle
   /** Individual item style */
   itemStyle?: ViewStyle
+  /** Text style of the crumbs that lead somewhere, for a brand whose links are coloured */
+  linkLabelStyle?: TextStyle
   /** Separator style */
   separatorStyle?: ViewStyle
 
