@@ -169,8 +169,8 @@ export function getActionButtonStyles(
   if (variant === 'primary') {
     return {
       ...baseStyles,
-      // The kit's accent fill: primary[600] on light, primary[500] on dark.
-      backgroundColor: theme === 'dark' ? colors.primary[500] : colors.primary[600],
+      // The kit's accent fill (`colors.accentFill`).
+      backgroundColor: colors.accentFill[theme].fill,
     }
   }
 
@@ -192,7 +192,7 @@ export function getActionButtonTextStyles(
 ): TextStyle {
   return {
     ...(typography.paragraphSMedium as TextStyle),
-    color: variant === 'primary' ? colors.white : colors.text[theme].secondary,
+    color: variant === 'primary' ? colors.accentFill[theme].on : colors.text[theme].secondary,
   }
 }
 

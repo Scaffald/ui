@@ -69,7 +69,7 @@ export function ListItemAccessory({
           trackColor={{
             false: colors.fills[theme].secondary,
             // Teal is the interactive accent (#983), not the iOS green.
-            true: theme === 'dark' ? colors.primary[500] : colors.primary[600],
+            true: colors.accentFill[theme].fill,
           }}
           thumbColor={colors.white}
           accessibilityRole="switch"

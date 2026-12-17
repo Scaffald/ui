@@ -797,6 +797,27 @@ export const colors = {
       info: '#7cb0d5', // info[300] — inverted for dark (#951); was info[500] #2e72a0, 2.79:1 on bg.dark.muted
     },
   },
+
+  // Accent Fill
+  // The solid colour a filled button, a checked box, an on switch, a slider's
+  // filled track and a done step wear, and the ink drawn on it, per mode. By
+  // default a mid step of `primary` with white ink in both modes; a brand whose
+  // dark mode inverts (a light fill with dark ink) sets `dark` outright, and
+  // every one of those controls follows it.
+  accentFill: {
+    light: {
+      fill: '#176476', // primary[600]
+      hover: '#0f5464', // primary[700]
+      pressed: '#022d38', // primary[800]
+      on: '#ffffff', // white
+    },
+    dark: {
+      fill: '#1d7282', // primary[500]
+      hover: '#1e96a8', // primary[400]
+      pressed: '#176476', // primary[600]
+      on: '#ffffff', // white
+    },
+  },
 } as const
 
 export type ColorToken = typeof colors
