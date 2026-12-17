@@ -10,8 +10,9 @@
  *   `border[theme].focus` (teal, the interactive accent — #983). It shows on
  *   keyboard focus only (`:focus-visible` semantics), never on a mouse click.
  * - **Accent fill** — the solid teal a checked box, an on switch or a filled
- *   button wears. `primary[600]` on light; `primary[500]` on dark, where 600
- *   sits under 3:1 against the ground and so loses the control's edge.
+ *   button wears, from `colors.accentFill`. By default `primary[600]` on light;
+ *   `primary[500]` on dark, where 600 sits under 3:1 against the ground and so
+ *   loses the control's edge. A brand may set either mode outright.
  * - **Motion** is colour only, 100ms ease-out. Nothing bounces or scales.
  */
 
@@ -117,11 +118,13 @@ export interface AccentFill {
   on: string
 }
 
-/** The solid teal a checked/on/filled control wears, per theme. */
+/**
+ * The solid accent a checked/on/filled control wears, per theme: the theme's
+ * `colors.accentFill`, which follows a brand's `primary` ramp and which a
+ * brand can also set outright (a light fill with dark ink in dark mode).
+ */
 export function accentFill(theme: ResolvedThemeMode, { colors }: Theme = defaultTheme): AccentFill {
-  return theme === 'dark'
-    ? { fill: colors.primary[500], hover: colors.primary[400], pressed: colors.primary[600], on: colors.white }
-    : { fill: colors.primary[600], hover: colors.primary[700], pressed: colors.primary[800], on: colors.white }
+  return { ...colors.accentFill[theme] }
 }
 
 /**

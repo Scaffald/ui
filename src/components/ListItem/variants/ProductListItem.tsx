@@ -49,12 +49,12 @@ export function ProductListItem({
               width: 48,
               height: 48,
               borderRadius: borderRadius.s,
-              backgroundColor: theme === 'dark' ? colors.primary[500] : colors.primary[600],
+              backgroundColor: colors.accentFill[theme].fill,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Text style={{ color: colors.white, fontSize: 24 }}>*</Text>
+            <Text style={{ color: colors.accentFill[theme].on, fontSize: 24 }}>*</Text>
           </View>
         )}
       </View>

@@ -32,6 +32,22 @@ describe('Button and a brand', () => {
     expect(styles('dark', brand).container.backgroundColor).toBe('#07877a')
   })
 
+  it('takes a dark accent a brand sets outright, on every control that wears it', () => {
+    const inverted = createTheme({
+      colors: {
+        primary: brand.colors.primary,
+        accentFill: { dark: { fill: '#b3e3dd', hover: '#d4efeb', pressed: '#80d0c8', on: '#053d37' } },
+      },
+    })
+    const dark = getButtonStyles('primary', 'filled', 'md', false, false, 'dark', false, 1, inverted)
+    expect(dark.container.backgroundColor).toBe('#b3e3dd')
+    expect(dark.hover.backgroundColor).toBe('#d4efeb')
+    expect(dark.text.color).toBe('#053d37')
+    expect(selectionColors('dark', { on: true }, inverted)).toMatchObject({ fill: '#b3e3dd', ink: '#053d37' })
+    // Light mode still follows the ramp.
+    expect(accentFill('light', inverted).fill).toBe('#056f64')
+  })
+
   it('draws outline and ghost ink from the brand', () => {
     const outline = getButtonStyles('primary', 'outline', 'md', false, false, 'light', false, 1, brand)
     expect(outline.container.borderColor).toBe('#056f64')

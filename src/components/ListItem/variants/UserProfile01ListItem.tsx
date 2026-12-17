@@ -76,12 +76,12 @@ export function UserProfile01ListItem({
                 width: 16,
                 height: 16,
                 borderRadius: 8,
-                backgroundColor: theme === 'dark' ? colors.primary[500] : colors.primary[600],
+                backgroundColor: colors.accentFill[theme].fill,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Check size={10} color={colors.white} strokeWidth={3} />
+              <Check size={10} color={colors.accentFill[theme].on} strokeWidth={3} />
             </View>
           )}
           <Text style={styles.subtitle}>{username}</Text>

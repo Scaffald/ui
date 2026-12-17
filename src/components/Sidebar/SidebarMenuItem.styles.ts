@@ -205,7 +205,7 @@ export function getSidebarMenuItemStyles(
     paddingHorizontal: spacing[8],
     paddingVertical: spacing[4],
     borderRadius: borderRadius.s,
-    backgroundColor: theme === 'dark' ? colors.primary[500] : colors.primary[600],
+    backgroundColor: colors.accentFill[theme].fill,
   }
 
   // CTA button text styles
@@ -213,7 +213,7 @@ export function getSidebarMenuItemStyles(
     fontFamily: typography.bodyMedium.fontFamily,
     fontSize: typography.small.fontSize,
     fontWeight: typography.bodyMedium.fontWeight,
-    color: colors.white,
+    color: colors.accentFill[theme].on,
   }
 
   // Submenu styles
