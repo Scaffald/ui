@@ -142,6 +142,11 @@ export function Slider({
         <View
           style={[
             hasIcons ? styles.trackContainerWithIcons : undefined,
+            // The thumb is centred on the value, so at min and max half of it
+            // hangs past the track. Inset the track by half a thumb so the
+            // thumb stays inside the slider's own box and is not clipped by
+            // a scroll view or card edge on iOS.
+            { paddingHorizontal: halfHandle },
           ]}
         >
       <View
